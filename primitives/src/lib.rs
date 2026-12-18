@@ -1580,4 +1580,24 @@ mod tests {
         // Only the open tooltip should carry aria-describedby (1 occurrence, not 2)
         assert_eq!(html.matches("aria-describedby=").count(), 1);
     }
+
+    #[test]
+    fn dropdown_menu_uses_wai_aria_menu_roles() {
+        #[component]
+        fn App() -> Element {
+            rsx! {
+                Menu::Root {
+                    default_open: true,
+                    Menu::Trigger { "Actions" }
+                    Menu::Popup {
+                        Menu::Item::<String> { value: "edit".to_string(), index: 0usize, "Edit" }
+                    }
+                }
+            }
+        }
+        let html = dioxus_ssr::render_element(rsx! { App {} });
+        assert!(html.contains(r#"aria-haspopup="menu""#));
+        assert!(html.contains(r#"role="menu""#));
+        assert!(html.contains(r#"role="menuitem""#));
+    }
 }
