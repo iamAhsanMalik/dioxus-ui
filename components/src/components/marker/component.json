@@ -2,9 +2,8 @@
   "name": "marker",
   "description": "Inline citation, highlight, and status marker pill for AI responses.",
   "authors": [
-    "dioxus-ui"
+    "Ahsan Malik"
   ],
-  "license": "MIT OR Apache-2.0",
   "exclude": [
     "component.json"
   ],
@@ -13,5 +12,8 @@
       "name": "dioxus-primitives",
       "git": "https://github.com/iamAhsanMalik/dioxus-ui"
     }
+  ],
+  "globalAssets": [
+    "../../../assets/dx-components-theme.css"
   ]
 }

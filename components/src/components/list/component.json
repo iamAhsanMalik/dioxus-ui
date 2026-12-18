@@ -2,14 +2,18 @@
   "name": "list",
   "description": "Sectioned, searchable list with sticky headers, footers, and WAI-ARIA listbox selection.",
   "authors": [
-    "Dioxus UI"
+    "Ahsan Malik"
   ],
   "exclude": [
-    "mod.rs"
+    "component.json"
   ],
-  "cargoDependencies": {
-    "dioxus-primitives": {
+  "cargoDependencies": [
+    {
+      "name": "dioxus-primitives",
       "git": "https://github.com/iamAhsanMalik/dioxus-ui"
     }
-  }
+  ],
+  "globalAssets": [
+    "../../../assets/dx-components-theme.css"
+  ]
 }

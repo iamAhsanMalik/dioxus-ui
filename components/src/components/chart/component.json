@@ -2,9 +2,8 @@
   "name": "chart",
   "description": "Pure-SVG responsive charts supporting Line, Bar, Area, Pie, and Candlestick modes.",
   "authors": [
-    "dioxus-ui"
+    "Ahsan Malik"
   ],
-  "license": "MIT OR Apache-2.0",
   "exclude": [
     "component.json"
   ],
@@ -13,5 +12,8 @@
       "name": "dioxus-primitives",
       "git": "https://github.com/iamAhsanMalik/dioxus-ui"
     }
+  ],
+  "globalAssets": [
+    "../../../assets/dx-components-theme.css"
   ]
 }
