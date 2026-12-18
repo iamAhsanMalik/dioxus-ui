@@ -127,7 +127,7 @@ pub struct RootProps {
     #[props(extends = GlobalAttributes)]
     pub attributes: Vec<Attribute>,
 
-    /// The children of the accordion, which should contain [`Item`] components.
+    /// The children of the accordion, which should contain [`Item()`] components.
     pub children: Element,
 }
 
@@ -205,7 +205,7 @@ pub fn Root(props: RootProps) -> Element {
     }
 }
 
-/// The props for the [`Item`] component.
+/// The props for the [`Item()`] component.
 #[derive(Props, Clone, PartialEq)]
 pub struct ItemProps {
     /// Whether the accordion item is disabled.
@@ -243,7 +243,7 @@ pub struct ItemProps {
 ///
 /// The accordion item component represents a single item within an accordion, which can be expanded or collapsed to show or hide its content.
 ///
-/// The [`Item`] component must be used underneath the [`Root`] component.
+/// The [`Item()`] component must be used underneath the [`Root`] component.
 ///
 /// ## Example
 ///
@@ -271,7 +271,7 @@ pub struct ItemProps {
 ///
 /// ## Styling
 ///
-/// The [`Item`] component defines the following data attributes you can use to control styling:
+/// The [`Item()`] component defines the following data attributes you can use to control styling:
 /// - `data-open`: Indicates if the accordion item is open. values are `true` or `false`.
 /// - `data-disabled`: Indicates if the accordion is disabled. values are `true` or `false`.
 #[component]
@@ -325,9 +325,9 @@ pub struct PanelProps {
 /// # Root Content
 ///
 /// The accordion content component represents the content of an accordion item that can be
-/// expanded or collapsed. The contents will only be displayed when the [`Item`] is open.
+/// expanded or collapsed. The contents will only be displayed when the [`Item()`] is open.
 ///
-/// This must be used underneath the [`Item`] component.
+/// This must be used underneath the [`Item()`] component.
 ///
 /// ## Example
 ///
@@ -394,9 +394,9 @@ pub struct TriggerProps {
 
 /// # Root Trigger
 ///
-/// The accordion trigger component is a button that toggles the open/closed state of an [`Item`].
+/// The accordion trigger component is a button that toggles the open/closed state of an [`Item()`].
 ///
-/// The [`Trigger`] component must be used underneath the [`Item`] component.
+/// The [`Trigger`] component must be used underneath the [`Item()`] component.
 ///
 /// ## Example
 ///

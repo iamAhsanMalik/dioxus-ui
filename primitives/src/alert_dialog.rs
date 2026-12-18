@@ -376,7 +376,7 @@ pub fn Actions(props: ActionsProps) -> Element {
     }
 }
 
-/// The props for the [`Action`] component.
+/// The props for the [`Action()`] component.
 #[derive(Props, Clone, PartialEq)]
 pub struct ActionProps {
     /// The click event handler for the action button.

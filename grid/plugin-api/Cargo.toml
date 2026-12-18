@@ -1,0 +1,21 @@
+[package]
+name = "grid-plugin-api"
+description = "Composable query-pipeline stages (column filters, multi-sort, aggregates) and provider seam for dioxus-ui DataGrid."
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.96.1"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/iamAhsanMalik/dioxus-ui"
+keywords = ["grid", "datagrid", "headless", "filter", "sort"]
+categories = ["data-structures", "gui"]
+
+[dependencies]
+grid-core.workspace = true
+serde = { version = "1", optional = true, default-features = false, features = ["derive", "alloc"] }
+
+[features]
+default = []
+serde = ["grid-core/serde", "dep:serde"]
+
+[dev-dependencies]
+serde_json = "1"

@@ -5,7 +5,7 @@ use dioxus_primitives::{dioxus_attributes::attributes, merge_attributes};
 #[css_module("/src/components/tabs/style.css")]
 pub struct Styles;
 
-/// The props for the [`Tabs`] component.
+/// The props for the [`Tabs()`] component.
 #[derive(Props, Clone, PartialEq)]
 pub struct TabsProps {
     /// The class of the tabs component.
