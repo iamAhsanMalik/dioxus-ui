@@ -124,7 +124,7 @@ test.describe("practical WAI-ARIA & keyboard accessibility contracts", () => {
     const stage = page.locator(".dx-component-preview-frame").first();
     await stage.waitFor({ state: "visible" });
 
-    const trigger = stage.locator("button").first();
+    const trigger = stage.locator('[tabindex="0"]').first();
     await expect(trigger).not.toHaveAttribute("aria-describedby", /.+/);
 
     await trigger.focus();
