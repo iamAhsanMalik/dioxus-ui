@@ -1,0 +1,124 @@
+use dioxus::prelude::*;
+use dioxus_icons::lucide::X;
+use dioxus_primitives::TagGroup;
+
+#[css_module("/src/components/tag_group/style.css")]
+pub struct Styles;
+
+#[component]
+pub fn TagGroup(props: TagGroup::RootProps<String>) -> Element {
+    rsx! {
+        TagGroup::Root {
+            class: Styles::dx_tag_group,
+            value: props.value,
+            default_value: props.default_value,
+            on_value_change: props.on_value_change,
+            disabled: props.disabled,
+            selectable: props.selectable,
+            allow_empty_selection: props.allow_empty_selection,
+            escape_clears_selection: props.escape_clears_selection,
+            roving_loop: props.roving_loop,
+            attributes: props.attributes,
+            {props.children}
+        }
+    }
+}
+
+#[component]
+pub fn TagGroupMulti(props: TagGroup::MultiProps<String>) -> Element {
+    rsx! {
+        TagGroup::Multi {
+            class: Styles::dx_tag_group,
+            values: props.values,
+            default_values: props.default_values,
+            on_values_change: props.on_values_change,
+            disabled: props.disabled,
+            selectable: props.selectable,
+            allow_empty_selection: props.allow_empty_selection,
+            escape_clears_selection: props.escape_clears_selection,
+            roving_loop: props.roving_loop,
+            attributes: props.attributes,
+            {props.children}
+        }
+    }
+}
+
+#[component]
+pub fn TagGroupLabel(props: TagGroup::LabelProps) -> Element {
+    rsx! {
+        TagGroup::Label {
+            class: Styles::dx_tag_group_label,
+            id: props.id,
+            attributes: props.attributes,
+            {props.children}
+        }
+    }
+}
+
+#[component]
+pub fn TagGroupEmpty(props: TagGroup::EmptyProps) -> Element {
+    rsx! {
+        TagGroup::Empty {
+            class: Styles::dx_tag_group_empty,
+            attributes: props.attributes,
+            {props.children}
+        }
+    }
+}
+
+#[component]
+pub fn TagList(props: TagGroup::ListProps) -> Element {
+    rsx! {
+        TagGroup::List {
+            class: Styles::dx_tag_list,
+            attributes: props.attributes,
+            {props.children}
+        }
+    }
+}
+
+#[derive(Props, Clone, PartialEq)]
+pub struct TagProps {
+    pub value: ReadSignal<String>,
+    #[props(default)]
+    pub text_value: ReadSignal<Option<String>>,
+    pub index: ReadSignal<usize>,
+    #[props(default)]
+    pub id: ReadSignal<Option<String>>,
+    #[props(default)]
+    pub disabled: ReadSignal<bool>,
+    #[props(extends = GlobalAttributes)]
+    pub attributes: Vec<Attribute>,
+    pub children: Element,
+}
+
+#[component]
+pub fn Tag(props: TagProps) -> Element {
+    rsx! {
+        TagGroup::Item::<String> {
+            class: Styles::dx_tag,
+            value: props.value,
+            text_value: props.text_value,
+            disabled: props.disabled,
+            id: props.id,
+            index: props.index,
+            attributes: props.attributes,
+            {props.children}
+        }
+    }
+}
+
+#[component]
+pub fn RemoveButton(
+    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
+    children: Element,
+) -> Element {
+    rsx! {
+        TagGroup::RemoveButton {
+            class: Styles::dx_remove_button,
+            attributes,
+            {children}
+            X { size: "12px" }
+        }
+    }
+}

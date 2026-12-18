@@ -1,0 +1,58 @@
+name: Stylelint Checks
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - /**
+      - preview/**/*.css
+      - components/**/*.css
+      - components/**/*.rs
+      - components/**/Cargo.toml
+      - preview/**/*.rs
+      - preview/**/Cargo.toml
+      - primitives/**/*.rs
+      - primitives/**/Cargo.toml
+      - .github/**
+      - package.json
+      - .stylelintrc.json
+      - Cargo.toml
+
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches:
+      - main
+    paths:
+      - /**
+      - preview/**/*.css
+      - components/**/*.css
+      - components/**/*.rs
+      - components/**/Cargo.toml
+      - preview/**/*.rs
+      - preview/**/Cargo.toml
+      - primitives/**/*.rs
+      - primitives/**/Cargo.toml
+      - .github/**
+      - package.json
+      - .stylelintrc.json
+      - Cargo.toml
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  stylelint:
+    if: github.event.pull_request.draft == false
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install dependencies
+        run: npm install --no-package-lock
+      - name: Stylelint
+        run: npx stylelint "preview/**/*.css" "components/**/*.css" --max-warnings=0
