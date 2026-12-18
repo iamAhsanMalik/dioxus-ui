@@ -1,0 +1,17 @@
+{
+  "name": "message_scroller",
+  "description": "Tail-following chat scroll viewport with unread tracking and JumpToBottom action.",
+  "authors": [
+    "dioxus-ui"
+  ],
+  "license": "MIT OR Apache-2.0",
+  "exclude": [
+    "component.json"
+  ],
+  "cargoDependencies": [
+    {
+      "name": "dioxus-primitives",
+      "git": "https://github.com/iamAhsanMalik/dioxus-ui"
+    }
+  ]
+}

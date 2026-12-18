@@ -1,0 +1,17 @@
+{
+  "name": "bubble",
+  "description": "Chat bubble container with placement, variants, streaming indicator, and typing dots.",
+  "authors": [
+    "dioxus-ui"
+  ],
+  "license": "MIT OR Apache-2.0",
+  "exclude": [
+    "component.json"
+  ],
+  "cargoDependencies": [
+    {
+      "name": "dioxus-primitives",
+      "git": "https://github.com/iamAhsanMalik/dioxus-ui"
+    }
+  ]
+}

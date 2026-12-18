@@ -1,0 +1,17 @@
+{
+  "name": "marker",
+  "description": "Inline citation, highlight, and status marker pill for AI responses.",
+  "authors": [
+    "dioxus-ui"
+  ],
+  "license": "MIT OR Apache-2.0",
+  "exclude": [
+    "component.json"
+  ],
+  "cargoDependencies": [
+    {
+      "name": "dioxus-primitives",
+      "git": "https://github.com/iamAhsanMalik/dioxus-ui"
+    }
+  ]
+}

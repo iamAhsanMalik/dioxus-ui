@@ -1,0 +1,17 @@
+{
+  "name": "message",
+  "description": "Semantic chat message container with author role, delivery status, timestamp, and action toolbar.",
+  "authors": [
+    "dioxus-ui"
+  ],
+  "license": "MIT OR Apache-2.0",
+  "exclude": [
+    "component.json"
+  ],
+  "cargoDependencies": [
+    {
+      "name": "dioxus-primitives",
+      "git": "https://github.com/iamAhsanMalik/dioxus-ui"
+    }
+  ]
+}

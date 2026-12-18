@@ -1,0 +1,90 @@
+.dx-questionnaire {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  border: 1px solid var(--primary-color-6);
+  border-radius: 0.75rem;
+  background: var(--primary-color-2);
+  gap: 0.75rem;
+}
+
+.dx-questionnaire-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.dx-questionnaire-title {
+  margin: 0;
+  color: var(--secondary-color-1);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.dx-questionnaire-description {
+  margin: 0;
+  color: var(--secondary-color-4);
+  font-size: 0.875rem;
+}
+
+.dx-questionnaire-progress {
+  color: var(--secondary-color-5);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.dx-questionnaire-step {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.dx-questionnaire-question {
+  color: var(--secondary-color-1);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.dx-questionnaire-option {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--primary-color-6);
+  border-radius: 0.5rem;
+  background: var(--primary-color-1);
+  color: var(--secondary-color-1);
+  cursor: pointer;
+  font-size: 0.875rem;
+  text-align: left;
+}
+
+.dx-questionnaire-option[data-selected] {
+  border-color: var(--focused-border-color);
+  background: var(--primary-color-4);
+}
+
+.dx-questionnaire-navigation {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.dx-questionnaire-button {
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--primary-color-6);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--secondary-color-1);
+  cursor: pointer;
+  font-size: 0.875rem;
+}
+
+.dx-questionnaire-button-primary {
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--focused-border-color);
+  border-radius: 0.5rem;
+  background: var(--focused-border-color);
+  color: var(--primary-color-1);
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 500;
+}

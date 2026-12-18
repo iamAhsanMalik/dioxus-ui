@@ -1,0 +1,54 @@
+.dx-marker {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--primary-color-6);
+  border-radius: 9999px;
+  background: var(--primary-color-3);
+  color: var(--secondary-color-1);
+  font-size: 0.75rem;
+  font-weight: 500;
+  gap: 0.25rem;
+  line-height: 1.4;
+}
+
+.dx-marker[data-interactive] {
+  cursor: pointer;
+}
+
+.dx-marker[data-variant="success"] {
+  border-color: var(--primary-success-color);
+  color: var(--primary-success-color);
+}
+
+.dx-marker[data-variant="warning"] {
+  border-color: var(--primary-warning-color);
+  color: var(--primary-warning-color);
+}
+
+.dx-marker[data-variant="error"] {
+  border-color: var(--primary-error-color);
+  color: var(--primary-error-color);
+}
+
+.dx-marker-icon {
+  display: inline-flex;
+  align-items: center;
+}
+
+.dx-marker-label {
+  white-space: nowrap;
+}
+
+.dx-marker-badge {
+  display: inline-flex;
+  min-width: 1.125rem;
+  height: 1.125rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: var(--focused-border-color);
+  color: var(--primary-color-1);
+  font-size: 0.6875rem;
+  font-weight: 600;
+}

@@ -25,12 +25,18 @@ pub mod AlertDialog;
 #[path = "aspect_ratio.rs"]
 #[allow(non_snake_case)]
 pub mod AspectRatio;
+#[path = "attachment.rs"]
+#[allow(non_snake_case)]
+pub mod Attachment;
 #[path = "avatar.rs"]
 #[allow(non_snake_case)]
 pub mod Avatar;
 #[path = "breadcrumb.rs"]
 #[allow(non_snake_case)]
 pub mod Breadcrumb;
+#[path = "bubble.rs"]
+#[allow(non_snake_case)]
+pub mod Bubble;
 #[path = "calendar.rs"]
 #[allow(non_snake_case)]
 pub mod Calendar;
@@ -91,12 +97,21 @@ pub mod Kbd;
 #[path = "label.rs"]
 #[allow(non_snake_case)]
 pub mod Label;
+#[path = "marker.rs"]
+#[allow(non_snake_case)]
+pub mod Marker;
 #[path = "dropdown_menu.rs"]
 #[allow(non_snake_case)]
 pub mod Menu;
 #[path = "menubar.rs"]
 #[allow(non_snake_case)]
 pub mod Menubar;
+#[path = "message.rs"]
+#[allow(non_snake_case)]
+pub mod Message;
+#[path = "message_scroller.rs"]
+#[allow(non_snake_case)]
+pub mod MessageScroller;
 #[path = "meter.rs"]
 #[allow(non_snake_case)]
 pub mod Meter;
@@ -115,6 +130,9 @@ pub mod Popover;
 #[path = "progress.rs"]
 #[allow(non_snake_case)]
 pub mod Progress;
+#[path = "questionnaire.rs"]
+#[allow(non_snake_case)]
+pub mod Questionnaire;
 #[path = "radio_group.rs"]
 #[allow(non_snake_case)]
 pub mod RadioGroup;
@@ -1219,5 +1237,91 @@ mod tests {
         assert!(html.contains("Dioxus 0.8"));
         assert!(html.contains("Loading image"));
         assert!(html.contains("UTF-8"));
+    }
+
+    #[test]
+    fn batch4_six_ai_chat_families_render_and_bind_aria() {
+        use crate::{Attachment, Bubble, Marker, Message, MessageScroller, Questionnaire};
+        use dioxus::prelude::*;
+
+        #[component]
+        fn App() -> Element {
+            rsx! {
+                MessageScroller::Root {
+                    item_count: 2usize,
+                    unread_count: 1usize,
+                    MessageScroller::Viewport {
+                        MessageScroller::List {
+                            Message::Root {
+                                role: Message::MessageRole::Assistant,
+                                status: Message::MessageStatus::Streaming,
+                                Message::Header {
+                                    Message::Author { "Gemini" }
+                                    Message::Timestamp { datetime: Some("2026-12-18T10:00:00Z".into()), "10:00" }
+                                }
+                                Message::Content {
+                                    Bubble::Root {
+                                        placement: Bubble::BubblePlacement::Start,
+                                        streaming: true,
+                                        Bubble::Content {
+                                            "See docs "
+                                            Marker::Root {
+                                                variant: Marker::MarkerVariant::Citation,
+                                                index: Some(1),
+                                                interactive: true,
+                                                Marker::Badge { "1" }
+                                                Marker::Label { "dioxus.dev" }
+                                            }
+                                        }
+                                        Bubble::Typing {}
+                                    }
+                                    Attachment::List {
+                                        Attachment::Item {
+                                            status: Attachment::AttachmentStatus::Uploading,
+                                            Attachment::Name { "spec.pdf" }
+                                            Attachment::Meta { "420 KB" }
+                                            Attachment::Progress { value: 60.0 }
+                                            Attachment::Remove {}
+                                        }
+                                    }
+                                }
+                                Message::Actions {
+                                    Message::Action { aria_label: "Copy", "Copy" }
+                                }
+                            }
+                        }
+                    }
+                    MessageScroller::JumpToBottom {}
+                }
+                Questionnaire::Root {
+                    total_steps: 2usize,
+                    Questionnaire::Header {
+                        Questionnaire::Title { "Preferences" }
+                        Questionnaire::Progress {}
+                    }
+                    Questionnaire::Step {
+                        index: 0,
+                        question_id: "framework".to_string(),
+                        Questionnaire::Question { "Target platform?" }
+                        Questionnaire::Option { value: "web".to_string(), "Web" }
+                    }
+                    Questionnaire::Navigation {
+                        Questionnaire::Prev {}
+                        Questionnaire::Next {}
+                        Questionnaire::Submit {}
+                    }
+                }
+            }
+        }
+
+        let html = dioxus_ssr::render_element(rsx! { App {} });
+        assert!(html.contains(r#"role="log""#));
+        assert!(html.contains("1 new messages"));
+        assert!(html.contains(r#"data-role="assistant""#));
+        assert!(html.contains(r#"data-streaming"#));
+        assert!(html.contains("dioxus.dev"));
+        assert!(html.contains("spec.pdf"));
+        assert!(html.contains(r#"aria-valuenow="60""#));
+        assert!(html.contains("Step 1 of 2"));
     }
 }
