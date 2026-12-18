@@ -31,11 +31,22 @@
   gap: 0.75rem;
 }
 
-.dx-navbar-primary,
-.dx-navbar-utilities {
+.dx-app-shell {
+  min-height: 100vh;
+}
+
+.dx-navbar-primary {
   display: flex;
+  min-width: 0;
   align-items: center;
   gap: 0.5rem;
+}
+
+.dx-navbar-utilities {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.45rem;
 }
 
 .dx-navbar-brand {
@@ -151,7 +162,7 @@
 /* Search Trigger Button */
 .dx-search-trigger {
   display: inline-flex;
-  min-width: 210px;
+  min-width: 185px;
   height: 32px;
   align-items: center;
   justify-content: space-between;

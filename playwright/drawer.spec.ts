@@ -32,6 +32,6 @@ test("Drawer opens, traps focus, and closes via Escape, Close button, and backdr
   // Reopen and close by clicking backdrop.
   await trigger.click();
   await expect(dialog).toBeVisible();
-  await page.locator('div[aria-hidden="true"][data-state="open"]').click({ position: { x: 4, y: 4 }, force: true });
+  await page.locator('div[aria-hidden="true"][data-state="open"]').click({ position: { x: 24, y: 120 }, force: true });
   await expect(dialog).toHaveCount(0);
 });

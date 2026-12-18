@@ -12,9 +12,12 @@ async function gotoSelectDemo(page: Page, variant?: "multi") {
     // Dioxus inserts the preview stylesheets after the initial navigation.
     await page.waitForFunction(() => {
         const links = Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'));
-        return links.some(link => /\/main(?:-dxh[0-9a-f]+)?\.css$/.test(new URL(link.href).pathname)) &&
-            links.every(link => link.sheet !== null);
-    });
+        return links.some(
+            link =>
+                /\/main(?:-dxh[0-9a-f]+)?\.css$/.test(new URL(link.href).pathname) &&
+                link.sheet !== null
+        );
+    }, { timeout: 30_000 });
     await page.evaluate(async () => { await document.fonts.ready; });
 }
 

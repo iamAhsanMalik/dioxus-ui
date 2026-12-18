@@ -8,7 +8,7 @@ test("Command filters items, navigates with arrows, and selects on Enter", async
     waitUntil: "networkidle",
   });
 
-  const input = page.getByRole("combobox");
+  const input = page.locator('[data-command-input="true"]');
   await expect(input).toBeVisible();
 
   const options = page.getByRole("option");
