@@ -85,7 +85,7 @@ pub fn SheetContentClose(
 ) -> Element {
     let base = attributes!(button {
         r#type: "button",
-        aria_label: "Close",
+        "aria-label": "Close",
         class: Styles::dx_sheet_close,
     });
     let attributes = merge_attributes(vec![base, attributes]);

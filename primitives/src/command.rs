@@ -477,7 +477,8 @@ pub struct SeparatorProps {
 pub fn Separator(props: SeparatorProps) -> Element {
     rsx! {
         div {
-            role: "separator",
+            role: "presentation",
+            aria_hidden: "true",
             "data-command-separator": "true",
             ..props.attributes,
         }

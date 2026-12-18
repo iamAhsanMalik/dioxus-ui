@@ -203,7 +203,7 @@ pub fn Ellipsis(props: EllipsisProps) -> Element {
     rsx! {
         span {
             role: "presentation",
-            aria_label: "{props.label}",
+            aria_hidden: "true",
             ..props.attributes,
             if has_children {
                 {props.children}

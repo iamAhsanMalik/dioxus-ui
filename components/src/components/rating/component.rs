@@ -30,7 +30,7 @@ pub fn RatingItem(props: RatingPrimitive::ItemProps) -> Element {
             class: Styles::dx_rating_item,
             value: props.value,
             attributes: props.attributes,
-            {props.children}
+            children: props.children,
         }
     }
 }

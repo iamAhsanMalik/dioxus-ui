@@ -67,7 +67,7 @@ pub fn BreadcrumbSeparator(props: BreadcrumbPrimitive::SeparatorProps) -> Elemen
         BreadcrumbPrimitive::Separator {
             class: Styles::dx_breadcrumb_separator,
             attributes: props.attributes,
-            {props.children}
+            children: props.children,
         }
     }
 }
@@ -79,7 +79,7 @@ pub fn BreadcrumbEllipsis(props: BreadcrumbPrimitive::EllipsisProps) -> Element 
             class: Styles::dx_breadcrumb_ellipsis,
             label: props.label,
             attributes: props.attributes,
-            {props.children}
+            children: props.children,
         }
     }
 }
