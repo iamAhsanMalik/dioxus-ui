@@ -1,0 +1,19 @@
+{
+  "name": "image",
+  "description": "Stateful image display with built-in loading and error fallback slots.",
+  "authors": [
+    "Ahsan Malik"
+  ],
+  "exclude": [
+    "component.json"
+  ],
+  "cargoDependencies": [
+    {
+      "name": "dioxus-primitives",
+      "git": "https://github.com/iamAhsanMalik/dioxus-ui"
+    }
+  ],
+  "globalAssets": [
+    "../../../assets/dx-components-theme.css"
+  ]
+}

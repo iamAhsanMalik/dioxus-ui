@@ -1,0 +1,19 @@
+{
+  "name": "rating",
+  "description": "Interactive accessible star rating control with hover preview and keyboard support.",
+  "authors": [
+    "Ahsan Malik"
+  ],
+  "exclude": [
+    "component.json"
+  ],
+  "cargoDependencies": [
+    {
+      "name": "dioxus-primitives",
+      "git": "https://github.com/iamAhsanMalik/dioxus-ui"
+    }
+  ],
+  "globalAssets": [
+    "../../../assets/dx-components-theme.css"
+  ]
+}
