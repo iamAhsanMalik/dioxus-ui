@@ -893,16 +893,13 @@
 .dx-modal-backdrop {
   position: fixed;
   z-index: 1500;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
   display: flex;
   align-items: flex-start;
   justify-content: center;
   padding: 10vh 1rem 1rem;
   backdrop-filter: blur(4px);
   background-color: rgb(0 0 0 / 60%);
+  inset: 0;
 }
 
 .dx-command-modal {
@@ -979,15 +976,12 @@
 .dx-sheet-backdrop {
   position: fixed;
   z-index: 1600;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
   display: flex;
   align-items: flex-end;
   justify-content: center;
   backdrop-filter: blur(4px);
   background-color: rgb(0 0 0 / 60%);
+  inset: 0;
 }
 
 .dx-bottom-sheet {
