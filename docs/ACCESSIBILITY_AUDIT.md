@@ -59,7 +59,7 @@
 | `breadcrumb` | `<nav aria-label>`, `aria-current="page"`, decorative separator `aria-hidden` | Native link navigation | Audited; Playwright E2E + Axe. |
 | `command` | `role="combobox"`, `role="listbox"`, `role="option"`, `aria-activedescendant`, `aria-controls` | Arrow/Home/End/Enter + `:focus-within` fixed | Fixed CSS focus ring; Playwright E2E + Axe. |
 | `context_menu` | `role="menu"`, `role="menuitem"`, `aria-haspopup`, `aria-expanded`, `aria-disabled` | Arrow/Home/End/Escape | Audited; Playwright E2E. |
-| `dropdown_menu` | Currently uses `role="listbox"` / `role="option"` + `aria-expanded` / `aria-haspopup` | Arrow/Home/End/Enter/Escape | **Known Limitation** (see §3). |
+| `dropdown_menu` | `role="menu"` / `role="menuitem"`, `aria-haspopup="menu"`, `aria-expanded` | Arrow/Home/End/Enter/Escape | Fixed to WAI-ARIA menu roles; Rust SSR + Playwright E2E. |
 | `menubar` | `role="menubar"`, `role="menu"`, `role="menuitem"`, trigger `type="button"` + `aria-haspopup="menu"` + `aria-expanded` | Arrow/Home/End/Escape | Fixed trigger ARIA & button type; Playwright E2E + Axe. |
 | `navbar` | `role="navigation"`, `role="menubar"`, `role="menu"`, `role="menuitem"`, trigger `type="button"` + `aria-haspopup="menu"` + `aria-expanded` | Arrow/Escape/hover | Fixed trigger ARIA & button type; Playwright E2E. |
 | `pagination` | `<nav aria-label="pagination">`, `aria-current="page"`, `PaginationEllipsis` exposes `"More pages"` to SR | Native link focus | Fixed `PaginationEllipsis` `aria-hidden`; Playwright E2E + Axe. |
@@ -115,7 +115,7 @@
 | `editor` | Editable code/text area + line/col counters | Native editing + `:focus-within` fixed | Fixed CSS focus ring; Playwright E2E. |
 | `grid_layout` | Dashboard grid items with handles | Keyboard nudge & resize handles | Audited; Playwright E2E. |
 | `image` | Native `<img>` with load-state tracking | Requires consumer `alt` text | Audited; Playwright E2E. |
-| `item` | Flexible list item (`r#as` polymorphic support) | Forwards `onclick`/`onkeydown` | **Known Limitation** (see §3). |
+| `item` | Flexible list item (`r#as` polymorphic); interactive `onclick` sets `role="button"` + `tabindex="0"` | Focusable when interactive; prefers `r#as` `<button>`/`<a>` | Fixed interactive semantics; Playwright E2E. |
 | `kbd` | Semantic `<kbd>` | Non-interactive | Audited; Playwright E2E. |
 | `list` | `role="listbox"`, `role="option"`, `role="searchbox"`, `role="status"` | Arrow/Home/End/Enter | Audited; Playwright E2E. |
 | `marker` | Inline citation pill (button when interactive) | Enter/Space when interactive | Audited; Playwright E2E. |

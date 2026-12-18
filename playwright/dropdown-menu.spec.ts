@@ -10,10 +10,10 @@ test('test', async ({ page }) => {
   await expect(menuElement).toHaveAttribute('data-state', 'open');
   // Pressing down should focus the first item
   await page.keyboard.press('ArrowDown');
-  await expect(page.getByRole('option', { name: 'Edit' })).toBeFocused();
-  await expect(page.getByRole('option', { name: 'Undo' })).toHaveAttribute('data-disabled', 'true');
+  await expect(page.getByRole('menuitem', { name: 'Edit' })).toBeFocused();
+  await expect(page.getByRole('menuitem', { name: 'Undo' })).toHaveAttribute('data-disabled', 'true');
   await page.keyboard.press('ArrowDown');
-  await expect(page.getByRole('option', { name: 'Duplicate' })).toBeFocused();
+  await expect(page.getByRole('menuitem', { name: 'Duplicate' })).toBeFocused();
   // The menu should close after selecting an item
   await page.keyboard.press('Enter');
   await expect(menuElement).toHaveAttribute('data-state', 'closed');
@@ -45,6 +45,6 @@ test('test', async ({ page }) => {
   await menuElement.click();
   await expect(menuElement).toHaveAttribute('data-state', 'open');
   // Clicking an item should close the menu
-  await page.getByRole('option', { name: 'Edit' }).click();
+  await page.getByRole('menuitem', { name: 'Edit' }).click();
   await expect(menuElement).toHaveAttribute('data-state', 'closed');
 });

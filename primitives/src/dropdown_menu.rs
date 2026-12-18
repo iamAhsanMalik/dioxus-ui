@@ -227,8 +227,8 @@ pub fn Trigger(props: TriggerProps) -> Element {
         "data-state": data_state,
         "data-disabled": disabled,
         disabled: disabled,
-        aria_expanded: open,
-        aria_haspopup: "listbox",
+        "aria-expanded": open,
+        "aria-haspopup": "menu",
         onmounted: move |e: MountedEvent| {
             element.set(Some(e.data()));
         },
@@ -336,7 +336,7 @@ pub fn Popup(props: PopupProps) -> Element {
         if animated.render() {
             div {
                 id,
-                role: "listbox",
+                role: "menu",
                 aria_labelledby: "{ctx.trigger_id}",
                 "data-state": if (ctx.open)() { "open" } else { "closed" },
                 onmounted: move |evt| animated.onmounted(evt.data()),
@@ -433,7 +433,7 @@ pub fn Item<T: Clone + PartialEq + 'static>(props: ItemProps<T>) -> Element {
 
     rsx! {
         div {
-            role: "option",
+            role: "menuitem",
             "data-disabled": disabled(),
             tabindex: if focused() { "0" } else { "-1" },
 

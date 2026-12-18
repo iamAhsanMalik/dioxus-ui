@@ -108,6 +108,7 @@ pub fn Item(
     r#as: Option<Callback<Vec<Attribute>, Element>>,
     children: Element,
 ) -> Element {
+    let interactive = onclick.is_some();
     let base = attributes!(div {
         class: Styles::dx_item,
         "data-slot": "item",
@@ -121,6 +122,8 @@ pub fn Item(
             {dynamic.call(merged)}
         } else {
             div {
+                role: interactive.then_some("button"),
+                tabindex: interactive.then_some("0"),
                 onclick: move |event| {
                     if let Some(f) = &onclick {
                         f.call(event);
