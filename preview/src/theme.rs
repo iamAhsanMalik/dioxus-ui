@@ -30,13 +30,15 @@ pub fn theme_seed() {
             if (theme === 'dark' || theme === 'light') {{
               document.documentElement.setAttribute('data-theme', theme);
             }} else {{
-              document.documentElement.removeAttribute('data-theme');
+              document.documentElement.setAttribute('data-theme', 'dark');
             }}
           }}
 
           function applyAccent(accent) {{
             if (accent === 'neutral' || accent === 'ocean' || accent === 'emerald' || accent === 'rose') {{
               document.documentElement.setAttribute('data-accent', accent);
+            }} else {{
+              document.documentElement.setAttribute('data-accent', 'ocean');
             }}
           }}
 
@@ -134,29 +136,15 @@ pub fn DarkModeToggle() -> Element {
             class: "dx-dark-mode-toggle dx-dark-mode-only",
             onclick: move |_| set_theme(false),
             r#type: "button",
-            aria_label: "Enable light mode",
-            DarkModeIcon {}
+            aria_label: "Switch to light mode",
+            Sun { size: "16px" }
         }
         button {
             class: "dx-dark-mode-toggle dx-light-mode-only",
             onclick: move |_| set_theme(true),
             r#type: "button",
-            aria_label: "Enable dark mode",
-            LightModeIcon {}
+            aria_label: "Switch to dark mode",
+            Moon { size: "16px" }
         }
-    }
-}
-
-#[component]
-fn DarkModeIcon() -> Element {
-    rsx! {
-        Moon { size: "18px" }
-    }
-}
-
-#[component]
-fn LightModeIcon() -> Element {
-    rsx! {
-        Sun { size: "18px" }
     }
 }

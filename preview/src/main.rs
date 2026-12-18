@@ -282,7 +282,6 @@ fn NavigationLayout() -> Element {
         document::Link { rel: "stylesheet", href: asset!("/assets/linear-shell.css") }
         Navbar {}
         Outlet::<Route> {}
-        Footer {}
         if !in_iframe {
             shell::QuickSearchModal {}
             shell::MobileBottomNav {}
@@ -321,7 +320,10 @@ fn Navbar() -> Element {
 
     let mut shell = shell::use_shell_state();
     let route = router().current::<Route>();
-    let on_docs = matches!(route, Route::Docs { .. } | Route::ComponentDemo { .. });
+    let on_docs = matches!(
+        route,
+        Route::Home { .. } | Route::Docs { .. } | Route::ComponentDemo { .. }
+    );
     let on_catalog = matches!(route, Route::Catalog { .. });
     let on_demos = matches!(route, Route::Demos { .. });
     let total_components = components::DEMOS.len();
@@ -405,6 +407,7 @@ fn Navbar() -> Element {
     }
 }
 
+#[allow(dead_code)]
 #[component]
 fn Footer() -> Element {
     if Route::in_iframe().unwrap_or_default() {
@@ -770,6 +773,7 @@ pub(crate) fn DocsSidebar(
     let mut shell = shell::use_shell_state();
     let mut open = use_signal(|| false);
     let mut filter = use_signal(String::new);
+    let mut collapsed = use_signal(Vec::<&'static str>::new);
     let close = move |_| open.set(false);
     let compact = (shell.compact_sidebar)();
     let q = filter().trim().to_lowercase();
@@ -829,29 +833,29 @@ pub(crate) fn DocsSidebar(
                             p { class: "dx-docs-sidebar-heading", "Getting Started" }
                             Link {
                                 to: Route::docs(),
-                                title: "Overview",
+                                title: "Introduction",
                                 class: if active_component.is_none() && !catalog_active { "dx-docs-sidebar-link dx-docs-sidebar-link-active" } else { "dx-docs-sidebar-link" },
-                                if compact {
-                                    span { class: "dx-sidebar-rail-dot", "OV" }
+                                span { class: "dx-sidebar-link-main",
+                                    shell::BookIconSvg {}
+                                    span { class: "dx-sidebar-link-label", "Introduction" }
                                 }
-                                span { class: "dx-sidebar-link-label", "Overview" }
                             }
                             Link {
                                 to: Route::catalog(),
                                 title: "Component Catalog",
                                 class: if catalog_active { "dx-docs-sidebar-link dx-docs-sidebar-link-active" } else { "dx-docs-sidebar-link" },
-                                if compact {
-                                    span { class: "dx-sidebar-rail-dot",
-                                        shell::GridIconSvg {}
-                                    }
+                                span { class: "dx-sidebar-link-main",
+                                    shell::GridIconSvg {}
+                                    span { class: "dx-sidebar-link-label", "Component Catalog" }
                                 }
-                                span { class: "dx-sidebar-link-label", "Component Catalog" }
                                 span { class: "dx-sidebar-count-pill", "{total_count}" }
                             }
                         }
                     }
                     for cat in components::ComponentCategory::ALL.iter().copied() {
                         {
+                            let cat_label = cat.label();
+                            let is_collapsed = q.is_empty() && !compact && collapsed.read().contains(&cat_label);
                             let items: Vec<&ComponentDemoData> = components::DEMOS
                                 .iter()
                                 .filter(|c| components::category_of(c.name) == cat)
@@ -864,22 +868,40 @@ pub(crate) fn DocsSidebar(
                                 rsx! {}
                             } else {
                                 rsx! {
-                                    div { key: "{cat.label()}", class: "dx-docs-sidebar-section",
-                                        p { class: "dx-docs-sidebar-heading", "{cat.label()}" }
-                                        for component in items {
-                                            {
-                                                let display = component.name.replace('_', " ");
-                                                let abbr = shell::sidebar_initials(&display);
-                                                rsx! {
-                                                    Link {
-                                                        key: "{component.name}",
-                                                        to: Route::component(component.name),
-                                                        title: "{display}",
-                                                        class: if active_component == Some(component.name) { "dx-docs-sidebar-link dx-docs-sidebar-link-active" } else { "dx-docs-sidebar-link" },
-                                                        if compact {
-                                                            span { class: "dx-sidebar-rail-dot", "{abbr}" }
+                                    div { key: "{cat_label}", class: "dx-docs-sidebar-section",
+                                        button {
+                                            class: "dx-sidebar-cat-btn",
+                                            r#type: "button",
+                                            aria_expanded: !is_collapsed,
+                                            onclick: move |e| {
+                                                e.stop_propagation();
+                                                let mut list = collapsed.write();
+                                                if let Some(pos) = list.iter().position(|x| *x == cat_label) {
+                                                    list.remove(pos);
+                                                } else {
+                                                    list.push(cat_label);
+                                                }
+                                            },
+                                            span { "{cat_label}" }
+                                            span { class: "dx-sidebar-cat-toggle",
+                                                if is_collapsed { "+" } else { "−" }
+                                            }
+                                        }
+                                        if !is_collapsed {
+                                            for component in items {
+                                                {
+                                                    let display = component.name.replace('_', " ");
+                                                    rsx! {
+                                                        Link {
+                                                            key: "{component.name}",
+                                                            to: Route::component(component.name),
+                                                            title: "{display}",
+                                                            class: if active_component == Some(component.name) { "dx-docs-sidebar-link dx-docs-sidebar-link-active" } else { "dx-docs-sidebar-link" },
+                                                            span { class: "dx-sidebar-link-main",
+                                                                shell::ComponentIconSvg { name: component.name }
+                                                                span { class: "dx-sidebar-link-label", "{display}" }
+                                                            }
                                                         }
-                                                        span { class: "dx-sidebar-link-label", "{display}" }
                                                     }
                                                 }
                                             }
@@ -922,30 +944,41 @@ const DEMO_ENTRIES: &[DemoEntry] = &[DemoEntry {
 
 #[component]
 fn Demos(dark_mode: Option<bool>) -> Element {
+    let _ = dark_mode;
+    let shell = shell::use_shell_state();
+    let layout_class = if (shell.compact_sidebar)() {
+        "dx-docs-layout dx-docs-layout-compact"
+    } else {
+        "dx-docs-layout"
+    };
+
     rsx! {
-        main { class: "dx-home-page", role: "main",
-            section { class: "dx-home-section",
-                header { class: "dx-section-header",
-                    span { class: "dx-section-eyebrow", "Demos" }
-                    h1 { class: "dx-section-title", "Demo apps" }
-                    p { class: "dx-section-summary",
-                        "End-to-end app demos assembled from these primitives. Open one to explore the layout and try it live."
+        main { class: "{layout_class}",
+            DocsSidebar { active_component: None, catalog_active: false }
+            article { class: "dx-docs-page",
+                header { class: "dx-docs-page-header",
+                    p { class: "dx-docs-eyebrow", "Demos" }
+                    h1 { "Demo apps" }
+                    p {
+                        "End-to-end app demos assembled from Dioxus Ui primitives. Open one to explore the layout and try it live."
                     }
                 }
-                ul { class: "dx-demos-grid",
-                    for entry in DEMO_ENTRIES {
-                        li { class: "dx-demos-item",
-                            Link {
-                                to: (entry.route)(),
-                                class: "dx-demos-card",
-                                div { class: "dx-demos-card-thumb", {(entry.thumb)()} }
-                                div { class: "dx-demos-card-meta",
-                                    span { class: "dx-demos-card-tag", "{entry.tag}" }
-                                    h2 { class: "dx-demos-card-title", "{entry.title}" }
-                                    p { class: "dx-demos-card-description", "{entry.description}" }
-                                    span { class: "dx-demos-card-cta",
-                                        "Open demo"
-                                        ArrowRight { size: "16", stroke_width: "1.6" }
+                section { class: "dx-docs-section",
+                    ul { class: "dx-demos-grid",
+                        for entry in DEMO_ENTRIES {
+                            li { class: "dx-demos-item",
+                                Link {
+                                    to: (entry.route)(),
+                                    class: "dx-demos-card",
+                                    div { class: "dx-demos-card-thumb", {(entry.thumb)()} }
+                                    div { class: "dx-demos-card-meta",
+                                        span { class: "dx-demos-card-tag", "{entry.tag}" }
+                                        h2 { class: "dx-demos-card-title", "{entry.title}" }
+                                        p { class: "dx-demos-card-description", "{entry.description}" }
+                                        span { class: "dx-demos-card-cta",
+                                            "Open demo"
+                                            ArrowRight { size: "16", stroke_width: "1.6" }
+                                        }
                                     }
                                 }
                             }
@@ -953,6 +986,7 @@ fn Demos(dark_mode: Option<bool>) -> Element {
                     }
                 }
             }
+            shell::DocsRightPanel { mode: shell::RightPanelMode::Catalog }
         }
     }
 }
@@ -1334,43 +1368,66 @@ fn ComponentBlockDemo(name: String, variant: Option<String>, dark_mode: Option<b
 
 #[component]
 fn Home(iframe: Option<bool>, dark_mode: Option<bool>) -> Element {
+    let _ = (iframe, dark_mode);
+    let shell = shell::use_shell_state();
+    let total_count = components::DEMOS.len();
+    let layout_class = if (shell.compact_sidebar)() {
+        "dx-docs-layout dx-docs-layout-compact"
+    } else {
+        "dx-docs-layout"
+    };
+
     rsx! {
-        main { class: "dx-home-page", role: "main",
-            div { id: "hero",
-                div { class: "dx-hero-shell",
-                    h1 { class: "dx-hero-heading",
-                        span { class: "dx-hero-title", "Dioxus Ui" }
-                        span { class: "dx-hero-subtitle",
-                            "beautiful, accessible, responsive components for dioxus apps"
-                        }
+        main { class: "{layout_class}", role: "main",
+            DocsSidebar { active_component: None, catalog_active: false }
+            article { class: "dx-docs-page dx-docs-prose",
+                header { id: "hero", class: "dx-docs-page-header",
+                    p { class: "dx-docs-eyebrow", "Docs / Introduction" }
+                    h1 { "Build modern interfaces with Dioxus Ui" }
+                    p {
+                        "Accessible, zero-eval, compound UI components for Dioxus 0.8. Browse {total_count} production components visually, customize themes live, and copy only what your app needs."
                     }
-                    p { class: "dx-hero-summary",
-                        "Zero-eval, accessible, themeable components for Dioxus 0.8. Browse the catalog, copy the CLI command, and pull only what you need into your project."
-                    }
-                    div { class: "dx-hero-cta",
-                        Link { to: Route::docs(), class: "dx-hero-cta-primary",
-                            "get started"
-                            ArrowRight { size: "18", stroke_width: "1.8" }
+                    div { class: "dx-intro-cta-row",
+                        Link { to: Route::catalog(), class: "dx-intro-cta-primary",
+                            "Explore {total_count} components"
+                            ArrowRight { size: "15", stroke_width: "1.9" }
                         }
-                        div { class: "dx-hero-command",
-                            span { class: "dx-hero-prompt", "$" }
+                        div { class: "dx-component-inline-command",
                             code { "dx components list" }
                             CopyCommandButton { command: "dx components list".to_string() }
                         }
                     }
                 }
-            }
-            WidgetMasonry {}
-            section { class: "dx-home-section dx-catalog-section",
-                header { class: "dx-section-header",
-                    span { class: "dx-section-eyebrow", "Catalog" }
-                    h2 { class: "dx-section-title", "All components" }
-                    p { class: "dx-section-summary",
-                        "Every primitive in the library, with live previews and a copy-paste install command for each one."
+                section { id: "how-it-works", class: "dx-docs-section",
+                    h2 { "Two clean layers" }
+                    div { class: "dx-intro-grid",
+                        div { class: "dx-intro-card",
+                            h3 { "Headless Primitives" }
+                            p {
+                                "dioxus-primitives provides unstyled WAI-ARIA behavior, keyboard navigation, and reactive signals with zero document::eval calls."
+                            }
+                        }
+                        div { class: "dx-intro-card",
+                            h3 { "Styled Components" }
+                            p {
+                                "dioxus-components adds theme-ready CSS and copy-paste wrappers via dx components add so you own every line of styling."
+                            }
+                        }
                     }
                 }
-                ComponentGallery {}
+                section { id: "showcase", class: "dx-docs-section",
+                    h2 { "Interactive showcase" }
+                    p {
+                        "Live UI blocks composed directly from Dioxus Ui primitives. Test keyboard navigation, sliders, and theme presets right here."
+                    }
+                    div { class: "dx-widget-masonry",
+                        for entry in BLOCKS {
+                            MasonryCard { component: entry.component, popout: entry.popout }
+                        }
+                    }
+                }
             }
+            shell::DocsRightPanel { mode: shell::RightPanelMode::Docs }
         }
     }
 }

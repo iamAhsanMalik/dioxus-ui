@@ -17,9 +17,6 @@ test("Editor updates line numbers on edit and toggles code fold markers", async 
   await expect(page.locator("[data-editor-status]")).toContainText("1 folded");
 
   const textarea = page.getByRole("textbox", { name: "Code input" });
-  await textarea.fill("fn a() {
-    1
-}
-// end");
+  await textarea.fill("fn a() {\n    1\n}\n// end");
   await expect(page.locator("[data-editor-line-number]")).toHaveCount(4);
 });

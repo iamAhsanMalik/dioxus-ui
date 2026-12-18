@@ -2,7 +2,7 @@ use crate::components;
 use crate::theme;
 use crate::{ComponentInstallCommand, CopyCommandButton, Route};
 use dioxus::prelude::*;
-use dioxus_icons::lucide::{ArrowRight, ChevronDown, ChevronLeft, Menu, Moon, Sun, X};
+use dioxus_icons::lucide::{ArrowRight, ChevronDown, Menu, Moon, Sun, X};
 
 #[derive(Clone, Copy)]
 pub struct ShellState {
@@ -145,8 +145,8 @@ pub fn SearchIconSvg() -> Element {
 pub fn GridIconSvg() -> Element {
     rsx! {
         svg {
-            width: "16",
-            height: "16",
+            width: "15",
+            height: "15",
             view_box: "0 0 24 24",
             fill: "none",
             stroke: "currentColor",
@@ -175,8 +175,12 @@ pub fn SlidersIconSvg() -> Element {
             stroke_linecap: "round",
             stroke_linejoin: "round",
             "aria-hidden": "true",
-            circle { cx: "12", cy: "12", r: "3" }
-            path { d: "M12 2v3m0 14v3M4.93 4.93l2.12 2.12m9.9 9.9 2.12 2.12M2 12h3m14 0h3M4.93 19.07l2.12-2.12m9.9-9.9 2.12-2.12" }
+            line { x1: "4", y1: "6", x2: "20", y2: "6" }
+            circle { cx: "9", cy: "6", r: "2", fill: "var(--primary-color-1)" }
+            line { x1: "4", y1: "12", x2: "20", y2: "12" }
+            circle { cx: "15", cy: "12", r: "2", fill: "var(--primary-color-1)" }
+            line { x1: "4", y1: "18", x2: "20", y2: "18" }
+            circle { cx: "10", cy: "18", r: "2", fill: "var(--primary-color-1)" }
         }
     }
 }
@@ -196,6 +200,263 @@ pub fn SidebarRailIconSvg() -> Element {
             "aria-hidden": "true",
             rect { x: "3", y: "4", width: "18", height: "16", rx: "2" }
             line { x1: "9", y1: "4", x2: "9", y2: "20" }
+        }
+    }
+}
+
+#[component]
+pub fn BookIconSvg() -> Element {
+    rsx! {
+        svg {
+            width: "14",
+            height: "14",
+            view_box: "0 0 24 24",
+            fill: "none",
+            stroke: "currentColor",
+            stroke_width: "1.8",
+            stroke_linecap: "round",
+            stroke_linejoin: "round",
+            "aria-hidden": "true",
+            path { d: "M4 19.5A2.5 2.5 0 0 1 6.5 17H20" }
+            path { d: "M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" }
+        }
+    }
+}
+
+#[component]
+pub fn ComponentIconSvg(name: &'static str) -> Element {
+    let icon_kind = match name {
+        "chart" => "chart",
+        "data_grid" | "virtual_list" | "drag_and_drop_list" | "list" => "table",
+        "calendar" | "date_picker" | "time_field" => "calendar",
+        "bubble" | "message" | "message_scroller" | "questionnaire" => "chat",
+        "command" => "command",
+        "dock" | "resizable" | "grid_layout" | "sidebar" => "layout",
+        "editor" | "diff" | "text_view" | "kbd" => "code",
+        "dialog" | "alert_dialog" | "sheet" | "drawer" | "popover" | "tooltip" | "hover_card" => {
+            "overlay"
+        }
+        "tabs" | "navbar" | "menubar" | "toolbar" | "breadcrumb" | "pagination" | "stepper" => {
+            "nav"
+        }
+        "alert" | "toast" | "progress" | "meter" | "spinner" | "skeleton" | "badge" => "feedback",
+        "accordion" | "collapsible" | "tree_view" => "disclosure",
+        _ => match components::category_of(name) {
+            components::ComponentCategory::Forms => "form",
+            components::ComponentCategory::Navigation => "nav",
+            components::ComponentCategory::Overlays => "overlay",
+            components::ComponentCategory::Feedback => "feedback",
+            components::ComponentCategory::Disclosure => "disclosure",
+            components::ComponentCategory::DataDisplay => "card",
+        },
+    };
+
+    rsx! {
+        svg {
+            class: "dx-sidebar-item-icon",
+            width: "14",
+            height: "14",
+            view_box: "0 0 24 24",
+            fill: "none",
+            stroke: "currentColor",
+            stroke_width: "1.8",
+            stroke_linecap: "round",
+            stroke_linejoin: "round",
+            "aria-hidden": "true",
+            match icon_kind {
+                "chart" => rsx! {
+                    path { d: "M3 3v18h18" }
+                    path { d: "m19 9-5 5-4-4-3 3" }
+                },
+                "table" => rsx! {
+                    rect { x: "3", y: "4", width: "18", height: "16", rx: "2" }
+                    line { x1: "3", y1: "10", x2: "21", y2: "10" }
+                    line { x1: "9", y1: "4", x2: "9", y2: "20" }
+                },
+                "calendar" => rsx! {
+                    rect { x: "3", y: "5", width: "18", height: "16", rx: "2" }
+                    line { x1: "16", y1: "3", x2: "16", y2: "7" }
+                    line { x1: "8", y1: "3", x2: "8", y2: "7" }
+                    line { x1: "3", y1: "11", x2: "21", y2: "11" }
+                },
+                "chat" => rsx! {
+                    path { d: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" }
+                },
+                "command" => rsx! {
+                    path { d: "M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z" }
+                },
+                "layout" => rsx! {
+                    rect { x: "3", y: "4", width: "18", height: "16", rx: "2" }
+                    line { x1: "9", y1: "4", x2: "9", y2: "20" }
+                    line { x1: "9", y1: "12", x2: "21", y2: "12" }
+                },
+                "code" => rsx! {
+                    polyline { points: "16 18 22 12 16 6" }
+                    polyline { points: "8 6 2 12 8 18" }
+                },
+                "overlay" => rsx! {
+                    rect { x: "4", y: "4", width: "16", height: "16", rx: "2" }
+                    rect { x: "8", y: "8", width: "8", height: "8", rx: "1" }
+                },
+                "nav" => rsx! {
+                    line { x1: "4", y1: "7", x2: "20", y2: "7" }
+                    line { x1: "4", y1: "12", x2: "15", y2: "12" }
+                    line { x1: "4", y1: "17", x2: "18", y2: "17" }
+                },
+                "feedback" => rsx! {
+                    circle { cx: "12", cy: "12", r: "9" }
+                    line { x1: "12", y1: "8", x2: "12", y2: "12" }
+                    line { x1: "12", y1: "16", x2: "12.01", y2: "16" }
+                },
+                "disclosure" => rsx! {
+                    polyline { points: "6 9 12 15 18 9" }
+                },
+                "form" => rsx! {
+                    rect { x: "3", y: "6", width: "18", height: "12", rx: "3" }
+                    circle { cx: "9", cy: "12", r: "2" }
+                },
+                _ => rsx! {
+                    rect { x: "3", y: "5", width: "18", height: "14", rx: "2" }
+                    line { x1: "7", y1: "10", x2: "17", y2: "10" }
+                    line { x1: "7", y1: "14", x2: "13", y2: "14" }
+                },
+            }
+        }
+    }
+}
+
+#[component]
+pub fn CatalogCardThumb(name: &'static str) -> Element {
+    let kind = match name {
+        "chart" => "chart",
+        "data_grid" | "virtual_list" | "drag_and_drop_list" | "list" => "table",
+        "calendar" | "date_picker" | "time_field" => "calendar",
+        "bubble" | "message" | "message_scroller" => "chat",
+        "command" => "command",
+        "dock" | "resizable" | "grid_layout" | "sidebar" => "dock",
+        "tabs" | "navbar" | "menubar" | "toolbar" | "breadcrumb" | "pagination" | "stepper" => {
+            "tabs"
+        }
+        "switch" | "checkbox" | "radio_group" | "slider" | "toggle" | "toggle_group" => "controls",
+        "dialog" | "alert_dialog" | "sheet" | "drawer" | "popover" | "tooltip" | "hover_card" => {
+            "modal"
+        }
+        "alert" | "toast" | "progress" | "meter" | "spinner" | "skeleton" | "badge" => "feedback",
+        _ => "surface",
+    };
+
+    rsx! {
+        div { class: "dx-catalog-thumb",
+            match kind {
+                "chart" => rsx! {
+                    svg {
+                        class: "dx-thumb-svg",
+                        view_box: "0 0 180 68",
+                        fill: "none",
+                        "aria-hidden": "true",
+                        defs {
+                            linearGradient { id: "dx-thumb-chart-grad", x1: "0", y1: "0", x2: "0", y2: "1",
+                                stop { offset: "0%", stop_color: "var(--dx-accent)", stop_opacity: "0.38" }
+                                stop { offset: "100%", stop_color: "var(--dx-accent)", stop_opacity: "0" }
+                            }
+                        }
+                        path {
+                            d: "M12 52 C 36 44, 48 26, 72 30 C 96 34, 114 22, 134 18 C 150 15, 160 12, 168 10 L 168 62 L 12 62 Z",
+                            fill: "url(#dx-thumb-chart-grad)",
+                        }
+                        path {
+                            d: "M12 52 C 36 44, 48 26, 72 30 C 96 34, 114 22, 134 18 C 150 15, 160 12, 168 10",
+                            stroke: "var(--dx-accent)",
+                            stroke_width: "2.2",
+                            stroke_linecap: "round",
+                        }
+                    }
+                },
+                "table" => rsx! {
+                    div { class: "dx-thumb-table",
+                        div { class: "dx-thumb-table-head",
+                            span { "Account" }
+                            span { "Status" }
+                            span { "MRR" }
+                        }
+                        div { class: "dx-thumb-table-row",
+                            span { "Acme" }
+                            span { class: "dx-thumb-dot-ok", "Active" }
+                            span { "$14k" }
+                        }
+                        div { class: "dx-thumb-table-row",
+                            span { "Oxide" }
+                            span { class: "dx-thumb-dot-warn", "Sync" }
+                            span { "$4.2k" }
+                        }
+                    }
+                },
+                "calendar" => rsx! {
+                    div { class: "dx-thumb-cal",
+                        for idx in 0..14 {
+                            span {
+                                key: "{idx}",
+                                class: if idx == 4 { "dx-thumb-cal-cell dx-thumb-cal-active" } else if idx == 5 || idx == 6 { "dx-thumb-cal-cell dx-thumb-cal-range" } else { "dx-thumb-cal-cell" },
+                            }
+                        }
+                    }
+                },
+                "chat" => rsx! {
+                    div { class: "dx-thumb-chat",
+                        div { class: "dx-thumb-bubble-out", "Add dark mode" }
+                        div { class: "dx-thumb-bubble-in", "Done · 0 eval" }
+                    }
+                },
+                "command" => rsx! {
+                    div { class: "dx-thumb-cmd",
+                        span { "Search docs..." }
+                        span { class: "dx-kbd", "⌘K" }
+                    }
+                },
+                "dock" => rsx! {
+                    div { class: "dx-thumb-dock",
+                        div { class: "dx-thumb-dock-left" }
+                        div { class: "dx-thumb-dock-right" }
+                    }
+                },
+                "tabs" => rsx! {
+                    div { class: "dx-thumb-tabs",
+                        span { class: "dx-thumb-tab dx-thumb-tab-active", "Overview" }
+                        span { class: "dx-thumb-tab", "API" }
+                        span { class: "dx-thumb-tab", "Code" }
+                    }
+                },
+                "controls" => rsx! {
+                    div { class: "dx-thumb-controls",
+                        div { class: "dx-thumb-switch",
+                            span { class: "dx-thumb-switch-knob" }
+                        }
+                        div { class: "dx-thumb-slider",
+                            span { class: "dx-thumb-slider-fill" }
+                        }
+                    }
+                },
+                "modal" => rsx! {
+                    div { class: "dx-thumb-modal",
+                        div { class: "dx-thumb-bar-lg" }
+                        div { class: "dx-thumb-bar-sm" }
+                        div { class: "dx-thumb-pill" }
+                    }
+                },
+                "feedback" => rsx! {
+                    div { class: "dx-thumb-feedback",
+                        span { class: "dx-thumb-status-dot" }
+                        div { class: "dx-thumb-bar-lg" }
+                    }
+                },
+                _ => rsx! {
+                    div { class: "dx-thumb-surface",
+                        div { class: "dx-thumb-bar-lg" }
+                        div { class: "dx-thumb-bar-sm" }
+                        div { class: "dx-thumb-pill" }
+                    }
+                },
+            }
         }
     }
 }
@@ -248,7 +509,7 @@ pub fn CatalogPage() -> Element {
                         }
                     }
                     p {
-                        "Browse every Dioxus Ui component with category filters, instant search, and copy-paste CLI installs."
+                        "Browse every Dioxus Ui component visually with preview thumbnails, category filters, and instant CLI install."
                     }
                     div { class: "dx-catalog-pills-row",
                         span { class: "dx-meta-chip",
@@ -297,7 +558,8 @@ pub fn CatalogPage() -> Element {
                                 key: "{demo.name}",
                                 to: Route::component(demo.name),
                                 class: "dx-catalog-card",
-                                div {
+                                CatalogCardThumb { name: demo.name }
+                                div { class: "dx-catalog-card-body",
                                     div { class: "dx-catalog-card-top",
                                         h2 { class: "dx-catalog-card-name",
                                             {demo.name.replace('_', " ")}
@@ -307,10 +569,6 @@ pub fn CatalogPage() -> Element {
                                         }
                                     }
                                     p { class: "dx-catalog-card-desc", "{demo.description}" }
-                                }
-                                div { class: "dx-catalog-card-foot",
-                                    span { "dx add {demo.name}" }
-                                    ArrowRight { size: "13px" }
                                 }
                             }
                         }
@@ -330,7 +588,7 @@ pub fn DocsRightPanel(mode: RightPanelMode) -> Element {
         ("data_grid", "Data Grid"),
         ("date_picker", "Date Picker"),
         ("command", "Command Palette"),
-        ("ai_bubble", "AI Bubble"),
+        ("bubble", "AI Bubble"),
     ];
 
     rsx! {
@@ -366,13 +624,27 @@ pub fn DocsRightPanel(mode: RightPanelMode) -> Element {
                         p { class: "dx-right-heading", "On This Page" }
                         ul { class: "dx-toc-list",
                             li {
+                                a { class: "dx-toc-link", href: "#hero", "Introduction" }
+                            }
+                            li {
                                 a { class: "dx-toc-link", href: "#how-it-works", "How it works" }
                             }
                             li {
-                                a { class: "dx-toc-link", href: "#add-a-component", "Add a component" }
+                                a { class: "dx-toc-link", href: "#showcase", "Interactive showcase" }
                             }
-                            li {
-                                a { class: "dx-toc-link", href: "#recommended-workflow", "Workflow" }
+                        }
+                    }
+                    div { class: "dx-right-block",
+                        p { class: "dx-right-heading", "Featured Components" }
+                        div { class: "dx-featured-links",
+                            for (slug, label) in featured.iter().copied() {
+                                Link {
+                                    key: "{slug}",
+                                    to: Route::component(slug),
+                                    class: "dx-featured-link",
+                                    span { "{label}" }
+                                    ArrowRight { size: "13px" }
+                                }
                             }
                         }
                     }
@@ -510,7 +782,10 @@ pub fn QuickSearchModal() -> Element {
                                     query.set(String::new());
                                     shell.search_open.set(false);
                                 },
-                                span { {demo.name.replace('_', " ")} }
+                                span { class: "dx-sidebar-link-main",
+                                    ComponentIconSvg { name: demo.name }
+                                    span { {demo.name.replace('_', " ")} }
+                                }
                                 span { class: "dx-catalog-card-cat",
                                     {components::category_of(demo.name).label()}
                                 }
@@ -620,13 +895,19 @@ pub fn MobileBrowseSheet() -> Element {
                                 to: Route::docs(),
                                 class: "dx-docs-sidebar-link",
                                 onclick: move |_| shell.browse_sheet_open.set(false),
-                                span { "Overview" }
+                                span { class: "dx-sidebar-link-main",
+                                    BookIconSvg {}
+                                    span { "Introduction" }
+                                }
                             }
                             Link {
                                 to: Route::catalog(),
                                 class: "dx-docs-sidebar-link",
                                 onclick: move |_| shell.browse_sheet_open.set(false),
-                                span { "Component Catalog" }
+                                span { class: "dx-sidebar-link-main",
+                                    GridIconSvg {}
+                                    span { "Component Catalog" }
+                                }
                                 span { class: "dx-sidebar-count-pill", "{total}" }
                             }
                         }
@@ -653,7 +934,10 @@ pub fn MobileBrowseSheet() -> Element {
                                                 to: Route::component(item.name),
                                                 class: "dx-docs-sidebar-link",
                                                 onclick: move |_| shell.browse_sheet_open.set(false),
-                                                span { {item.name.replace('_', " ")} }
+                                                span { class: "dx-sidebar-link-main",
+                                                    ComponentIconSvg { name: item.name }
+                                                    span { {item.name.replace('_', " ")} }
+                                                }
                                             }
                                         }
                                     }
@@ -759,16 +1043,4 @@ pub fn MobileThemeSheet() -> Element {
             }
         }
     }
-}
-
-pub fn sidebar_initials(name: &str) -> String {
-    let mut chars = name.chars().filter(|c| c.is_alphanumeric());
-    let first = chars.next().unwrap_or('D');
-    let second = chars.next().unwrap_or('X');
-    format!("{first}{second}")
-}
-
-#[allow(dead_code)]
-fn _keep_chevron_left_import() {
-    let _ = ChevronLeft;
 }
