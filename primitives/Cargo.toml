@@ -24,9 +24,6 @@ num-integer = "0.1.46"
 tracing.workspace = true
 serde = { version = "1.0", features = ["derive"] }
 palette = "0.7.6"
-grid-core = { workspace = true, optional = true }
-grid-state = { workspace = true, optional = true }
-grid-plugin-api = { workspace = true, optional = true }
 
 # enable js-backed time and typed web-sys dom bindings on browser wasm
 [target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dependencies]
@@ -51,6 +48,7 @@ web-sys = { version = "0.3", features = [
     "Navigator",
     "Node",
     "NodeList",
+    "Storage",
     "Url",
     "VisualViewport",
     "Window",
@@ -62,5 +60,5 @@ dioxus-ssr.workspace = true
 
 [features]
 default = ["data-grid"]
-data-grid = ["dep:grid-core", "dep:grid-state", "dep:grid-plugin-api"]
+data-grid = []
 web = ["time/wasm-bindgen"]

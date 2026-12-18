@@ -18,6 +18,13 @@
   gap: 0.75rem;
 }
 
+.dx-data-grid-toolbar-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .dx-data-grid-search {
   min-width: 14rem;
   padding: 0.45rem 0.75rem;
@@ -38,6 +45,13 @@
   color: var(--secondary-color-5);
   font-size: 0.8125rem;
   font-weight: 500;
+}
+
+.dx-data-grid-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
 }
 
 .dx-data-grid-scroll {
@@ -106,6 +120,12 @@
 .dx-data-grid-select-cell {
   width: 2.5rem;
   text-align: center;
+}
+
+.dx-data-grid-totals {
+  border-top: 1px solid var(--light, var(--primary-color-6)) var(--dark, var(--primary-color-5));
+  background-color: var(--light, var(--primary-color-3)) var(--dark, var(--primary-color-4));
+  font-weight: 600;
 }
 
 .dx-data-grid-empty {
