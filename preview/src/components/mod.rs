@@ -36,16 +36,22 @@ pub fn category_of(name: &str) -> ComponentCategory {
     match name {
         "button" | "input" | "textarea" | "label" | "checkbox" | "switch" | "radio_group"
         | "toggle" | "toggle_group" | "select" | "slider" | "calendar" | "date_picker"
-        | "color_picker" => ComponentCategory::Forms,
+        | "color_picker" | "field" | "fieldset" | "number_field" | "otp_input" | "rating"
+        | "time_field" => ComponentCategory::Forms,
         "navbar" | "sidebar" | "tabs" | "pagination" | "menubar" | "toolbar" | "context_menu"
-        | "dropdown_menu" => ComponentCategory::Navigation,
-        "dialog" | "alert_dialog" | "sheet" | "popover" | "tooltip" | "hover_card" => {
+        | "dropdown_menu" | "breadcrumb" | "command" | "stepper" => ComponentCategory::Navigation,
+        "dialog" | "alert_dialog" | "sheet" | "popover" | "tooltip" | "hover_card" | "drawer" => {
             ComponentCategory::Overlays
         }
-        "toast" | "progress" | "skeleton" | "badge" => ComponentCategory::Feedback,
-        "accordion" | "collapsible" => ComponentCategory::Disclosure,
+        "toast" | "progress" | "skeleton" | "badge" | "alert" | "meter" | "spinner" => {
+            ComponentCategory::Feedback
+        }
+        "accordion" | "collapsible" | "tree_view" => ComponentCategory::Disclosure,
         "avatar" | "card" | "separator" | "aspect_ratio" | "item" | "drag_and_drop_list"
-        | "virtual_list" | "scroll_area" | "tag_group" => ComponentCategory::DataDisplay,
+        | "virtual_list" | "scroll_area" | "tag_group" | "carousel" | "data_grid"
+        | "description_list" | "image" | "kbd" | "resizable" | "status_bar" | "theme" => {
+            ComponentCategory::DataDisplay
+        }
         _ => ComponentCategory::DataDisplay,
     }
 }
@@ -171,32 +177,48 @@ macro_rules! examples {
 
 examples!(
     accordion,
+    alert,
     alert_dialog,
     aspect_ratio,
     avatar,
     badge,
+    breadcrumb,
     button[size, icon],
     calendar[simple, internationalized, range, multi_month, unavailable_dates],
     card,
+    carousel,
     checkbox,
     collapsible,
     color_picker,
     combobox[controlled, disabled, dynamic],
+    command,
     context_menu,
+    data_grid,
     date_picker[internationalized, range, multi_month, unavailable_dates],
+    description_list,
     dialog,
     drag_and_drop_list[removable],
+    drawer,
     dropdown_menu,
+    field,
+    fieldset,
     hover_card,
+    image,
     input,
     item[variant, size, image, group],
+    kbd,
     label,
     menubar,
+    meter,
     navbar,
+    number_field,
+    otp_input,
     pagination,
     popover,
     progress,
     radio_group,
+    rating,
+    resizable,
     scroll_area,
     select[multi],
     separator,
@@ -204,14 +226,20 @@ examples!(
     sidebar(block)[floating, inset],
     skeleton,
     slider[dynamic_range, range],
+    spinner,
+    status_bar,
+    stepper,
     switch,
     tabs,
     tag_group[multi, states],
     textarea[outline, fade, ghost],
+    theme,
+    time_field,
     toast,
     toggle,
     toggle_group,
     toolbar,
     tooltip,
+    tree_view,
     virtual_list[random_heights],
 );

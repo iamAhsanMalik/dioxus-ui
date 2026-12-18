@@ -1,0 +1,22 @@
+use super::super::component::{
+    Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList,
+    BreadcrumbPage, BreadcrumbSeparator,
+};
+use dioxus::prelude::*;
+
+#[component]
+pub fn Demo() -> Element {
+    rsx! {
+        Breadcrumb {
+            BreadcrumbList {
+                BreadcrumbItem { BreadcrumbLink { href: "#home", "Home" } }
+                BreadcrumbSeparator {}
+                BreadcrumbItem { BreadcrumbEllipsis {} }
+                BreadcrumbSeparator {}
+                BreadcrumbItem { BreadcrumbLink { href: "#components", "Components" } }
+                BreadcrumbSeparator {}
+                BreadcrumbItem { BreadcrumbPage { "Breadcrumb" } }
+            }
+        }
+    }
+}
