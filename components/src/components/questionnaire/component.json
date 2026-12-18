@@ -2,9 +2,8 @@
   "name": "questionnaire",
   "description": "Multi-step interactive questionnaire for AI clarifying flows and guided surveys.",
   "authors": [
-    "dioxus-ui"
+    "Ahsan Malik"
   ],
-  "license": "MIT OR Apache-2.0",
   "exclude": [
     "component.json"
   ],
@@ -13,5 +12,8 @@
       "name": "dioxus-primitives",
       "git": "https://github.com/iamAhsanMalik/dioxus-ui"
     }
+  ],
+  "globalAssets": [
+    "../../../assets/dx-components-theme.css"
   ]
 }
