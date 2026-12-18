@@ -60,6 +60,14 @@
     "components/src/components/otp_input",
     "components/src/components/resizable",
     "components/src/components/spinner",
-    "components/src/components/tree_view"
+    "components/src/components/tree_view",
+    "components/src/components/carousel",
+    "components/src/components/description_list",
+    "components/src/components/image",
+    "components/src/components/rating",
+    "components/src/components/status_bar",
+    "components/src/components/stepper",
+    "components/src/components/theme",
+    "components/src/components/time_field"
   ]
 }

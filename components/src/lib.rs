@@ -217,4 +217,118 @@ mod tests {
         assert!(html.contains("Syncing"));
         assert!(html.contains("File B"));
     }
+
+    #[test]
+    fn batch3_all_8_styled_components_render_via_ssr() {
+        use crate::{
+            carousel::{
+                Carousel, CarouselIndicator, CarouselIndicators, CarouselNext, CarouselPrevious,
+                CarouselSlide, CarouselTrack, CarouselViewport,
+            },
+            description_list::{
+                DescriptionDetails, DescriptionItem, DescriptionList, DescriptionTerm,
+            },
+            image::{Image, ImageFallback, ImageImg, ImageLoading},
+            rating::{Rating, RatingItem},
+            status_bar::{
+                StatusBar, StatusBarItem, StatusBarSection, StatusBarSeparator, StatusSectionAlign,
+            },
+            stepper::{
+                Stepper, StepperDescription, StepperIndicator, StepperItem, StepperSeparator,
+                StepperTitle, StepperTrigger,
+            },
+            theme::{ThemeMode, ThemeProvider, ThemeToggle},
+            time_field::{
+                TimeField, TimeFieldPeriod, TimeFieldSegment, TimeFieldSeparator, TimeSegmentKind,
+            },
+        };
+
+        #[component]
+        fn App() -> Element {
+            rsx! {
+                ThemeProvider {
+                    default_mode: ThemeMode::Light,
+                    ThemeToggle { "Light/Dark" }
+                    Rating {
+                        default_value: 3.0,
+                        RatingItem { value: 1.0 }
+                        RatingItem { value: 2.0 }
+                        RatingItem { value: 3.0 }
+                    }
+                    Stepper {
+                        default_step: 1,
+                        StepperItem {
+                            index: 0,
+                            StepperTrigger {
+                                StepperIndicator {}
+                                StepperTitle { "Plan" }
+                                StepperDescription { "Choose tier" }
+                            }
+                        }
+                        StepperSeparator {}
+                        StepperItem {
+                            index: 1,
+                            StepperTrigger {
+                                StepperIndicator {}
+                                StepperTitle { "Pay" }
+                            }
+                        }
+                    }
+                    TimeField {
+                        TimeFieldSegment { kind: TimeSegmentKind::Hour }
+                        TimeFieldSeparator {}
+                        TimeFieldSegment { kind: TimeSegmentKind::Minute }
+                        TimeFieldPeriod {}
+                    }
+                    Carousel {
+                        count: 2usize,
+                        CarouselViewport {
+                            CarouselTrack {
+                                CarouselSlide { index: 0, "Slide A" }
+                                CarouselSlide { index: 1, "Slide B" }
+                            }
+                        }
+                        CarouselPrevious {}
+                        CarouselNext {}
+                        CarouselIndicators {
+                            CarouselIndicator { index: 0 }
+                            CarouselIndicator { index: 1 }
+                        }
+                    }
+                    DescriptionList {
+                        columns: 2,
+                        bordered: true,
+                        DescriptionItem {
+                            DescriptionTerm { "Version" }
+                            DescriptionDetails { "0.8.0" }
+                        }
+                    }
+                    Image {
+                        ImageImg { src: "/banner.png", alt: "Banner" }
+                        ImageLoading { "Loading..." }
+                        ImageFallback { "Fallback" }
+                    }
+                    StatusBar {
+                        StatusBarSection {
+                            align: StatusSectionAlign::Start,
+                            StatusBarItem { "Branch: main" }
+                        }
+                        StatusBarSeparator {}
+                        StatusBarSection {
+                            align: StatusSectionAlign::End,
+                            StatusBarItem { "Ln 1, Col 1" }
+                        }
+                    }
+                }
+            }
+        }
+
+        let html = dioxus_ssr::render_element(rsx! { App {} });
+        assert!(html.contains(r#"data-theme="light""#));
+        assert!(html.contains("Choose tier"));
+        assert!(html.contains("Slide A"));
+        assert!(html.contains("0.8.0"));
+        assert!(html.contains("Branch: main"));
+        assert!(html.contains("Ln 1, Col 1"));
+    }
 }

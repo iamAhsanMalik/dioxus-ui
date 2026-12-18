@@ -34,6 +34,9 @@ pub mod Breadcrumb;
 #[path = "calendar.rs"]
 #[allow(non_snake_case)]
 pub mod Calendar;
+#[path = "carousel.rs"]
+#[allow(non_snake_case)]
+pub mod Carousel;
 #[path = "checkbox.rs"]
 #[allow(non_snake_case)]
 pub mod Checkbox;
@@ -58,6 +61,9 @@ pub mod DataGrid;
 #[path = "date_picker.rs"]
 #[allow(non_snake_case)]
 pub mod DatePicker;
+#[path = "description_list.rs"]
+#[allow(non_snake_case)]
+pub mod DescriptionList;
 #[path = "dialog.rs"]
 #[allow(non_snake_case)]
 pub mod Dialog;
@@ -76,6 +82,9 @@ pub mod Fieldset;
 #[path = "hover_card.rs"]
 #[allow(non_snake_case)]
 pub mod HoverCard;
+#[path = "image.rs"]
+#[allow(non_snake_case)]
+pub mod Image;
 #[path = "kbd.rs"]
 #[allow(non_snake_case)]
 pub mod Kbd;
@@ -109,6 +118,9 @@ pub mod Progress;
 #[path = "radio_group.rs"]
 #[allow(non_snake_case)]
 pub mod RadioGroup;
+#[path = "rating.rs"]
+#[allow(non_snake_case)]
+pub mod Rating;
 #[path = "resizable.rs"]
 #[allow(non_snake_case)]
 pub mod Resizable;
@@ -127,6 +139,12 @@ pub mod Slider;
 #[path = "spinner.rs"]
 #[allow(non_snake_case)]
 pub mod Spinner;
+#[path = "status_bar.rs"]
+#[allow(non_snake_case)]
+pub mod StatusBar;
+#[path = "stepper.rs"]
+#[allow(non_snake_case)]
+pub mod Stepper;
 #[path = "switch.rs"]
 #[allow(non_snake_case)]
 pub mod Switch;
@@ -136,6 +154,12 @@ pub mod Tabs;
 #[path = "tag_group.rs"]
 #[allow(non_snake_case)]
 pub mod TagGroup;
+#[path = "theme.rs"]
+#[allow(non_snake_case)]
+pub mod Theme;
+#[path = "time_field.rs"]
+#[allow(non_snake_case)]
+pub mod TimeField;
 #[path = "toast.rs"]
 #[allow(non_snake_case)]
 pub mod Toast;
@@ -1100,5 +1124,100 @@ mod tests {
         assert!(html.contains(r#"role="status""#));
         assert!(html.contains(r#"role="tree""#));
         assert!(html.contains("Leaf File"));
+    }
+
+    #[test]
+    fn batch3_eight_new_families_render_and_bind_aria() {
+        use crate::{
+            Carousel, DescriptionList, Image, Rating, StatusBar, Stepper, Theme, TimeField,
+        };
+        use dioxus::prelude::*;
+
+        #[component]
+        fn App() -> Element {
+            rsx! {
+                Theme::Provider {
+                    default_mode: Theme::ThemeMode::Dark,
+                    Theme::Toggle { "Toggle" }
+                    Rating::Root {
+                        default_value: 4.0,
+                        Rating::Item { value: 1.0 }
+                        Rating::Item { value: 2.0 }
+                    }
+                    Stepper::Root {
+                        default_step: 1,
+                        Stepper::Item {
+                            index: 0,
+                            Stepper::Trigger {
+                                Stepper::Indicator {}
+                                Stepper::Title { "Step 1" }
+                            }
+                        }
+                        Stepper::Separator {}
+                        Stepper::Item {
+                            index: 1,
+                            Stepper::Trigger {
+                                Stepper::Indicator {}
+                                Stepper::Title { "Step 2" }
+                            }
+                        }
+                    }
+                    TimeField::Root {
+                        TimeField::Segment { kind: TimeField::TimeSegmentKind::Hour }
+                        TimeField::Separator {}
+                        TimeField::Segment { kind: TimeField::TimeSegmentKind::Minute }
+                        TimeField::Period {}
+                    }
+                    Carousel::Root {
+                        count: 2usize,
+                        Carousel::Viewport {
+                            Carousel::Track {
+                                Carousel::Slide { index: 0, "First Slide" }
+                                Carousel::Slide { index: 1, "Second Slide" }
+                            }
+                        }
+                        Carousel::Previous {}
+                        Carousel::Next {}
+                        Carousel::Indicators {
+                            Carousel::Indicator { index: 0 }
+                            Carousel::Indicator { index: 1 }
+                        }
+                    }
+                    DescriptionList::Root {
+                        columns: 2,
+                        DescriptionList::Item {
+                            DescriptionList::Term { "Engine" }
+                            DescriptionList::Details { "Dioxus 0.8" }
+                        }
+                    }
+                    Image::Root {
+                        Image::Img { src: "/pic.png", alt: "Preview" }
+                        Image::Loading { "Loading image" }
+                        Image::Fallback { "No image" }
+                    }
+                    StatusBar::Root {
+                        StatusBar::Section {
+                            align: StatusBar::StatusSectionAlign::Start,
+                            StatusBar::Item { "Ready" }
+                        }
+                        StatusBar::Separator {}
+                        StatusBar::Section {
+                            align: StatusBar::StatusSectionAlign::End,
+                            StatusBar::Item { "UTF-8" }
+                        }
+                    }
+                }
+            }
+        }
+
+        let html = dioxus_ssr::render_element(rsx! { App {} });
+        assert!(html.contains(r#"data-theme="dark""#));
+        assert!(html.contains(r#"role="radiogroup""#));
+        assert!(html.contains(r#"aria-current="step""#));
+        assert!(html.contains(r#"role="spinbutton""#));
+        assert!(html.contains(r#"aria-roledescription="carousel""#));
+        assert!(html.contains("Dioxus 0.8"));
+        assert!(html.contains("Loading image"));
+        assert!(html.contains("UTF-8"));
     }
 }
