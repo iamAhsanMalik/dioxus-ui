@@ -528,4 +528,72 @@ mod tests {
         assert!(html.contains("Request Timeout"));
         assert!(html.contains("demo.rs"));
     }
+
+    #[test]
+    fn batch6_all_3_styled_components_render_via_ssr() {
+        use crate::components::{
+            dock::{
+                Dock, DockCloseButton, DockHeader, DockOrientation, DockPane, DockPanel, DockSplit,
+                DockTab, DockTabList, DockZoomButton,
+            },
+            grid_layout::{GridLayout, GridLayoutHandle, GridLayoutItem, GridLayoutResizeHandle},
+            list::{
+                List, ListContent, ListItem, ListSearch, ListSection, ListSectionFooter,
+                ListSectionHeader,
+            },
+        };
+
+        #[component]
+        fn App() -> Element {
+            rsx! {
+                Dock {
+                    DockSplit {
+                        id: "root".to_string(),
+                        orientation: DockOrientation::Horizontal,
+                        DockPane {
+                            id: "left".to_string(),
+                            default_tab: "files".to_string(),
+                            DockHeader {
+                                DockTabList {
+                                    DockTab { id: "files".to_string(), "Files" }
+                                    DockCloseButton { tab_id: "files".to_string() }
+                                }
+                                DockZoomButton {}
+                            }
+                            DockPanel { tab_id: "files".to_string(), "Tree view" }
+                        }
+                    }
+                }
+                GridLayout {
+                    columns: 12,
+                    GridLayoutItem {
+                        id: "latency".to_string(),
+                        default_col: 1,
+                        default_row: 1,
+                        default_col_span: 4,
+                        default_row_span: 2,
+                        GridLayoutHandle { "Latency" }
+                        GridLayoutResizeHandle {}
+                    }
+                }
+                List {
+                    default_value: Some("deploy".to_string()),
+                    ListSearch {}
+                    ListContent {
+                        ListSection {
+                            id: "ops".to_string(),
+                            ListSectionHeader { "Operations" }
+                            ListItem { value: "deploy".to_string(), "Deploy Release" }
+                            ListSectionFooter { "1 action" }
+                        }
+                    }
+                }
+            }
+        }
+
+        let html = dioxus_ssr::render_element(rsx! { App {} });
+        assert!(html.contains("Tree view"));
+        assert!(html.contains("Latency"));
+        assert!(html.contains("Deploy Release"));
+    }
 }

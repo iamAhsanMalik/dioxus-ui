@@ -1,0 +1,15 @@
+{
+  "name": "dock",
+  "description": "IDE-style dockable workspace with split panes, tabbed groups, zoom toggle, and persisted layout.",
+  "authors": [
+    "Dioxus UI"
+  ],
+  "exclude": [
+    "mod.rs"
+  ],
+  "cargoDependencies": {
+    "dioxus-primitives": {
+      "git": "https://github.com/iamAhsanMalik/dioxus-ui"
+    }
+  }
+}

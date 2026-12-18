@@ -79,6 +79,9 @@ pub mod Dialog;
 #[path = "diff.rs"]
 #[allow(non_snake_case)]
 pub mod Diff;
+#[path = "dock.rs"]
+#[allow(non_snake_case)]
+pub mod Dock;
 #[path = "drag_and_drop_list.rs"]
 #[allow(non_snake_case)]
 pub mod DragAndDropList;
@@ -94,6 +97,9 @@ pub mod Field;
 #[path = "fieldset.rs"]
 #[allow(non_snake_case)]
 pub mod Fieldset;
+#[path = "grid_layout.rs"]
+#[allow(non_snake_case)]
+pub mod GridLayout;
 #[path = "hover_card.rs"]
 #[allow(non_snake_case)]
 pub mod HoverCard;
@@ -106,6 +112,9 @@ pub mod Kbd;
 #[path = "label.rs"]
 #[allow(non_snake_case)]
 pub mod Label;
+#[path = "list.rs"]
+#[allow(non_snake_case)]
+pub mod List;
 #[path = "marker.rs"]
 #[allow(non_snake_case)]
 pub mod Marker;
@@ -1423,5 +1432,83 @@ mod tests {
         assert!(html.contains("Font Size"));
         assert!(html.contains("Toggle fold line 1"));
         assert!(html.contains("Ln 3, Col 2"));
+    }
+
+    #[test]
+    fn batch6_three_pro_layout_families_render_and_bind_aria() {
+        use crate::{Dock, GridLayout, List};
+        use dioxus::prelude::*;
+
+        #[component]
+        fn App() -> Element {
+            let main_code = "fn main() {}".to_string();
+            rsx! {
+                Dock::Root {
+                    Dock::Split {
+                        id: "main-split".to_string(),
+                        orientation: Dock::DockOrientation::Horizontal,
+                        Dock::Pane {
+                            id: "explorer".to_string(),
+                            default_tab: "files".to_string(),
+                            Dock::Header {
+                                Dock::TabList {
+                                    Dock::Tab { id: "files".to_string(), "Files" }
+                                    Dock::CloseButton { tab_id: "files".to_string() }
+                                }
+                                Dock::ZoomButton {}
+                            }
+                            Dock::Panel { tab_id: "files".to_string(), "Workspace tree" }
+                        }
+                        Dock::Pane {
+                            id: "editor".to_string(),
+                            default_tab: "main".to_string(),
+                            Dock::Header {
+                                Dock::TabList {
+                                    Dock::Tab { id: "main".to_string(), "main.rs" }
+                                }
+                                Dock::ZoomButton {}
+                            }
+                            Dock::Panel { tab_id: "main".to_string(), "{main_code}" }
+                        }
+                    }
+                }
+                GridLayout::Root {
+                    columns: 12,
+                    GridLayout::Item {
+                        id: "cpu".to_string(),
+                        default_col: 1,
+                        default_row: 1,
+                        default_col_span: 6,
+                        default_row_span: 2,
+                        GridLayout::Handle { "CPU Usage" }
+                        GridLayout::ResizeHandle {}
+                    }
+                }
+                List::Root {
+                    default_value: Some("main.rs".to_string()),
+                    List::Search {}
+                    List::Content {
+                        List::Section {
+                            id: "pinned".to_string(),
+                            List::SectionHeader { "Pinned" }
+                            List::Item {
+                                value: "main.rs".to_string(),
+                                keywords: "rust entry".to_string(),
+                                "main.rs"
+                            }
+                            List::SectionFooter { "1 file" }
+                        }
+                    }
+                }
+            }
+        }
+
+        let html = dioxus_ssr::render_element(rsx! { App {} });
+        assert!(html.contains(r#"data-dock-pane="explorer""#));
+        assert!(html.contains("Workspace tree"));
+        assert!(html.contains(r#"data-grid-item="cpu""#));
+        assert!(html.contains(r#"data-col-span="6""#));
+        assert!(html.contains(r#"data-list-item="main.rs""#));
+        assert!(html.contains(r#"aria-selected="true""#));
     }
 }
