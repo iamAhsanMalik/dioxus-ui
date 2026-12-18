@@ -59,7 +59,7 @@ jobs:
         with:
           version: 0.7.9
       - name: Install dependencies
-        run: cd ./playwright && npm ci
+        run: cd ./playwright && npm install
       - name: Install Playwright Browsers
         run: cd ./playwright && npx playwright install --with-deps
       - name: Run Playwright tests

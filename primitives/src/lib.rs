@@ -40,6 +40,9 @@ pub mod ColorPicker;
 #[path = "combobox/mod.rs"]
 #[allow(non_snake_case)]
 pub mod Combobox;
+#[path = "command.rs"]
+#[allow(non_snake_case)]
+pub mod Command;
 #[path = "context_menu.rs"]
 #[allow(non_snake_case)]
 pub mod ContextMenu;
@@ -52,6 +55,12 @@ pub mod Dialog;
 #[path = "drag_and_drop_list.rs"]
 #[allow(non_snake_case)]
 pub mod DragAndDropList;
+#[path = "field.rs"]
+#[allow(non_snake_case)]
+pub mod Field;
+#[path = "fieldset.rs"]
+#[allow(non_snake_case)]
+pub mod Fieldset;
 #[path = "hover_card.rs"]
 #[allow(non_snake_case)]
 pub mod HoverCard;
@@ -64,9 +73,15 @@ pub mod Menu;
 #[path = "menubar.rs"]
 #[allow(non_snake_case)]
 pub mod Menubar;
+#[path = "meter.rs"]
+#[allow(non_snake_case)]
+pub mod Meter;
 #[path = "navbar.rs"]
 #[allow(non_snake_case)]
 pub mod Navbar;
+#[path = "number_field.rs"]
+#[allow(non_snake_case)]
+pub mod NumberField;
 #[path = "popover.rs"]
 #[allow(non_snake_case)]
 pub mod Popover;
@@ -76,6 +91,9 @@ pub mod Progress;
 #[path = "radio_group.rs"]
 #[allow(non_snake_case)]
 pub mod RadioGroup;
+#[path = "resizable.rs"]
+#[allow(non_snake_case)]
+pub mod Resizable;
 #[path = "scroll_area.rs"]
 #[allow(non_snake_case)]
 pub mod ScrollArea;
@@ -902,5 +920,82 @@ mod tests {
         assert!(html.contains(r#"aria-checked="true""#));
         assert!(html.contains(r#"data-state="checked""#));
         assert!(html.contains("Panel B"));
+    }
+
+    #[test]
+    fn batch1_six_new_families_render_and_bind_aria() {
+        use crate::{Command, Field, Fieldset, Meter, NumberField, Resizable};
+        use dioxus::prelude::*;
+
+        #[component]
+        fn App() -> Element {
+            rsx! {
+                Fieldset::Root {
+                    Fieldset::Legend { "Account" }
+                    Field::Root {
+                        invalid: true,
+                        required: true,
+                        Field::Label { "Username" }
+                        Field::Control { placeholder: "ahsan" }
+                        Field::Description { "Public handle" }
+                        Field::Error { "Already taken" }
+                    }
+                }
+                Meter::Root {
+                    value: 75.0,
+                    Meter::Label { "Disk" }
+                    Meter::Value {}
+                    Meter::Track {
+                        Meter::Indicator {}
+                    }
+                }
+                NumberField::Root {
+                    default_value: Some(42.0),
+                    min: Some(0.0),
+                    max: Some(100.0),
+                    NumberField::Group {
+                        NumberField::Decrement { "-" }
+                        NumberField::Input {}
+                        NumberField::Increment { "+" }
+                    }
+                }
+                Command::Root {
+                    Command::Input { placeholder: "Search..." }
+                    Command::List {
+                        Command::Empty { "Nothing found" }
+                        Command::Group {
+                            Command::GroupLabel { "Quick Actions" }
+                            Command::Item { value: "deploy", "Deploy App" }
+                        }
+                        Command::Separator {}
+                    }
+                }
+                Resizable::Group {
+                    default_sizes: vec![25.0, 75.0],
+                    Resizable::Panel { index: 0, default_size: 25.0, "Explorer" }
+                    Resizable::Handle { index: 0 }
+                    Resizable::Panel { index: 1, default_size: 75.0, "Editor" }
+                }
+            }
+        }
+
+        let mut dom = VirtualDom::new(App);
+        dom.rebuild_in_place();
+        dom.render_immediate_to_vec();
+        let html = dioxus_ssr::render(&dom);
+        assert!(html.contains("Account"));
+        assert!(html.contains("Username"));
+        assert!(html.contains("Public handle"));
+        assert!(html.contains("Already taken"));
+        assert!(html.contains(r#"aria-invalid="true""#));
+        assert!(html.contains(r#"role="meter""#));
+        assert!(html.contains("75%"));
+        assert!(html.contains(r#"role="spinbutton""#));
+        assert!(html.contains(r#"aria-valuenow="42""#));
+        assert!(html.contains("Deploy App"));
+        assert!(!html.contains("Nothing found"));
+        assert!(html.contains(r#"role="separator""#));
+        assert!(html.contains("Explorer"));
+        assert!(html.contains("Editor"));
     }
 }
