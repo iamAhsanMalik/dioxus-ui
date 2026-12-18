@@ -4,6 +4,8 @@ use dioxus::prelude::*;
 
 mod components;
 pub use components::*;
+mod compound;
+pub use compound::*;
 
 /// The shared theme stylesheet every component's styles build on.
 ///
@@ -595,5 +597,47 @@ mod tests {
         assert!(html.contains("Tree view"));
         assert!(html.contains("Latency"));
         assert!(html.contains("Deploy Release"));
+    }
+
+    #[test]
+    fn compound_namespaces_render_styled_components_via_ssr() {
+        use crate::{Accordion, Card, Resizable, Tabs};
+
+        #[component]
+        fn App() -> Element {
+            rsx! {
+                Accordion::Root {
+                    Accordion::Item { index: 0,
+                        Accordion::Trigger { "Section 1" }
+                        Accordion::Content { "Accordion body" }
+                    }
+                }
+                Resizable::Group {
+                    Resizable::Panel { index: 0, "Left pane" }
+                    Resizable::Handle { index: 0 }
+                    Resizable::Panel { index: 1, "Right pane" }
+                }
+                Tabs::Root {
+                    default_value: "overview".to_string(),
+                    Tabs::List {
+                        Tabs::Trigger { value: "overview".to_string(), index: 0usize, "Overview" }
+                    }
+                    Tabs::Content { value: "overview".to_string(), index: 0usize, "Tab body" }
+                }
+                Card::Root {
+                    Card::Header {
+                        Card::Title { "Compound Card" }
+                    }
+                    Card::Content { "Card content" }
+                }
+            }
+        }
+
+        let html = dioxus_ssr::render_element(rsx! { App {} });
+        assert!(html.contains("Section 1"));
+        assert!(html.contains("Left pane"));
+        assert!(html.contains("Right pane"));
+        assert!(html.contains("Overview"));
+        assert!(html.contains("Compound Card"));
     }
 }
