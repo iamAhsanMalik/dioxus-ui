@@ -1,0 +1,19 @@
+{
+  "name": "resizable",
+  "description": "Accessible resizable split-pane layout with keyboard-adjustable handles.",
+  "authors": [
+    "Ahsan Malik"
+  ],
+  "exclude": [
+    "component.json"
+  ],
+  "cargoDependencies": [
+    {
+      "name": "dioxus-primitives",
+      "git": "https://github.com/iamAhsanMalik/dioxus-ui"
+    }
+  ],
+  "globalAssets": [
+    "../../../assets/dx-components-theme.css"
+  ]
+}

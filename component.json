@@ -47,6 +47,19 @@
     "components/src/components/color_picker",
     "components/src/components/combobox",
     "components/src/components/item",
-    "components/src/components/tag_group"
+    "components/src/components/tag_group",
+    "components/src/components/alert",
+    "components/src/components/breadcrumb",
+    "components/src/components/command",
+    "components/src/components/drawer",
+    "components/src/components/field",
+    "components/src/components/fieldset",
+    "components/src/components/kbd",
+    "components/src/components/meter",
+    "components/src/components/number_field",
+    "components/src/components/otp_input",
+    "components/src/components/resizable",
+    "components/src/components/spinner",
+    "components/src/components/tree_view"
   ]
 }

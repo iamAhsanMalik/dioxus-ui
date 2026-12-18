@@ -16,6 +16,9 @@ pub use dioxus_attributes;
 #[path = "accordion.rs"]
 #[allow(non_snake_case)]
 pub mod Accordion;
+#[path = "alert.rs"]
+#[allow(non_snake_case)]
+pub mod Alert;
 #[path = "alert_dialog.rs"]
 #[allow(non_snake_case)]
 pub mod AlertDialog;
@@ -25,6 +28,9 @@ pub mod AspectRatio;
 #[path = "avatar.rs"]
 #[allow(non_snake_case)]
 pub mod Avatar;
+#[path = "breadcrumb.rs"]
+#[allow(non_snake_case)]
+pub mod Breadcrumb;
 #[path = "calendar.rs"]
 #[allow(non_snake_case)]
 pub mod Calendar;
@@ -58,6 +64,9 @@ pub mod Dialog;
 #[path = "drag_and_drop_list.rs"]
 #[allow(non_snake_case)]
 pub mod DragAndDropList;
+#[path = "drawer.rs"]
+#[allow(non_snake_case)]
+pub mod Drawer;
 #[path = "field.rs"]
 #[allow(non_snake_case)]
 pub mod Field;
@@ -67,6 +76,9 @@ pub mod Fieldset;
 #[path = "hover_card.rs"]
 #[allow(non_snake_case)]
 pub mod HoverCard;
+#[path = "kbd.rs"]
+#[allow(non_snake_case)]
+pub mod Kbd;
 #[path = "label.rs"]
 #[allow(non_snake_case)]
 pub mod Label;
@@ -85,6 +97,9 @@ pub mod Navbar;
 #[path = "number_field.rs"]
 #[allow(non_snake_case)]
 pub mod NumberField;
+#[path = "otp_input.rs"]
+#[allow(non_snake_case)]
+pub mod OtpInput;
 #[path = "popover.rs"]
 #[allow(non_snake_case)]
 pub mod Popover;
@@ -109,6 +124,9 @@ pub mod Separator;
 #[path = "slider.rs"]
 #[allow(non_snake_case)]
 pub mod Slider;
+#[path = "spinner.rs"]
+#[allow(non_snake_case)]
+pub mod Spinner;
 #[path = "switch.rs"]
 #[allow(non_snake_case)]
 pub mod Switch;
@@ -133,6 +151,9 @@ pub mod Toolbar;
 #[path = "tooltip.rs"]
 #[allow(non_snake_case)]
 pub mod Tooltip;
+#[path = "tree_view.rs"]
+#[allow(non_snake_case)]
+pub mod TreeView;
 #[path = "virtual_list.rs"]
 #[allow(non_snake_case)]
 pub mod VirtualList;
@@ -1000,5 +1021,84 @@ mod tests {
         assert!(html.contains(r#"role="separator""#));
         assert!(html.contains("Explorer"));
         assert!(html.contains("Editor"));
+    }
+
+    #[test]
+    fn batch2_seven_new_families_render_and_bind_aria() {
+        use crate::{Alert, Breadcrumb, Drawer, Kbd, OtpInput, Spinner, TreeView};
+        use dioxus::prelude::*;
+
+        #[component]
+        fn App() -> Element {
+            rsx! {
+                Alert::Root {
+                    variant: Alert::AlertVariant::Destructive,
+                    Alert::Title { "Error" }
+                    Alert::Description { "Action failed" }
+                }
+                Breadcrumb::Root {
+                    Breadcrumb::List {
+                        Breadcrumb::Item { Breadcrumb::Link { href: "/", "Home" } }
+                        Breadcrumb::Separator {}
+                        Breadcrumb::Item { Breadcrumb::Page { "Docs" } }
+                    }
+                }
+                Drawer::Root {
+                    default_open: true,
+                    Drawer::Trigger { "Open" }
+                    Drawer::Backdrop {}
+                    Drawer::Popup {
+                        Drawer::Handle {}
+                        Drawer::Title { "Drawer Title" }
+                        Drawer::Description { "Drawer Desc" }
+                        Drawer::Close { "Close" }
+                    }
+                }
+                Kbd::Group {
+                    Kbd::Root { "Ctrl" }
+                    Kbd::Root { "K" }
+                }
+                OtpInput::Root {
+                    length: 4,
+                    default_value: "12".to_string(),
+                    OtpInput::Group {
+                        OtpInput::Slot { index: 0 }
+                        OtpInput::Slot { index: 1 }
+                        OtpInput::Slot { index: 2 }
+                        OtpInput::Slot { index: 3 }
+                    }
+                }
+                Spinner::Root { label: "Loading data" }
+                TreeView::Root {
+                    default_expanded: vec!["root".to_string()],
+                    default_selected: vec!["leaf".to_string()],
+                    TreeView::Item {
+                        value: "root".to_string(),
+                        TreeView::Trigger {
+                            TreeView::Indicator {}
+                            "Root Folder"
+                        }
+                        TreeView::Content {
+                            TreeView::Item {
+                                value: "leaf".to_string(),
+                                TreeView::Trigger { "Leaf File" }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        let html = dioxus_ssr::render_element(rsx! { App {} });
+        assert!(html.contains(r#"role="alert""#));
+        assert!(html.contains(r#"aria-label="Breadcrumb""#));
+        assert!(html.contains(r#"aria-current="page""#));
+        assert!(html.contains(r#"role="dialog""#));
+        assert!(html.contains("Drawer Title"));
+        assert!(html.contains("<kbd"));
+        assert!(html.contains(r#"autocomplete="one-time-code""#));
+        assert!(html.contains(r#"role="status""#));
+        assert!(html.contains(r#"role="tree""#));
+        assert!(html.contains("Leaf File"));
     }
 }
