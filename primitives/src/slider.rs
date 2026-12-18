@@ -1,4 +1,4 @@
-//! Defines the [`Root`] and [`Range`] components and their sub-components, which provide
+//! Defines the [`Root`] and [`Range()`] components and their sub-components, which provide
 //! a range input control for selecting a single value or a value range within a specified range.
 
 use crate::move_interaction::{use_move_interaction, MoveEvent};
@@ -105,7 +105,7 @@ pub struct RootProps {
 ///
 /// The `Root` component is a range input control that allows users to select a value along a
 /// [`Track`] by dragging a [`Thumb`] with the pointer or using the arrow keys. For a
-/// two-thumb range selector, see [`Range`].
+/// two-thumb range selector, see [`Range()`].
 ///
 /// ## Example
 ///
@@ -159,7 +159,7 @@ pub fn Root(props: RootProps) -> Element {
     }
 }
 
-/// The props for the [`Range`] component
+/// The props for the [`Range()`] component
 #[derive(Props, Clone, PartialEq)]
 pub struct RangeProps {
     /// The controlled value of the range slider
@@ -242,7 +242,7 @@ pub struct RangeProps {
 ///
 /// ## Styling
 ///
-/// The [`Range`] component defines the following data attributes you can use to control styling:
+/// The [`Range()`] component defines the following data attributes you can use to control styling:
 /// - `data-disabled`: Indicates if the slider is disabled. Values are `true` or `false`.
 /// - `data-orientation`: Indicates the orientation of the slider. Values are `horizontal` or `vertical`.
 #[component]
@@ -464,12 +464,12 @@ pub struct TrackProps {
 
 /// # Track
 ///
-/// The track component for the [`Root`] or [`Range`] that represents the full range of
+/// The track component for the [`Root`] or [`Range()`] that represents the full range of
 /// the slider. It serves as the container for the [`Indicator`] and provides the background
 /// track. Clicking along the track will update the value of the slider and move the closest
 /// [`Thumb`] to the new position.
 ///
-/// This must be used inside a [`Root`] or [`Range`] component.
+/// This must be used inside a [`Root`] or [`Range()`] component.
 ///
 /// ## Example
 ///
@@ -528,9 +528,9 @@ pub struct IndicatorProps {
 
 /// # Indicator
 ///
-/// The range component for the [`Root`] or [`Range`] that visually represents the
+/// The range component for the [`Root`] or [`Range()`] that visually represents the
 /// selected portion of the slider track. For a [`Root`] it spans from the minimum to the
-/// current value; for a [`Range`] it spans between the two thumbs.
+/// current value; for a [`Range()`] it spans between the two thumbs.
 ///
 /// This must be used inside a [`Track`] component.
 ///
@@ -604,7 +604,7 @@ pub fn Indicator(props: IndicatorProps) -> Element {
 /// The props for the [`Thumb`] component
 #[derive(Props, Clone, PartialEq)]
 pub struct ThumbProps {
-    /// Which thumb this is in a [`Range`]. Use `0` for the start thumb and `1` for the
+    /// Which thumb this is in a [`Range()`]. Use `0` for the start thumb and `1` for the
     /// end thumb. Defaults to `0`.
     #[props(default)]
     pub index: Option<usize>,
@@ -618,12 +618,12 @@ pub struct ThumbProps {
 
 /// # Thumb
 ///
-/// The thumb component for the [`Root`] or [`Range`] that users can drag to change the
+/// The thumb component for the [`Root`] or [`Range()`] that users can drag to change the
 /// slider value. It supports both mouse/touch interaction and keyboard navigation with arrow
 /// keys. Arrow keys move the thumb by the step value by default, or by 10x the step value if
 /// the shift key is held down.
 ///
-/// In a [`Range`] each thumb is constrained by its neighbor: the start thumb cannot move
+/// In a [`Range()`] each thumb is constrained by its neighbor: the start thumb cannot move
 /// past the end thumb's value, and vice versa.
 ///
 /// This must be used inside a [`Track`] component.
@@ -655,7 +655,7 @@ pub struct ThumbProps {
 /// - `data-disabled`: Indicates if the slider is disabled. Values are `true` or `false`.
 /// - `data-orientation`: Indicates the orientation of the slider. Values are `horizontal` or `vertical`.
 /// - `data-dragging`: Indicates if the thumb is currently being dragged. Values are `true` or `false`.
-/// - `data-index`: The thumb's index (`0` or `1`). Useful for differentiating start/end thumbs in a [`Range`].
+/// - `data-index`: The thumb's index (`0` or `1`). Useful for differentiating start/end thumbs in a [`Range()`].
 ///
 /// It automatically has the percentage based position styles applied based on the current slider value.
 #[component]

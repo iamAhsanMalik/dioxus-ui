@@ -40,7 +40,7 @@ impl AvatarShape {
     }
 }
 
-/// The props for the [`Avatar`] root component.
+/// The props for the [`Avatar()`] root component.
 #[derive(Props, Clone, PartialEq)]
 pub struct AvatarProps {
     /// Callback when image loads successfully.
