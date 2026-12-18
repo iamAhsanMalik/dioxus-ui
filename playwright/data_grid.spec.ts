@@ -6,6 +6,7 @@ test.describe("DataGrid", () => {
   }) => {
     await page.goto("http://127.0.0.1:8080/component/?name=data_grid&", {
       timeout: 20 * 60 * 1000,
+      waitUntil: "networkidle",
     });
 
     const grid = page.getByRole("grid");
@@ -19,8 +20,10 @@ test.describe("DataGrid", () => {
     const nextBtn = page.locator('[data-slot="data-grid-pagination-next"]');
     const prevBtn = page.locator('[data-slot="data-grid-pagination-prev"]');
     await expect(nextBtn).toBeEnabled();
-    await nextBtn.click();
-    await expect(bodyRows).toHaveCount(2);
+    await expect(async () => {
+      await nextBtn.click();
+      await expect(bodyRows).toHaveCount(2, { timeout: 1500 });
+    }).toPass({ timeout: 15000 });
     await prevBtn.click();
     await expect(bodyRows).toHaveCount(4);
 

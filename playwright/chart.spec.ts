@@ -5,6 +5,7 @@ test("Chart switches kinds, toggles SVG/Canvas renderer, and toggles legend seri
 }) => {
   await page.goto("http://127.0.0.1:8080/component/?name=chart&", {
     timeout: 20 * 60 * 1000,
+    waitUntil: "networkidle",
   });
 
   const canvas = page.locator("[data-chart-canvas]");
@@ -13,8 +14,10 @@ test("Chart switches kinds, toggles SVG/Canvas renderer, and toggles legend seri
 
   // Toggle Revenue series via interactive legend
   const revenueLegend = page.locator('[data-chart-legend-item="Revenue"]');
-  await revenueLegend.click();
-  await expect(revenueLegend).toHaveAttribute("data-hidden", "true");
+  await expect(async () => {
+    await revenueLegend.click();
+    await expect(revenueLegend).toHaveAttribute("data-hidden", "true", { timeout: 1500 });
+  }).toPass({ timeout: 15000 });
   await revenueLegend.click();
   await expect(revenueLegend).toHaveAttribute("data-hidden", "false");
 

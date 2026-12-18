@@ -278,7 +278,6 @@ fn NavigationLayout() -> Element {
             rel: "stylesheet",
             href: dioxus_components::THEME,
         }
-        document::Link { rel: "stylesheet", href: asset!("/assets/hero.css") }
         document::Link { rel: "stylesheet", href: asset!("/assets/linear-shell.css") }
         Navbar {}
         Outlet::<Route> {}
@@ -551,6 +550,15 @@ impl Language {
         }
     }
 
+    const fn code(&self) -> &'static str {
+        match self {
+            Language::English => "EN",
+            Language::French => "FR",
+            Language::Spanish => "ES",
+            Language::German => "DE",
+        }
+    }
+
     const fn flag(&self) -> &'static str {
         match self {
             Language::English => "🇬🇧",
@@ -603,11 +611,11 @@ fn LanguageSelect() -> Element {
                     }
                 }
                 span { class: "dx-language-select-value",
-                    {current_lang.read().flag()}
+                    span { {current_lang.read().code()} }
                     ChevronDown {
                         class: "dx-select-expand-icon",
-                        size: "24px",
-                        stroke: "var(--secondary-color-4)",
+                        size: "13px",
+                        stroke: "currentColor",
                     }
                 }
             }
@@ -1380,7 +1388,7 @@ fn Home(iframe: Option<bool>, dark_mode: Option<bool>) -> Element {
     rsx! {
         main { class: "{layout_class}", role: "main",
             DocsSidebar { active_component: None, catalog_active: false }
-            article { class: "dx-docs-page dx-docs-prose",
+            article { class: "dx-docs-page",
                 header { id: "hero", class: "dx-docs-page-header",
                     p { class: "dx-docs-eyebrow", "Docs / Introduction" }
                     h1 { "Build modern interfaces with Dioxus Ui" }
