@@ -39,10 +39,11 @@ use web_time::Instant;
 
 mod components;
 mod dashboard;
+mod shell;
 mod theme;
 
 #[derive(Copy, Clone, PartialEq)]
-enum ComponentType {
+pub(crate) enum ComponentType {
     /// Normal component as default.
     Normal,
     /// Component that render the preview inside an iframe for isolation.
@@ -50,7 +51,7 @@ enum ComponentType {
 }
 
 #[derive(Clone, PartialEq)]
-struct ComponentDemoData {
+pub(crate) struct ComponentDemoData {
     name: &'static str,
     r#type: ComponentType,
     description: &'static str,
@@ -62,7 +63,7 @@ struct ComponentDemoData {
 
 #[allow(unpredictable_function_pointer_comparisons)]
 #[derive(Clone, PartialEq)]
-struct ComponentVariantDemoData {
+pub(crate) struct ComponentVariantDemoData {
     name: &'static str,
     rs_highlighted: HighlightedCode,
     css_highlighted: Option<HighlightedCode>,
@@ -146,6 +147,8 @@ pub enum Route {
     },
     #[route("/docs?:dark_mode")]
     Docs { dark_mode: Option<bool> },
+    #[route("/catalog?:dark_mode")]
+    Catalog { dark_mode: Option<bool> },
     #[route("/demos?:dark_mode")]
     Demos { dark_mode: Option<bool> },
     #[route("/component/?:name&:iframe&:dark_mode")]
@@ -170,6 +173,7 @@ impl Route {
         match self {
             Route::Home { iframe, .. } => *iframe,
             Route::Docs { .. } => None,
+            Route::Catalog { .. } => None,
             Route::Demos { .. } => None,
             Route::ComponentDemo { iframe, .. } => *iframe,
             Route::ComponentBlockDemo { .. } => None,
@@ -186,6 +190,7 @@ impl Route {
         match self {
             Route::Home { dark_mode, .. } => *dark_mode,
             Route::Docs { dark_mode, .. } => *dark_mode,
+            Route::Catalog { dark_mode, .. } => *dark_mode,
             Route::Demos { dark_mode, .. } => *dark_mode,
             Route::ComponentDemo { dark_mode, .. } => *dark_mode,
             Route::ComponentBlockDemo { dark_mode, .. } => *dark_mode,
@@ -207,6 +212,11 @@ impl Route {
     pub fn docs() -> Self {
         let dark_mode = Self::in_dark_mode();
         Self::Docs { dark_mode }
+    }
+
+    pub fn catalog() -> Self {
+        let dark_mode = Self::in_dark_mode();
+        Self::Catalog { dark_mode }
     }
 
     pub fn demos() -> Self {
@@ -259,6 +269,9 @@ fn NavigationLayout() -> Element {
         let _ = eval.send(route.to_string());
     });
 
+    use_context_provider(shell::ShellState::new);
+    let in_iframe = Route::in_iframe().unwrap_or_default();
+
     rsx! {
         document::Link { rel: "stylesheet", href: asset!("/assets/main.css") }
         document::Link {
@@ -266,9 +279,16 @@ fn NavigationLayout() -> Element {
             href: dioxus_components::THEME,
         }
         document::Link { rel: "stylesheet", href: asset!("/assets/hero.css") }
+        document::Link { rel: "stylesheet", href: asset!("/assets/linear-shell.css") }
         Navbar {}
         Outlet::<Route> {}
         Footer {}
+        if !in_iframe {
+            shell::QuickSearchModal {}
+            shell::MobileBottomNav {}
+            shell::MobileBrowseSheet {}
+            shell::MobileThemeSheet {}
+        }
     }
 }
 
@@ -299,6 +319,13 @@ fn Navbar() -> Element {
         };
     }
 
+    let mut shell = shell::use_shell_state();
+    let route = router().current::<Route>();
+    let on_docs = matches!(route, Route::Docs { .. } | Route::ComponentDemo { .. });
+    let on_catalog = matches!(route, Route::Catalog { .. });
+    let on_demos = matches!(route, Route::Demos { .. });
+    let total_components = components::DEMOS.len();
+
     rsx! {
         nav { class: "dx-preview-navbar", aria_label: "Primary",
             div { class: "dx-navbar-inner",
@@ -310,47 +337,67 @@ fn Navbar() -> Element {
                             width: "18",
                             height: "18",
                         }
-                        span { "dioxus-ui" }
+                        span { "Dioxus Ui" }
                     }
-                    Link { to: Route::docs(), class: "dx-navbar-link", "Docs" }
-                    Link { to: Route::demos(), class: "dx-navbar-link", "Demos" }
+                    shell::VersionDropdown {}
+                    div { class: "dx-navbar-nav",
+                        Link {
+                            to: Route::docs(),
+                            class: if on_docs { "dx-navbar-link dx-navbar-link-active" } else { "dx-navbar-link" },
+                            "Docs"
+                        }
+                        Link {
+                            to: Route::catalog(),
+                            class: if on_catalog { "dx-navbar-link dx-navbar-link-active" } else { "dx-navbar-link" },
+                            "Catalog"
+                        }
+                        Link {
+                            to: Route::demos(),
+                            class: if on_demos { "dx-navbar-link dx-navbar-link-active" } else { "dx-navbar-link" },
+                            "Demos"
+                        }
+                    }
                 }
                 div { class: "dx-navbar-utilities",
-                    // TODO: restore once the primitives crate is published
-                    // Link {
-                    //     to: "https://crates.io/crates/dioxus-components",
-                    //     class: "dx-navbar-link",
-                    //     aria_label: "Dioxus-Components crates.io",
-                    //     Icon {
-                    //         width: "24px",
-                    //         height: "24px",
-                    //         viewBox: ViewBox::new(0, 0, 576, 512),
-                    //         path {
-                    //             d: "M290.8 48.6l78.4 29.7L288 109.5 206.8 78.3l78.4-29.7c1.8-.7 3.8-.7 5.7 0zM136 92.5l0 112.2c-1.3 .4-2.6 .8-3.9 1.3l-96 36.4C14.4 250.6 0 271.5 0 294.7L0 413.9c0 22.2 13.1 42.3 33.5 51.3l96 42.2c14.4 6.3 30.7 6.3 45.1 0L288 457.5l113.5 49.9c14.4 6.3 30.7 6.3 45.1 0l96-42.2c20.3-8.9 33.5-29.1 33.5-51.3l0-119.1c0-23.3-14.4-44.1-36.1-52.4l-96-36.4c-1.3-.5-2.6-.9-3.9-1.3l0-112.2c0-23.3-14.4-44.1-36.1-52.4l-96-36.4c-12.8-4.8-26.9-4.8-39.7 0l-96 36.4C150.4 48.4 136 69.3 136 92.5zM392 210.6l-82.4 31.2 0-89.2L392 121l0 89.6zM154.8 250.9l78.4 29.7L152 311.7 70.8 280.6l78.4-29.7c1.8-.7 3.8-.7 5.7 0zm18.8 204.4l0-100.5L256 323.2l0 95.9-82.4 36.2zM421.2 250.9c1.8-.7 3.8-.7 5.7 0l78.4 29.7L424 311.7l-81.2-31.1 78.4-29.7zM523.2 421.2l-77.6 34.1 0-100.5L528 323.2l0 90.7c0 3.2-1.9 6-4.8 7.3z",
-                    //             fill: "currentColor",
-                    //             fill_rule: "nonzero",
-                    //         }
-                    //     }
-                    // }
+                    button {
+                        class: "dx-search-trigger",
+                        r#type: "button",
+                        aria_label: "Search components",
+                        onclick: move |_| shell.search_open.set(true),
+                        span { class: "dx-search-trigger-left",
+                            shell::SearchIconSvg {}
+                            span { "Search {total_components} components..." }
+                        }
+                        span { class: "dx-kbd", "⌘K" }
+                    }
+                    shell::AccentPicker {}
                     Link {
                         to: "https://github.com/iamAhsanMalik/dioxus-ui",
-                        class: "dx-navbar-link",
+                        class: "dx-icon-btn",
+                        aria_label: "GitHub repository",
                         img {
                             class: "dx-light-mode-only",
                             src: asset!("/assets/github-mark/github-mark.svg"),
                             alt: "GitHub",
-                            width: "22",
-                            height: "22",
+                            width: "16",
+                            height: "16",
                         }
                         img {
                             class: "dx-dark-mode-only",
                             src: asset!("/assets/github-mark/github-mark-white.svg"),
                             alt: "GitHub",
-                            width: "22",
-                            height: "22",
+                            width: "16",
+                            height: "16",
                         }
                     }
                     theme::DarkModeToggle {}
+                    button {
+                        class: "dx-icon-btn",
+                        r#type: "button",
+                        aria_label: "Appearance settings",
+                        onclick: move |_| shell.theme_sheet_open.set(true),
+                        shell::SlidersIconSvg {}
+                    }
                     LanguageSelect {}
                 }
             }
@@ -375,7 +422,7 @@ fn Footer() -> Element {
                             width: "22",
                             height: "22",
                         }
-                        span { "Dioxus UI" }
+                        span { "Dioxus Ui" }
                     }
                     p { class: "dx-footer-tagline",
                         "Accessible, themeable interface pieces for Dioxus apps."
@@ -384,7 +431,7 @@ fn Footer() -> Element {
                 nav { class: "dx-footer-nav", aria_label: "Footer",
                     div { class: "dx-footer-nav-group",
                         span { class: "dx-footer-nav-heading", "Library" }
-                        Link { to: Route::home(), class: "dx-footer-link", "Components" }
+                        Link { to: Route::catalog(), class: "dx-footer-link", "Catalog" }
                         Link { to: Route::docs(), class: "dx-footer-link", "Docs" }
                         Link { to: Route::demos(), class: "dx-footer-link", "Demos" }
                     }
@@ -624,19 +671,35 @@ fn ComponentCode(
 }
 
 #[component]
-fn Docs(dark_mode: Option<bool>) -> Element {
+fn Catalog(dark_mode: Option<bool>) -> Element {
+    let _ = dark_mode;
     rsx! {
-        main { class: "dx-docs-layout",
-            DocsSidebar { active_component: None }
+        shell::CatalogPage {}
+    }
+}
+
+#[component]
+fn Docs(dark_mode: Option<bool>) -> Element {
+    let _ = dark_mode;
+    let shell = shell::use_shell_state();
+    let layout_class = if (shell.compact_sidebar)() {
+        "dx-docs-layout dx-docs-layout-compact"
+    } else {
+        "dx-docs-layout"
+    };
+
+    rsx! {
+        main { class: "{layout_class}",
+            DocsSidebar { active_component: None, catalog_active: false }
             article { class: "dx-docs-page dx-docs-prose",
                 header { class: "dx-docs-page-header",
                     p { class: "dx-docs-eyebrow", "Docs" }
-                    h1 { "Build with dioxus-ui" }
+                    h1 { "Build with Dioxus Ui" }
                     p {
-                        "dioxus-ui is a collection of styled, accessible, zero-eval Dioxus components designed to be copied into your app. Use the CLI when you want the fastest path, or copy the source when you want complete ownership."
+                        "Dioxus Ui is a collection of styled, accessible, zero-eval Dioxus components designed to be copied into your app. Use the CLI when you want the fastest path, or copy the source when you want complete ownership."
                     }
                 }
-                section { class: "dx-docs-section",
+                section { id: "how-it-works", class: "dx-docs-section",
                     h2 { "How it works" }
                     p {
                         "dioxus-ui is not yet on crates.io. For now, components ship from this Git repository — you point your app at the primitives library here, then pull individual styled components into your source tree with the Dioxus CLI."
@@ -673,7 +736,7 @@ fn Docs(dark_mode: Option<bool>) -> Element {
                         " copies the component's Rust source and its stylesheet directly into your project. Once it's in your tree, the code is yours: keep the included CSS as-is, replace the class names with Tailwind utilities, or rewrite the styles from scratch. There is no runtime dependency on this registry after the copy."
                     }
                 }
-                section { class: "dx-docs-section",
+                section { id: "add-a-component", class: "dx-docs-section",
                     h2 { "Add a component" }
                     p { "Run the add command from your Dioxus app. Swap the final name for any component in the sidebar." }
                     div { class: "dx-docs-command",
@@ -684,7 +747,7 @@ fn Docs(dark_mode: Option<bool>) -> Element {
                         "If you do not have the Dioxus CLI yet, install it once with cargo install dioxus-cli."
                     }
                 }
-                section { class: "dx-docs-section",
+                section { id: "recommended-workflow", class: "dx-docs-section",
                     h2 { "Recommended workflow" }
                     ol {
                         li { "Pick a component from the sidebar or catalog." }
@@ -694,14 +757,24 @@ fn Docs(dark_mode: Option<bool>) -> Element {
                     }
                 }
             }
+            shell::DocsRightPanel { mode: shell::RightPanelMode::Docs }
         }
     }
 }
 
 #[component]
-fn DocsSidebar(active_component: Option<&'static str>) -> Element {
+pub(crate) fn DocsSidebar(
+    active_component: Option<&'static str>,
+    #[props(default = false)] catalog_active: bool,
+) -> Element {
+    let mut shell = shell::use_shell_state();
     let mut open = use_signal(|| false);
+    let mut filter = use_signal(String::new);
     let close = move |_| open.set(false);
+    let compact = (shell.compact_sidebar)();
+    let q = filter().trim().to_lowercase();
+    let total_count = components::DEMOS.len();
+
     rsx! {
         button {
             class: "dx-docs-sidebar-toggle",
@@ -729,26 +802,89 @@ fn DocsSidebar(active_component: Option<&'static str>) -> Element {
                 onclick: close,
                 X { size: "18" }
             }
+            div { class: "dx-sidebar-toolbar",
+                input {
+                    class: "dx-sidebar-filter",
+                    r#type: "search",
+                    placeholder: "Filter...",
+                    aria_label: "Filter sidebar components",
+                    value: "{filter}",
+                    oninput: move |e| filter.set(e.value()),
+                }
+                button {
+                    class: "dx-sidebar-compact-btn",
+                    r#type: "button",
+                    aria_label: if compact { "Expand sidebar" } else { "Collapse sidebar to rail" },
+                    title: if compact { "Expand sidebar" } else { "Compact rail" },
+                    onclick: move |_| shell.compact_sidebar.toggle(),
+                    shell::SidebarRailIconSvg {}
+                }
+            }
             div { class: "dx-docs-sidebar-scroll",
                 nav {
                     aria_label: "Components",
                     onclick: close,
-                    div { class: "dx-docs-sidebar-section",
-                        p { class: "dx-docs-sidebar-heading", "Start" }
-                        Link {
-                            to: Route::docs(),
-                            class: if active_component.is_none() { "dx-docs-sidebar-link dx-docs-sidebar-link-active" } else { "dx-docs-sidebar-link" },
-                            "Overview"
+                    if q.is_empty() {
+                        div { class: "dx-docs-sidebar-section",
+                            p { class: "dx-docs-sidebar-heading", "Getting Started" }
+                            Link {
+                                to: Route::docs(),
+                                title: "Overview",
+                                class: if active_component.is_none() && !catalog_active { "dx-docs-sidebar-link dx-docs-sidebar-link-active" } else { "dx-docs-sidebar-link" },
+                                if compact {
+                                    span { class: "dx-sidebar-rail-dot", "OV" }
+                                }
+                                span { class: "dx-sidebar-link-label", "Overview" }
+                            }
+                            Link {
+                                to: Route::catalog(),
+                                title: "Component Catalog",
+                                class: if catalog_active { "dx-docs-sidebar-link dx-docs-sidebar-link-active" } else { "dx-docs-sidebar-link" },
+                                if compact {
+                                    span { class: "dx-sidebar-rail-dot",
+                                        shell::GridIconSvg {}
+                                    }
+                                }
+                                span { class: "dx-sidebar-link-label", "Component Catalog" }
+                                span { class: "dx-sidebar-count-pill", "{total_count}" }
+                            }
                         }
                     }
                     for cat in components::ComponentCategory::ALL.iter().copied() {
-                        div { class: "dx-docs-sidebar-section",
-                            p { class: "dx-docs-sidebar-heading", "{cat.label()}" }
-                            for component in components::DEMOS.iter().filter(|c| components::category_of(c.name) == cat) {
-                                Link {
-                                    to: Route::component(component.name),
-                                    class: if active_component == Some(component.name) { "dx-docs-sidebar-link dx-docs-sidebar-link-active" } else { "dx-docs-sidebar-link" },
-                                    {component.name.replace("_", " ")}
+                        {
+                            let items: Vec<&ComponentDemoData> = components::DEMOS
+                                .iter()
+                                .filter(|c| components::category_of(c.name) == cat)
+                                .filter(|c| {
+                                    q.is_empty()
+                                        || c.name.replace('_', " ").to_lowercase().contains(&q)
+                                })
+                                .collect();
+                            if items.is_empty() {
+                                rsx! {}
+                            } else {
+                                rsx! {
+                                    div { key: "{cat.label()}", class: "dx-docs-sidebar-section",
+                                        p { class: "dx-docs-sidebar-heading", "{cat.label()}" }
+                                        for component in items {
+                                            {
+                                                let display = component.name.replace('_', " ");
+                                                let abbr = shell::sidebar_initials(&display);
+                                                rsx! {
+                                                    Link {
+                                                        key: "{component.name}",
+                                                        to: Route::component(component.name),
+                                                        title: "{display}",
+                                                        class: if active_component == Some(component.name) { "dx-docs-sidebar-link dx-docs-sidebar-link-active" } else { "dx-docs-sidebar-link" },
+                                                        if compact {
+                                                            span { class: "dx-sidebar-rail-dot", "{abbr}" }
+                                                        }
+                                                        span { class: "dx-sidebar-link-label", "{display}" }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -858,9 +994,16 @@ fn ComponentHighlight(demo: ComponentDemoData) -> Element {
         unreachable!("Expected at least one variant for component: {}", name);
     };
 
+    let shell = shell::use_shell_state();
+    let layout_class = if (shell.compact_sidebar)() {
+        "dx-docs-layout dx-docs-layout-compact"
+    } else {
+        "dx-docs-layout"
+    };
+
     rsx! {
-        main { class: "dx-docs-layout",
-            DocsSidebar { active_component: Some(raw_name) }
+        main { class: "{layout_class}",
+            DocsSidebar { active_component: Some(raw_name), catalog_active: false }
             article { class: "dx-component-page",
                 header { class: "dx-component-page-header",
                     p { class: "dx-docs-eyebrow", "Component" }
@@ -870,7 +1013,7 @@ fn ComponentHighlight(demo: ComponentDemoData) -> Element {
                     }
                     p { "{description}" }
                 }
-                section { class: "dx-component-section",
+                section { id: "component-preview", class: "dx-component-section",
                     match r#type {
                         ComponentType::Normal => rsx! {
                             ComponentVariantHighlight { variant: main.clone(), main_variant: true, component_name: None }
@@ -880,7 +1023,7 @@ fn ComponentHighlight(demo: ComponentDemoData) -> Element {
                         },
                     }
                 }
-                section { class: "dx-component-section",
+                section { id: "installation", class: "dx-component-section",
                     div { class: "dx-component-section-heading",
                         h2 { "Installation" }
                         p { "Use the CLI command for the common path, or copy the component files manually." }
@@ -890,7 +1033,7 @@ fn ComponentHighlight(demo: ComponentDemoData) -> Element {
                         ManualComponentInstallation { component, style }
                     }
                 }
-                section { class: "dx-component-section dx-docs-prose",
+                section { id: "usage-notes", class: "dx-component-section dx-docs-prose",
                     div { class: "dx-component-section-heading",
                         h2 { "Usage notes" }
                     }
@@ -899,7 +1042,7 @@ fn ComponentHighlight(demo: ComponentDemoData) -> Element {
                     }
                 }
                 if !variants.is_empty() {
-                    section { class: "dx-component-section",
+                    section { id: "variants", class: "dx-component-section",
                         div { class: "dx-component-section-heading",
                             h2 { "Variants" }
                             p { "Alternative examples for common configurations." }
@@ -918,13 +1061,20 @@ fn ComponentHighlight(demo: ComponentDemoData) -> Element {
                         }
                     }
                 }
+                shell::ComponentPager { current_name: raw_name }
+            }
+            shell::DocsRightPanel {
+                mode: shell::RightPanelMode::Component {
+                    name: raw_name,
+                    has_variants: !variants.is_empty(),
+                },
             }
         }
     }
 }
 
 #[component]
-fn ComponentInstallCommand(name: &'static str) -> Element {
+pub(crate) fn ComponentInstallCommand(name: &'static str) -> Element {
     let command = format!("dx components add {name}");
 
     rsx! {
@@ -965,6 +1115,13 @@ fn ComponentVariantHighlight(
         css_highlighted: _,
         component: Comp,
     } = variant;
+    let mut viewport = use_signal(|| "desktop");
+    let stage_class = match viewport() {
+        "tablet" => "dx-stage-inner dx-stage-tablet",
+        "mobile" => "dx-stage-inner dx-stage-mobile",
+        _ => "dx-stage-inner",
+    };
+
     rsx! {
         if !main_variant {
             h3 { class: "dx-component-variant-title", "{name}" }
@@ -980,6 +1137,26 @@ fn ComponentVariantHighlight(
                 TabList {
                     TabTrigger { value: "Demo", index: 0usize, "DEMO" }
                     TabTrigger { value: "Code", index: 1usize, "CODE" }
+                }
+                div { class: "dx-viewport-switcher", role: "group", aria_label: "Preview viewport width",
+                    button {
+                        class: if viewport() == "desktop" { "dx-viewport-btn dx-viewport-btn-active" } else { "dx-viewport-btn" },
+                        r#type: "button",
+                        onclick: move |_| viewport.set("desktop"),
+                        "Desktop"
+                    }
+                    button {
+                        class: if viewport() == "tablet" { "dx-viewport-btn dx-viewport-btn-active" } else { "dx-viewport-btn" },
+                        r#type: "button",
+                        onclick: move |_| viewport.set("tablet"),
+                        "Tablet"
+                    }
+                    button {
+                        class: if viewport() == "mobile" { "dx-viewport-btn dx-viewport-btn-active" } else { "dx-viewport-btn" },
+                        r#type: "button",
+                        onclick: move |_| viewport.set("mobile"),
+                        "Mobile"
+                    }
                 }
                 if let Some(component_name) = component_name {
                     ComponentInstallCommand { name: component_name }
@@ -999,7 +1176,9 @@ fn ComponentVariantHighlight(
                     value: "Demo",
                     width: "100%",
                     position: "relative",
-                    Comp {}
+                    div { class: "{stage_class}",
+                        Comp {}
+                    }
                 }
                 TabContent {
                     index: 1usize,
@@ -1103,9 +1282,12 @@ fn BlockComponentVariantHighlight(
 
 #[component]
 fn EmailClientDashboard(dark_mode: Option<bool>) -> Element {
+    let _ = dark_mode;
+    use_context_provider(shell::ShellState::new);
     rsx! {
         document::Link { rel: "stylesheet", href: asset!("/assets/main.css") }
         document::Link { rel: "stylesheet", href: dioxus_components::THEME }
+        document::Link { rel: "stylesheet", href: asset!("/assets/linear-shell.css") }
         div { class: "dx-demo-shell",
             Navbar {}
             div { class: "dx-demo-viewport",
@@ -1157,7 +1339,7 @@ fn Home(iframe: Option<bool>, dark_mode: Option<bool>) -> Element {
             div { id: "hero",
                 div { class: "dx-hero-shell",
                     h1 { class: "dx-hero-heading",
-                        span { class: "dx-hero-title", "dioxus-ui" }
+                        span { class: "dx-hero-title", "Dioxus Ui" }
                         span { class: "dx-hero-subtitle",
                             "beautiful, accessible, responsive components for dioxus apps"
                         }
@@ -1953,7 +2135,7 @@ fn ComponentGalleryPreview(component: ComponentDemoData) -> Element {
 }
 
 #[component]
-fn CopyCommandButton(command: String) -> Element {
+pub(crate) fn CopyCommandButton(command: String) -> Element {
     let mut copied = use_signal(|| false);
 
     rsx! {
