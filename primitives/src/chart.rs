@@ -1,6 +1,10 @@
-//! Pure-SVG headless charting primitive (`Chart::Root`, `Header`, `Title`, `Canvas`, `Legend`,
-//! `Tooltip`) supporting Line, Bar, Area, Pie, and Candlestick visualizations with zero
-//! `document::eval`.
+//! High-quality headless charting primitive (`Chart::Root`, `Header`, `Title`, `Canvas`,
+//! `Legend`, `Tooltip`) supporting Line, Bar, StackedBar, Area, Pie/Donut, Scatter,
+//! Sparkline, and Candlestick visualizations with hybrid SVG + HiDPI HTML5 `<canvas>`
+//! rendering, LTTB downsampling, smooth curves, nice axis ticks, interactive legend
+//! toggling, crosshair hover, and zero `document::eval`.
+
+use std::collections::BTreeSet;
 
 use crate::data_flag;
 use dioxus_core::prelude::*;
@@ -8,15 +12,21 @@ use dioxus_core::prelude::*;
 /// Visualization type rendered by [`Canvas`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum ChartKind {
-    /// Connected line chart.
+    /// Connected line chart (supports `smooth` cubic Bezier curves).
     #[default]
     Line,
     /// Vertical bar chart.
     Bar,
-    /// Filled area chart beneath a line.
+    /// Multi-series stacked vertical bar chart.
+    StackedBar,
+    /// Filled area chart beneath a line (with soft vertical gradient).
     Area,
-    /// Proportional pie/donut chart.
+    /// Proportional pie or donut chart (`inner_radius > 0.0`).
     Pie,
+    /// Scatter plot rendered as discrete markers.
+    Scatter,
+    /// Compact inline sparkline without axes, grid, or legend chrome.
+    Sparkline,
     /// OHLC financial candlestick chart.
     Candlestick,
 }
@@ -27,14 +37,49 @@ impl ChartKind {
         match self {
             Self::Line => "line",
             Self::Bar => "bar",
+            Self::StackedBar => "stacked-bar",
             Self::Area => "area",
             Self::Pie => "pie",
+            Self::Scatter => "scatter",
+            Self::Sparkline => "sparkline",
             Self::Candlestick => "candlestick",
         }
     }
 }
 
-/// Single labeled numeric datum for Line, Bar, Area, and Pie charts.
+/// Rendering backend selected by [`Root`] / [`Canvas`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum ChartRenderer {
+    /// Crisp vector SVG with full SSR output and DOM/ARIA interactivity.
+    #[default]
+    Svg,
+    /// High-speed HTML5 `<canvas>` rendered via typed `web_sys` (zero `document::eval`).
+    Canvas,
+    /// Uses `Svg` below `canvas_threshold` points and switches to `Canvas` above it.
+    Auto,
+}
+
+impl ChartRenderer {
+    /// Returns the `data-renderer` attribute string.
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Svg => "svg",
+            Self::Canvas => "canvas",
+            Self::Auto => "auto",
+        }
+    }
+
+    /// Resolves whether to use `<canvas>` given `point_count` and `threshold`.
+    pub fn should_use_canvas(self, point_count: usize, threshold: usize) -> bool {
+        match self {
+            Self::Svg => false,
+            Self::Canvas => true,
+            Self::Auto => point_count > threshold,
+        }
+    }
+}
+
+/// Single labeled numeric datum for Line, Bar, StackedBar, Area, Pie, Scatter, and Sparkline charts.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ChartPoint {
     /// X-axis or slice label.
@@ -118,6 +163,8 @@ pub struct ActiveDatum {
     pub label: String,
     /// Formatted numeric value.
     pub value: String,
+    /// Optional X coordinate in viewBox space for crosshair rendering.
+    pub crosshair_x: Option<f64>,
 }
 
 /// Computes `(min, max)` Y-axis bounds across series with safe non-zero span.
@@ -140,6 +187,136 @@ pub fn normalize_bounds(values: &[f64]) -> (f64, f64) {
     }
 }
 
+/// Computes human-readable "nice" Y-axis tick values covering `[min_v, max_v]`.
+pub fn nice_ticks(min_v: f64, max_v: f64, target_count: usize) -> Vec<f64> {
+    let count = target_count.max(2) as f64;
+    let span = (max_v - min_v).abs();
+    if !span.is_finite() || span <= f64::EPSILON {
+        return vec![0.0, 1.0];
+    }
+    let raw_step = span / (count - 1.0);
+    let mag = 10f64.powf(raw_step.log10().floor());
+    let norm = raw_step / mag;
+    let nice_norm = if norm <= 1.0 {
+        1.0
+    } else if norm <= 2.0 {
+        2.0
+    } else if norm <= 2.5 {
+        2.5
+    } else if norm <= 5.0 {
+        5.0
+    } else {
+        10.0
+    };
+    let step = nice_norm * mag;
+    let nice_min = (min_v / step).floor() * step;
+    let nice_max = (max_v / step).ceil() * step;
+
+    let mut ticks = Vec::new();
+    let mut val = nice_min;
+    let mut guard = 0usize;
+    while val <= nice_max + step * 0.001 && guard < 32 {
+        ticks.push(if val.abs() < 1e-12 { 0.0 } else { val });
+        val += step;
+        guard += 1;
+    }
+    if ticks.len() < 2 {
+        ticks.push(nice_min + step);
+    }
+    ticks
+}
+
+/// Formats a numeric axis tick compactly (`0`, `25`, `1.2k`, `3.4M`).
+pub fn format_tick(val: f64) -> String {
+    let abs = val.abs();
+    if abs >= 1_000_000.0 {
+        format!("{:.1}M", val / 1_000_000.0)
+    } else if abs >= 1_000.0 {
+        format!("{:.1}k", val / 1_000.0)
+    } else if (val.fract()).abs() < 1e-6 {
+        format!("{val:.0}")
+    } else {
+        format!("{val:.1}")
+    }
+}
+
+/// Largest-Triangle-Three-Buckets (LTTB) downsampling preserving visual peaks and valleys.
+pub fn lttb_downsample(points: &[ChartPoint], threshold: usize) -> Vec<ChartPoint> {
+    let len = points.len();
+    if threshold >= len || threshold < 3 {
+        return points.to_vec();
+    }
+    let mut sampled = Vec::with_capacity(threshold);
+    sampled.push(points[0].clone());
+
+    let bucket_size = (len - 2) as f64 / (threshold - 2) as f64;
+    let mut a = 0usize;
+
+    for i in 0..(threshold - 2) {
+        let range_start = (((i + 1) as f64) * bucket_size).floor() as usize + 1;
+        let range_end = ((((i + 2) as f64) * bucket_size).floor() as usize + 1).min(len);
+        let avg_count = range_end.saturating_sub(range_start).max(1) as f64;
+        let mut avg_x = 0.0;
+        let mut avg_y = 0.0;
+        for (j, pt) in points[range_start..range_end].iter().enumerate() {
+            avg_x += (range_start + j) as f64;
+            avg_y += pt.value;
+        }
+        avg_x /= avg_count;
+        avg_y /= avg_count;
+
+        let bucket_start = ((i as f64) * bucket_size).floor() as usize + 1;
+        let bucket_end = (((i + 1) as f64) * bucket_size).floor() as usize + 1;
+        let ax = a as f64;
+        let ay = points[a].value;
+
+        let mut max_area = -1.0;
+        let mut next_a = bucket_start;
+        for (offset, pt) in points[bucket_start..bucket_end].iter().enumerate() {
+            let bx = (bucket_start + offset) as f64;
+            let area = ((ax - avg_x) * (pt.value - ay) - (ax - bx) * (avg_y - ay)).abs() * 0.5;
+            if area > max_area {
+                max_area = area;
+                next_a = bucket_start + offset;
+            }
+        }
+        sampled.push(points[next_a].clone());
+        a = next_a;
+    }
+
+    sampled.push(points[len - 1].clone());
+    sampled
+}
+
+/// Builds a smooth cubic Bezier SVG path `d` attribute (or straight segments if `smooth == false`).
+pub fn line_path(coords: &[(f64, f64)], smooth: bool) -> String {
+    let Some(&(x0, y0)) = coords.first() else {
+        return String::new();
+    };
+    let mut d = format!("M {x0:.1} {y0:.1}");
+    if !smooth || coords.len() < 3 {
+        for &(x, y) in &coords[1..] {
+            d.push_str(&format!(" L {x:.1} {y:.1}"));
+        }
+        return d;
+    }
+    for i in 0..(coords.len() - 1) {
+        let p0 = coords[i.saturating_sub(1)];
+        let p1 = coords[i];
+        let p2 = coords[i + 1];
+        let p3 = coords[(i + 2).min(coords.len() - 1)];
+        let c1x = p1.0 + (p2.0 - p0.0) / 6.0;
+        let c1y = p1.1 + (p2.1 - p0.1) / 6.0;
+        let c2x = p2.0 - (p3.0 - p1.0) / 6.0;
+        let c2y = p2.1 - (p3.1 - p1.1) / 6.0;
+        d.push_str(&format!(
+            " C {c1x:.1} {c1y:.1} {c2x:.1} {c2y:.1} {:.1} {:.1}",
+            p2.0, p2.1
+        ));
+    }
+    d
+}
+
 /// Builds an SVG `<path>` `d` attribute for a pie slice centered at `(cx, cy)`.
 pub fn pie_arc_path(cx: f64, cy: f64, radius: f64, start_rad: f64, end_rad: f64) -> String {
     let x1 = cx + radius * start_rad.cos();
@@ -154,6 +331,48 @@ pub fn pie_arc_path(cx: f64, cy: f64, radius: f64, start_rad: f64, end_rad: f64)
     format!("M {cx:.2} {cy:.2} L {x1:.2} {y1:.2} A {radius:.2} {radius:.2} 0 {large_arc} 1 {x2:.2} {y2:.2} Z")
 }
 
+/// Builds an SVG `<path>` `d` attribute for a donut ring slice centered at `(cx, cy)`.
+pub fn donut_arc_path(
+    cx: f64,
+    cy: f64,
+    outer_r: f64,
+    inner_r: f64,
+    start_rad: f64,
+    end_rad: f64,
+) -> String {
+    if inner_r <= 0.5 {
+        return pie_arc_path(cx, cy, outer_r, start_rad, end_rad);
+    }
+    let ox1 = cx + outer_r * start_rad.cos();
+    let oy1 = cy + outer_r * start_rad.sin();
+    let ox2 = cx + outer_r * end_rad.cos();
+    let oy2 = cy + outer_r * end_rad.sin();
+    let ix2 = cx + inner_r * end_rad.cos();
+    let iy2 = cy + inner_r * end_rad.sin();
+    let ix1 = cx + inner_r * start_rad.cos();
+    let iy1 = cy + inner_r * start_rad.sin();
+    let large_arc = if (end_rad - start_rad) > std::f64::consts::PI {
+        1
+    } else {
+        0
+    };
+    format!(
+        "M {ox1:.2} {oy1:.2} A {outer_r:.2} {outer_r:.2} 0 {large_arc} 1 {ox2:.2} {oy2:.2} L {ix2:.2} {iy2:.2} A {inner_r:.2} {inner_r:.2} 0 {large_arc} 0 {ix1:.2} {iy1:.2} Z"
+    )
+}
+
+/// Returns the index of the nearest point along the X axis inside `[pad_l, pad_l + plot_w]`.
+pub fn nearest_point_index(rel_x: f64, pad_l: f64, plot_w: f64, count: usize) -> Option<usize> {
+    if count == 0 || plot_w <= f64::EPSILON {
+        return None;
+    }
+    if count == 1 {
+        return Some(0);
+    }
+    let t = ((rel_x - pad_l) / plot_w).clamp(0.0, 1.0);
+    Some((t * (count - 1) as f64).round() as usize)
+}
+
 const DEFAULT_PALETTE: &[&str] = &[
     "#3b82f6", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#06b6d4",
 ];
@@ -161,9 +380,17 @@ const DEFAULT_PALETTE: &[&str] = &[
 #[derive(Clone, Copy)]
 struct ChartContext {
     kind: ReadSignal<ChartKind>,
+    renderer: ReadSignal<ChartRenderer>,
+    canvas_threshold: usize,
+    max_points: Option<usize>,
+    smooth: bool,
+    show_grid: bool,
+    show_axes: bool,
+    inner_radius: f64,
     series: ReadSignal<Vec<ChartSeries>>,
     candles: ReadSignal<Vec<CandlePoint>>,
     active: Signal<Option<ActiveDatum>>,
+    hidden_series: Signal<BTreeSet<String>>,
     width: f64,
     height: f64,
 }
@@ -171,11 +398,39 @@ struct ChartContext {
 /// Props for [`Root`].
 #[derive(Props, Clone, PartialEq)]
 pub struct RootProps {
-    /// Visualization type (`Line`, `Bar`, `Area`, `Pie`, `Candlestick`).
+    /// Visualization type (`Line`, `Bar`, `StackedBar`, `Area`, `Pie`, `Scatter`, `Sparkline`, `Candlestick`).
     #[props(default)]
     pub kind: ReadSignal<ChartKind>,
 
-    /// Data series for Line, Bar, Area, and Pie charts.
+    /// Rendering backend (`Svg`, `Canvas`, or `Auto`).
+    #[props(default)]
+    pub renderer: ReadSignal<ChartRenderer>,
+
+    /// Point threshold above which [`ChartRenderer::Auto`] switches to `<canvas>`.
+    #[props(default = 1_500)]
+    pub canvas_threshold: usize,
+
+    /// Optional LTTB downsampling cap per series (`>= 3`).
+    #[props(default)]
+    pub max_points: Option<usize>,
+
+    /// Use smooth cubic Bezier curves for `Line`, `Area`, and `Sparkline`.
+    #[props(default = false)]
+    pub smooth: bool,
+
+    /// Show horizontal gridlines on Cartesian charts.
+    #[props(default = true)]
+    pub show_grid: bool,
+
+    /// Show Y and X axis tick labels on Cartesian charts.
+    #[props(default = true)]
+    pub show_axes: bool,
+
+    /// Donut inner radius ratio (`0.0..=0.85`) for [`ChartKind::Pie`].
+    #[props(default = 0.0)]
+    pub inner_radius: f64,
+
+    /// Data series for Line, Bar, StackedBar, Area, Pie, Scatter, and Sparkline charts.
     #[props(default)]
     pub series: ReadSignal<Vec<ChartSeries>>,
 
@@ -183,11 +438,11 @@ pub struct RootProps {
     #[props(default)]
     pub candles: ReadSignal<Vec<CandlePoint>>,
 
-    /// SVG viewBox width. Defaults to `600.0`.
+    /// Chart viewport width in logical pixels. Defaults to `600.0`.
     #[props(default = 600.0)]
     pub width: f64,
 
-    /// SVG viewBox height. Defaults to `260.0`.
+    /// Chart viewport height in logical pixels. Defaults to `260.0`.
     #[props(default = 260.0)]
     pub height: f64,
 
@@ -203,7 +458,7 @@ pub struct RootProps {
     pub children: Element,
 }
 
-/// Root chart figure container providing reactive chart data and active datum state.
+/// Root chart figure container providing reactive chart data, renderer selection, and state.
 ///
 /// # Example
 /// ```rust
@@ -223,6 +478,7 @@ pub struct RootProps {
 ///     rsx! {
 ///         Chart::Root {
 ///             kind: Chart::ChartKind::Line,
+///             smooth: true,
 ///             series,
 ///             Chart::Header { Chart::Title { "Traffic" } }
 ///             Chart::Canvas {}
@@ -235,21 +491,33 @@ pub struct RootProps {
 #[component]
 pub fn Root(props: RootProps) -> Element {
     let active = use_signal(|| None::<ActiveDatum>);
+    let hidden_series = use_signal(BTreeSet::<String>::new);
+
     use_context_provider(|| ChartContext {
         kind: props.kind,
+        renderer: props.renderer,
+        canvas_threshold: props.canvas_threshold,
+        max_points: props.max_points,
+        smooth: props.smooth,
+        show_grid: props.show_grid,
+        show_axes: props.show_axes,
+        inner_radius: props.inner_radius.clamp(0.0, 0.85),
         series: props.series,
         candles: props.candles,
         active,
-        width: props.width.max(120.0),
-        height: props.height.max(80.0),
+        hidden_series,
+        width: props.width.max(100.0),
+        height: props.height.max(40.0),
     });
 
     let kind = (props.kind)();
+    let renderer = (props.renderer)();
     rsx! {
         figure {
             "aria-label": "{props.aria_label}",
             "data-chart-root": "",
             "data-kind": kind.as_str(),
+            "data-renderer": renderer.as_str(),
             ..props.attributes,
             {props.children}
         }
@@ -262,12 +530,11 @@ pub struct HeaderProps {
     /// Additional HTML attributes applied to the header container.
     #[props(extends = GlobalAttributes)]
     pub attributes: Vec<Attribute>,
-
-    /// Header contents.
+    /// Title or actions rendered above the chart canvas.
     pub children: Element,
 }
 
-/// Header container above [`Canvas`].
+/// Header slot rendered above [`Canvas`].
 #[component]
 pub fn Header(props: HeaderProps) -> Element {
     rsx! {
@@ -282,15 +549,14 @@ pub fn Header(props: HeaderProps) -> Element {
 /// Props for [`Title`].
 #[derive(Props, Clone, PartialEq)]
 pub struct TitleProps {
-    /// Additional HTML attributes applied to the `<figcaption>`.
+    /// Additional HTML attributes applied to the figcaption title.
     #[props(extends = GlobalAttributes)]
     pub attributes: Vec<Attribute>,
-
-    /// Chart title text.
+    /// Title text.
     pub children: Element,
 }
 
-/// Semantic `<figcaption>` title for the chart.
+/// Accessible `<figcaption>` title for a chart.
 #[component]
 pub fn Title(props: TitleProps) -> Element {
     rsx! {
@@ -305,45 +571,498 @@ pub fn Title(props: TitleProps) -> Element {
 /// Props for [`Canvas`].
 #[derive(Props, Clone, PartialEq)]
 pub struct CanvasProps {
-    /// Accessible label for the `<svg>` graphic.
-    #[props(default = "Chart graphic".to_string())]
+    /// Accessible label for the `<svg>` or `<canvas>` graphic.
+    #[props(default = "Chart plot".to_string())]
     pub aria_label: String,
-
-    /// Additional HTML attributes applied to the `<svg>` element.
+    /// Additional HTML attributes applied to the chart element.
     #[props(extends = GlobalAttributes)]
     pub attributes: Vec<Attribute>,
 }
 
-/// Pure-SVG chart canvas rendering Line, Bar, Area, Pie, or Candlestick geometry.
+fn prepare_visible_series(
+    all_series: &[ChartSeries],
+    hidden: &BTreeSet<String>,
+    max_points: Option<usize>,
+) -> Vec<(usize, ChartSeries)> {
+    all_series
+        .iter()
+        .enumerate()
+        .filter(|(_, s)| !hidden.contains(&s.name))
+        .map(|(orig_idx, s)| {
+            let pts = match max_points {
+                Some(cap) if s.points.len() > cap && cap >= 3 => lttb_downsample(&s.points, cap),
+                _ => s.points.clone(),
+            };
+            (
+                orig_idx,
+                ChartSeries {
+                    name: s.name.clone(),
+                    points: pts,
+                    color: s.color.clone(),
+                },
+            )
+        })
+        .collect()
+}
+
+fn compute_bounds_for_kind(
+    kind: ChartKind,
+    visible: &[(usize, ChartSeries)],
+    candles: &[CandlePoint],
+) -> (f64, f64, Vec<f64>) {
+    let mut all_vals = Vec::new();
+    match kind {
+        ChartKind::StackedBar => {
+            let max_len = visible
+                .iter()
+                .map(|(_, s)| s.points.len())
+                .max()
+                .unwrap_or(0);
+            for pi in 0..max_len {
+                let sum: f64 = visible
+                    .iter()
+                    .filter_map(|(_, s)| s.points.get(pi).map(|p| p.value.max(0.0)))
+                    .sum();
+                all_vals.push(sum);
+            }
+        }
+        ChartKind::Candlestick => {
+            for c in candles {
+                all_vals.push(c.low);
+                all_vals.push(c.high);
+            }
+        }
+        _ => {
+            for (_, s) in visible {
+                for p in &s.points {
+                    all_vals.push(p.value);
+                }
+            }
+        }
+    }
+    let (raw_min, raw_max) = normalize_bounds(&all_vals);
+    let ticks = nice_ticks(raw_min, raw_max, 5);
+    let nice_min = ticks.first().copied().unwrap_or(raw_min);
+    let nice_max = ticks.last().copied().unwrap_or(raw_max);
+    (nice_min, nice_max, ticks)
+}
+
+#[cfg(target_arch = "wasm32")]
+#[allow(clippy::too_many_arguments)]
+fn draw_canvas_2d(
+    canvas_id: &str,
+    kind: ChartKind,
+    visible: &[(usize, ChartSeries)],
+    candles: &[CandlePoint],
+    width: f64,
+    height: f64,
+    smooth: bool,
+    show_grid: bool,
+    show_axes: bool,
+    inner_radius: f64,
+    crosshair_x: Option<f64>,
+) {
+    use wasm_bindgen::JsCast;
+    let Some(window) = web_sys::window() else {
+        return;
+    };
+    let Some(document) = window.document() else {
+        return;
+    };
+    let Some(el) = document.get_element_by_id(canvas_id) else {
+        return;
+    };
+    let Ok(canvas) = el.dyn_into::<web_sys::HtmlCanvasElement>() else {
+        return;
+    };
+
+    let dpr = window.device_pixel_ratio().max(1.0);
+    canvas.set_width((width * dpr).round() as u32);
+    canvas.set_height((height * dpr).round() as u32);
+
+    let Ok(Some(raw_ctx)) = canvas.get_context("2d") else {
+        return;
+    };
+    let Ok(ctx) = raw_ctx.dyn_into::<web_sys::CanvasRenderingContext2d>() else {
+        return;
+    };
+
+    let _ = ctx.set_transform(dpr, 0.0, 0.0, dpr, 0.0, 0.0);
+    ctx.clear_rect(0.0, 0.0, width, height);
+
+    let is_spark = kind == ChartKind::Sparkline;
+    let pad_l = if is_spark {
+        4.0
+    } else if show_axes {
+        46.0
+    } else {
+        16.0
+    };
+    let pad_r = if is_spark { 4.0 } else { 16.0 };
+    let pad_t = if is_spark { 4.0 } else { 16.0 };
+    let pad_b = if is_spark {
+        4.0
+    } else if show_axes {
+        32.0
+    } else {
+        16.0
+    };
+    let plot_w = (width - pad_l - pad_r).max(10.0);
+    let plot_h = (height - pad_t - pad_b).max(10.0);
+    let (min_v, max_v, ticks) = compute_bounds_for_kind(kind, visible, candles);
+    let span = (max_v - min_v).max(f64::EPSILON);
+    let map_y = |v: f64| pad_t + plot_h * (1.0 - ((v - min_v) / span));
+
+    if !is_spark && kind != ChartKind::Pie && show_grid {
+        ctx.set_stroke_style_str("rgba(113,113,122,0.18)");
+        ctx.set_line_width(1.0);
+        for &tick in &ticks {
+            let gy = map_y(tick);
+            ctx.begin_path();
+            ctx.move_to(pad_l, gy);
+            ctx.line_to(width - pad_r, gy);
+            ctx.stroke();
+        }
+    }
+
+    if !is_spark && kind != ChartKind::Pie && show_axes {
+        ctx.set_fill_style_str("rgba(113,113,122,0.85)");
+        ctx.set_font("10px sans-serif");
+        ctx.set_text_align("right");
+        ctx.set_text_baseline("middle");
+        for &tick in &ticks {
+            let gy = map_y(tick);
+            let _ = ctx.fill_text(&format_tick(tick), pad_l - 6.0, gy);
+        }
+    }
+
+    match kind {
+        ChartKind::Line | ChartKind::Area | ChartKind::Sparkline => {
+            for (orig_idx, s) in visible {
+                if s.points.is_empty() {
+                    continue;
+                }
+                let color = s
+                    .color
+                    .as_deref()
+                    .unwrap_or(DEFAULT_PALETTE[*orig_idx % DEFAULT_PALETTE.len()]);
+                let denom = s.points.len().saturating_sub(1).max(1) as f64;
+                let coords: Vec<(f64, f64)> = s
+                    .points
+                    .iter()
+                    .enumerate()
+                    .map(|(i, p)| (pad_l + (i as f64 / denom) * plot_w, map_y(p.value)))
+                    .collect();
+
+                if kind == ChartKind::Area && coords.len() >= 2 {
+                    ctx.begin_path();
+                    ctx.move_to(coords[0].0, pad_t + plot_h);
+                    for &(x, y) in &coords {
+                        ctx.line_to(x, y);
+                    }
+                    ctx.line_to(coords[coords.len() - 1].0, pad_t + plot_h);
+                    ctx.close_path();
+                    ctx.set_global_alpha(0.18);
+                    ctx.set_fill_style_str(color);
+                    ctx.fill();
+                    ctx.set_global_alpha(1.0);
+                }
+
+                ctx.begin_path();
+                ctx.set_stroke_style_str(color);
+                ctx.set_line_width(if is_spark { 1.75 } else { 2.0 });
+                ctx.set_line_join("round");
+                ctx.set_line_cap("round");
+                ctx.move_to(coords[0].0, coords[0].1);
+                if smooth && coords.len() >= 3 {
+                    for i in 0..(coords.len() - 1) {
+                        let p0 = coords[i.saturating_sub(1)];
+                        let p1 = coords[i];
+                        let p2 = coords[i + 1];
+                        let p3 = coords[(i + 2).min(coords.len() - 1)];
+                        let c1x = p1.0 + (p2.0 - p0.0) / 6.0;
+                        let c1y = p1.1 + (p2.1 - p0.1) / 6.0;
+                        let c2x = p2.0 - (p3.0 - p1.0) / 6.0;
+                        let c2y = p2.1 - (p3.1 - p1.1) / 6.0;
+                        ctx.bezier_curve_to(c1x, c1y, c2x, c2y, p2.0, p2.1);
+                    }
+                } else {
+                    for &(x, y) in &coords[1..] {
+                        ctx.line_to(x, y);
+                    }
+                }
+                ctx.stroke();
+            }
+        }
+        ChartKind::Scatter => {
+            for (orig_idx, s) in visible {
+                let color = s
+                    .color
+                    .as_deref()
+                    .unwrap_or(DEFAULT_PALETTE[*orig_idx % DEFAULT_PALETTE.len()]);
+                let denom = s.points.len().saturating_sub(1).max(1) as f64;
+                ctx.set_fill_style_str(color);
+                for (i, p) in s.points.iter().enumerate() {
+                    let x = pad_l + (i as f64 / denom) * plot_w;
+                    let y = map_y(p.value);
+                    ctx.begin_path();
+                    let _ = ctx.arc(x, y, 3.5, 0.0, std::f64::consts::TAU);
+                    ctx.fill();
+                }
+            }
+        }
+        ChartKind::Bar => {
+            let group_count = visible
+                .iter()
+                .map(|(_, s)| s.points.len())
+                .max()
+                .unwrap_or(1)
+                .max(1);
+            let s_count = visible.len().max(1) as f64;
+            let group_w = plot_w / group_count as f64;
+            let bar_w = (group_w * 0.72 / s_count).max(1.5);
+            for (pos, (orig_idx, s)) in visible.iter().enumerate() {
+                let color = s
+                    .color
+                    .as_deref()
+                    .unwrap_or(DEFAULT_PALETTE[*orig_idx % DEFAULT_PALETTE.len()]);
+                ctx.set_fill_style_str(color);
+                for (pi, p) in s.points.iter().enumerate() {
+                    let x = pad_l + pi as f64 * group_w + (group_w * 0.14) + pos as f64 * bar_w;
+                    let y = map_y(p.value);
+                    let h = ((pad_t + plot_h) - y).max(1.0);
+                    ctx.fill_rect(x, y, (bar_w - 1.0).max(1.0), h);
+                }
+            }
+        }
+        ChartKind::StackedBar => {
+            let group_count = visible
+                .iter()
+                .map(|(_, s)| s.points.len())
+                .max()
+                .unwrap_or(1)
+                .max(1);
+            let group_w = plot_w / group_count as f64;
+            let bar_w = (group_w * 0.68).max(2.0);
+            let mut bases = vec![0.0f64; group_count];
+            for (orig_idx, s) in visible {
+                let color = s
+                    .color
+                    .as_deref()
+                    .unwrap_or(DEFAULT_PALETTE[*orig_idx % DEFAULT_PALETTE.len()]);
+                ctx.set_fill_style_str(color);
+                for (pi, p) in s.points.iter().enumerate() {
+                    let v = p.value.max(0.0);
+                    let y0 = map_y(bases[pi]);
+                    let y1 = map_y(bases[pi] + v);
+                    bases[pi] += v;
+                    let x = pad_l + pi as f64 * group_w + (group_w - bar_w) * 0.5;
+                    ctx.fill_rect(x, y1, bar_w, (y0 - y1).max(1.0));
+                }
+            }
+        }
+        ChartKind::Pie => {
+            let cx = width / 2.0;
+            let cy = height / 2.0;
+            let outer_r = (plot_w.min(plot_h) / 2.0 - 4.0).max(12.0);
+            let inner_r = outer_r * inner_radius.clamp(0.0, 0.85);
+            if let Some((_, first)) = visible.first() {
+                let total: f64 = first.points.iter().map(|p| p.value.max(0.0)).sum();
+                let denom = total.max(f64::EPSILON);
+                let mut angle = -std::f64::consts::FRAC_PI_2;
+                for (pi, p) in first.points.iter().enumerate() {
+                    let sweep = (p.value.max(0.0) / denom) * std::f64::consts::TAU;
+                    let color = DEFAULT_PALETTE[pi % DEFAULT_PALETTE.len()];
+                    ctx.begin_path();
+                    let _ = ctx.arc(cx, cy, outer_r, angle, angle + sweep);
+                    if inner_r > 0.5 {
+                        let _ =
+                            ctx.arc_with_anticlockwise(cx, cy, inner_r, angle + sweep, angle, true);
+                    } else {
+                        ctx.line_to(cx, cy);
+                    }
+                    ctx.close_path();
+                    ctx.set_fill_style_str(color);
+                    ctx.fill();
+                    angle += sweep;
+                }
+            }
+        }
+        ChartKind::Candlestick => {
+            let count = candles.len().max(1) as f64;
+            let slot_w = plot_w / count;
+            let body_w = (slot_w * 0.55).clamp(2.0, 18.0);
+            for (ci, c) in candles.iter().enumerate() {
+                let cx = pad_l + (ci as f64 + 0.5) * slot_w;
+                let y_high = map_y(c.high);
+                let y_low = map_y(c.low);
+                let y_open = map_y(c.open);
+                let y_close = map_y(c.close);
+                let color = if c.close >= c.open {
+                    "#10b981"
+                } else {
+                    "#ef4444"
+                };
+                ctx.set_stroke_style_str(color);
+                ctx.set_line_width(1.5);
+                ctx.begin_path();
+                ctx.move_to(cx, y_high);
+                ctx.line_to(cx, y_low);
+                ctx.stroke();
+
+                ctx.set_fill_style_str(color);
+                ctx.fill_rect(
+                    cx - body_w / 2.0,
+                    y_open.min(y_close),
+                    body_w,
+                    (y_open - y_close).abs().max(2.0),
+                );
+            }
+        }
+    }
+
+    if let Some(cx) = crosshair_x {
+        if kind != ChartKind::Pie && !is_spark {
+            ctx.set_stroke_style_str("rgba(113,113,122,0.5)");
+            ctx.set_line_width(1.0);
+            ctx.begin_path();
+            ctx.move_to(cx, pad_t);
+            ctx.line_to(cx, pad_t + plot_h);
+            ctx.stroke();
+        }
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+#[allow(clippy::too_many_arguments)]
+fn draw_canvas_2d(
+    _canvas_id: &str,
+    _kind: ChartKind,
+    _visible: &[(usize, ChartSeries)],
+    _candles: &[CandlePoint],
+    _width: f64,
+    _height: f64,
+    _smooth: bool,
+    _show_grid: bool,
+    _show_axes: bool,
+    _inner_radius: f64,
+    _crosshair_x: Option<f64>,
+) {
+}
+
+/// Interactive chart plot supporting crisp SVG and high-speed HiDPI HTML5 `<canvas>`.
 #[component]
 pub fn Canvas(props: CanvasProps) -> Element {
     let mut ctx: ChartContext = use_context();
     let kind = (ctx.kind)();
-    let series = (ctx.series)();
+    let renderer = (ctx.renderer)();
+    let all_series = (ctx.series)();
+    let hidden = (ctx.hidden_series)();
     let candles = (ctx.candles)();
+    let visible = prepare_visible_series(&all_series, &hidden, ctx.max_points);
+
+    let total_points: usize = visible.iter().map(|(_, s)| s.points.len()).sum::<usize>()
+        + if kind == ChartKind::Candlestick {
+            candles.len()
+        } else {
+            0
+        };
+    let use_canvas = renderer.should_use_canvas(total_points, ctx.canvas_threshold);
+
     let w = ctx.width;
     let h = ctx.height;
-    let pad_l = 40.0;
-    let pad_r = 16.0;
-    let pad_t = 16.0;
-    let pad_b = 28.0;
+    let is_spark = kind == ChartKind::Sparkline;
+    let pad_l = if is_spark {
+        4.0
+    } else if ctx.show_axes {
+        46.0
+    } else {
+        16.0
+    };
+    let pad_r = if is_spark { 4.0 } else { 16.0 };
+    let pad_t = if is_spark { 4.0 } else { 16.0 };
+    let pad_b = if is_spark {
+        4.0
+    } else if ctx.show_axes {
+        32.0
+    } else {
+        16.0
+    };
     let plot_w = (w - pad_l - pad_r).max(10.0);
     let plot_h = (h - pad_t - pad_b).max(10.0);
-    let view_box = format!("0 0 {w:.0} {h:.0}");
+    let view_box = format!("0 0 {w} {h}");
+    let canvas_id = crate::use_unique_id();
+    let crosshair_x = (ctx.active)().and_then(|d| d.crosshair_x);
 
-    let mut all_vals = Vec::new();
-    for s in &series {
-        for p in &s.points {
-            all_vals.push(p.value);
-        }
-    }
-    for c in &candles {
-        all_vals.push(c.low);
-        all_vals.push(c.high);
-    }
-    let (min_v, max_v) = normalize_bounds(&all_vals);
+    let (min_v, max_v, ticks) = compute_bounds_for_kind(kind, &visible, &candles);
     let span = (max_v - min_v).max(f64::EPSILON);
     let map_y = |v: f64| pad_t + plot_h * (1.0 - ((v - min_v) / span));
+
+    if use_canvas {
+        let canvas_id_draw = canvas_id();
+        let visible_draw = visible.clone();
+        let candles_draw = candles.clone();
+        use_effect(move || {
+            draw_canvas_2d(
+                &canvas_id_draw,
+                kind,
+                &visible_draw,
+                &candles_draw,
+                w,
+                h,
+                ctx.smooth,
+                ctx.show_grid,
+                ctx.show_axes,
+                ctx.inner_radius,
+                crosshair_x,
+            );
+        });
+
+        let style_attr = format!("width: {w}px; height: {h}px; display: block;");
+        let first_series = visible.first().map(|(_, s)| s.clone());
+        return rsx! {
+            canvas {
+                id: "{canvas_id()}",
+                role: "img",
+                "aria-label": "{props.aria_label}",
+                width: "{w as u32}",
+                height: "{h as u32}",
+                style: "{style_attr}",
+                "data-chart-canvas": "",
+                "data-renderer": "canvas",
+                "data-kind": kind.as_str(),
+                "data-point-count": "{total_points}",
+                onpointermove: move |evt| {
+                    if let Some(ref s) = first_series {
+                        let rel_x = evt.element_coordinates().x;
+                        if let Some(idx) = nearest_point_index(rel_x, pad_l, plot_w, s.points.len()) {
+                            let pt = &s.points[idx];
+                            let denom = s.points.len().saturating_sub(1).max(1) as f64;
+                            let cx = pad_l + (idx as f64 / denom) * plot_w;
+                            ctx.active.set(Some(ActiveDatum {
+                                series: s.name.clone(),
+                                label: pt.label.clone(),
+                                value: format!("{:.2}", pt.value),
+                                crosshair_x: Some(cx),
+                            }));
+                        }
+                    }
+                },
+                onpointerleave: move |_| ctx.active.set(None),
+                ..props.attributes,
+            }
+        };
+    }
+
+    let x_labels: Vec<String> = if kind == ChartKind::Candlestick {
+        candles.iter().map(|c| c.label.clone()).collect()
+    } else {
+        visible
+            .first()
+            .map(|(_, s)| s.points.iter().map(|p| p.label.clone()).collect())
+            .unwrap_or_default()
+    };
+    let label_stride = (x_labels.len() / 6).max(1);
 
     rsx! {
         svg {
@@ -351,15 +1070,18 @@ pub fn Canvas(props: CanvasProps) -> Element {
             "aria-label": "{props.aria_label}",
             view_box: "{view_box}",
             "data-chart-canvas": "",
+            "data-renderer": "svg",
             "data-kind": kind.as_str(),
+            "data-point-count": "{total_points}",
+            onmouseleave: move |_| ctx.active.set(None),
             ..props.attributes,
-            if kind != ChartKind::Pie {
-                for step in 0..=4 {
+            if !is_spark && kind != ChartKind::Pie && ctx.show_grid {
+                for (ti, &tick) in ticks.iter().enumerate() {
                     {
-                        let gy = pad_t + (plot_h * (step as f64) / 4.0);
+                        let gy = map_y(tick);
                         rsx! {
                             line {
-                                key: "grid-{step}",
+                                key: "grid-{ti}",
                                 x1: "{pad_l:.1}",
                                 y1: "{gy:.1}",
                                 x2: "{w - pad_r:.1}",
@@ -372,66 +1094,190 @@ pub fn Canvas(props: CanvasProps) -> Element {
                     }
                 }
             }
-            match kind {
-                ChartKind::Line | ChartKind::Area => rsx! {
-                    for (si, s) in series.iter().enumerate() {
+            if !is_spark && kind != ChartKind::Pie && ctx.show_axes {
+                for (ti, &tick) in ticks.iter().enumerate() {
+                    {
+                        let gy = map_y(tick);
+                        let label = format_tick(tick);
+                        rsx! {
+                            text {
+                                key: "y-tick-{ti}",
+                                x: "{pad_l - 8.0:.1}",
+                                y: "{gy + 3.5:.1}",
+                                text_anchor: "end",
+                                font_size: "10",
+                                fill: "currentColor",
+                                fill_opacity: "0.6",
+                                "data-chart-y-tick": "",
+                                "{label}"
+                            }
+                        }
+                    }
+                }
+                for (li, label) in x_labels.iter().enumerate() {
+                    if li % label_stride == 0 || li + 1 == x_labels.len() {
                         {
-                            let color = s.color.clone().unwrap_or_else(|| DEFAULT_PALETTE[si % DEFAULT_PALETTE.len()].to_string());
-                            let n = s.points.len().max(1);
-                            let coords: Vec<(f64, f64, String, f64)> = s.points.iter().enumerate().map(|(i, p)| {
-                                let x = if n == 1 {
-                                    pad_l + plot_w / 2.0
-                                } else {
-                                    pad_l + (plot_w * (i as f64) / ((n - 1) as f64))
-                                };
-                                (x, map_y(p.value), p.label.clone(), p.value)
-                            }).collect();
-                            let poly = coords.iter().map(|(x, y, _, _)| format!("{x:.1},{y:.1}")).collect::<Vec<_>>().join(" ");
-                            let area_path = if let (Some(first), Some(last)) = (coords.first(), coords.last()) {
-                                let base_y = pad_t + plot_h;
-                                let mut d = format!("M {:.1} {:.1} ", first.0, base_y);
-                                for (x, y, _, _) in &coords {
-                                    d.push_str(&format!("L {x:.1} {y:.1} "));
+                            let lx = if matches!(kind, ChartKind::Bar | ChartKind::StackedBar | ChartKind::Candlestick) {
+                                let slot = plot_w / x_labels.len().max(1) as f64;
+                                pad_l + (li as f64 + 0.5) * slot
+                            } else {
+                                let denom = x_labels.len().saturating_sub(1).max(1) as f64;
+                                pad_l + (li as f64 / denom) * plot_w
+                            };
+                            rsx! {
+                                text {
+                                    key: "x-tick-{li}",
+                                    x: "{lx:.1}",
+                                    y: "{h - 10.0:.1}",
+                                    text_anchor: "middle",
+                                    font_size: "10",
+                                    fill: "currentColor",
+                                    fill_opacity: "0.6",
+                                    "data-chart-x-tick": "",
+                                    "{label}"
                                 }
-                                d.push_str(&format!("L {:.1} {:.1} Z", last.0, base_y));
-                                d
+                            }
+                        }
+                    }
+                }
+            }
+            match kind {
+                ChartKind::Line | ChartKind::Area | ChartKind::Sparkline => rsx! {
+                    for (orig_idx, s) in &visible {
+                        {
+                            let color = s
+                                .color
+                                .clone()
+                                .unwrap_or_else(|| DEFAULT_PALETTE[*orig_idx % DEFAULT_PALETTE.len()].to_string());
+                            let denom = s.points.len().saturating_sub(1).max(1) as f64;
+                            let coords: Vec<(f64, f64)> = s
+                                .points
+                                .iter()
+                                .enumerate()
+                                .map(|(i, p)| {
+                                    (pad_l + (i as f64 / denom) * plot_w, map_y(p.value))
+                                })
+                                .collect();
+                            let d_line = line_path(&coords, ctx.smooth);
+                            let area_d = if kind == ChartKind::Area && coords.len() >= 2 {
+                                let first_x = coords[0].0;
+                                let last_x = coords[coords.len() - 1].0;
+                                format!("{d_line} L {last_x:.1} {:.1} L {first_x:.1} {:.1} Z", pad_t + plot_h, pad_t + plot_h)
                             } else {
                                 String::new()
                             };
-                            let sname = s.name.clone();
+                            let s_name = s.name.clone();
                             rsx! {
-                                g { key: "series-{si}", "data-chart-series": "{sname}",
-                                    if kind == ChartKind::Area && !area_path.is_empty() {
+                                g {
+                                    key: "series-{orig_idx}",
+                                    "data-chart-series": "{s.name}",
+                                    if kind == ChartKind::Area && !area_d.is_empty() {
                                         path {
-                                            d: "{area_path}",
+                                            d: "{area_d}",
                                             fill: "{color}",
-                                            fill_opacity: "0.2",
+                                            fill_opacity: "0.18",
                                         }
                                     }
-                                    polyline {
-                                        fill: "none",
-                                        stroke: "{color}",
-                                        stroke_width: "2",
-                                        points: "{poly}",
+                                    if !d_line.is_empty() {
+                                        path {
+                                            d: "{d_line}",
+                                            fill: "none",
+                                            stroke: "{color}",
+                                            stroke_width: if is_spark { "1.75" } else { "2" },
+                                            stroke_linejoin: "round",
+                                            stroke_linecap: "round",
+                                        }
                                     }
-                                    for (pi, (x, y, label, val)) in coords.into_iter().enumerate() {
+                                    if !is_spark {
+                                        for (pi, p) in s.points.iter().enumerate() {
+                                            {
+                                                let (cx, cy) = coords[pi];
+                                                let sn = s_name.clone();
+                                                let lb = p.label.clone();
+                                                let vs = format!("{:.2}", p.value);
+                                                let sn_h = sn.clone();
+                                                let lb_h = lb.clone();
+                                                let vs_h = vs.clone();
+                                                rsx! {
+                                                    circle {
+                                                        key: "pt-{orig_idx}-{pi}",
+                                                        cx: "{cx:.1}",
+                                                        cy: "{cy:.1}",
+                                                        r: "3.5",
+                                                        fill: "{color}",
+                                                        "data-chart-point": "{lb}",
+                                                        onmouseenter: move |_| {
+                                                            ctx.active.set(Some(ActiveDatum {
+                                                                series: sn_h.clone(),
+                                                                label: lb_h.clone(),
+                                                                value: vs_h.clone(),
+                                                                crosshair_x: Some(cx),
+                                                            }));
+                                                        },
+                                                        onclick: move |_| {
+                                                            ctx.active.set(Some(ActiveDatum {
+                                                                series: sn.clone(),
+                                                                label: lb.clone(),
+                                                                value: vs.clone(),
+                                                                crosshair_x: Some(cx),
+                                                            }));
+                                                        },
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                ChartKind::Scatter => rsx! {
+                    for (orig_idx, s) in &visible {
+                        {
+                            let color = s
+                                .color
+                                .clone()
+                                .unwrap_or_else(|| DEFAULT_PALETTE[*orig_idx % DEFAULT_PALETTE.len()].to_string());
+                            let denom = s.points.len().saturating_sub(1).max(1) as f64;
+                            let s_name = s.name.clone();
+                            rsx! {
+                                g {
+                                    key: "scatter-{orig_idx}",
+                                    "data-chart-series": "{s.name}",
+                                    for (pi, p) in s.points.iter().enumerate() {
                                         {
-                                            let sn = sname.clone();
-                                            let lb = label.clone();
-                                            let vs = format!("{val:.1}");
+                                            let cx = pad_l + (pi as f64 / denom) * plot_w;
+                                            let cy = map_y(p.value);
+                                            let sn = s_name.clone();
+                                            let lb = p.label.clone();
+                                            let vs = format!("{:.2}", p.value);
+                                            let sn_h = sn.clone();
+                                            let lb_h = lb.clone();
+                                            let vs_h = vs.clone();
                                             rsx! {
                                                 circle {
-                                                    key: "pt-{si}-{pi}",
-                                                    cx: "{x:.1}",
-                                                    cy: "{y:.1}",
-                                                    r: "4",
+                                                    key: "sc-{orig_idx}-{pi}",
+                                                    cx: "{cx:.1}",
+                                                    cy: "{cy:.1}",
+                                                    r: "4.5",
                                                     fill: "{color}",
+                                                    fill_opacity: "0.85",
                                                     "data-chart-point": "{lb}",
+                                                    onmouseenter: move |_| {
+                                                        ctx.active.set(Some(ActiveDatum {
+                                                            series: sn_h.clone(),
+                                                            label: lb_h.clone(),
+                                                            value: vs_h.clone(),
+                                                            crosshair_x: Some(cx),
+                                                        }));
+                                                    },
                                                     onclick: move |_| {
                                                         ctx.active.set(Some(ActiveDatum {
                                                             series: sn.clone(),
                                                             label: lb.clone(),
                                                             value: vs.clone(),
+                                                            crosshair_x: Some(cx),
                                                         }));
                                                     },
                                                 }
@@ -443,46 +1289,66 @@ pub fn Canvas(props: CanvasProps) -> Element {
                         }
                     }
                 },
-                ChartKind::Bar => rsx! {
-                    if let Some(first) = series.first() {
-                        {
-                            let s_count = series.len().max(1) as f64;
-                            let p_count = first.points.len().max(1) as f64;
-                            let group_w = plot_w / p_count;
-                            let bar_w = (group_w * 0.72 / s_count).max(4.0);
-                            let base_y = pad_t + plot_h;
-                            rsx! {
-                                for (si, s) in series.iter().enumerate() {
-                                    {
-                                        let color = s.color.clone().unwrap_or_else(|| DEFAULT_PALETTE[si % DEFAULT_PALETTE.len()].to_string());
-                                        let sname = s.name.clone();
-                                        rsx! {
-                                            for (pi, p) in s.points.iter().enumerate() {
-                                                {
-                                                    let x = pad_l + (pi as f64) * group_w + group_w * 0.14 + (si as f64) * bar_w;
-                                                    let y = map_y(p.value);
-                                                    let bh = (base_y - y).max(1.0);
-                                                    let sn = sname.clone();
-                                                    let lb = p.label.clone();
-                                                    let vs = format!("{:.1}", p.value);
-                                                    rsx! {
-                                                        rect {
-                                                            key: "bar-{si}-{pi}",
-                                                            x: "{x:.1}",
-                                                            y: "{y:.1}",
-                                                            width: "{bar_w:.1}",
-                                                            height: "{bh:.1}",
-                                                            rx: "2",
-                                                            fill: "{color}",
-                                                            "data-chart-bar": "{lb}",
-                                                            onclick: move |_| {
-                                                                ctx.active.set(Some(ActiveDatum {
-                                                                    series: sn.clone(),
-                                                                    label: lb.clone(),
-                                                                    value: vs.clone(),
-                                                                }));
-                                                            },
-                                                        }
+                ChartKind::Bar => {
+                    let group_count = visible
+                        .iter()
+                        .map(|(_, s)| s.points.len())
+                        .max()
+                        .unwrap_or(1)
+                        .max(1);
+                    let s_count = visible.len().max(1) as f64;
+                    let group_w = plot_w / group_count as f64;
+                    let bar_w = (group_w * 0.72 / s_count).max(4.0);
+                    rsx! {
+                        for (pos, (orig_idx, s)) in visible.iter().enumerate() {
+                            {
+                                let color = s
+                                    .color
+                                    .clone()
+                                    .unwrap_or_else(|| DEFAULT_PALETTE[*orig_idx % DEFAULT_PALETTE.len()].to_string());
+                                let s_name = s.name.clone();
+                                rsx! {
+                                    g {
+                                        key: "bars-{orig_idx}",
+                                        "data-chart-series": "{s.name}",
+                                        for (pi, p) in s.points.iter().enumerate() {
+                                            {
+                                                let x = pad_l + (pi as f64) * group_w + (group_w * 0.14) + (pos as f64) * bar_w;
+                                                let y = map_y(p.value);
+                                                let bh = ((pad_t + plot_h) - y).max(2.0);
+                                                let cx = x + bar_w / 2.0;
+                                                let sn = s_name.clone();
+                                                let lb = p.label.clone();
+                                                let vs = format!("{:.2}", p.value);
+                                                let sn_h = sn.clone();
+                                                let lb_h = lb.clone();
+                                                let vs_h = vs.clone();
+                                                rsx! {
+                                                    rect {
+                                                        key: "bar-{orig_idx}-{pi}",
+                                                        x: "{x:.1}",
+                                                        y: "{y:.1}",
+                                                        width: "{(bar_w - 2.0).max(2.0):.1}",
+                                                        height: "{bh:.1}",
+                                                        rx: "3",
+                                                        fill: "{color}",
+                                                        "data-chart-bar": "{lb}",
+                                                        onmouseenter: move |_| {
+                                                            ctx.active.set(Some(ActiveDatum {
+                                                                series: sn_h.clone(),
+                                                                label: lb_h.clone(),
+                                                                value: vs_h.clone(),
+                                                                crosshair_x: Some(cx),
+                                                            }));
+                                                        },
+                                                        onclick: move |_| {
+                                                            ctx.active.set(Some(ActiveDatum {
+                                                                series: sn.clone(),
+                                                                label: lb.clone(),
+                                                                value: vs.clone(),
+                                                                crosshair_x: Some(cx),
+                                                            }));
+                                                        },
                                                     }
                                                 }
                                             }
@@ -493,39 +1359,79 @@ pub fn Canvas(props: CanvasProps) -> Element {
                         }
                     }
                 },
-                ChartKind::Pie => rsx! {
-                    if let Some(first) = series.first() {
-                        {
-                            let total: f64 = first.points.iter().map(|p| p.value.max(0.0)).sum::<f64>().max(f64::EPSILON);
-                            let cx = w / 2.0;
-                            let cy = h / 2.0;
-                            let radius = (w.min(h) * 0.38).max(20.0);
-                            let mut angle = -std::f64::consts::FRAC_PI_2;
-                            let slices: Vec<(String, String, String, f64)> = first.points.iter().enumerate().map(|(i, p)| {
-                                let sweep = (p.value.max(0.0) / total) * std::f64::consts::TAU;
-                                let d = pie_arc_path(cx, cy, radius, angle, angle + sweep);
-                                angle += sweep;
-                                let color = DEFAULT_PALETTE[i % DEFAULT_PALETTE.len()].to_string();
-                                (d, color, p.label.clone(), p.value)
-                            }).collect();
-                            let sname = first.name.clone();
-                            rsx! {
-                                for (i, (d, color, lb, val)) in slices.into_iter().enumerate() {
+                ChartKind::StackedBar => {
+                    let group_count = visible
+                        .iter()
+                        .map(|(_, s)| s.points.len())
+                        .max()
+                        .unwrap_or(1)
+                        .max(1);
+                    let group_w = plot_w / group_count as f64;
+                    let bar_w = (group_w * 0.64).max(4.0);
+                    let mut bases = vec![0.0f64; group_count];
+                    type StackedBarSegment = (usize, f64, f64, f64, String);
+                    type StackedBarLayer = (usize, String, String, Vec<StackedBarSegment>);
+                    let layers: Vec<StackedBarLayer> = visible
+                        .iter()
+                        .map(|(orig_idx, s)| {
+                            let color = s
+                                .color
+                                .clone()
+                                .unwrap_or_else(|| DEFAULT_PALETTE[*orig_idx % DEFAULT_PALETTE.len()].to_string());
+                            let items = s
+                                .points
+                                .iter()
+                                .enumerate()
+                                .map(|(pi, p)| {
+                                    let v = p.value.max(0.0);
+                                    let y0 = map_y(bases[pi]);
+                                    let y1 = map_y(bases[pi] + v);
+                                    bases[pi] += v;
+                                    (pi, y1, (y0 - y1).max(1.0), v, p.label.clone())
+                                })
+                                .collect();
+                            (*orig_idx, s.name.clone(), color, items)
+                        })
+                        .collect();
+                    rsx! {
+                        for (orig_idx, s_name, color, items) in layers {
+                            g {
+                                key: "stack-{orig_idx}",
+                                "data-chart-series": "{s_name}",
+                                for (pi, y, bh, v, lb) in items {
                                     {
-                                        let sn = sname.clone();
-                                        let label_click = lb.clone();
-                                        let vs = format!("{val:.1}");
+                                        let x = pad_l + (pi as f64) * group_w + (group_w - bar_w) / 2.0;
+                                        let cx = x + bar_w / 2.0;
+                                        let sn = s_name.clone();
+                                        let lb_c = lb.clone();
+                                        let vs = format!("{v:.2}");
+                                        let sn_h = sn.clone();
+                                        let lb_h = lb_c.clone();
+                                        let vs_h = vs.clone();
                                         rsx! {
-                                            path {
-                                                key: "slice-{i}",
-                                                d: "{d}",
+                                            rect {
+                                                key: "stk-{orig_idx}-{pi}",
+                                                x: "{x:.1}",
+                                                y: "{y:.1}",
+                                                width: "{bar_w:.1}",
+                                                height: "{bh:.1}",
+                                                rx: "2",
                                                 fill: "{color}",
-                                                "data-chart-slice": "{lb}",
+                                                "data-chart-bar": "{lb_c}",
+                                                onmouseenter: move |_| {
+                                                    ctx.active.set(Some(ActiveDatum {
+                                                        series: sn_h.clone(),
+                                                        label: lb_h.clone(),
+                                                        value: vs_h.clone(),
+                                                        crosshair_x: Some(cx),
+                                                    }));
+                                                },
                                                 onclick: move |_| {
                                                     ctx.active.set(Some(ActiveDatum {
                                                         series: sn.clone(),
-                                                        label: label_click.clone(),
+                                                        label: lb_c.clone(),
                                                         value: vs.clone(),
+                                                        crosshair_x: Some(cx),
                                                     }));
                                                 },
                                             }
@@ -536,52 +1442,100 @@ pub fn Canvas(props: CanvasProps) -> Element {
                         }
                     }
                 },
-                ChartKind::Candlestick => rsx! {
-                    {
-                        let count = candles.len().max(1) as f64;
-                        let slot_w = plot_w / count;
-                        let body_w = (slot_w * 0.5).clamp(4.0, 20.0);
-                        rsx! {
-                            for (ci, c) in candles.iter().enumerate() {
-                                {
-                                    let cx = pad_l + (ci as f64 + 0.5) * slot_w;
-                                    let y_high = map_y(c.high);
-                                    let y_low = map_y(c.low);
-                                    let y_open = map_y(c.open);
-                                    let y_close = map_y(c.close);
-                                    let body_top = y_open.min(y_close);
-                                    let body_h = (y_open - y_close).abs().max(2.0);
-                                    let up = c.close >= c.open;
-                                    let color = if up { "#10b981" } else { "#ef4444" };
-                                    let lb = c.label.clone();
-                                    let vs = format!("O:{:.1} H:{:.1} L:{:.1} C:{:.1}", c.open, c.high, c.low, c.close);
-                                    rsx! {
-                                        g {
-                                            key: "candle-{ci}",
-                                            "data-chart-candle": "{lb}",
-                                            "data-bullish": data_flag(up),
-                                            onclick: move |_| {
-                                                ctx.active.set(Some(ActiveDatum {
-                                                    series: "OHLC".to_string(),
-                                                    label: lb.clone(),
-                                                    value: vs.clone(),
-                                                }));
-                                            },
-                                            line {
-                                                x1: "{cx:.1}",
-                                                y1: "{y_high:.1}",
-                                                x2: "{cx:.1}",
-                                                y2: "{y_low:.1}",
-                                                stroke: "{color}",
-                                                stroke_width: "1.5",
-                                            }
-                                            rect {
-                                                x: "{cx - body_w / 2.0:.1}",
-                                                y: "{body_top:.1}",
-                                                width: "{body_w:.1}",
-                                                height: "{body_h:.1}",
-                                                fill: "{color}",
-                                            }
+                ChartKind::Pie => {
+                    let cx = w / 2.0;
+                    let cy = h / 2.0;
+                    let outer_r = (plot_w.min(plot_h) / 2.0 - 4.0).max(20.0);
+                    let inner_r = outer_r * ctx.inner_radius;
+                    let mut angle = -std::f64::consts::FRAC_PI_2;
+                    let first = visible.first().map(|(_, s)| s.points.clone()).unwrap_or_default();
+                    let total: f64 = first.iter().map(|p| p.value.max(0.0)).sum();
+                    let denom = total.max(f64::EPSILON);
+                    rsx! {
+                        for (pi, p) in first.iter().enumerate() {
+                            {
+                                let sweep = (p.value.max(0.0) / denom) * std::f64::consts::TAU;
+                                let d = donut_arc_path(cx, cy, outer_r, inner_r, angle, angle + sweep);
+                                angle += sweep;
+                                let color = DEFAULT_PALETTE[pi % DEFAULT_PALETTE.len()];
+                                let lb = p.label.clone();
+                                let vs = format!("{:.1}", p.value);
+                                rsx! {
+                                    path {
+                                        key: "slice-{pi}",
+                                        d: "{d}",
+                                        fill: "{color}",
+                                        "data-chart-slice": "{lb}",
+                                        onclick: move |_| {
+                                            ctx.active.set(Some(ActiveDatum {
+                                                series: "Pie".to_string(),
+                                                label: lb.clone(),
+                                                value: vs.clone(),
+                                                crosshair_x: None,
+                                            }));
+                                        },
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                ChartKind::Candlestick => {
+                    let count = candles.len().max(1) as f64;
+                    let slot_w = plot_w / count;
+                    let body_w = (slot_w * 0.5).clamp(4.0, 20.0);
+                    rsx! {
+                        for (ci, c) in candles.iter().enumerate() {
+                            {
+                                let cx = pad_l + (ci as f64 + 0.5) * slot_w;
+                                let y_high = map_y(c.high);
+                                let y_low = map_y(c.low);
+                                let y_open = map_y(c.open);
+                                let y_close = map_y(c.close);
+                                let body_top = y_open.min(y_close);
+                                let body_h = (y_open - y_close).abs().max(2.0);
+                                let up = c.close >= c.open;
+                                let color = if up { "#10b981" } else { "#ef4444" };
+                                let lb = c.label.clone();
+                                let vs = format!("O:{:.1} H:{:.1} L:{:.1} C:{:.1}", c.open, c.high, c.low, c.close);
+                                let lb_h = lb.clone();
+                                let vs_h = vs.clone();
+                                rsx! {
+                                    g {
+                                        key: "candle-{ci}",
+                                        "data-chart-candle": "{lb}",
+                                        "data-bullish": data_flag(up),
+                                        onmouseenter: move |_| {
+                                            ctx.active.set(Some(ActiveDatum {
+                                                series: "OHLC".to_string(),
+                                                label: lb_h.clone(),
+                                                value: vs_h.clone(),
+                                                crosshair_x: Some(cx),
+                                            }));
+                                        },
+                                        onclick: move |_| {
+                                            ctx.active.set(Some(ActiveDatum {
+                                                series: "OHLC".to_string(),
+                                                label: lb.clone(),
+                                                value: vs.clone(),
+                                                crosshair_x: Some(cx),
+                                            }));
+                                        },
+                                        line {
+                                            x1: "{cx:.1}",
+                                            y1: "{y_high:.1}",
+                                            x2: "{cx:.1}",
+                                            y2: "{y_low:.1}",
+                                            stroke: "{color}",
+                                            stroke_width: "1.5",
+                                        }
+                                        rect {
+                                            x: "{cx - body_w / 2.0:.1}",
+                                            y: "{body_top:.1}",
+                                            width: "{body_w:.1}",
+                                            height: "{body_h:.1}",
+                                            rx: "1.5",
+                                            fill: "{color}",
                                         }
                                     }
                                 }
@@ -589,6 +1543,21 @@ pub fn Canvas(props: CanvasProps) -> Element {
                         }
                     }
                 },
+            }
+            if let Some(cx) = crosshair_x {
+                if !is_spark && kind != ChartKind::Pie {
+                    line {
+                        x1: "{cx:.1}",
+                        y1: "{pad_t:.1}",
+                        x2: "{cx:.1}",
+                        y2: "{pad_t + plot_h:.1}",
+                        stroke: "currentColor",
+                        stroke_opacity: "0.35",
+                        stroke_dasharray: "3 3",
+                        stroke_width: "1",
+                        "data-chart-crosshair": "",
+                    }
+                }
             }
         }
     }
@@ -602,11 +1571,12 @@ pub struct LegendProps {
     pub attributes: Vec<Attribute>,
 }
 
-/// Series legend automatically populated from [`Root`] series.
+/// Interactive series legend that toggles series visibility on click.
 #[component]
 pub fn Legend(props: LegendProps) -> Element {
-    let ctx: ChartContext = use_context();
+    let mut ctx: ChartContext = use_context();
     let series = (ctx.series)();
+    let hidden = (ctx.hidden_series)();
 
     rsx! {
         div {
@@ -620,12 +1590,24 @@ pub fn Legend(props: LegendProps) -> Element {
                         .color
                         .clone()
                         .unwrap_or_else(|| DEFAULT_PALETTE[idx % DEFAULT_PALETTE.len()].to_string());
+                    let is_hidden = hidden.contains(&s.name);
+                    let name_toggle = s.name.clone();
                     let swatch_style = format!("background: {color};");
                     rsx! {
-                        div {
+                        button {
                             key: "legend-{idx}",
+                            r#type: "button",
                             role: "listitem",
-                            "data-chart-legend-item": "",
+                            aria_pressed: (!is_hidden).to_string(),
+                            "data-chart-legend-item": "{s.name}",
+                            "data-hidden": is_hidden.to_string(),
+                            onclick: move |_| {
+                                let mut set = (ctx.hidden_series)();
+                                if !set.remove(&name_toggle) {
+                                    set.insert(name_toggle.clone());
+                                }
+                                ctx.hidden_series.set(set);
+                            },
                             span {
                                 aria_hidden: "true",
                                 "data-chart-swatch": "",
@@ -648,7 +1630,7 @@ pub struct TooltipProps {
     pub attributes: Vec<Attribute>,
 }
 
-/// Live readout displaying the currently selected/active datum (`role="status"`).
+/// Live readout displaying the currently hovered or selected datum (`role="status"`).
 #[component]
 pub fn Tooltip(props: TooltipProps) -> Element {
     let ctx: ChartContext = use_context();
@@ -664,7 +1646,7 @@ pub fn Tooltip(props: TooltipProps) -> Element {
             if let Some(ref datum) = active {
                 "{datum.series} — {datum.label}: {datum.value}"
             } else {
-                "Select a data point to inspect"
+                "Hover or select a data point to inspect"
             }
         }
     }
@@ -672,7 +1654,7 @@ pub fn Tooltip(props: TooltipProps) -> Element {
 
 #[cfg(test)]
 mod tests {
-    use super::{normalize_bounds, pie_arc_path};
+    use super::*;
 
     #[test]
     fn bounds_and_pie_geometry_are_valid() {
@@ -681,5 +1663,38 @@ mod tests {
         let path = pie_arc_path(100.0, 100.0, 50.0, 0.0, std::f64::consts::FRAC_PI_2);
         assert!(path.starts_with("M 100.00 100.00"));
         assert!(path.ends_with(" Z"));
+        let donut = donut_arc_path(100.0, 100.0, 50.0, 25.0, 0.0, std::f64::consts::FRAC_PI_2);
+        assert!(donut.contains("A 25.00 25.00"));
+    }
+
+    #[test]
+    fn nice_ticks_and_lttb_downsample_behave_accurately() {
+        let ticks = nice_ticks(0.0, 93.0, 5);
+        assert!(ticks.first().copied().unwrap() <= 0.0);
+        assert!(ticks.last().copied().unwrap() >= 93.0);
+        assert_eq!(format_tick(1500.0), "1.5k");
+        assert_eq!(format_tick(2_000_000.0), "2.0M");
+
+        let pts: Vec<ChartPoint> = (0..100)
+            .map(|i| ChartPoint::new(format!("{i}"), if i == 50 { 500.0 } else { i as f64 }))
+            .collect();
+        let down = lttb_downsample(&pts, 12);
+        assert_eq!(down.len(), 12);
+        assert_eq!(down.first().unwrap().label, "0");
+        assert_eq!(down.last().unwrap().label, "99");
+        assert!(down.iter().any(|p| p.value == 500.0));
+    }
+
+    #[test]
+    fn renderer_auto_switches_and_smooth_path_uses_cubic_bezier() {
+        assert!(!ChartRenderer::Svg.should_use_canvas(50_000, 1_500));
+        assert!(ChartRenderer::Canvas.should_use_canvas(5, 1_500));
+        assert!(!ChartRenderer::Auto.should_use_canvas(1_000, 1_500));
+        assert!(ChartRenderer::Auto.should_use_canvas(2_000, 1_500));
+
+        let coords = [(0.0, 10.0), (50.0, 40.0), (100.0, 20.0)];
+        assert!(line_path(&coords, true).contains(" C "));
+        assert!(!line_path(&coords, false).contains(" C "));
+        assert_eq!(nearest_point_index(100.0, 0.0, 100.0, 5), Some(4));
     }
 }

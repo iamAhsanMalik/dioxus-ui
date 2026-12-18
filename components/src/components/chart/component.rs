@@ -1,5 +1,8 @@
 use dioxus::prelude::*;
-pub use dioxus_primitives::Chart::{ActiveDatum, CandlePoint, ChartKind, ChartPoint, ChartSeries};
+pub use dioxus_primitives::Chart::{
+    donut_arc_path, format_tick, line_path, lttb_downsample, nearest_point_index, nice_ticks,
+    ActiveDatum, CandlePoint, ChartKind, ChartPoint, ChartRenderer, ChartSeries,
+};
 use dioxus_primitives::{dioxus_attributes::attributes, merge_attributes, Chart as ChartPrimitive};
 
 #[css_module("/src/components/chart/style.css")]
