@@ -166,7 +166,7 @@ pub fn ColorPickerTrigger(props: ColorPickerTriggerProps) -> Element {
     });
 
     let trigger_aria_label = match &props.label {
-        Some(label) => format!("{label} ({aria_hex})"),
+        Some(label) => format!("{label} — Color picker {aria_hex}"),
         None => format!("Color picker {aria_hex}"),
     };
 

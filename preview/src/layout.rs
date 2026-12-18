@@ -5,8 +5,8 @@ use crate::theme;
 use crate::Route;
 use dioxus::prelude::*;
 use dioxus_icons::lucide::{
-    BookOpen, Check, ChevronDown, ChevronLeft, Copy, LayoutGrid, Menu, PanelLeft, Search,
-    SlidersHorizontal, X,
+    BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, LayoutGrid, Menu, PanelLeft,
+    Search, SlidersHorizontal, X,
 };
 use strum::{Display, EnumIter, EnumString, IntoEnumIterator};
 use unic_langid::{langid, LanguageIdentifier};
@@ -263,7 +263,19 @@ pub(crate) fn DocsSidebar(
     let mut shell = shell::use_shell_state();
     let mut open = use_signal(|| false);
     let mut filter = use_signal(String::new);
-    let mut collapsed = use_signal(Vec::<&'static str>::new);
+    let mut expanded = use_signal(move || {
+        active_component
+            .map(|name| vec![components::category_of(name).label()])
+            .unwrap_or_default()
+    });
+    use_effect(move || {
+        if let Some(name) = active_component {
+            let cat = components::category_of(name).label();
+            if !expanded.peek().contains(&cat) {
+                expanded.with_mut(|list| list.push(cat));
+            }
+        }
+    });
     let close = move |_| open.set(false);
     let compact = (shell.compact_sidebar)();
     let q = filter().trim().to_lowercase();
@@ -303,7 +315,7 @@ pub(crate) fn DocsSidebar(
             }
             div { class: "dx-docs-sidebar-scroll",
                 if q.is_empty() {
-                    div { class: "dx-docs-sidebar-section",
+                    div { class: "dx-docs-sidebar-section dx-docs-sidebar-getting-started",
                         p { class: "dx-docs-sidebar-heading", "Getting Started" }
                         Link {
                             to: Route::home(),
@@ -337,7 +349,8 @@ pub(crate) fn DocsSidebar(
                 for category in components::ComponentCategory::ALL {
                     {
                         let cat_label = category.label();
-                        let is_collapsed = q.is_empty() && collapsed().contains(&cat_label);
+                        let is_expanded =
+                            compact || !q.is_empty() || expanded().contains(&cat_label);
                         let items: Vec<_> = components::DEMOS
                             .iter()
                             .filter(|c| components::category_of(c.name) == *category)
@@ -346,6 +359,7 @@ pub(crate) fn DocsSidebar(
                                     || c.name.replace('_', " ").to_lowercase().contains(&q)
                             })
                             .collect();
+                        let item_count = items.len();
                         if items.is_empty() {
                             rsx! {}
                         } else {
@@ -354,9 +368,9 @@ pub(crate) fn DocsSidebar(
                                     button {
                                         class: "dx-sidebar-cat-btn",
                                         r#type: "button",
-                                        aria_expanded: !is_collapsed,
+                                        aria_expanded: is_expanded,
                                         onclick: move |_| {
-                                            collapsed.with_mut(|list| {
+                                            expanded.with_mut(|list| {
                                                 if let Some(pos) = list.iter().position(|c| *c == cat_label) {
                                                     list.remove(pos);
                                                 } else {
@@ -365,26 +379,35 @@ pub(crate) fn DocsSidebar(
                                             });
                                         },
                                         span { "{cat_label}" }
-                                        span { class: "dx-sidebar-cat-toggle",
-                                            if is_collapsed { "+" } else { "−" }
+                                        span { class: "dx-sidebar-cat-meta",
+                                            span { class: "dx-sidebar-cat-count", "{item_count}" }
+                                            span { class: "dx-sidebar-cat-toggle",
+                                                if is_expanded {
+                                                    ChevronDown { size: "13px" }
+                                                } else {
+                                                    ChevronRight { size: "13px" }
+                                                }
+                                            }
                                         }
                                     }
-                                    if !is_collapsed {
-                                        for item in items {
-                                            Link {
-                                                key: "{item.name}",
-                                                to: Route::component(item.name),
-                                                class: if active_component == Some(item.name) {
-                                                    "dx-docs-sidebar-link dx-docs-sidebar-link-active"
-                                                } else {
-                                                    "dx-docs-sidebar-link"
-                                                },
-                                                title: item.name.replace('_', " "),
-                                                onclick: close,
-                                                span { class: "dx-sidebar-link-main",
-                                                    ComponentIcon { name: item.name }
-                                                    span { class: "dx-sidebar-link-label",
-                                                        {item.name.replace('_', " ")}
+                                    if is_expanded {
+                                        div { class: "dx-sidebar-cat-items",
+                                            for item in items {
+                                                Link {
+                                                    key: "{item.name}",
+                                                    to: Route::component(item.name),
+                                                    class: if active_component == Some(item.name) {
+                                                        "dx-docs-sidebar-link dx-docs-sidebar-link-active"
+                                                    } else {
+                                                        "dx-docs-sidebar-link"
+                                                    },
+                                                    title: item.name.replace('_', " "),
+                                                    onclick: close,
+                                                    span { class: "dx-sidebar-link-main",
+                                                        ComponentIcon { name: item.name }
+                                                        span { class: "dx-sidebar-link-label",
+                                                            {item.name.replace('_', " ")}
+                                                        }
                                                     }
                                                 }
                                             }
