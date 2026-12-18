@@ -37,7 +37,7 @@ pub fn category_of(name: &str) -> ComponentCategory {
         "button" | "input" | "textarea" | "label" | "checkbox" | "switch" | "radio_group"
         | "toggle" | "toggle_group" | "select" | "slider" | "calendar" | "date_picker"
         | "color_picker" | "field" | "fieldset" | "number_field" | "otp_input" | "rating"
-        | "time_field" => ComponentCategory::Forms,
+        | "time_field" | "questionnaire" => ComponentCategory::Forms,
         "navbar" | "sidebar" | "tabs" | "pagination" | "menubar" | "toolbar" | "context_menu"
         | "dropdown_menu" | "breadcrumb" | "command" | "stepper" => ComponentCategory::Navigation,
         "dialog" | "alert_dialog" | "sheet" | "popover" | "tooltip" | "hover_card" | "drawer" => {
@@ -49,7 +49,8 @@ pub fn category_of(name: &str) -> ComponentCategory {
         "accordion" | "collapsible" | "tree_view" => ComponentCategory::Disclosure,
         "avatar" | "card" | "separator" | "aspect_ratio" | "item" | "drag_and_drop_list"
         | "virtual_list" | "scroll_area" | "tag_group" | "carousel" | "data_grid"
-        | "description_list" | "image" | "kbd" | "resizable" | "status_bar" | "theme" => {
+        | "description_list" | "image" | "kbd" | "resizable" | "status_bar" | "theme"
+        | "attachment" | "bubble" | "marker" | "message" | "message_scroller" => {
             ComponentCategory::DataDisplay
         }
         _ => ComponentCategory::DataDisplay,
@@ -180,9 +181,11 @@ examples!(
     alert,
     alert_dialog,
     aspect_ratio,
+    attachment,
     avatar,
     badge,
     breadcrumb,
+    bubble,
     button[size, icon],
     calendar[simple, internationalized, range, multi_month, unavailable_dates],
     card,
@@ -208,7 +211,10 @@ examples!(
     item[variant, size, image, group],
     kbd,
     label,
+    marker,
     menubar,
+    message,
+    message_scroller,
     meter,
     navbar,
     number_field,
@@ -216,6 +222,7 @@ examples!(
     pagination,
     popover,
     progress,
+    questionnaire,
     radio_group,
     rating,
     resizable,

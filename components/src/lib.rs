@@ -331,4 +331,115 @@ mod tests {
         assert!(html.contains("Branch: main"));
         assert!(html.contains("Ln 1, Col 1"));
     }
+
+    #[test]
+    fn batch4_all_6_styled_components_render_via_ssr() {
+        use crate::{
+            attachment::{
+                AttachmentItem, AttachmentList, AttachmentMeta, AttachmentName, AttachmentPreview,
+                AttachmentProgress, AttachmentRemove, AttachmentStatus,
+            },
+            bubble::{
+                Bubble, BubbleAvatar, BubbleContent, BubbleFooter, BubbleHeader, BubblePlacement,
+                BubbleTyping,
+            },
+            marker::{Marker, MarkerBadge, MarkerIcon, MarkerLabel, MarkerVariant},
+            message::{
+                Message, MessageAction, MessageActions, MessageAuthor, MessageContent,
+                MessageHeader, MessageRole, MessageStatus, MessageTimestamp,
+            },
+            message_scroller::{
+                MessageScroller, MessageScrollerJumpToBottom, MessageScrollerList,
+                MessageScrollerViewport,
+            },
+            questionnaire::{
+                Questionnaire, QuestionnaireDescription, QuestionnaireHeader,
+                QuestionnaireNavigation, QuestionnaireNext, QuestionnaireOption, QuestionnairePrev,
+                QuestionnaireProgress, QuestionnaireQuestion, QuestionnaireStep,
+                QuestionnaireSubmit, QuestionnaireTitle,
+            },
+        };
+
+        #[component]
+        fn App() -> Element {
+            rsx! {
+                MessageScroller {
+                    item_count: 1usize,
+                    unread_count: 2usize,
+                    MessageScrollerViewport {
+                        MessageScrollerList {
+                            Message {
+                                role: MessageRole::Assistant,
+                                status: MessageStatus::Sent,
+                                MessageHeader {
+                                    MessageAuthor { "Assistant" }
+                                    MessageTimestamp { "Now" }
+                                }
+                                MessageContent {
+                                    Bubble {
+                                        placement: BubblePlacement::Start,
+                                        BubbleAvatar { "AI" }
+                                        BubbleHeader { "Model" }
+                                        BubbleContent {
+                                            "Answer "
+                                            Marker {
+                                                variant: MarkerVariant::Citation,
+                                                index: Some(1),
+                                                interactive: true,
+                                                MarkerIcon { "#" }
+                                                MarkerBadge { "1" }
+                                                MarkerLabel { "Source" }
+                                            }
+                                        }
+                                        BubbleFooter { "42 tokens" }
+                                        BubbleTyping {}
+                                    }
+                                    AttachmentList {
+                                        AttachmentItem {
+                                            status: AttachmentStatus::Ready,
+                                            AttachmentPreview { "PDF" }
+                                            AttachmentName { "design.pdf" }
+                                            AttachmentMeta { "2.1 MB" }
+                                            AttachmentProgress { value: 100.0 }
+                                            AttachmentRemove {}
+                                        }
+                                    }
+                                }
+                                MessageActions {
+                                    MessageAction { "Copy" }
+                                }
+                            }
+                        }
+                    }
+                    MessageScrollerJumpToBottom {}
+                }
+                Questionnaire {
+                    total_steps: 2usize,
+                    QuestionnaireHeader {
+                        QuestionnaireTitle { "Quick Poll" }
+                        QuestionnaireDescription { "Pick your stack" }
+                        QuestionnaireProgress {}
+                    }
+                    QuestionnaireStep {
+                        index: 0,
+                        question_id: "stack".to_string(),
+                        QuestionnaireQuestion { "Primary language?" }
+                        QuestionnaireOption { value: "rust".to_string(), "Rust" }
+                    }
+                    QuestionnaireNavigation {
+                        QuestionnairePrev {}
+                        QuestionnaireNext {}
+                        QuestionnaireSubmit {}
+                    }
+                }
+            }
+        }
+
+        let html = dioxus_ssr::render_element(rsx! { App {} });
+        assert!(html.contains("2 new messages"));
+        assert!(html.contains("42 tokens"));
+        assert!(html.contains("design.pdf"));
+        assert!(html.contains("Quick Poll"));
+        assert!(html.contains("Step 1 of 2"));
+    }
 }
