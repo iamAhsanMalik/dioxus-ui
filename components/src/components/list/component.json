@@ -1,0 +1,15 @@
+{
+  "name": "list",
+  "description": "Sectioned, searchable list with sticky headers, footers, and WAI-ARIA listbox selection.",
+  "authors": [
+    "Dioxus UI"
+  ],
+  "exclude": [
+    "mod.rs"
+  ],
+  "cargoDependencies": {
+    "dioxus-primitives": {
+      "git": "https://github.com/iamAhsanMalik/dioxus-ui"
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "grid_layout",
+  "description": "Draggable and resizable CSS Grid dashboard widget board with keyboard and pointer controls.",
+  "authors": [
+    "Dioxus UI"
+  ],
+  "exclude": [
+    "mod.rs"
+  ],
+  "cargoDependencies": {
+    "dioxus-primitives": {
+      "git": "https://github.com/iamAhsanMalik/dioxus-ui"
+    }
+  }
+}
