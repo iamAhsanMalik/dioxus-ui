@@ -60,7 +60,7 @@ pub fn VersionDropdown() -> Element {
             button {
                 class: "dx-version-trigger",
                 r#type: "button",
-                aria_label: "Select documentation version",
+                aria_label: "{current} — Documentation version",
                 aria_expanded: open(),
                 onclick: move |_| open.toggle(),
                 span { "{current}" }

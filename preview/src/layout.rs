@@ -126,7 +126,6 @@ pub(crate) fn Navbar() -> Element {
                     button {
                         class: "dx-search-trigger",
                         r#type: "button",
-                        aria_label: "Search components",
                         onclick: move |_| {
                             shell.browse_sheet_open.set(false);
                             shell.theme_sheet_open.set(false);
@@ -136,7 +135,7 @@ pub(crate) fn Navbar() -> Element {
                             Search { size: "14px" }
                             span { "Search {total_components} components..." }
                         }
-                        span { class: "dx-kbd", "⌘K" }
+                        span { class: "dx-kbd", "aria-hidden": "true", "⌘K" }
                     }
                     shell::AccentPicker {}
                     Link {
@@ -225,7 +224,7 @@ fn LanguageSelect() -> Element {
             button {
                 class: "dx-language-select-value",
                 r#type: "button",
-                aria_label: "Select language",
+                aria_label: "{active.code()} — Select language",
                 aria_haspopup: "menu",
                 aria_expanded: open(),
                 onclick: move |_| open.toggle(),

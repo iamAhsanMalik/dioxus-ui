@@ -15,6 +15,6 @@ test("MessageScroller renders log viewport, appends messages, and clears unread 
   await jumpBtn.click();
   await expect(jumpBtn).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Add Message" }).click();
+  await page.getByRole("button", { name: "Add Message", exact: true }).click();
   await expect(viewport).toContainText("Message #13: New reply");
 });
