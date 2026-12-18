@@ -50,9 +50,8 @@ pub fn category_of(name: &str) -> ComponentCategory {
         "avatar" | "card" | "separator" | "aspect_ratio" | "item" | "drag_and_drop_list"
         | "virtual_list" | "scroll_area" | "tag_group" | "carousel" | "data_grid"
         | "description_list" | "image" | "kbd" | "resizable" | "status_bar" | "theme"
-        | "attachment" | "bubble" | "marker" | "message" | "message_scroller" => {
-            ComponentCategory::DataDisplay
-        }
+        | "attachment" | "bubble" | "marker" | "message" | "message_scroller" | "chart"
+        | "diff" | "editor" | "settings" | "text_view" => ComponentCategory::DataDisplay,
         _ => ComponentCategory::DataDisplay,
     }
 }
@@ -190,6 +189,7 @@ examples!(
     calendar[simple, internationalized, range, multi_month, unavailable_dates],
     card,
     carousel,
+    chart,
     checkbox,
     collapsible,
     color_picker,
@@ -200,9 +200,11 @@ examples!(
     date_picker[internationalized, range, multi_month, unavailable_dates],
     description_list,
     dialog,
+    diff,
     drag_and_drop_list[removable],
     drawer,
     dropdown_menu,
+    editor,
     field,
     fieldset,
     hover_card,
@@ -229,6 +231,7 @@ examples!(
     scroll_area,
     select[multi],
     separator,
+    settings,
     sheet,
     sidebar(block)[floating, inset],
     skeleton,
@@ -240,6 +243,7 @@ examples!(
     tabs,
     tag_group[multi, states],
     textarea[outline, fade, ghost],
+    text_view,
     theme,
     time_field,
     toast,

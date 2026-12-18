@@ -43,6 +43,9 @@ pub mod Calendar;
 #[path = "carousel.rs"]
 #[allow(non_snake_case)]
 pub mod Carousel;
+#[path = "chart.rs"]
+#[allow(non_snake_case)]
+pub mod Chart;
 #[path = "checkbox.rs"]
 #[allow(non_snake_case)]
 pub mod Checkbox;
@@ -73,12 +76,18 @@ pub mod DescriptionList;
 #[path = "dialog.rs"]
 #[allow(non_snake_case)]
 pub mod Dialog;
+#[path = "diff.rs"]
+#[allow(non_snake_case)]
+pub mod Diff;
 #[path = "drag_and_drop_list.rs"]
 #[allow(non_snake_case)]
 pub mod DragAndDropList;
 #[path = "drawer.rs"]
 #[allow(non_snake_case)]
 pub mod Drawer;
+#[path = "editor.rs"]
+#[allow(non_snake_case)]
+pub mod Editor;
 #[path = "field.rs"]
 #[allow(non_snake_case)]
 pub mod Field;
@@ -151,6 +160,9 @@ pub mod Select;
 #[path = "separator.rs"]
 #[allow(non_snake_case)]
 pub mod Separator;
+#[path = "settings.rs"]
+#[allow(non_snake_case)]
+pub mod Settings;
 #[path = "slider.rs"]
 #[allow(non_snake_case)]
 pub mod Slider;
@@ -172,6 +184,9 @@ pub mod Tabs;
 #[path = "tag_group.rs"]
 #[allow(non_snake_case)]
 pub mod TagGroup;
+#[path = "text_view.rs"]
+#[allow(non_snake_case)]
+pub mod TextView;
 #[path = "theme.rs"]
 #[allow(non_snake_case)]
 pub mod Theme;
@@ -1323,5 +1338,90 @@ mod tests {
         assert!(html.contains("spec.pdf"));
         assert!(html.contains(r#"aria-valuenow="60""#));
         assert!(html.contains("Step 1 of 2"));
+    }
+
+    #[test]
+    fn batch5_five_dev_tools_families_render_and_bind_aria() {
+        use crate::{Chart, Diff, Editor, Settings, TextView};
+        use dioxus::prelude::*;
+
+        #[component]
+        fn App() -> Element {
+            let series = vec![Chart::ChartSeries::new(
+                "Latency",
+                vec![
+                    Chart::ChartPoint::new("P50", 12.0),
+                    Chart::ChartPoint::new("P99", 44.0),
+                ],
+            )];
+            let original = "let a = 1;\nlet b = 2;".to_string();
+            let modified = "let a = 1;\nlet b = 3;".to_string();
+            let source =
+                "# Changelog\n\n- Added Batch 5\n\n```rust\nlet ok = true;\n```".to_string();
+            let code = r#"fn main() {
+    println!("hi");
+}"#
+            .to_string();
+            rsx! {
+                Chart::Root {
+                    kind: Chart::ChartKind::Bar,
+                    series,
+                    Chart::Header { Chart::Title { "API Latency" } }
+                    Chart::Canvas {}
+                    Chart::Legend {}
+                    Chart::Tooltip {}
+                }
+                Diff::Root {
+                    original,
+                    modified,
+                    Diff::Header {
+                        Diff::Title { "lib.rs" }
+                        Diff::Stats {}
+                        Diff::ModeToggle {}
+                    }
+                    Diff::Body {}
+                }
+                TextView::Root { source }
+                Settings::Root {
+                    default_section: "editor".to_string(),
+                    Settings::Search {}
+                    Settings::Sidebar {
+                        Settings::NavItem { id: "editor".to_string(), "Editor" }
+                    }
+                    Settings::Content {
+                        Settings::Section {
+                            id: "editor".to_string(),
+                            Settings::Group {
+                                Settings::Item {
+                                    keywords: "font size".to_string(),
+                                    Settings::ItemTitle { "Font Size" }
+                                    Settings::ItemDescription { "Controls editor text size." }
+                                    Settings::ItemControl { "14px" }
+                                }
+                            }
+                        }
+                    }
+                }
+                Editor::Root {
+                    default_value: code,
+                    language: "rust".to_string(),
+                    Editor::Toolbar { "main.rs" }
+                    Editor::Body {
+                        Editor::Gutter {}
+                        Editor::Input {}
+                    }
+                    Editor::Status {}
+                }
+            }
+        }
+
+        let html = dioxus_ssr::render_element(rsx! { App {} });
+        assert!(html.contains("API Latency"));
+        assert!(html.contains(r#"data-chart-bar="P99""#));
+        assert!(html.contains(r#"data-added="1""#));
+        assert!(html.contains("Changelog"));
+        assert!(html.contains("Font Size"));
+        assert!(html.contains("Toggle fold line 1"));
+        assert!(html.contains("Ln 3, Col 2"));
     }
 }

@@ -1,0 +1,17 @@
+{
+  "name": "diff",
+  "description": "Code and text diff viewer with pure-Rust LCS diffing and Unified/Split toggle.",
+  "authors": [
+    "dioxus-ui"
+  ],
+  "license": "MIT OR Apache-2.0",
+  "exclude": [
+    "component.json"
+  ],
+  "cargoDependencies": [
+    {
+      "name": "dioxus-primitives",
+      "git": "https://github.com/iamAhsanMalik/dioxus-ui"
+    }
+  ]
+}
