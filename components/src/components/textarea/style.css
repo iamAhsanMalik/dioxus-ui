@@ -82,3 +82,8 @@
 .dx-textarea[data-style="ghost"]:focus {
   border-color: var(--focused-border-color);
 }
+
+.dx-textarea:focus-visible {
+  outline: 2px solid var(--focused-border-color);
+  outline-offset: 2px;
+}

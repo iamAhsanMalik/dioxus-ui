@@ -531,16 +531,26 @@ pub fn ComponentPager(current_name: &'static str) -> Element {
 pub fn ShellOverlays(in_iframe: bool) -> Element {
     let shell = use_shell_state();
 
+    if in_iframe {
+        return rsx! {
+            div { class: "dx-shell-overlays" }
+        };
+    }
+
     rsx! {
         div { class: "dx-shell-overlays",
-            if !in_iframe {
-                MobileBottomNav {}
+            MobileBottomNav {}
+            div { class: "dx-overlay-slot",
                 if (shell.search_open)() {
                     QuickSearchModal {}
                 }
+            }
+            div { class: "dx-overlay-slot",
                 if (shell.browse_sheet_open)() {
                     MobileBrowseSheet {}
                 }
+            }
+            div { class: "dx-overlay-slot",
                 if (shell.theme_sheet_open)() {
                     MobileThemeSheet {}
                 }

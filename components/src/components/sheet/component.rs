@@ -84,6 +84,8 @@ pub fn SheetContentClose(
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
     let base = attributes!(button {
+        r#type: "button",
+        aria_label: "Close",
         class: Styles::dx_sheet_close,
     });
     let attributes = merge_attributes(vec![base, attributes]);
@@ -151,6 +153,7 @@ pub fn SheetClose(
 
     let base = attributes! {
         button {
+            r#type: "button",
             onclick: move |_| {
                 ctx.set_open(false);
             }

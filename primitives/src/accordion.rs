@@ -278,10 +278,12 @@ pub struct ItemProps {
 pub fn Item(props: ItemProps) -> Element {
     let mut ctx: AccordionContext = use_context();
     let aria_id = use_unique_id();
+    let trigger_id = use_unique_id();
 
     let item = use_context_provider(|| Item {
         id: ctx.register_item(),
         aria_id,
+        trigger_id,
         disabled: props.disabled,
         on_trigger_click: props.on_trigger_click,
     });
@@ -370,6 +372,8 @@ pub fn Panel(props: PanelProps) -> Element {
         if animated.render() {
             div {
                 id: id,
+                role: "region",
+                aria_labelledby: item.trigger_id(),
                 "data-open": open,
                 onmounted: move |evt| animated.onmounted(evt.data()),
                 ..props.attributes,
@@ -424,7 +428,15 @@ pub struct TriggerProps {
 #[component]
 pub fn Trigger(props: TriggerProps) -> Element {
     let mut ctx: AccordionContext = use_context();
-    let item: Item = use_context();
+    let mut item: Item = use_context();
+    let trigger_id = if let Some(ref custom) = props.id {
+        if *item.trigger_id.peek() != *custom {
+            item.trigger_id.set(custom.clone());
+        }
+        custom.clone()
+    } else {
+        item.trigger_id()
+    };
 
     let disabled = move || ctx.is_disabled() || item.is_disabled();
     // The trigger is the focusable element, so it registers this accordion item.
@@ -433,7 +445,7 @@ pub fn Trigger(props: TriggerProps) -> Element {
 
     rsx! {
         button {
-            id: props.id,
+            id: trigger_id,
             disabled: disabled(),
             tabindex: "0",
             type: "button",
@@ -490,6 +502,7 @@ pub fn Trigger(props: TriggerProps) -> Element {
 struct Item {
     id: usize,
     aria_id: Signal<String>,
+    trigger_id: Signal<String>,
     disabled: ReadSignal<bool>,
     on_trigger_click: Callback,
 }
@@ -501,5 +514,9 @@ impl Item {
 
     pub fn aria_id(&self) -> String {
         (self.aria_id)()
+    }
+
+    pub fn trigger_id(&self) -> String {
+        (self.trigger_id)()
     }
 }
