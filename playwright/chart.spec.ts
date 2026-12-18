@@ -9,7 +9,7 @@ test("Chart switches kinds, toggles SVG/Canvas renderer, and toggles legend seri
 
   const canvas = page.locator("[data-chart-canvas]");
   await expect(canvas).toHaveAttribute("data-renderer", "svg");
-  await expect(canvas).toHaveAttribute("data-kind", "line");
+  await expect(canvas).toHaveAttribute("data-kind", "area");
 
   // Toggle Revenue series via interactive legend
   const revenueLegend = page.locator('[data-chart-legend-item="Revenue"]');
@@ -18,9 +18,15 @@ test("Chart switches kinds, toggles SVG/Canvas renderer, and toggles legend seri
   await revenueLegend.click();
   await expect(revenueLegend).toHaveAttribute("data-hidden", "false");
 
-  // Switch chart kind to StackedBar
+  // Switch chart kinds: Stacked, Donut, Candlestick
   await page.getByRole("button", { name: "Stacked" }).click();
   await expect(canvas).toHaveAttribute("data-kind", "stacked-bar");
+
+  await page.getByRole("button", { name: "Donut" }).click();
+  await expect(canvas).toHaveAttribute("data-kind", "pie");
+
+  await page.getByRole("button", { name: "Candlestick" }).click();
+  await expect(canvas).toHaveAttribute("data-kind", "candlestick");
 
   // Switch renderer to high-speed HTML5 <canvas>
   await page.getByRole("button", { name: "Canvas" }).click();

@@ -757,13 +757,31 @@ fn draw_canvas_2d(
                 if kind == ChartKind::Area && coords.len() >= 2 {
                     ctx.begin_path();
                     ctx.move_to(coords[0].0, pad_t + plot_h);
-                    for &(x, y) in &coords {
-                        ctx.line_to(x, y);
+                    ctx.line_to(coords[0].0, coords[0].1);
+                    if smooth && coords.len() >= 3 {
+                        for i in 0..(coords.len() - 1) {
+                            let p0 = coords[i.saturating_sub(1)];
+                            let p1 = coords[i];
+                            let p2 = coords[i + 1];
+                            let p3 = coords[(i + 2).min(coords.len() - 1)];
+                            let c1x = p1.0 + (p2.0 - p0.0) / 6.0;
+                            let c1y = p1.1 + (p2.1 - p0.1) / 6.0;
+                            let c2x = p2.0 - (p3.0 - p1.0) / 6.0;
+                            let c2y = p2.1 - (p3.1 - p1.1) / 6.0;
+                            ctx.bezier_curve_to(c1x, c1y, c2x, c2y, p2.0, p2.1);
+                        }
+                    } else {
+                        for &(x, y) in &coords[1..] {
+                            ctx.line_to(x, y);
+                        }
                     }
                     ctx.line_to(coords[coords.len() - 1].0, pad_t + plot_h);
                     ctx.close_path();
-                    ctx.set_global_alpha(0.18);
-                    ctx.set_fill_style_str(color);
+                    let grad = ctx.create_linear_gradient(0.0, pad_t, 0.0, pad_t + plot_h);
+                    let _ = grad.add_color_stop(0.0, color);
+                    let _ = grad.add_color_stop(1.0, "rgba(255,255,255,0)");
+                    ctx.set_global_alpha(0.32);
+                    ctx.set_fill_style_canvas_gradient(&grad);
                     ctx.fill();
                     ctx.set_global_alpha(1.0);
                 }
@@ -1054,6 +1072,8 @@ pub fn Canvas(props: CanvasProps) -> Element {
         };
     }
 
+    let active_datum = (ctx.active)();
+    let grad_prefix = canvas_id();
     let x_labels: Vec<String> = if kind == ChartKind::Candlestick {
         candles.iter().map(|c| c.label.clone()).collect()
     } else {
@@ -1075,6 +1095,31 @@ pub fn Canvas(props: CanvasProps) -> Element {
             "data-point-count": "{total_points}",
             onmouseleave: move |_| ctx.active.set(None),
             ..props.attributes,
+            if kind == ChartKind::Area {
+                defs {
+                    for (orig_idx, s) in &visible {
+                        {
+                            let color = s
+                                .color
+                                .clone()
+                                .unwrap_or_else(|| DEFAULT_PALETTE[*orig_idx % DEFAULT_PALETTE.len()].to_string());
+                            let gid = format!("{grad_prefix}-area-{orig_idx}");
+                            rsx! {
+                                linearGradient {
+                                    key: "grad-{orig_idx}",
+                                    id: "{gid}",
+                                    x1: "0",
+                                    y1: "0",
+                                    x2: "0",
+                                    y2: "1",
+                                    stop { offset: "0%", stop_color: "{color}", stop_opacity: "0.34" }
+                                    stop { offset: "100%", stop_color: "{color}", stop_opacity: "0.02" }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
             if !is_spark && kind != ChartKind::Pie && ctx.show_grid {
                 for (ti, &tick) in ticks.iter().enumerate() {
                     {
@@ -1087,7 +1132,8 @@ pub fn Canvas(props: CanvasProps) -> Element {
                                 x2: "{w - pad_r:.1}",
                                 y2: "{gy:.1}",
                                 stroke: "currentColor",
-                                stroke_opacity: "0.12",
+                                stroke_opacity: "0.14",
+                                stroke_dasharray: "3 4",
                                 stroke_width: "1",
                             }
                         }
@@ -1174,8 +1220,7 @@ pub fn Canvas(props: CanvasProps) -> Element {
                                     if kind == ChartKind::Area && !area_d.is_empty() {
                                         path {
                                             d: "{area_d}",
-                                            fill: "{color}",
-                                            fill_opacity: "0.18",
+                                            fill: "url(#{grad_prefix}-area-{orig_idx})",
                                         }
                                     }
                                     if !d_line.is_empty() {
@@ -1183,7 +1228,7 @@ pub fn Canvas(props: CanvasProps) -> Element {
                                             d: "{d_line}",
                                             fill: "none",
                                             stroke: "{color}",
-                                            stroke_width: if is_spark { "1.75" } else { "2" },
+                                            stroke_width: if is_spark { "1.75" } else { "2.25" },
                                             stroke_linejoin: "round",
                                             stroke_linecap: "round",
                                         }
@@ -1198,30 +1243,45 @@ pub fn Canvas(props: CanvasProps) -> Element {
                                                 let sn_h = sn.clone();
                                                 let lb_h = lb.clone();
                                                 let vs_h = vs.clone();
+                                                let is_active = active_datum.as_ref().is_some_and(|d| {
+                                                    d.series == s_name && d.label == p.label
+                                                });
                                                 rsx! {
-                                                    circle {
-                                                        key: "pt-{orig_idx}-{pi}",
-                                                        cx: "{cx:.1}",
-                                                        cy: "{cy:.1}",
-                                                        r: "3.5",
-                                                        fill: "{color}",
-                                                        "data-chart-point": "{lb}",
-                                                        onmouseenter: move |_| {
-                                                            ctx.active.set(Some(ActiveDatum {
-                                                                series: sn_h.clone(),
-                                                                label: lb_h.clone(),
-                                                                value: vs_h.clone(),
-                                                                crosshair_x: Some(cx),
-                                                            }));
-                                                        },
-                                                        onclick: move |_| {
-                                                            ctx.active.set(Some(ActiveDatum {
-                                                                series: sn.clone(),
-                                                                label: lb.clone(),
-                                                                value: vs.clone(),
-                                                                crosshair_x: Some(cx),
-                                                            }));
-                                                        },
+                                                    g { key: "pt-{orig_idx}-{pi}",
+                                                        if is_active {
+                                                            circle {
+                                                                cx: "{cx:.1}",
+                                                                cy: "{cy:.1}",
+                                                                r: "8",
+                                                                fill: "{color}",
+                                                                fill_opacity: "0.22",
+                                                            }
+                                                        }
+                                                        circle {
+                                                            cx: "{cx:.1}",
+                                                            cy: "{cy:.1}",
+                                                            r: if is_active { "4.5" } else { "3.25" },
+                                                            fill: "{color}",
+                                                            stroke: if is_active { "#ffffff" } else { "none" },
+                                                            stroke_width: if is_active { "1.75" } else { "0" },
+                                                            "data-chart-point": "{lb}",
+                                                            onmouseenter: move |_| {
+                                                                ctx.active.set(Some(ActiveDatum {
+                                                                    series: sn_h.clone(),
+                                                                    label: lb_h.clone(),
+                                                                    value: vs_h.clone(),
+                                                                    crosshair_x: Some(cx),
+                                                                }));
+                                                            },
+                                                            onclick: move |_| {
+                                                                ctx.active.set(Some(ActiveDatum {
+                                                                    series: sn.clone(),
+                                                                    label: lb.clone(),
+                                                                    value: vs.clone(),
+                                                                    crosshair_x: Some(cx),
+                                                                }));
+                                                            },
+                                                        }
                                                     }
                                                 }
                                             }
@@ -1460,12 +1520,24 @@ pub fn Canvas(props: CanvasProps) -> Element {
                                 let color = DEFAULT_PALETTE[pi % DEFAULT_PALETTE.len()];
                                 let lb = p.label.clone();
                                 let vs = format!("{:.1}", p.value);
+                                let lb_h = lb.clone();
+                                let vs_h = vs.clone();
                                 rsx! {
                                     path {
                                         key: "slice-{pi}",
                                         d: "{d}",
                                         fill: "{color}",
+                                        stroke: "var(--primary-color-1, #ffffff)",
+                                        stroke_width: "1.5",
                                         "data-chart-slice": "{lb}",
+                                        onmouseenter: move |_| {
+                                            ctx.active.set(Some(ActiveDatum {
+                                                series: "Pie".to_string(),
+                                                label: lb_h.clone(),
+                                                value: vs_h.clone(),
+                                                crosshair_x: None,
+                                            }));
+                                        },
                                         onclick: move |_| {
                                             ctx.active.set(Some(ActiveDatum {
                                                 series: "Pie".to_string(),
@@ -1474,6 +1546,36 @@ pub fn Canvas(props: CanvasProps) -> Element {
                                                 crosshair_x: None,
                                             }));
                                         },
+                                    }
+                                }
+                            }
+                        }
+                        if inner_r > 18.0 {
+                            {
+                                let (kpi_val, kpi_lbl) = match active_datum.as_ref() {
+                                    Some(d) if d.series == "Pie" => (d.value.clone(), d.label.clone()),
+                                    _ => (format_tick(total), "Total".to_string()),
+                                };
+                                rsx! {
+                                    text {
+                                        x: "{cx:.1}",
+                                        y: "{cy - 3.0:.1}",
+                                        text_anchor: "middle",
+                                        font_size: "18",
+                                        font_weight: "700",
+                                        fill: "currentColor",
+                                        "data-chart-donut-value": "",
+                                        "{kpi_val}"
+                                    }
+                                    text {
+                                        x: "{cx:.1}",
+                                        y: "{cy + 14.0:.1}",
+                                        text_anchor: "middle",
+                                        font_size: "11",
+                                        fill: "currentColor",
+                                        fill_opacity: "0.65",
+                                        "data-chart-donut-label": "",
+                                        "{kpi_lbl}"
                                     }
                                 }
                             }
@@ -1635,6 +1737,20 @@ pub struct TooltipProps {
 pub fn Tooltip(props: TooltipProps) -> Element {
     let ctx: ChartContext = use_context();
     let active = (ctx.active)();
+    let series = (ctx.series)();
+
+    let swatch_color = active.as_ref().map(|datum| {
+        series
+            .iter()
+            .enumerate()
+            .find(|(_, s)| s.name == datum.series)
+            .map(|(idx, s)| {
+                s.color
+                    .clone()
+                    .unwrap_or_else(|| DEFAULT_PALETTE[idx % DEFAULT_PALETTE.len()].to_string())
+            })
+            .unwrap_or_else(|| DEFAULT_PALETTE[0].to_string())
+    });
 
     rsx! {
         div {
@@ -1644,7 +1760,16 @@ pub fn Tooltip(props: TooltipProps) -> Element {
             "data-active": data_flag(active.is_some()),
             ..props.attributes,
             if let Some(ref datum) = active {
-                "{datum.series} — {datum.label}: {datum.value}"
+                if let Some(ref color) = swatch_color {
+                    span {
+                        aria_hidden: "true",
+                        "data-chart-tooltip-swatch": "",
+                        style: "background: {color};",
+                    }
+                }
+                span { "data-chart-tooltip-series": "", "{datum.series}" }
+                span { "data-chart-tooltip-label": "", "— {datum.label}:" }
+                span { "data-chart-tooltip-value": "", "{datum.value}" }
             } else {
                 "Hover or select a data point to inspect"
             }

@@ -34,6 +34,7 @@ web-sys = { version = "0.3", features = [
     "AddEventListenerOptions",
     "Blob",
     "BlobPropertyBag",
+    "CanvasGradient",
     "CanvasRenderingContext2d",
     "DomRect",
     "DataTransfer",

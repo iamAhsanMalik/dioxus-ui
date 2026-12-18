@@ -495,7 +495,9 @@ pub fn Calendar(props: CalendarProps<InnerCalendarProps>) -> Element {
     let mut view_date = use_signal(|| props.today);
     use_effect(move || {
         if let Some(date) = (ctx.selected_date)() {
-            view_date.set(date);
+            if *view_date.peek() != date {
+                view_date.set(date);
+            }
         }
     });
 
@@ -571,7 +573,10 @@ pub fn RangeCalendar(props: CalendarProps<InnerRangeCalendarProps>) -> Element {
     let mut view_date = use_signal(|| props.today);
     use_effect(move || {
         if let Some(r) = (ctx.date_range)() {
-            view_date.set(r.start());
+            let start = r.start();
+            if *view_date.peek() != start {
+                view_date.set(start);
+            }
         }
     });
 
@@ -644,7 +649,9 @@ fn DateSegment<T: Clone + Copy + Integer + FromStr + Display + 'static>(
             Some(value) => value.to_string(),
             None => String::default(),
         };
-        text_value.set(text);
+        if *text_value.peek() != text {
+            text_value.set(text);
+        }
     });
 
     let mut reset_value = use_signal(|| false);
@@ -1092,9 +1099,18 @@ fn DateElement(props: DateElementProps) -> Element {
 
     use_effect(move || {
         let date = (props.selected_date)();
-        year_value.set(date.map(|d| d.year()));
-        month_value.set(date.map(|d| d.month() as u8));
-        day_value.set(date.map(|d| d.day()));
+        let next_year = date.map(|d| d.year());
+        let next_month = date.map(|d| d.month() as u8);
+        let next_day = date.map(|d| d.day());
+        if *year_value.peek() != next_year {
+            year_value.set(next_year);
+        }
+        if *month_value.peek() != next_month {
+            month_value.set(next_month);
+        }
+        if *day_value.peek() != next_day {
+            day_value.set(next_day);
+        }
     });
 
     use_effect(move || {
@@ -1108,7 +1124,10 @@ fn DateElement(props: DateElementProps) -> Element {
                 .filter(|date| ctx.enabled_date_range.contains(*date))
                 .filter(|date| ctx.available_ranges.read().valid_interval(*date))
             {
-                props.on_date_change.call(Some(date));
+                let next = Some(date);
+                if *props.selected_date.peek() != next {
+                    props.on_date_change.call(next);
+                }
             }
         }
     });
@@ -1171,8 +1190,14 @@ pub fn RangeInputValue(props: RangeInputValueProps) -> Element {
 
     use_effect(move || {
         let date_range = ctx.date_range.cloned();
-        start_date.set(date_range.map(|r| r.start()));
-        end_date.set(date_range.map(|r| r.end()));
+        let next_start = date_range.map(|r| r.start());
+        let next_end = date_range.map(|r| r.end());
+        if *start_date.peek() != next_start {
+            start_date.set(next_start);
+        }
+        if *end_date.peek() != next_end {
+            end_date.set(next_end);
+        }
     });
 
     use_effect(move || {
@@ -1190,7 +1215,9 @@ pub fn RangeInputValue(props: RangeInputValueProps) -> Element {
                 .is_some_and(|r| r.contains(end))
             {
                 let range = Some(DateRange::new(start, end));
-                ctx.set_range(range);
+                if *ctx.date_range.peek() != range {
+                    ctx.set_range(range);
+                }
             }
         };
     });
