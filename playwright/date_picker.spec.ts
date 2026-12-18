@@ -14,6 +14,12 @@ test("DatePicker opens calendar popover and selects a date", async ({ page }) =>
     await expect(dayBtn).toBeVisible({ timeout: 1500 });
   }).toPass({ timeout: 15000 });
   await dayBtn.click();
+  // Selecting a date closes the popover.
+  await expect(dayBtn).toHaveCount(0);
 
-  await expect(dayBtn).toHaveAttribute("aria-selected", "true");
+  // Reopen and verify the selected day state is persisted.
+  await trigger.click();
+  await expect(
+    page.locator('table tbody td button[data-selected="true"]').first()
+  ).toBeVisible();
 });

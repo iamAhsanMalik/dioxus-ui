@@ -165,11 +165,16 @@ pub fn ColorPickerTrigger(props: ColorPickerTriggerProps) -> Element {
         format_color_hex(rgb)
     });
 
+    let trigger_aria_label = match &props.label {
+        Some(label) => format!("{label} ({aria_hex})"),
+        None => format!("Color picker {aria_hex}"),
+    };
+
     rsx! {
         Popover::Trigger {
             class: Styles::dx_color_picker_button,
             disabled: if (ctx.disabled)() { true },
-            aria_label: format!("Color picker {aria_hex}"),
+            aria_label: trigger_aria_label,
             aria_expanded: (ctx.open)(),
             attributes: props.attributes,
             ColorSwatch { color: ctx.color }

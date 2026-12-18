@@ -174,10 +174,13 @@ pub fn Root(props: RootProps) -> Element {
     // keep active selection aligned with current visible items
     use_effect(move || {
         let visible = ctx.visible_enabled_values();
-        let current = (ctx.active_value)();
+        let current = ctx.active_value.peek().clone();
         let still_visible = current.as_ref().is_some_and(|v| visible.contains(v));
         if !still_visible {
-            ctx.active_value.set(visible.first().cloned());
+            let next = visible.first().cloned();
+            if current != next {
+                ctx.active_value.set(next);
+            }
         }
     });
 

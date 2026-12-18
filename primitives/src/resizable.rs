@@ -29,6 +29,7 @@ struct ResizableCtx {
     sizes: Signal<Vec<f64>>,
     min_sizes: Signal<Vec<f64>>,
     max_sizes: Signal<Vec<f64>>,
+    active_drag: Signal<Option<(usize, f64)>>,
     on_layout_change: Callback<Vec<f64>>,
 }
 
@@ -123,12 +124,14 @@ pub fn Group(props: GroupProps) -> Element {
     let sizes = use_signal(move || initial);
     let min_sizes = use_signal(move || vec![5.0; count]);
     let max_sizes = use_signal(move || vec![95.0; count]);
+    let active_drag = use_signal(|| Option::<(usize, f64)>::None);
 
-    use_context_provider(|| ResizableCtx {
+    let mut ctx = use_context_provider(|| ResizableCtx {
         orientation: props.orientation,
         sizes,
         min_sizes,
         max_sizes,
+        active_drag,
         on_layout_change: props.on_layout_change,
     });
 
@@ -143,6 +146,30 @@ pub fn Group(props: GroupProps) -> Element {
             "data-panel-group": "true",
             "data-orientation": orient.as_str(),
             style: "display: flex; flex-direction: {flex_dir}; width: 100%; height: 100%;",
+            onpointermove: move |evt: PointerEvent| {
+                if let Some((handle_idx, prev)) = (ctx.active_drag)() {
+                    let coords = evt.client_coordinates();
+                    let curr = match (ctx.orientation)() {
+                        Orientation::Horizontal => coords.x,
+                        Orientation::Vertical => coords.y,
+                    };
+                    let delta_px = curr - prev;
+                    if delta_px.abs() >= 2.0 {
+                        ctx.active_drag.set(Some((handle_idx, curr)));
+                        ctx.resize_pair(handle_idx, delta_px * 0.2);
+                    }
+                }
+            },
+            onpointerup: move |_| {
+                if (ctx.active_drag)().is_some() {
+                    ctx.active_drag.set(None);
+                }
+            },
+            onpointercancel: move |_| {
+                if (ctx.active_drag)().is_some() {
+                    ctx.active_drag.set(None);
+                }
+            },
             ..props.attributes,
             {props.children}
         }
@@ -231,7 +258,6 @@ pub fn Handle(props: HandleProps) -> Element {
     let orient = (ctx.orientation)();
     let disabled = (props.disabled)();
     let current = ctx.size_at(props.index, 50.0).round() as i64;
-    let mut drag_origin = use_signal(|| Option::<f64>::None);
     let aria_orientation = match orient {
         Orientation::Horizontal => "vertical",
         Orientation::Vertical => "horizontal",
@@ -274,30 +300,7 @@ pub fn Handle(props: HandleProps) -> Element {
                     Orientation::Horizontal => coords.x,
                     Orientation::Vertical => coords.y,
                 };
-                drag_origin.set(Some(pos));
-            },
-            onpointermove: move |evt: PointerEvent| {
-                if disabled {
-                    return;
-                }
-                if let Some(prev) = drag_origin() {
-                    let coords = evt.client_coordinates();
-                    let curr = match orient {
-                        Orientation::Horizontal => coords.x,
-                        Orientation::Vertical => coords.y,
-                    };
-                    let delta_px = curr - prev;
-                    if delta_px.abs() >= 2.0 {
-                        drag_origin.set(Some(curr));
-                        ctx.resize_pair(props.index, delta_px * 0.2);
-                    }
-                }
-            },
-            onpointerup: move |_| {
-                drag_origin.set(None);
-            },
-            onpointercancel: move |_| {
-                drag_origin.set(None);
+                ctx.active_drag.set(Some((props.index, pos)));
             },
             ..props.attributes,
             {props.children}

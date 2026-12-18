@@ -8,7 +8,7 @@ use super::super::context::SelectContext;
 #[derive(Props, Clone, PartialEq)]
 pub struct ValueProps {
     /// Optional placeholder text shown when no option is selected.
-    #[props(default = ReadSignal::new(Signal::new(String::from("Root an option"))))]
+    #[props(default = ReadSignal::new(Signal::new(String::from("Select an option"))))]
     pub placeholder: ReadSignal<String>,
 
     /// Additional attributes for the value element
@@ -30,12 +30,12 @@ pub struct ValueProps {
 ///     rsx! {
 ///         Select::Root::<String> {
 ///             Select::Trigger {
-///                 aria_label: "Root Trigger",
+///                 aria_label: "Select Trigger",
 ///                 width: "12rem",
-///                 Select::Value { placeholder: "Root a fruit..." }
+///                 Select::Value { placeholder: "Select a fruit..." }
 ///             }
 ///             Select::Popup {
-///                 aria_label: "Root Demo",
+///                 aria_label: "Select Demo",
 ///                 Select::Group {
 ///                     Select::GroupLabel { "Fruits" }
 ///                     Select::Item::<String> {
