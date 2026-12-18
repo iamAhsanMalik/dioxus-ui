@@ -9,7 +9,9 @@ use crate::showcase::{MasonryCard, BLOCKS};
 use crate::{ComponentDemoData, ComponentType, ComponentVariantDemoData, HighlightedCode, Route};
 use dioxus::prelude::*;
 use dioxus_code::{advanced::HighlightedSource, Code, CodeTheme, Theme};
-use dioxus_icons::lucide::{ArrowRight, ExternalLink, Mail};
+use dioxus_icons::lucide::{
+    ArrowRight, ChartColumn, ExternalLink, LayoutPanelLeft, Mail, MessageSquare, Table,
+};
 
 #[component]
 pub(crate) fn Home(iframe: Option<bool>, dark_mode: Option<bool>) -> Element {
@@ -183,16 +185,74 @@ fn email_client_thumb() -> Element {
     }
 }
 
-const DEMO_ENTRIES: &[DemoEntry] = &[DemoEntry {
-    tag: "Dashboard",
-    title: "Email client",
-    description:
-        "Multi-pane mail app composed from the sidebar, item list, reading pane, and compose modal.",
-    route: || Route::EmailClientDashboard {
-        dark_mode: Route::in_dark_mode(),
+fn analytics_charts_thumb() -> Element {
+    rsx! {
+        ChartColumn { size: "56", stroke_width: "1.4" }
+    }
+}
+
+fn data_grid_thumb() -> Element {
+    rsx! {
+        Table { size: "56", stroke_width: "1.4" }
+    }
+}
+
+fn ai_chat_thumb() -> Element {
+    rsx! {
+        MessageSquare { size: "56", stroke_width: "1.4" }
+    }
+}
+
+fn dock_workspace_thumb() -> Element {
+    rsx! {
+        LayoutPanelLeft { size: "56", stroke_width: "1.4" }
+    }
+}
+
+const DEMO_ENTRIES: &[DemoEntry] = &[
+    DemoEntry {
+        tag: "Dashboard",
+        title: "Email client",
+        description:
+            "Multi-pane mail app composed from the sidebar, item list, reading pane, and compose modal.",
+        route: || Route::EmailClientDashboard {
+            dark_mode: Route::in_dark_mode(),
+        },
+        thumb: email_client_thumb,
     },
-    thumb: email_client_thumb,
-}];
+    DemoEntry {
+        tag: "Data Visualization",
+        title: "Analytics & Charts",
+        description:
+            "Interactive SVG/Canvas line, area, bar, and donut charts with tooltips, legends, and theme presets.",
+        route: || Route::component("chart"),
+        thumb: analytics_charts_thumb,
+    },
+    DemoEntry {
+        tag: "Enterprise Data",
+        title: "Data Grid & Filtering",
+        description:
+            "High-density data grid with sorting, live search, row selection, aggregations, and CSV export.",
+        route: || Route::component("data_grid"),
+        thumb: data_grid_thumb,
+    },
+    DemoEntry {
+        tag: "AI & Messaging",
+        title: "AI Chat Stream",
+        description:
+            "Accessible log viewport with auto-scroll, unread indicators, message bubbles, and action toolbars.",
+        route: || Route::component("message_scroller"),
+        thumb: ai_chat_thumb,
+    },
+    DemoEntry {
+        tag: "Workspace",
+        title: "Pro IDE Dock Layout",
+        description:
+            "Multi-pane tabbed workspace with resizable panels, pane switching, and layout serialization.",
+        route: || Route::component("dock"),
+        thumb: dock_workspace_thumb,
+    },
+];
 
 #[component]
 pub(crate) fn Demos(dark_mode: Option<bool>) -> Element {
