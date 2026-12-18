@@ -59,6 +59,6 @@ dioxus.workspace = true
 dioxus-ssr.workspace = true
 
 [features]
-default = ["data-grid"]
+default = []
 data-grid = []
 web = ["time/wasm-bindgen"]
