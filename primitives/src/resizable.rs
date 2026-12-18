@@ -231,6 +231,7 @@ pub fn Handle(props: HandleProps) -> Element {
     let orient = (ctx.orientation)();
     let disabled = (props.disabled)();
     let current = ctx.size_at(props.index, 50.0).round() as i64;
+    let mut drag_origin = use_signal(|| Option::<f64>::None);
     let aria_orientation = match orient {
         Orientation::Horizontal => "vertical",
         Orientation::Vertical => "horizontal",
@@ -263,6 +264,40 @@ pub fn Handle(props: HandleProps) -> Element {
                     evt.prevent_default();
                     ctx.resize_pair(props.index, d);
                 }
+            },
+            onpointerdown: move |evt: PointerEvent| {
+                if disabled {
+                    return;
+                }
+                let coords = evt.client_coordinates();
+                let pos = match orient {
+                    Orientation::Horizontal => coords.x,
+                    Orientation::Vertical => coords.y,
+                };
+                drag_origin.set(Some(pos));
+            },
+            onpointermove: move |evt: PointerEvent| {
+                if disabled {
+                    return;
+                }
+                if let Some(prev) = drag_origin() {
+                    let coords = evt.client_coordinates();
+                    let curr = match orient {
+                        Orientation::Horizontal => coords.x,
+                        Orientation::Vertical => coords.y,
+                    };
+                    let delta_px = curr - prev;
+                    if delta_px.abs() >= 2.0 {
+                        drag_origin.set(Some(curr));
+                        ctx.resize_pair(props.index, delta_px * 0.2);
+                    }
+                }
+            },
+            onpointerup: move |_| {
+                drag_origin.set(None);
+            },
+            onpointercancel: move |_| {
+                drag_origin.set(None);
             },
             ..props.attributes,
             {props.children}

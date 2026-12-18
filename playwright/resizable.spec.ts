@@ -5,6 +5,7 @@ test("Resizable resizes panels via keyboard arrows and pointer drag", async ({
 }) => {
   await page.goto("http://127.0.0.1:8080/component/?name=resizable&", {
     timeout: 20 * 60 * 1000,
+    waitUntil: "networkidle",
   });
 
   const handle = page.locator('[data-panel-handle][role="separator"]');
@@ -12,15 +13,21 @@ test("Resizable resizes panels via keyboard arrows and pointer drag", async ({
   const initial = Number(await handle.getAttribute("aria-valuenow"));
   expect(initial).toBe(50);
 
-  // Keyboard resize.
-  await handle.focus();
-  await page.keyboard.press("ArrowRight");
+  // Keyboard resize (retry until WASM hydration attaches onkeydown).
+  await expect(async () => {
+    await handle.focus();
+    await page.keyboard.press("ArrowRight");
+    const val = Number(await handle.getAttribute("aria-valuenow"));
+    expect(val).toBeGreaterThan(initial);
+  }).toPass({ timeout: 15000 });
+
   const afterRight = Number(await handle.getAttribute("aria-valuenow"));
-  expect(afterRight).toBeGreaterThan(initial);
 
   await page.keyboard.press("ArrowLeft");
+  await expect
+    .poll(async () => Number(await handle.getAttribute("aria-valuenow")))
+    .toBeLessThan(afterRight);
   const afterLeft = Number(await handle.getAttribute("aria-valuenow"));
-  expect(afterLeft).toBeLessThan(afterRight);
 
   // Pointer drag resize.
   const box = await handle.boundingBox();
@@ -30,9 +37,10 @@ test("Resizable resizes panels via keyboard arrows and pointer drag", async ({
     const startY = box.y + box.height / 2;
     await page.mouse.move(startX, startY);
     await page.mouse.down();
-    await page.mouse.move(startX + 48, startY, { steps: 5 });
+    await page.mouse.move(startX + 48, startY, { steps: 6 });
     await page.mouse.up();
   }
-  const afterDrag = Number(await handle.getAttribute("aria-valuenow"));
-  expect(afterDrag).toBeGreaterThan(afterLeft);
+  await expect
+    .poll(async () => Number(await handle.getAttribute("aria-valuenow")))
+    .toBeGreaterThan(afterLeft);
 });

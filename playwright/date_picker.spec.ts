@@ -8,7 +8,7 @@ test("DatePicker opens calendar popover and selects a date", async ({ page }) =>
 
   const trigger = page.getByRole("button", { name: "Show Calendar" }).first();
   await expect(trigger).toBeVisible();
-  const dayBtn = page.locator("table tbody td button:not([disabled])").first();
+  const dayBtn = page.locator('table tbody td button[data-month="current"]:not([disabled])').first();
   await expect(async () => {
     await trigger.click();
     await expect(dayBtn).toBeVisible({ timeout: 1500 });

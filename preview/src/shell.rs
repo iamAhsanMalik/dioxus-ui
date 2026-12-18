@@ -1,8 +1,13 @@
 use crate::components;
+use crate::icons::ComponentIcon;
+use crate::layout::{CopyCommandButton, DocsSidebar};
+use crate::pages::ComponentInstallCommand;
 use crate::theme;
-use crate::{ComponentInstallCommand, CopyCommandButton, Route};
+use crate::Route;
 use dioxus::prelude::*;
-use dioxus_icons::lucide::{ArrowRight, ChevronDown, Menu, Moon, Sun, X};
+use dioxus_icons::lucide::{
+    ArrowRight, BookOpen, ChevronDown, LayoutGrid, Menu, Moon, Search, SlidersHorizontal, Sun, X,
+};
 
 #[derive(Clone, Copy)]
 pub struct ShellState {
@@ -117,209 +122,6 @@ pub fn AccentPicker() -> Element {
                         theme::set_accent(key);
                     },
                 }
-            }
-        }
-    }
-}
-
-#[component]
-pub fn SearchIconSvg() -> Element {
-    rsx! {
-        svg {
-            width: "15",
-            height: "15",
-            view_box: "0 0 24 24",
-            fill: "none",
-            stroke: "currentColor",
-            stroke_width: "2",
-            stroke_linecap: "round",
-            stroke_linejoin: "round",
-            "aria-hidden": "true",
-            circle { cx: "11", cy: "11", r: "7" }
-            line { x1: "21", y1: "21", x2: "16.65", y2: "16.65" }
-        }
-    }
-}
-
-#[component]
-pub fn GridIconSvg() -> Element {
-    rsx! {
-        svg {
-            width: "15",
-            height: "15",
-            view_box: "0 0 24 24",
-            fill: "none",
-            stroke: "currentColor",
-            stroke_width: "1.9",
-            stroke_linecap: "round",
-            stroke_linejoin: "round",
-            "aria-hidden": "true",
-            rect { x: "3", y: "3", width: "7", height: "7", rx: "1.5" }
-            rect { x: "14", y: "3", width: "7", height: "7", rx: "1.5" }
-            rect { x: "3", y: "14", width: "7", height: "7", rx: "1.5" }
-            rect { x: "14", y: "14", width: "7", height: "7", rx: "1.5" }
-        }
-    }
-}
-
-#[component]
-pub fn SlidersIconSvg() -> Element {
-    rsx! {
-        svg {
-            width: "16",
-            height: "16",
-            view_box: "0 0 24 24",
-            fill: "none",
-            stroke: "currentColor",
-            stroke_width: "1.9",
-            stroke_linecap: "round",
-            stroke_linejoin: "round",
-            "aria-hidden": "true",
-            line { x1: "4", y1: "6", x2: "20", y2: "6" }
-            circle { cx: "9", cy: "6", r: "2", fill: "var(--primary-color-1)" }
-            line { x1: "4", y1: "12", x2: "20", y2: "12" }
-            circle { cx: "15", cy: "12", r: "2", fill: "var(--primary-color-1)" }
-            line { x1: "4", y1: "18", x2: "20", y2: "18" }
-            circle { cx: "10", cy: "18", r: "2", fill: "var(--primary-color-1)" }
-        }
-    }
-}
-
-#[component]
-pub fn SidebarRailIconSvg() -> Element {
-    rsx! {
-        svg {
-            width: "15",
-            height: "15",
-            view_box: "0 0 24 24",
-            fill: "none",
-            stroke: "currentColor",
-            stroke_width: "1.9",
-            stroke_linecap: "round",
-            stroke_linejoin: "round",
-            "aria-hidden": "true",
-            rect { x: "3", y: "4", width: "18", height: "16", rx: "2" }
-            line { x1: "9", y1: "4", x2: "9", y2: "20" }
-        }
-    }
-}
-
-#[component]
-pub fn BookIconSvg() -> Element {
-    rsx! {
-        svg {
-            width: "14",
-            height: "14",
-            view_box: "0 0 24 24",
-            fill: "none",
-            stroke: "currentColor",
-            stroke_width: "1.8",
-            stroke_linecap: "round",
-            stroke_linejoin: "round",
-            "aria-hidden": "true",
-            path { d: "M4 19.5A2.5 2.5 0 0 1 6.5 17H20" }
-            path { d: "M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" }
-        }
-    }
-}
-
-#[component]
-pub fn ComponentIconSvg(name: &'static str) -> Element {
-    let icon_kind = match name {
-        "chart" => "chart",
-        "data_grid" | "virtual_list" | "drag_and_drop_list" | "list" => "table",
-        "calendar" | "date_picker" | "time_field" => "calendar",
-        "bubble" | "message" | "message_scroller" | "questionnaire" => "chat",
-        "command" => "command",
-        "dock" | "resizable" | "grid_layout" | "sidebar" => "layout",
-        "editor" | "diff" | "text_view" | "kbd" => "code",
-        "dialog" | "alert_dialog" | "sheet" | "drawer" | "popover" | "tooltip" | "hover_card" => {
-            "overlay"
-        }
-        "tabs" | "navbar" | "menubar" | "toolbar" | "breadcrumb" | "pagination" | "stepper" => {
-            "nav"
-        }
-        "alert" | "toast" | "progress" | "meter" | "spinner" | "skeleton" | "badge" => "feedback",
-        "accordion" | "collapsible" | "tree_view" => "disclosure",
-        _ => match components::category_of(name) {
-            components::ComponentCategory::Forms => "form",
-            components::ComponentCategory::Navigation => "nav",
-            components::ComponentCategory::Overlays => "overlay",
-            components::ComponentCategory::Feedback => "feedback",
-            components::ComponentCategory::Disclosure => "disclosure",
-            components::ComponentCategory::DataDisplay => "card",
-        },
-    };
-
-    rsx! {
-        svg {
-            class: "dx-sidebar-item-icon",
-            width: "14",
-            height: "14",
-            view_box: "0 0 24 24",
-            fill: "none",
-            stroke: "currentColor",
-            stroke_width: "1.8",
-            stroke_linecap: "round",
-            stroke_linejoin: "round",
-            "aria-hidden": "true",
-            match icon_kind {
-                "chart" => rsx! {
-                    path { d: "M3 3v18h18" }
-                    path { d: "m19 9-5 5-4-4-3 3" }
-                },
-                "table" => rsx! {
-                    rect { x: "3", y: "4", width: "18", height: "16", rx: "2" }
-                    line { x1: "3", y1: "10", x2: "21", y2: "10" }
-                    line { x1: "9", y1: "4", x2: "9", y2: "20" }
-                },
-                "calendar" => rsx! {
-                    rect { x: "3", y: "5", width: "18", height: "16", rx: "2" }
-                    line { x1: "16", y1: "3", x2: "16", y2: "7" }
-                    line { x1: "8", y1: "3", x2: "8", y2: "7" }
-                    line { x1: "3", y1: "11", x2: "21", y2: "11" }
-                },
-                "chat" => rsx! {
-                    path { d: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" }
-                },
-                "command" => rsx! {
-                    path { d: "M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z" }
-                },
-                "layout" => rsx! {
-                    rect { x: "3", y: "4", width: "18", height: "16", rx: "2" }
-                    line { x1: "9", y1: "4", x2: "9", y2: "20" }
-                    line { x1: "9", y1: "12", x2: "21", y2: "12" }
-                },
-                "code" => rsx! {
-                    polyline { points: "16 18 22 12 16 6" }
-                    polyline { points: "8 6 2 12 8 18" }
-                },
-                "overlay" => rsx! {
-                    rect { x: "4", y: "4", width: "16", height: "16", rx: "2" }
-                    rect { x: "8", y: "8", width: "8", height: "8", rx: "1" }
-                },
-                "nav" => rsx! {
-                    line { x1: "4", y1: "7", x2: "20", y2: "7" }
-                    line { x1: "4", y1: "12", x2: "15", y2: "12" }
-                    line { x1: "4", y1: "17", x2: "18", y2: "17" }
-                },
-                "feedback" => rsx! {
-                    circle { cx: "12", cy: "12", r: "9" }
-                    line { x1: "12", y1: "8", x2: "12", y2: "12" }
-                    line { x1: "12", y1: "16", x2: "12.01", y2: "16" }
-                },
-                "disclosure" => rsx! {
-                    polyline { points: "6 9 12 15 18 9" }
-                },
-                "form" => rsx! {
-                    rect { x: "3", y: "6", width: "18", height: "12", rx: "3" }
-                    circle { cx: "9", cy: "12", r: "2" }
-                },
-                _ => rsx! {
-                    rect { x: "3", y: "5", width: "18", height: "14", rx: "2" }
-                    line { x1: "7", y1: "10", x2: "17", y2: "10" }
-                    line { x1: "7", y1: "14", x2: "13", y2: "14" }
-                },
             }
         }
     }
@@ -496,9 +298,9 @@ pub fn CatalogPage() -> Element {
     };
 
     rsx! {
-        main { class: "{layout_class}",
-            crate::DocsSidebar { active_component: None, catalog_active: true }
-            article { class: "dx-catalog-page",
+        div { class: "{layout_class}",
+            DocsSidebar { active_component: None, catalog_active: true }
+            main { class: "dx-catalog-page",
                 header { class: "dx-catalog-header",
                     p { class: "dx-docs-eyebrow", "Docs / Catalog" }
                     div { class: "dx-component-page-title-row",
@@ -525,6 +327,8 @@ pub fn CatalogPage() -> Element {
                         button {
                             class: if selected_category().is_none() { "dx-catalog-tab dx-catalog-tab-active" } else { "dx-catalog-tab" },
                             r#type: "button",
+                            role: "tab",
+                            aria_selected: selected_category().is_none(),
                             onclick: move |_| selected_category.set(None),
                             "All ({total_count})"
                         }
@@ -533,6 +337,8 @@ pub fn CatalogPage() -> Element {
                                 key: "{cat.label()}",
                                 class: if selected_category() == Some(cat) { "dx-catalog-tab dx-catalog-tab-active" } else { "dx-catalog-tab" },
                                 r#type: "button",
+                                role: "tab",
+                                aria_selected: selected_category() == Some(cat),
                                 onclick: move |_| selected_category.set(Some(cat)),
                                 "{cat.label()}"
                             }
@@ -700,7 +506,7 @@ pub fn ComponentPager(current_name: &'static str) -> Element {
     let next = idx.and_then(|i| components::DEMOS.get(i + 1));
 
     rsx! {
-        nav { class: "dx-component-pager", aria_label: "Component pagination",
+        nav { class: "dx-component-pager", aria_label: "Adjacent components",
             if let Some(p) = prev {
                 Link { to: Route::component(p.name), class: "dx-pager-card",
                     span { class: "dx-pager-dir", "Previous" }
@@ -719,14 +525,34 @@ pub fn ComponentPager(current_name: &'static str) -> Element {
     }
 }
 
+/// Stable single-root overlay container so conditional modals/sheets never shift
+/// hydrated DOM sibling indices beside `Outlet::<Route>`.
 #[component]
-pub fn QuickSearchModal() -> Element {
+pub fn ShellOverlays(in_iframe: bool) -> Element {
+    let shell = use_shell_state();
+
+    rsx! {
+        div { class: "dx-shell-overlays",
+            if !in_iframe {
+                MobileBottomNav {}
+                if (shell.search_open)() {
+                    QuickSearchModal {}
+                }
+                if (shell.browse_sheet_open)() {
+                    MobileBrowseSheet {}
+                }
+                if (shell.theme_sheet_open)() {
+                    MobileThemeSheet {}
+                }
+            }
+        }
+    }
+}
+
+#[component]
+fn QuickSearchModal() -> Element {
     let mut shell = use_shell_state();
     let mut query = use_signal(String::new);
-
-    if !(shell.search_open)() {
-        return rsx! {};
-    }
 
     let q = query().trim().to_lowercase();
     let matches: Vec<&crate::ComponentDemoData> = components::DEMOS
@@ -752,7 +578,7 @@ pub fn QuickSearchModal() -> Element {
                 aria_label: "Search components",
                 onclick: move |e| e.stop_propagation(),
                 div { class: "dx-command-head",
-                    SearchIconSvg {}
+                    Search { size: "15px" }
                     input {
                         class: "dx-command-input",
                         r#type: "search",
@@ -783,7 +609,7 @@ pub fn QuickSearchModal() -> Element {
                                     shell.search_open.set(false);
                                 },
                                 span { class: "dx-sidebar-link-main",
-                                    ComponentIconSvg { name: demo.name }
+                                    ComponentIcon { name: demo.name }
                                     span { {demo.name.replace('_', " ")} }
                                 }
                                 span { class: "dx-catalog-card-cat",
@@ -799,7 +625,7 @@ pub fn QuickSearchModal() -> Element {
 }
 
 #[component]
-pub fn MobileBottomNav() -> Element {
+fn MobileBottomNav() -> Element {
     let mut shell = use_shell_state();
     let route = router().current::<Route>();
     let on_catalog = matches!(route, Route::Catalog { .. });
@@ -814,7 +640,7 @@ pub fn MobileBottomNav() -> Element {
                     shell.theme_sheet_open.set(false);
                     shell.search_open.set(false);
                 },
-                GridIconSvg {}
+                LayoutGrid { size: "16px" }
                 span { "Catalog" }
             }
             button {
@@ -838,7 +664,7 @@ pub fn MobileBottomNav() -> Element {
                     shell.theme_sheet_open.set(false);
                     shell.search_open.toggle();
                 },
-                SearchIconSvg {}
+                Search { size: "16px" }
                 span { "Search" }
             }
             button {
@@ -850,7 +676,7 @@ pub fn MobileBottomNav() -> Element {
                     shell.browse_sheet_open.set(false);
                     shell.theme_sheet_open.toggle();
                 },
-                SlidersIconSvg {}
+                SlidersHorizontal { size: "16px" }
                 span { "Theme" }
             }
         }
@@ -858,13 +684,9 @@ pub fn MobileBottomNav() -> Element {
 }
 
 #[component]
-pub fn MobileBrowseSheet() -> Element {
+fn MobileBrowseSheet() -> Element {
     let mut shell = use_shell_state();
     let mut filter = use_signal(String::new);
-
-    if !(shell.browse_sheet_open)() {
-        return rsx! {};
-    }
 
     let q = filter().trim().to_lowercase();
     let total = components::DEMOS.len();
@@ -902,11 +724,11 @@ pub fn MobileBrowseSheet() -> Element {
                         div { class: "dx-docs-sidebar-section",
                             p { class: "dx-docs-sidebar-heading", "Getting Started" }
                             Link {
-                                to: Route::docs(),
+                                to: Route::home(),
                                 class: "dx-docs-sidebar-link",
                                 onclick: move |_| shell.browse_sheet_open.set(false),
                                 span { class: "dx-sidebar-link-main",
-                                    BookIconSvg {}
+                                    BookOpen { size: "14px", class: "dx-sidebar-item-icon" }
                                     span { "Introduction" }
                                 }
                             }
@@ -915,7 +737,7 @@ pub fn MobileBrowseSheet() -> Element {
                                 class: "dx-docs-sidebar-link",
                                 onclick: move |_| shell.browse_sheet_open.set(false),
                                 span { class: "dx-sidebar-link-main",
-                                    GridIconSvg {}
+                                    LayoutGrid { size: "14px", class: "dx-sidebar-item-icon" }
                                     span { "Component Catalog" }
                                 }
                                 span { class: "dx-sidebar-count-pill", "{total}" }
@@ -945,7 +767,7 @@ pub fn MobileBrowseSheet() -> Element {
                                                 class: "dx-docs-sidebar-link",
                                                 onclick: move |_| shell.browse_sheet_open.set(false),
                                                 span { class: "dx-sidebar-link-main",
-                                                    ComponentIconSvg { name: item.name }
+                                                    ComponentIcon { name: item.name }
                                                     span { {item.name.replace('_', " ")} }
                                                 }
                                             }
@@ -962,12 +784,8 @@ pub fn MobileBrowseSheet() -> Element {
 }
 
 #[component]
-pub fn MobileThemeSheet() -> Element {
+fn MobileThemeSheet() -> Element {
     let mut shell = use_shell_state();
-
-    if !(shell.theme_sheet_open)() {
-        return rsx! {};
-    }
 
     let current_accent = (shell.accent)();
     let current_version = (shell.version)();

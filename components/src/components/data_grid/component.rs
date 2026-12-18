@@ -377,6 +377,7 @@ fn DataGridInner<T: Clone + PartialEq + 'static>(props: DataGridInnerProps<T>) -
             div { class: Styles::dx_data_grid_pagination_actions,
                 button {
                     r#type: "button",
+                    "data-slot": "data-grid-pagination-prev",
                     class: Styles::dx_data_grid_page_btn,
                     disabled: page_idx == 0,
                     onclick: move |_| ctx.prev_page(),
@@ -384,6 +385,7 @@ fn DataGridInner<T: Clone + PartialEq + 'static>(props: DataGridInnerProps<T>) -
                 }
                 button {
                     r#type: "button",
+                    "data-slot": "data-grid-pagination-next",
                     class: Styles::dx_data_grid_page_btn,
                     disabled: page_idx + 1 >= page_count,
                     onclick: move |_| ctx.next_page(),
