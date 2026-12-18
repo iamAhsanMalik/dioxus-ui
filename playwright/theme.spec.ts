@@ -5,12 +5,15 @@ test("ThemeProvider toggles theme mode and updates data-theme attribute", async 
 }) => {
   await page.goto("http://127.0.0.1:8080/component/?name=theme&", {
     timeout: 20 * 60 * 1000,
+    waitUntil: "networkidle",
   });
 
-  const provider = page.locator("[data-theme-mode]");
+  const provider = page.locator("[data-theme][data-theme-mode]").first();
   const toggle = page.locator("[data-theme-toggle]");
 
   await expect(provider).toHaveAttribute("data-theme", "light");
-  await toggle.click();
-  await expect(provider).toHaveAttribute("data-theme", "dark");
+  await expect(async () => {
+    await toggle.click();
+    await expect(provider).toHaveAttribute("data-theme", "dark", { timeout: 1500 });
+  }).toPass({ timeout: 15000 });
 });

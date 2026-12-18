@@ -809,15 +809,22 @@ pub fn MobileBottomNav() -> Element {
             Link {
                 to: Route::catalog(),
                 class: if on_catalog { "dx-mobile-nav-item dx-mobile-nav-item-active" } else { "dx-mobile-nav-item" },
+                onclick: move |_| {
+                    shell.browse_sheet_open.set(false);
+                    shell.theme_sheet_open.set(false);
+                    shell.search_open.set(false);
+                },
                 GridIconSvg {}
                 span { "Catalog" }
             }
             button {
                 class: if (shell.browse_sheet_open)() { "dx-mobile-nav-item dx-mobile-nav-item-active" } else { "dx-mobile-nav-item" },
                 r#type: "button",
+                aria_expanded: (shell.browse_sheet_open)(),
                 onclick: move |_| {
+                    shell.search_open.set(false);
                     shell.theme_sheet_open.set(false);
-                    shell.browse_sheet_open.set(true);
+                    shell.browse_sheet_open.toggle();
                 },
                 Menu { size: "16px" }
                 span { "Browse" }
@@ -825,10 +832,11 @@ pub fn MobileBottomNav() -> Element {
             button {
                 class: if (shell.search_open)() { "dx-mobile-nav-item dx-mobile-nav-item-active" } else { "dx-mobile-nav-item" },
                 r#type: "button",
+                aria_expanded: (shell.search_open)(),
                 onclick: move |_| {
                     shell.browse_sheet_open.set(false);
                     shell.theme_sheet_open.set(false);
-                    shell.search_open.set(true);
+                    shell.search_open.toggle();
                 },
                 SearchIconSvg {}
                 span { "Search" }
@@ -836,9 +844,11 @@ pub fn MobileBottomNav() -> Element {
             button {
                 class: if (shell.theme_sheet_open)() { "dx-mobile-nav-item dx-mobile-nav-item-active" } else { "dx-mobile-nav-item" },
                 r#type: "button",
+                aria_expanded: (shell.theme_sheet_open)(),
                 onclick: move |_| {
+                    shell.search_open.set(false);
                     shell.browse_sheet_open.set(false);
-                    shell.theme_sheet_open.set(true);
+                    shell.theme_sheet_open.toggle();
                 },
                 SlidersIconSvg {}
                 span { "Theme" }

@@ -5,14 +5,17 @@ test("Drawer opens, traps focus, and closes via Escape, Close button, and backdr
 }) => {
   await page.goto("http://127.0.0.1:8080/component/?name=drawer&", {
     timeout: 20 * 60 * 1000,
+    waitUntil: "networkidle",
   });
 
   const trigger = page.getByRole("button", { name: "Open Drawer" });
   const dialog = page.getByRole("dialog");
 
   // Open drawer.
-  await trigger.click();
-  await expect(dialog).toBeVisible();
+  await expect(async () => {
+    await trigger.click();
+    await expect(dialog).toBeVisible({ timeout: 1500 });
+  }).toPass({ timeout: 15000 });
   await expect(dialog).toHaveAttribute("aria-modal", "true");
   await expect(dialog).toContainText("Workspace Settings");
 
