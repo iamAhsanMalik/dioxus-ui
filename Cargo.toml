@@ -6,9 +6,6 @@ members = [
     "preview",
     "test-harness",
     "dioxus-attributes",
-    "grid/core",
-    "grid/state",
-    "grid/plugin-api",
 ]
 
 [workspace.dependencies]
@@ -26,9 +23,6 @@ dioxus-rsx = "=0.8.0-alpha.4"
 dioxus-ssr = "=0.8.0-alpha.4"
 dioxus-timers = "=0.8.0-alpha.4"
 dioxus-vdom = "=0.8.0-alpha.4"
-grid-core = { path = "grid/core", version = "0.1.0" }
-grid-state = { path = "grid/state", version = "0.1.0" }
-grid-plugin-api = { path = "grid/plugin-api", version = "0.1.0" }
 tracing = { version = "0.1", features = ["std"] }
 
 [profile.release]

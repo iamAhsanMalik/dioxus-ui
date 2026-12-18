@@ -47,7 +47,7 @@ pub mod Command;
 #[allow(non_snake_case)]
 pub mod ContextMenu;
 #[cfg(feature = "data-grid")]
-#[path = "data_grid.rs"]
+#[path = "data_grid/mod.rs"]
 #[allow(non_snake_case)]
 pub mod DataGrid;
 #[path = "date_picker.rs"]
