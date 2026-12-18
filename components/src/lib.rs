@@ -74,4 +74,147 @@ mod tests {
         assert!(html.contains("50"));
         assert!(html.contains("Export CSV"));
     }
+
+    #[test]
+    fn batch2_all_13_styled_components_render_via_ssr() {
+        use crate::{
+            alert::{Alert, AlertDescription, AlertTitle, AlertVariant},
+            breadcrumb::{
+                Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage,
+                BreadcrumbSeparator,
+            },
+            command::{
+                Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList,
+            },
+            drawer::{
+                Drawer, DrawerBackdrop, DrawerClose, DrawerContent, DrawerDescription,
+                DrawerHandle, DrawerTitle, DrawerTrigger,
+            },
+            field::{Field, FieldControl, FieldDescription, FieldError, FieldLabel},
+            fieldset::{Fieldset, FieldsetLegend},
+            kbd::{Kbd, KbdGroup},
+            meter::{Meter, MeterIndicator, MeterLabel, MeterTrack, MeterValue},
+            number_field::{
+                NumberField, NumberFieldDecrement, NumberFieldGroup, NumberFieldIncrement,
+                NumberFieldInput,
+            },
+            otp_input::{OtpInput, OtpInputGroup, OtpInputSeparator, OtpInputSlot},
+            resizable::{ResizableGroup, ResizableHandle, ResizablePanel},
+            spinner::{Spinner, SpinnerSize},
+            tree_view::{
+                TreeView, TreeViewContent, TreeViewIndicator, TreeViewItem, TreeViewTrigger,
+            },
+        };
+
+        #[component]
+        fn App() -> Element {
+            rsx! {
+                Alert {
+                    variant: AlertVariant::Success,
+                    AlertTitle { "Saved" }
+                    AlertDescription { "All changes persisted." }
+                }
+                Breadcrumb {
+                    BreadcrumbList {
+                        BreadcrumbItem { BreadcrumbLink { href: "/", "Home" } }
+                        BreadcrumbSeparator {}
+                        BreadcrumbItem { BreadcrumbPage { "Components" } }
+                    }
+                }
+                Command {
+                    CommandInput { placeholder: "Type a command..." }
+                    CommandList {
+                        CommandEmpty { "No results" }
+                        CommandGroup {
+                            CommandItem { value: "open".to_string(), "Open file" }
+                        }
+                    }
+                }
+                Drawer {
+                    default_open: true,
+                    DrawerTrigger { "Open" }
+                    DrawerBackdrop {}
+                    DrawerContent {
+                        DrawerHandle {}
+                        DrawerTitle { "Settings" }
+                        DrawerDescription { "Manage preferences" }
+                        DrawerClose { "Close" }
+                    }
+                }
+                Fieldset {
+                    FieldsetLegend { "Account" }
+                    Field {
+                        FieldLabel { "Email" }
+                        FieldControl { placeholder: "you@example.com" }
+                        FieldDescription { "Used for alerts" }
+                        FieldError { "Invalid email" }
+                    }
+                }
+                KbdGroup {
+                    Kbd { "⌘" }
+                    Kbd { "K" }
+                }
+                Meter {
+                    value: 65.0,
+                    MeterLabel { "Storage" }
+                    MeterValue {}
+                    MeterTrack { MeterIndicator {} }
+                }
+                NumberField {
+                    default_value: Some(10.0),
+                    NumberFieldGroup {
+                        NumberFieldDecrement { "-" }
+                        NumberFieldInput {}
+                        NumberFieldIncrement { "+" }
+                    }
+                }
+                OtpInput {
+                    length: 4,
+                    OtpInputGroup {
+                        OtpInputSlot { index: 0 }
+                        OtpInputSlot { index: 1 }
+                    }
+                    OtpInputSeparator {}
+                    OtpInputGroup {
+                        OtpInputSlot { index: 2 }
+                        OtpInputSlot { index: 3 }
+                    }
+                }
+                ResizableGroup {
+                    ResizablePanel { index: 0, "Left" }
+                    ResizableHandle { index: 0 }
+                    ResizablePanel { index: 1, "Right" }
+                }
+                Spinner { size: SpinnerSize::Lg, label: "Syncing" }
+                TreeView {
+                    default_expanded: vec!["a".to_string()],
+                    TreeViewItem {
+                        value: "a".to_string(),
+                        TreeViewTrigger {
+                            TreeViewIndicator {}
+                            "Folder A"
+                        }
+                        TreeViewContent {
+                            TreeViewItem {
+                                value: "a/b".to_string(),
+                                TreeViewTrigger { "File B" }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        let html = dioxus_ssr::render_element(rsx! { App {} });
+        assert!(html.contains("All changes persisted."));
+        assert!(html.contains("Components"));
+        assert!(html.contains("Open file"));
+        assert!(html.contains("Manage preferences"));
+        assert!(html.contains("Account"));
+        assert!(html.contains("<kbd"));
+        assert!(html.contains("Storage"));
+        assert!(html.contains(r#"autocomplete="one-time-code""#));
+        assert!(html.contains("Syncing"));
+        assert!(html.contains("File B"));
+    }
 }

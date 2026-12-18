@@ -1,0 +1,19 @@
+{
+  "name": "fieldset",
+  "description": "Accessible grouping container for related form fields with a legend.",
+  "authors": [
+    "Ahsan Malik"
+  ],
+  "exclude": [
+    "component.json"
+  ],
+  "cargoDependencies": [
+    {
+      "name": "dioxus-primitives",
+      "git": "https://github.com/iamAhsanMalik/dioxus-ui"
+    }
+  ],
+  "globalAssets": [
+    "../../../assets/dx-components-theme.css"
+  ]
+}

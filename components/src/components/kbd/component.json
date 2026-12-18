@@ -1,0 +1,19 @@
+{
+  "name": "kbd",
+  "description": "Styled keyboard shortcut keycap and chord grouping indicator.",
+  "authors": [
+    "Ahsan Malik"
+  ],
+  "exclude": [
+    "component.json"
+  ],
+  "cargoDependencies": [
+    {
+      "name": "dioxus-primitives",
+      "git": "https://github.com/iamAhsanMalik/dioxus-ui"
+    }
+  ],
+  "globalAssets": [
+    "../../../assets/dx-components-theme.css"
+  ]
+}

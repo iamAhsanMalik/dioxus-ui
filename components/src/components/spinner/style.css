@@ -1,0 +1,27 @@
+.dx-spinner {
+    display: inline-block;
+    width: 1.25rem;
+    height: 1.25rem;
+    box-sizing: border-box;
+    border: 2px solid var(--primary-color-6);
+    border-radius: 9999px;
+    border-top-color: var(--secondary-color-1);
+    animation: dx-spin 700ms linear infinite;
+}
+
+.dx-spinner[data-size="sm"] {
+    width: 0.875rem;
+    height: 0.875rem;
+}
+
+.dx-spinner[data-size="lg"] {
+    width: 1.75rem;
+    height: 1.75rem;
+    border-width: 3px;
+}
+
+@keyframes dx-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
