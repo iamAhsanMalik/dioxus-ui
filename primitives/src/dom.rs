@@ -214,7 +214,20 @@ mod imp {
     }
 
     fn is_focusable(el: &HtmlElement) -> bool {
-        if el.tab_index() < 0 || el.has_attribute("disabled") {
+        if el.tab_index() < 0
+            || el.has_attribute("disabled")
+            || el.has_attribute("hidden")
+            || el.has_attribute("inert")
+            || el.get_attribute("aria-hidden").as_deref() == Some("true")
+        {
+            return false;
+        }
+        if el
+            .closest("[hidden], [aria-hidden='true'], [inert]")
+            .ok()
+            .flatten()
+            .is_some()
+        {
             return false;
         }
         match el.tag_name().as_str() {

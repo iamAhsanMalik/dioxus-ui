@@ -1511,4 +1511,73 @@ mod tests {
         assert!(html.contains(r#"data-list-item="main.rs""#));
         assert!(html.contains(r#"aria-selected="true""#));
     }
+
+    #[test]
+    fn wai_aria_contracts_tooltip_accordion_tabs_menubar_navbar() {
+        #[component]
+        fn App() -> Element {
+            rsx! {
+                // Closed tooltip must NOT emit dangling aria-describedby
+                Tooltip::Root {
+                    Tooltip::Trigger { "Closed tip" }
+                    Tooltip::Popup { "Hidden tip" }
+                }
+                // Open tooltip MUST emit aria-describedby matching Popup id
+                Tooltip::Root {
+                    default_open: true,
+                    Tooltip::Trigger { "Open tip" }
+                    Tooltip::Popup { id: "tip-open-id".to_string(), "Visible tip" }
+                }
+                // Accordion Panel must have role="region" and aria-labelledby matching Trigger id
+                Accordion::Root {
+                    Accordion::Item {
+                        index: 0,
+                        default_open: true,
+                        Accordion::Trigger { id: "acc-trig-1".to_string(), "Section 1" }
+                        Accordion::Panel { "Section 1 Body" }
+                    }
+                }
+                // Tabs List must declare aria-orientation and Tab must have an id
+                Tabs::Root {
+                    default_value: "one".to_string(),
+                    horizontal: true,
+                    Tabs::List {
+                        Tabs::Tab { id: "tab-one".to_string(), value: "one".to_string(), index: 0usize, "One" }
+                    }
+                    Tabs::Panel { index: 0usize, value: "one".to_string(), "Panel One" }
+                }
+                // Menubar & Navbar triggers must have type="button", aria-haspopup="menu", aria-expanded
+                Menubar::Root {
+                    Menubar::Menu {
+                        index: 0usize,
+                        Menubar::Trigger { "File" }
+                        Menubar::Popup {
+                            Menubar::Item { index: 0usize, value: "new".to_string(), "New" }
+                        }
+                    }
+                }
+                Navbar::Root {
+                    Navbar::Nav {
+                        index: 0usize,
+                        Navbar::Trigger { "Docs" }
+                        Navbar::Popup {
+                            Navbar::Item { index: 0usize, value: "intro".to_string(), to: "/", "Intro" }
+                        }
+                    }
+                }
+            }
+        }
+
+        let html = dioxus_ssr::render_element(rsx! { App {} });
+        assert!(html.contains(r#"role="region""#));
+        assert!(html.contains(r#"aria-labelledby="acc-trig-1""#));
+        assert!(html.contains(r#"id="acc-trig-1""#));
+        assert!(html.contains(r#"aria-orientation="horizontal""#));
+        assert!(html.contains(r#"id="tab-one""#));
+        assert!(html.contains(r#"aria-haspopup="menu""#));
+        assert!(html.contains(r#"aria-expanded="false""#));
+        assert!(html.contains(r#"role="tooltip""#));
+        // Only the open tooltip should carry aria-describedby (1 occurrence, not 2)
+        assert_eq!(html.matches("aria-describedby=").count(), 1);
+    }
 }

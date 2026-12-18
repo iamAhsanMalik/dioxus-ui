@@ -190,7 +190,7 @@ pub fn Trigger(props: TriggerProps) -> Element {
     let base = attributes!(div {
         id: props.id.clone(),
         tabindex: "0",
-        "aria-describedby": ctx.tooltip_id.cloned(),
+        "aria-describedby": (ctx.open)().then(|| ctx.tooltip_id.cloned()),
         onmouseenter: handle_mouse_enter,
         onmouseleave: handle_mouse_leave,
         onfocus: handle_focus,

@@ -188,9 +188,8 @@ pub fn PaginationEllipsis(
         span {
             class: Styles::dx_pagination_ellipsis,
             "data-slot": "pagination-ellipsis",
-            aria_hidden: "true",
             ..attributes,
-            Ellipsis { size: "1rem" }
+            span { aria_hidden: "true", Ellipsis { size: "1rem" } }
             span { class: Styles::dx_sr_only, "More pages" }
         }
     }

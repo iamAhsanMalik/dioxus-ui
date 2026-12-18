@@ -8,6 +8,7 @@ pub struct Styles;
 pub fn Skeleton(#[props(extends=GlobalAttributes)] attributes: Vec<Attribute>) -> Element {
     let base = attributes!(div {
         class: Styles::dx_skeleton,
+        aria_hidden: "true",
     });
     let merged = merge_attributes(vec![base, attributes]);
 

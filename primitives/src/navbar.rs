@@ -437,6 +437,9 @@ pub fn Trigger(props: TriggerProps) -> Element {
 
     rsx! {
         button {
+            r#type: "button",
+            aria_haspopup: "menu",
+            aria_expanded: if is_open() { "true" } else { "false" },
             onmounted,
             onpointerdown: move |event| {
                 if !disabled() {

@@ -704,7 +704,7 @@
   padding: 0.52rem 0.95rem;
   border-radius: 0.48rem;
   background-color: var(--dx-accent);
-  color: var(--dx-accent-fg, #ffffff);
+  color: var(--dx-accent-fg, #fff);
   font-size: 0.84rem;
   font-weight: 600;
   gap: 0.4rem;
@@ -751,7 +751,7 @@
   min-width: 0;
   flex: 1 1 auto;
   white-space: normal;
-  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .dx-right-block {
@@ -1710,5 +1710,12 @@
 @media (width <= 480px) {
   .dx-version-wrap {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dx-catalog-card:hover,
+  .dx-accent-dot:hover {
+    transform: none;
   }
 }

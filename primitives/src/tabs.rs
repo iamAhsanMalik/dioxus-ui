@@ -21,6 +21,7 @@ struct TabsContext {
 
     // ARIA attributes
     tab_content_ids: Signal<Vec<String>>,
+    tab_trigger_ids: Signal<Vec<String>>,
 }
 
 /// The props for the [`Root`] component.
@@ -120,6 +121,7 @@ pub fn Root(props: RootProps) -> Element {
 
         horizontal: props.horizontal,
         tab_content_ids: Signal::new(Vec::new()),
+        tab_trigger_ids: Signal::new(Vec::new()),
     });
 
     rsx! {
@@ -191,9 +193,11 @@ pub struct ListProps {
 /// ```
 #[component]
 pub fn List(props: ListProps) -> Element {
+    let ctx: TabsContext = use_context();
     rsx! {
         div {
             role: "tablist",
+            aria_orientation: if (ctx.horizontal)() { "horizontal" } else { "vertical" },
             ..props.attributes,
 
             {props.children}
@@ -291,11 +295,31 @@ pub fn Tab(props: TabProps) -> Element {
     );
     let onmounted = item.onmounted();
     let tab_index = item.tabindex;
+    let uuid = use_unique_id();
+    let tab_id = props.id.clone().unwrap_or_else(|| uuid.cloned());
+    let tab_id_for_effect = tab_id.clone();
+
+    use_effect(move || {
+        let index = (props.index)();
+        let needs_update = ctx
+            .tab_trigger_ids
+            .peek()
+            .get(index)
+            .map(|existing| existing != &tab_id_for_effect)
+            .unwrap_or(true);
+        if needs_update {
+            let mut ids = ctx.tab_trigger_ids.write();
+            while ids.len() <= index {
+                ids.push(String::new());
+            }
+            ids[index] = tab_id_for_effect.clone();
+        }
+    });
 
     rsx! {
         button {
             role: "tab",
-            id: props.id,
+            id: tab_id,
             class: props.class,
             tabindex: tab_index,
             type: "button",
@@ -427,10 +451,16 @@ pub fn Panel(props: PanelProps) -> Element {
         tab_ids[index] = id();
     });
 
+    let labelledby = (ctx.tab_trigger_ids)()
+        .get((props.index)())
+        .filter(|s| !s.is_empty())
+        .cloned();
+
     rsx! {
         div {
             role: "tabpanel",
             id,
+            aria_labelledby: labelledby,
             class: props.class,
 
             tabindex: "0",

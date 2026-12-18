@@ -66,7 +66,7 @@ html[data-theme="light"] [class~="dxc-system"] {
 
   /* Accent & highlight colors */
   --dx-accent: var(--dark, #5e6ad2) var(--light, #4f46e5);
-  --dx-accent-fg: #ffffff;
+  --dx-accent-fg: #fff;
   --dx-accent-soft: var(--dark, rgb(94 106 210 / 16%)) var(--light, rgb(79 70 229 / 10%));
   --focused-border-color: var(--dx-accent);
   --primary-success-color: var(--dark, #02271c) var(--light, #ecfdf5);
@@ -87,28 +87,28 @@ html[data-theme="light"] [class~="dxc-system"] {
 /* Accent presets */
 html[data-accent="neutral"] {
   --dx-accent: var(--dark, #e4e4e7) var(--light, #18181b);
-  --dx-accent-fg: var(--dark, #09090b) var(--light, #ffffff);
+  --dx-accent-fg: var(--dark, #09090b) var(--light, #fff);
   --dx-accent-soft: var(--dark, rgb(228 228 231 / 14%)) var(--light, rgb(24 24 27 / 9%));
   --focused-border-color: var(--dark, #a1a1aa) var(--light, #18181b);
 }
 
 html[data-accent="ocean"] {
   --dx-accent: var(--dark, #5e6ad2) var(--light, #4f46e5);
-  --dx-accent-fg: #ffffff;
+  --dx-accent-fg: #fff;
   --dx-accent-soft: var(--dark, rgb(94 106 210 / 18%)) var(--light, rgb(79 70 229 / 11%));
   --focused-border-color: var(--dark, #5e6ad2) var(--light, #4f46e5);
 }
 
 html[data-accent="emerald"] {
   --dx-accent: var(--dark, #10b981) var(--light, #059669);
-  --dx-accent-fg: #ffffff;
+  --dx-accent-fg: #fff;
   --dx-accent-soft: var(--dark, rgb(16 185 129 / 18%)) var(--light, rgb(5 150 105 / 11%));
   --focused-border-color: var(--dark, #10b981) var(--light, #059669);
 }
 
 html[data-accent="rose"] {
   --dx-accent: var(--dark, #f43f5e) var(--light, #e11d48);
-  --dx-accent-fg: #ffffff;
+  --dx-accent-fg: #fff;
   --dx-accent-soft: var(--dark, rgb(244 63 94 / 18%)) var(--light, rgb(225 29 72 / 11%));
   --focused-border-color: var(--dark, #f43f5e) var(--light, #e11d48);
 }
@@ -145,4 +145,39 @@ html[data-accent="rose"] {
   display: none;
   width: 0;
   height: 0;
+}
+
+/* Accessible keyboard focus baseline (WCAG 2.4.7 Focus Visible) */
+:where(
+    button,
+    a[href],
+    input,
+    select,
+    textarea,
+    summary,
+    [tabindex]:not([tabindex="-1"]),
+    [role="button"],
+    [role="tab"],
+    [role="menuitem"],
+    [role="option"],
+    [role="switch"],
+    [role="checkbox"],
+    [role="radio"],
+    [role="slider"],
+    [role="treeitem"]
+  ):focus-visible {
+  outline: 2px solid var(--focused-border-color);
+  outline-offset: 2px;
+}
+
+/* Respect user reduced-motion preferences globally (WCAG 2.3.3) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }
