@@ -1911,29 +1911,10 @@ pub fn SelectMonthSelect(props: SelectMonthSelectProps) -> Element {
     let view_ctx: CalendarViewContext = use_context();
 
     let months = use_memo(move || {
-        // Get the current view date from context
         let view_date = view_ctx.offset_view_date();
         let min_date = base_ctx.enabled_date_range.start();
         let max_date = base_ctx.enabled_date_range.end();
-        let mut min_month = Month::January;
-        if replace_month(view_date, min_month) < min_date {
-            min_month = min_date.month();
-        }
-        let mut max_month = Month::December;
-        if replace_month(view_date, max_month) > max_date {
-            max_month = max_date.month();
-        }
-
-        let mut month = min_month;
-        let mut months = Vec::new();
-        loop {
-            months.push(month);
-
-            if month == max_month {
-                return months;
-            }
-            month = month.next();
-        }
+        months_in_year_range(view_date, min_date, max_date)
     });
 
     rsx! {
@@ -2801,5 +2782,51 @@ mod tests {
             assert!(!week.is_empty(), "No week should be empty");
             assert_eq!(week.len(), 7, "Each week should have exactly 7 days");
         }
+    }
+}
+
+fn months_in_year_range(view_date: Date, min_date: Date, max_date: Date) -> Vec<Month> {
+    let mut min_month = Month::January;
+    if replace_month(view_date, min_month) < min_date {
+        min_month = min_date.month();
+    }
+    let mut max_month = Month::December;
+    if replace_month(view_date, max_month) > max_date {
+        max_month = max_date.month();
+    }
+
+    if (min_month as u8) > (max_month as u8) {
+        return Vec::new();
+    }
+
+    let mut month = min_month;
+    let mut months = Vec::with_capacity(12);
+    for _ in 0..12 {
+        months.push(month);
+        if month == max_month {
+            break;
+        }
+        month = month.next();
+    }
+    months
+}
+
+#[cfg(test)]
+mod select_month_tests {
+    use super::*;
+
+    #[test]
+    fn months_in_year_range_terminates_even_when_inverted() {
+        let view = Date::from_calendar_date(2026, Month::June, 15).unwrap();
+        let min = Date::from_calendar_date(2026, Month::October, 1).unwrap();
+        let max = Date::from_calendar_date(2026, Month::March, 31).unwrap();
+        assert!(months_in_year_range(view, min, max).is_empty());
+
+        let normal_min = Date::from_calendar_date(2026, Month::March, 1).unwrap();
+        let normal_max = Date::from_calendar_date(2026, Month::June, 30).unwrap();
+        assert_eq!(
+            months_in_year_range(view, normal_min, normal_max),
+            vec![Month::March, Month::April, Month::May, Month::June]
+        );
     }
 }

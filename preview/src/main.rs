@@ -310,7 +310,7 @@ fn Navbar() -> Element {
                             width: "18",
                             height: "18",
                         }
-                        span { "dioxus-components" }
+                        span { "dioxus-ui" }
                     }
                     Link { to: Route::docs(), class: "dx-navbar-link", "Docs" }
                     Link { to: Route::demos(), class: "dx-navbar-link", "Demos" }
@@ -333,7 +333,7 @@ fn Navbar() -> Element {
                     //     }
                     // }
                     Link {
-                        to: "https://github.com/DioxusLabs/components",
+                        to: "https://github.com/iamAhsanMalik/dioxus-ui",
                         class: "dx-navbar-link",
                         img {
                             class: "dx-light-mode-only",
@@ -375,7 +375,7 @@ fn Footer() -> Element {
                             width: "22",
                             height: "22",
                         }
-                        span { "Dioxus Components" }
+                        span { "Dioxus UI" }
                     }
                     p { class: "dx-footer-tagline",
                         "Accessible, themeable interface pieces for Dioxus apps."
@@ -391,7 +391,7 @@ fn Footer() -> Element {
                     div { class: "dx-footer-nav-group",
                         span { class: "dx-footer-nav-heading", "Project" }
                         Link {
-                            to: "https://github.com/DioxusLabs/dioxus-components",
+                            to: "https://github.com/iamAhsanMalik/dioxus-ui",
                             class: "dx-footer-link",
                             "GitHub"
                         }
@@ -631,15 +631,15 @@ fn Docs(dark_mode: Option<bool>) -> Element {
             article { class: "dx-docs-page dx-docs-prose",
                 header { class: "dx-docs-page-header",
                     p { class: "dx-docs-eyebrow", "Docs" }
-                    h1 { "Build with dioxus-components" }
+                    h1 { "Build with dioxus-ui" }
                     p {
-                        "dioxus-components is a collection of styled, accessible Dioxus components designed to be copied into your app. Use the CLI when you want the fastest path, or copy the source when you want complete ownership."
+                        "dioxus-ui is a collection of styled, accessible, zero-eval Dioxus components designed to be copied into your app. Use the CLI when you want the fastest path, or copy the source when you want complete ownership."
                     }
                 }
                 section { class: "dx-docs-section",
                     h2 { "How it works" }
                     p {
-                        "dioxus-components is not yet on crates.io. For now, components ship from this Git repository — you point your app at the primitives library here, then pull individual styled components into your source tree with the Dioxus CLI."
+                        "dioxus-ui is not yet on crates.io. For now, components ship from this Git repository — you point your app at the primitives library here, then pull individual styled components into your source tree with the Dioxus CLI."
                     }
                     p {
                         "Start by adding the underlying primitives library to your app's "
@@ -647,7 +647,7 @@ fn Docs(dark_mode: Option<bool>) -> Element {
                         " from the Git path:"
                     }
                     pre {
-                        code { r#"dioxus-primitives = {{ git = "https://github.com/DioxusLabs/components" }}"# }
+                        code { r#"dioxus-primitives = {{ git = "https://github.com/iamAhsanMalik/dioxus-ui" }}"# }
                     }
                     p {
                         "The styled components live in this same repository as a registry. The "
@@ -1157,13 +1157,13 @@ fn Home(iframe: Option<bool>, dark_mode: Option<bool>) -> Element {
             div { id: "hero",
                 div { class: "dx-hero-shell",
                     h1 { class: "dx-hero-heading",
-                        span { class: "dx-hero-title", "dioxus-components" }
+                        span { class: "dx-hero-title", "dioxus-ui" }
                         span { class: "dx-hero-subtitle",
                             "beautiful, accessible, responsive components for dioxus apps"
                         }
                     }
                     p { class: "dx-hero-summary",
-                        "Dioxus components by the Dioxus team. Browse the catalog, copy the CLI command, and pull only what you need into your project. Thoughtfully designed with powerful accessibility features."
+                        "Zero-eval, accessible, themeable components for Dioxus 0.8. Browse the catalog, copy the CLI command, and pull only what you need into your project."
                     }
                     div { class: "dx-hero-cta",
                         Link { to: Route::docs(), class: "dx-hero-cta-primary",
