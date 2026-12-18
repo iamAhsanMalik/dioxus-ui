@@ -442,4 +442,90 @@ mod tests {
         assert!(html.contains("Quick Poll"));
         assert!(html.contains("Step 1 of 2"));
     }
+
+    #[test]
+    fn batch5_all_5_styled_components_render_via_ssr() {
+        use crate::{
+            chart::{
+                Chart, ChartCanvas, ChartHeader, ChartKind, ChartLegend, ChartPoint, ChartSeries,
+                ChartTitle, ChartTooltip,
+            },
+            diff::{Diff, DiffBody, DiffHeader, DiffModeToggle, DiffStats, DiffTitle},
+            editor::{Editor, EditorBody, EditorGutter, EditorInput, EditorStatus, EditorToolbar},
+            settings::{
+                Settings, SettingsContent, SettingsGroup, SettingsItem, SettingsItemControl,
+                SettingsItemDescription, SettingsItemTitle, SettingsNavItem, SettingsSearch,
+                SettingsSection, SettingsSidebar,
+            },
+            text_view::TextView,
+        };
+
+        #[component]
+        fn App() -> Element {
+            let series = vec![ChartSeries::new(
+                "Throughput",
+                vec![ChartPoint::new("Q1", 120.0), ChartPoint::new("Q2", 240.0)],
+            )];
+            rsx! {
+                Chart {
+                    kind: ChartKind::Area,
+                    series,
+                    ChartHeader { ChartTitle { "Throughput" } }
+                    ChartCanvas {}
+                    ChartLegend {}
+                    ChartTooltip {}
+                }
+                Diff {
+                    original: "old".to_string(),
+                    modified: "new".to_string(),
+                    DiffHeader {
+                        DiffTitle { "config.toml" }
+                        DiffStats {}
+                        DiffModeToggle {}
+                    }
+                    DiffBody {}
+                }
+                TextView {
+                    source: "## Summary\n\nAll checks green.".to_string(),
+                }
+                Settings {
+                    default_section: "network".to_string(),
+                    SettingsSearch {}
+                    SettingsSidebar {
+                        SettingsNavItem { id: "network".to_string(), "Network" }
+                    }
+                    SettingsContent {
+                        SettingsSection {
+                            id: "network".to_string(),
+                            SettingsGroup {
+                                SettingsItem {
+                                    keywords: "proxy timeout".to_string(),
+                                    SettingsItemTitle { "Request Timeout" }
+                                    SettingsItemDescription { "Max wait duration." }
+                                    SettingsItemControl { "30s" }
+                                }
+                            }
+                        }
+                    }
+                }
+                Editor {
+                    default_value: String::from("fn demo() {\n    true\n}"),
+                    language: "rust".to_string(),
+                    EditorToolbar { "demo.rs" }
+                    EditorBody {
+                        EditorGutter {}
+                        EditorInput {}
+                    }
+                    EditorStatus {}
+                }
+            }
+        }
+
+        let html = dioxus_ssr::render_element(rsx! { App {} });
+        assert!(html.contains("Throughput"));
+        assert!(html.contains("config.toml"));
+        assert!(html.contains("All checks green."));
+        assert!(html.contains("Request Timeout"));
+        assert!(html.contains("demo.rs"));
+    }
 }

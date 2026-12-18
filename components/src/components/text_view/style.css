@@ -1,0 +1,61 @@
+.dx-text-view {
+  color: var(--secondary-color-1);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+
+.dx-text-view-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.dx-text-view h1,
+.dx-text-view h2,
+.dx-text-view h3 {
+  margin: 0.25rem 0;
+  color: var(--secondary-color-1);
+  font-weight: 600;
+}
+
+.dx-text-view blockquote {
+  padding: 0.25rem 0.75rem;
+  border-left: 3px solid var(--focused-border-color);
+  margin: 0;
+  color: var(--secondary-color-4);
+}
+
+.dx-text-view [data-text-view-code-block],
+.dx-text-view-code {
+  overflow: hidden;
+  border: 1px solid var(--primary-color-6);
+  border-radius: 0.5rem;
+  background: var(--primary-color-2);
+}
+
+.dx-text-view [data-text-view-code-header] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.375rem 0.75rem;
+  border-bottom: 1px solid var(--primary-color-6);
+  font-size: 0.75rem;
+}
+
+.dx-text-view [data-text-view-copy] {
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--primary-color-6);
+  border-radius: 0.25rem;
+  background: transparent;
+  color: var(--secondary-color-2);
+  cursor: pointer;
+  font-size: 0.75rem;
+}
+
+.dx-text-view pre {
+  padding: 0.75rem;
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8125rem;
+  overflow-x: auto;
+}

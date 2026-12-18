@@ -1,0 +1,17 @@
+{
+  "name": "text_view",
+  "description": "XSS-safe pure-Rust Markdown and rich-text document viewer with copyable code blocks.",
+  "authors": [
+    "dioxus-ui"
+  ],
+  "license": "MIT OR Apache-2.0",
+  "exclude": [
+    "component.json"
+  ],
+  "cargoDependencies": [
+    {
+      "name": "dioxus-primitives",
+      "git": "https://github.com/iamAhsanMalik/dioxus-ui"
+    }
+  ]
+}
