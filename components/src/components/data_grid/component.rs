@@ -1,12 +1,14 @@
 use std::rc::Rc;
 
 use dioxus::prelude::*;
-use dioxus_primitives::DataGrid as DataGridPrimitive;
 pub use dioxus_primitives::DataGrid::{
     download_csv, encode_csv, use_data_grid_context, use_data_grid_rows, virtual_window, AggValue,
     Aggregate, CellValue, ColumnDef, DataGridContext, DataGridRowsContext, Filter, FilterModel,
     FilterOp, GridColumn, GridLayout, GridPage, GridQuery, GridState, MultiSort, QueryModel, Sort,
     ViewMode,
+};
+use dioxus_primitives::{
+    dioxus_attributes::attributes, merge_attributes, DataGrid as DataGridPrimitive,
 };
 
 #[css_module("/src/components/data_grid/style.css")]
@@ -94,10 +96,13 @@ impl<T: Clone + PartialEq + 'static> PartialEq for DataGridProps<T> {
 pub fn DataGrid<T: Clone + PartialEq + 'static>(props: DataGridProps<T>) -> Element {
     let show_search = props.search_text.is_some();
     let row_id = props.row_id;
+    let base = attributes!(div {
+        class: Styles::dx_data_grid,
+    });
+    let merged = merge_attributes(vec![base, props.attributes]);
 
     rsx! {
         DataGridPrimitive::Root::<T> {
-            class: Styles::dx_data_grid,
             rows: props.rows,
             columns: props.columns,
             row_id,
@@ -107,7 +112,7 @@ pub fn DataGrid<T: Clone + PartialEq + 'static>(props: DataGridProps<T>) -> Elem
             search_text: props.search_text,
             remote_page: props.remote_page,
             on_query: props.on_query,
-            attributes: props.attributes,
+            attributes: merged,
             DataGridInner::<T> {
                 row_id,
                 selectable: props.selectable,
