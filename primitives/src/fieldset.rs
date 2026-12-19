@@ -6,6 +6,7 @@ use dioxus_core::prelude::*;
 #[derive(Clone, Copy)]
 struct FieldsetCtx {
     legend_id: Memo<String>,
+    has_legend: Signal<bool>,
     disabled: ReadSignal<bool>,
 }
 
@@ -51,18 +52,25 @@ pub struct RootProps {
 pub fn Root(props: RootProps) -> Element {
     let gen_id = use_unique_id();
     let legend_id = use_id_or(gen_id, props.legend_id);
+    let has_legend = use_signal(|| false);
 
     use_context_provider(|| FieldsetCtx {
         legend_id,
+        has_legend,
         disabled: props.disabled,
     });
 
     let disabled = (props.disabled)();
+    let labelledby = if (props.legend_id)().is_some() || has_legend() {
+        Some(legend_id())
+    } else {
+        None
+    };
 
     rsx! {
         fieldset {
             disabled,
-            aria_labelledby: legend_id(),
+            aria_labelledby: labelledby,
             "data-disabled": data_flag(disabled),
             ..props.attributes,
             {props.children}
@@ -84,7 +92,11 @@ pub struct LegendProps {
 /// Caption for a [`Root`] fieldset.
 #[component]
 pub fn Legend(props: LegendProps) -> Element {
-    let ctx: FieldsetCtx = use_context();
+    let mut ctx: FieldsetCtx = use_context();
+
+    use_effect(move || {
+        ctx.has_legend.set(true);
+    });
 
     rsx! {
         legend {

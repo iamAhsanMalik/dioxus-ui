@@ -107,13 +107,14 @@ pub fn Root(props: RootProps) -> Element {
             }
         }
     } else {
+        let role = props.aria_label.is_some().then_some("img");
         rsx! {
             span {
+                role,
                 aria_label: props.aria_label,
                 "data-marker-root": "",
                 "data-variant": variant.as_str(),
                 "data-index": idx_attr,
-                onclick: move |evt| props.onclick.call(evt),
                 ..props.attributes,
                 {props.children}
             }

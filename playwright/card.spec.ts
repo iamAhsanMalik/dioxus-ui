@@ -16,6 +16,9 @@ test("Card renders all compound slots and submits embedded form", async ({ page 
     await expect(frame.locator(`[data-slot="${slot}"]`)).toBeVisible();
   }
 
+  await expect(frame.locator('h3[data-slot="card-title"]')).toBeVisible();
+  await expect(frame.locator('p[data-slot="card-description"]')).toBeVisible();
+
   await frame.locator("#email").fill("alice@dioxus.dev");
   await frame.getByRole("button", { name: "Login", exact: true }).click();
   await expect(frame.getByText("Signed in as alice@dioxus.dev")).toBeVisible();

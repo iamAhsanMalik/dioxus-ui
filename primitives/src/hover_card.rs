@@ -1,7 +1,8 @@
 //! Defines the [`Root`] component and its subcomponents.
 
 use crate::{
-    use_animated_open, use_controlled, use_id_or, use_unique_id, ContentAlign, ContentSide,
+    use_animated_open, use_controlled, use_global_escape_listener, use_id_or, use_unique_id,
+    ContentAlign, ContentSide,
 };
 use dioxus_core::prelude::*;
 
@@ -272,6 +273,14 @@ pub struct PopupProps {
 #[component]
 pub fn Popup(props: PopupProps) -> Element {
     let ctx: HoverCardCtx = use_context();
+    let open = ctx.open;
+    let set_open = ctx.set_open;
+
+    use_global_escape_listener(move || {
+        if open() {
+            set_open.call(false);
+        }
+    });
 
     // Only render if the hover card is open or force_mount is true
     let is_open = (ctx.open)();

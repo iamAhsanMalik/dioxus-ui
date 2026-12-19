@@ -25,3 +25,21 @@ test("Questionnaire navigates multi-step single and multi-select choices and sub
   await page.getByRole("button", { name: "Finish" }).click();
   await expect(page.locator("[data-questionnaire-submitted]")).toContainText("features=auth,charts;target=web");
 });
+
+test("Questionnaire supports WAI-ARIA radiogroup keyboard navigation", async ({ page }) => {
+  await page.goto("http://127.0.0.1:8080/component/?name=questionnaire&", {
+    timeout: 20 * 60 * 1000,
+  });
+
+  const webOpt = page.getByRole("radio", { name: "Web (WASM)" });
+  const desktopOpt = page.getByRole("radio", { name: "Desktop" });
+
+  await webOpt.focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(desktopOpt).toBeFocused();
+  await expect(desktopOpt).toHaveAttribute("aria-checked", "true");
+
+  await page.keyboard.press("ArrowUp");
+  await expect(webOpt).toBeFocused();
+  await expect(webOpt).toHaveAttribute("aria-checked", "true");
+});
