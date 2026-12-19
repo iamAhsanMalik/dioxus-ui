@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 use dioxus_components::GridLayout;
-use dioxus_components::grid_layout::GridLayout;
 
 #[component]
 pub fn Demo() -> Element {

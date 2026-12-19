@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 use dioxus_components::ColorPicker;
-use dioxus_components::color_picker::ColorPicker;
 use dioxus_primitives::ColorPicker::Color;
 use palette::{encoding, Hsv, IntoColor};
 

@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 use dioxus_components::Toolbar;
-use dioxus_components::toolbar::Toolbar;
 
 #[component]
 fn ToggleToolbarButton(

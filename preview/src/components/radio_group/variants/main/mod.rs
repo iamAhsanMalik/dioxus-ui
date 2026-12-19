@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 use dioxus_components::RadioGroup;
-use dioxus_components::radio_group::RadioGroup;
 
 #[component]
 pub fn Demo() -> Element {

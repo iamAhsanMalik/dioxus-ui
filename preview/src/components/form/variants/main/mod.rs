@@ -1,7 +1,6 @@
 use dioxus::prelude::*;
 use dioxus_components::button::{Button, ButtonVariant};
 use dioxus_components::Form;
-use dioxus_components::form::Form;
 use dioxus_components::input::Input;
 use dioxus_components::label::Label;
 

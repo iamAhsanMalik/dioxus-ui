@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 use dioxus_components::Bubble;
-use dioxus_components::bubble::{Bubble, BubblePlacement, BubbleVariant};
+use dioxus_components::bubble::{BubblePlacement, BubbleVariant};
 
 #[component]
 pub fn Demo() -> Element {

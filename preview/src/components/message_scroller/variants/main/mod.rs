@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 use dioxus_components::MessageScroller;
-use dioxus_components::message_scroller::MessageScroller;
 
 #[component]
 pub fn Demo() -> Element {

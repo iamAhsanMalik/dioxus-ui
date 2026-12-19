@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 use dioxus_components::Questionnaire;
-use dioxus_components::questionnaire::{Questionnaire, QuestionnaireAnswers};
+use dioxus_components::questionnaire::QuestionnaireAnswers;
 
 #[component]
 pub fn Demo() -> Element {

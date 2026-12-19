@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 use dioxus_components::button::{Button, ButtonVariant};
 use dioxus_components::Dialog;
-use dioxus_components::dialog::{Dialog, Styles};
+use dioxus_components::dialog::Styles;
 
 #[component]
 pub fn Demo() -> Element {

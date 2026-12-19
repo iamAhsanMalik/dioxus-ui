@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 use dioxus_components::DescriptionList;
-use dioxus_components::description_list::DescriptionList;
 
 #[component]
 pub fn Demo() -> Element {

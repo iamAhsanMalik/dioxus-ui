@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 use dioxus_components::TimeField;
-use dioxus_components::time_field::{TimeField, TimeSegmentKind, TimeValue};
+use dioxus_components::time_field::{TimeSegmentKind, TimeValue};
 
 #[component]
 pub fn Demo() -> Element {

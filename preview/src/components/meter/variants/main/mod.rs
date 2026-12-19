@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 use dioxus_components::Meter;
-use dioxus_components::meter::Meter;
 
 #[component]
 pub fn Demo() -> Element {

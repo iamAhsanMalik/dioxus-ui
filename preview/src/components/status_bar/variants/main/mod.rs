@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 use dioxus_components::StatusBar;
-use dioxus_components::status_bar::{StatusBar, StatusSectionAlign};
+use dioxus_components::status_bar::StatusSectionAlign;
 
 #[component]
 pub fn Demo() -> Element {

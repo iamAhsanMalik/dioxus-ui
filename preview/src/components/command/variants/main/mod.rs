@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 use dioxus_components::Command;
-use dioxus_components::command::Command;
 
 #[component]
 pub fn Demo() -> Element {

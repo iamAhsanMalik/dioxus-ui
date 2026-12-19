@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 use dioxus_components::HoverCard;
-use dioxus_components::hover_card::HoverCard;
 use dioxus_primitives::ContentSide;
 
 #[component]

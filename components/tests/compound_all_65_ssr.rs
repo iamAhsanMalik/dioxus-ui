@@ -12,8 +12,10 @@ use dioxus_components::{
     Tabs, TagGroup, TextView, Theme, TimeField, ToggleGroup, Toolbar, Tooltip, TreeView,
 };
 
-fn assert_non_empty_ssr(name: &str, node: Element) {
-    let html = dioxus_ssr::render_element(node);
+fn assert_non_empty_ssr(name: &str, app: fn() -> Element) {
+    let mut dom = VirtualDom::new(app);
+    dom.rebuild_in_place();
+    let html = dioxus_ssr::render(&dom);
     assert!(
         !html.trim().is_empty(),
         "expected non-empty SSR HTML for {name}, got empty string"
@@ -22,8 +24,7 @@ fn assert_non_empty_ssr(name: &str, node: Element) {
 
 #[test]
 fn ssr_layout_and_surface_compound_namespaces() {
-    assert_non_empty_ssr(
-        "Accordion",
+    assert_non_empty_ssr("Accordion", || {
         rsx! {
             Accordion::Root {
                 Accordion::Item { index: 0usize,
@@ -31,10 +32,9 @@ fn ssr_layout_and_surface_compound_namespaces() {
                     Accordion::Content { "Body" }
                 }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "Card",
+        }
+    });
+    assert_non_empty_ssr("Card", || {
         rsx! {
             Card::Root {
                 Card::Header {
@@ -44,19 +44,17 @@ fn ssr_layout_and_surface_compound_namespaces() {
                 Card::Content { "Details" }
                 Card::Footer { "Footer" }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "Collapsible",
+        }
+    });
+    assert_non_empty_ssr("Collapsible", || {
         rsx! {
             Collapsible::Root {
                 Collapsible::Trigger { "Toggle" }
                 Collapsible::Content { "Hidden body" }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "DescriptionList",
+        }
+    });
+    assert_non_empty_ssr("DescriptionList", || {
         rsx! {
             DescriptionList::Root {
                 DescriptionList::Item {
@@ -64,10 +62,9 @@ fn ssr_layout_and_surface_compound_namespaces() {
                     DescriptionList::Details { "1.0.0" }
                 }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "Dock",
+        }
+    });
+    assert_non_empty_ssr("Dock", || {
         rsx! {
             Dock::Root {
                 Dock::Pane { id: "main".to_string(), default_tab: "code".to_string(),
@@ -80,18 +77,16 @@ fn ssr_layout_and_surface_compound_namespaces() {
                     Dock::Panel { tab_id: "code".to_string(), "Editor" }
                 }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "GridLayout",
+        }
+    });
+    assert_non_empty_ssr("GridLayout", || {
         rsx! {
             GridLayout::Root {
                 GridLayout::Item { id: "w1".to_string(), "Widget" }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "Item",
+        }
+    });
+    assert_non_empty_ssr("Item", || {
         rsx! {
             Item::Group {
                 Item::Root {
@@ -101,20 +96,18 @@ fn ssr_layout_and_surface_compound_namespaces() {
                     }
                 }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "Resizable",
+        }
+    });
+    assert_non_empty_ssr("Resizable", || {
         rsx! {
             Resizable::Group {
                 Resizable::Panel { index: 0usize, "Left" }
                 Resizable::Handle { index: 0usize }
                 Resizable::Panel { index: 1usize, "Right" }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "Settings",
+        }
+    });
+    assert_non_empty_ssr("Settings", || {
         rsx! {
             Settings::Root {
                 Settings::Content {
@@ -126,10 +119,9 @@ fn ssr_layout_and_surface_compound_namespaces() {
                     }
                 }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "Sidebar",
+        }
+    });
+    assert_non_empty_ssr("Sidebar", || {
         rsx! {
             Sidebar::Provider {
                 Sidebar::Root {
@@ -139,32 +131,29 @@ fn ssr_layout_and_surface_compound_namespaces() {
                 }
                 Sidebar::Inset { "Main" }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "StatusBar",
+        }
+    });
+    assert_non_empty_ssr("StatusBar", || {
         rsx! {
             StatusBar::Root {
                 StatusBar::Section {
                     StatusBar::Item { "Ready" }
                 }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "Theme",
+        }
+    });
+    assert_non_empty_ssr("Theme", || {
         rsx! {
             Theme::Provider { sync_document: false,
                 Theme::Toggle { "Toggle" }
             }
-        },
-    );
+        }
+    });
 }
 
 #[test]
 fn ssr_navigation_and_menu_compound_namespaces() {
-    assert_non_empty_ssr(
-        "Breadcrumb",
+    assert_non_empty_ssr("Breadcrumb", || {
         rsx! {
             Breadcrumb::Root {
                 Breadcrumb::List {
@@ -173,10 +162,9 @@ fn ssr_navigation_and_menu_compound_namespaces() {
                     }
                 }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "Command",
+        }
+    });
+    assert_non_empty_ssr("Command", || {
         rsx! {
             Command::Root {
                 Command::Input {}
@@ -184,10 +172,9 @@ fn ssr_navigation_and_menu_compound_namespaces() {
                     Command::Item { value: "open".to_string(), "Open" }
                 }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "ContextMenu",
+        }
+    });
+    assert_non_empty_ssr("ContextMenu", || {
         rsx! {
             ContextMenu::Root {
                 ContextMenu::Trigger { "Right click" }
@@ -195,21 +182,19 @@ fn ssr_navigation_and_menu_compound_namespaces() {
                     ContextMenu::Item { index: 0usize, value: "copy".to_string(), "Copy" }
                 }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "DropdownMenu",
+        }
+    });
+    assert_non_empty_ssr("DropdownMenu", || {
         rsx! {
             DropdownMenu::Root {
                 DropdownMenu::Trigger { "Actions" }
                 DropdownMenu::Content {
-                    DropdownMenu::Item { index: 0usize, value: "edit".to_string(), "Edit" }
+                    DropdownMenu::Item::<String> { index: 0usize, value: "edit".to_string(), "Edit" }
                 }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "Menubar",
+        }
+    });
+    assert_non_empty_ssr("Menubar", || {
         rsx! {
             Menubar::Root {
                 Menubar::Menu { index: 0usize,
@@ -219,10 +204,9 @@ fn ssr_navigation_and_menu_compound_namespaces() {
                     }
                 }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "Navbar",
+        }
+    });
+    assert_non_empty_ssr("Navbar", || {
         rsx! {
             Navbar::Root {
                 Navbar::Nav { index: 0usize,
@@ -230,10 +214,9 @@ fn ssr_navigation_and_menu_compound_namespaces() {
                     Navbar::Content { "Links" }
                 }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "Pagination",
+        }
+    });
+    assert_non_empty_ssr("Pagination", || {
         rsx! {
             Pagination::Root {
                 Pagination::Content {
@@ -242,10 +225,9 @@ fn ssr_navigation_and_menu_compound_namespaces() {
                     }
                 }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "Stepper",
+        }
+    });
+    assert_non_empty_ssr("Stepper", || {
         rsx! {
             Stepper::Root {
                 Stepper::Item { index: 0usize,
@@ -255,10 +237,9 @@ fn ssr_navigation_and_menu_compound_namespaces() {
                     }
                 }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "Tabs",
+        }
+    });
+    assert_non_empty_ssr("Tabs", || {
         rsx! {
             Tabs::Root { default_value: "a".to_string(),
                 Tabs::List {
@@ -266,80 +247,72 @@ fn ssr_navigation_and_menu_compound_namespaces() {
                 }
                 Tabs::Content { value: "a".to_string(), index: 0usize, "Panel A" }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "Toolbar",
+        }
+    });
+    assert_non_empty_ssr("Toolbar", || {
         rsx! {
             Toolbar::Root {
                 Toolbar::Group {
                     Toolbar::Button { index: 0usize, "Bold" }
                 }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "TreeView",
+        }
+    });
+    assert_non_empty_ssr("TreeView", || {
         rsx! {
             TreeView::Root {
                 TreeView::Item { value: "src".to_string(),
                     TreeView::Trigger { "src" }
                 }
             }
-        },
-    );
+        }
+    });
 }
 
 #[test]
 fn ssr_forms_and_inputs_compound_namespaces() {
-    assert_non_empty_ssr("Calendar", rsx! { Calendar::Root {} });
-    assert_non_empty_ssr(
-        "ColorPicker",
+    assert_non_empty_ssr("Calendar", || rsx! { Calendar::Root {} });
+    assert_non_empty_ssr("ColorPicker", || {
         rsx! {
             ColorPicker::Root {
                 ColorPicker::Trigger { "Pick" }
                 ColorPicker::Popover { "Palette" }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "Combobox",
+        }
+    });
+    assert_non_empty_ssr("Combobox", || {
         rsx! {
             Combobox::Root::<String> {
                 Combobox::Option::<String> { index: 0usize, value: "dioxus".to_string(), "Dioxus" }
             }
-        },
-    );
-    assert_non_empty_ssr("DatePicker", rsx! { DatePicker::Root {} });
-    assert_non_empty_ssr(
-        "Field",
+        }
+    });
+    assert_non_empty_ssr("DatePicker", || rsx! { DatePicker::Root {} });
+    assert_non_empty_ssr("Field", || {
         rsx! {
             Field::Root {
                 Field::Label { "Email" }
                 Field::Control { placeholder: "name@example.com" }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "Fieldset",
+        }
+    });
+    assert_non_empty_ssr("Fieldset", || {
         rsx! {
             Fieldset::Root {
                 Fieldset::Legend { "Profile" }
                 div { "Fields" }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "Form",
+        }
+    });
+    assert_non_empty_ssr("Form", || {
         rsx! {
             Form::Root {
                 Form::Field { "Input" }
                 Form::Actions { "Submit" }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "NumberField",
+        }
+    });
+    assert_non_empty_ssr("NumberField", || {
         rsx! {
             NumberField::Root {
                 NumberField::Group {
@@ -348,36 +321,32 @@ fn ssr_forms_and_inputs_compound_namespaces() {
                     NumberField::Increment { "+" }
                 }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "OtpInput",
+        }
+    });
+    assert_non_empty_ssr("OtpInput", || {
         rsx! {
             OtpInput::Root {
                 OtpInput::Group {
                     OtpInput::Slot { index: 0usize }
                 }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "RadioGroup",
+        }
+    });
+    assert_non_empty_ssr("RadioGroup", || {
         rsx! {
             RadioGroup::Root {
                 RadioGroup::Item { value: "a".to_string(), index: 0usize, "Option A" }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "Rating",
+        }
+    });
+    assert_non_empty_ssr("Rating", || {
         rsx! {
             Rating::Root {
                 Rating::Item { value: 1.0, "1" }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "Select",
+        }
+    });
+    assert_non_empty_ssr("Select", || {
         rsx! {
             Select::Root::<String> {
                 Select::Option::<String> {
@@ -387,18 +356,16 @@ fn ssr_forms_and_inputs_compound_namespaces() {
                     "Rust"
                 }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "Slider",
+        }
+    });
+    assert_non_empty_ssr("Slider", || {
         rsx! {
             Slider::Root {
                 div {}
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "TagGroup",
+        }
+    });
+    assert_non_empty_ssr("TagGroup", || {
         rsx! {
             TagGroup::Root {
                 TagGroup::Label { "Tags" }
@@ -406,30 +373,27 @@ fn ssr_forms_and_inputs_compound_namespaces() {
                     TagGroup::Item { index: 0usize, value: "ui".to_string(), "UI" }
                 }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "TimeField",
+        }
+    });
+    assert_non_empty_ssr("TimeField", || {
         rsx! {
             TimeField::Root {
                 TimeField::Segment { kind: TimeField::TimeSegmentKind::Hour }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "ToggleGroup",
+        }
+    });
+    assert_non_empty_ssr("ToggleGroup", || {
         rsx! {
             ToggleGroup::Root {
                 ToggleGroup::Item { index: 0usize, "B" }
             }
-        },
-    );
+        }
+    });
 }
 
 #[test]
 fn ssr_overlays_and_dialogs_compound_namespaces() {
-    assert_non_empty_ssr(
-        "AlertDialog",
+    assert_non_empty_ssr("AlertDialog", || {
         rsx! {
             AlertDialog::Root { default_open: true,
                 AlertDialog::Title { "Confirm" }
@@ -439,19 +403,17 @@ fn ssr_overlays_and_dialogs_compound_namespaces() {
                     AlertDialog::Action { "OK" }
                 }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "Dialog",
+        }
+    });
+    assert_non_empty_ssr("Dialog", || {
         rsx! {
             Dialog::Root { default_open: true,
                 Dialog::Title { "Dialog" }
                 Dialog::Description { "Details" }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "Drawer",
+        }
+    });
+    assert_non_empty_ssr("Drawer", || {
         rsx! {
             Drawer::Root {
                 Drawer::Trigger { "Open" }
@@ -459,28 +421,25 @@ fn ssr_overlays_and_dialogs_compound_namespaces() {
                     Drawer::Title { "Drawer" }
                 }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "HoverCard",
+        }
+    });
+    assert_non_empty_ssr("HoverCard", || {
         rsx! {
             HoverCard::Root {
                 HoverCard::Trigger { "Hover" }
                 HoverCard::Content { "Card" }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "Popover",
+        }
+    });
+    assert_non_empty_ssr("Popover", || {
         rsx! {
             Popover::Root {
                 Popover::Trigger { "Open" }
                 Popover::Content { "Body" }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "Sheet",
+        }
+    });
+    assert_non_empty_ssr("Sheet", || {
         rsx! {
             Sheet::Root { default_open: true,
                 Sheet::Header {
@@ -491,59 +450,53 @@ fn ssr_overlays_and_dialogs_compound_namespaces() {
                     Sheet::Close { "Close" }
                 }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "Tooltip",
+        }
+    });
+    assert_non_empty_ssr("Tooltip", || {
         rsx! {
             Tooltip::Root {
                 Tooltip::Trigger { "Info" }
                 Tooltip::Content { "Tooltip text" }
             }
-        },
-    );
+        }
+    });
 }
 
 #[test]
 fn ssr_data_ai_and_media_compound_namespaces() {
-    assert_non_empty_ssr(
-        "Alert",
+    assert_non_empty_ssr("Alert", || {
         rsx! {
             Alert::Root {
                 Alert::Title { "Notice" }
                 Alert::Description { "Saved" }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "Attachment",
+        }
+    });
+    assert_non_empty_ssr("Attachment", || {
         rsx! {
             Attachment::List {
                 Attachment::Item {
                     Attachment::Name { "report.pdf" }
                 }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "Avatar",
+        }
+    });
+    assert_non_empty_ssr("Avatar", || {
         rsx! {
             Avatar::Root {
                 Avatar::Fallback { "DX" }
             }
-        },
-    );
-    assert_non_empty_ssr("Badge", rsx! { Badge::Root { "v1" } });
-    assert_non_empty_ssr(
-        "Bubble",
+        }
+    });
+    assert_non_empty_ssr("Badge", || rsx! { Badge::Root { "v1" } });
+    assert_non_empty_ssr("Bubble", || {
         rsx! {
             Bubble::Root {
                 Bubble::Content { "Hello" }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "Carousel",
+        }
+    });
+    assert_non_empty_ssr("Carousel", || {
         rsx! {
             Carousel::Root { count: 1usize,
                 Carousel::Viewport {
@@ -552,10 +505,9 @@ fn ssr_data_ai_and_media_compound_namespaces() {
                     }
                 }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "Chart",
+        }
+    });
+    assert_non_empty_ssr("Chart", || {
         rsx! {
             Chart::Root {
                 Chart::Header {
@@ -563,10 +515,9 @@ fn ssr_data_ai_and_media_compound_namespaces() {
                 }
                 Chart::Canvas {}
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "Diff",
+        }
+    });
+    assert_non_empty_ssr("Diff", || {
         rsx! {
             Diff::Root {
                 original: "old".to_string(),
@@ -576,82 +527,73 @@ fn ssr_data_ai_and_media_compound_namespaces() {
                 }
                 Diff::Body {}
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "DragAndDropList",
+        }
+    });
+    assert_non_empty_ssr("DragAndDropList", || {
         rsx! {
             DragAndDropList::Root { items: vec![rsx! { "Task 1" }],
-                DragAndDropList::Items {}
+                DragAndDropList::Items { aria_label: "Tasks".to_string() }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "Editor",
+        }
+    });
+    assert_non_empty_ssr("Editor", || {
         rsx! {
             Editor::Root {
                 Editor::Body {
                     Editor::Input {}
                 }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "Image",
+        }
+    });
+    assert_non_empty_ssr("Image", || {
         rsx! {
             Image::Root {
                 Image::Fallback { "No image" }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "Kbd",
+        }
+    });
+    assert_non_empty_ssr("Kbd", || {
         rsx! {
             Kbd::Group {
                 Kbd::Root { "Ctrl" }
                 Kbd::Root { "K" }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "List",
+        }
+    });
+    assert_non_empty_ssr("List", || {
         rsx! {
             List::Root {
                 List::Content {
                     List::Item { value: "a".to_string(), "Item A" }
                 }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "Marker",
+        }
+    });
+    assert_non_empty_ssr("Marker", || {
         rsx! {
             Marker::Root {
                 Marker::Badge { "1" }
                 Marker::Label { "Source" }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "Message",
+        }
+    });
+    assert_non_empty_ssr("Message", || {
         rsx! {
             Message::Root {
                 Message::Content { "Hi there" }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "MessageScroller",
+        }
+    });
+    assert_non_empty_ssr("MessageScroller", || {
         rsx! {
             MessageScroller::Root {
                 MessageScroller::Viewport {
                     MessageScroller::List { "Message 1" }
                 }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "Meter",
+        }
+    });
+    assert_non_empty_ssr("Meter", || {
         rsx! {
             Meter::Root { value: 42.0,
                 Meter::Label { "Storage" }
@@ -659,10 +601,9 @@ fn ssr_data_ai_and_media_compound_namespaces() {
                     Meter::Indicator {}
                 }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "Questionnaire",
+        }
+    });
+    assert_non_empty_ssr("Questionnaire", || {
         rsx! {
             Questionnaire::Root { total_steps: 1usize,
                 Questionnaire::Step { index: 0usize, question_id: "q1".to_string(),
@@ -670,14 +611,13 @@ fn ssr_data_ai_and_media_compound_namespaces() {
                     Questionnaire::Option { value: "web".to_string(), "Web" }
                 }
             }
-        },
-    );
-    assert_non_empty_ssr(
-        "TextView",
+        }
+    });
+    assert_non_empty_ssr("TextView", || {
         rsx! {
             TextView::Root { source: "# Hello".to_string(),
                 TextView::Content {}
             }
-        },
-    );
+        }
+    });
 }

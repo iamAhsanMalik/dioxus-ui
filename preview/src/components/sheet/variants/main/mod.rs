@@ -3,7 +3,7 @@ use dioxus_components::button::{Button, ButtonVariant};
 use dioxus_components::input::Input;
 use dioxus_components::label::Label;
 use dioxus_components::Sheet;
-use dioxus_components::sheet::{Sheet, SheetSide};
+use dioxus_components::sheet::SheetSide;
 
 #[component]
 pub fn Demo() -> Element {

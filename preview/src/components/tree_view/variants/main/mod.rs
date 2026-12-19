@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 use dioxus_components::TreeView;
-use dioxus_components::tree_view::TreeView;
 
 #[component]
 pub fn Demo() -> Element {

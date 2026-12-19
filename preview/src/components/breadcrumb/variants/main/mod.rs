@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 use dioxus_components::Breadcrumb;
-use dioxus_components::breadcrumb::Breadcrumb;
 
 #[component]
 pub fn Demo() -> Element {

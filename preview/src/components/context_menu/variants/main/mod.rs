@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 use dioxus_components::ContextMenu;
-use dioxus_components::context_menu::ContextMenu;
 
 #[component]
 pub fn Demo() -> Element {

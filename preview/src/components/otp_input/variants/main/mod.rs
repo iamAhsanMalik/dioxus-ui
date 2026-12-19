@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 use dioxus_components::OtpInput;
-use dioxus_components::otp_input::OtpInput;
 
 #[component]
 pub fn Demo() -> Element {

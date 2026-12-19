@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 use dioxus_components::Dock;
-use dioxus_components::dock::{Dock, DockOrientation};
+use dioxus_components::dock::DockOrientation;
 
 #[component]
 pub fn Demo() -> Element {

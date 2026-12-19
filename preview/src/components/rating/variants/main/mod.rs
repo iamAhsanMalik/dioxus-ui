@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 use dioxus_components::Rating;
-use dioxus_components::rating::Rating;
 
 #[component]
 pub fn Demo() -> Element {

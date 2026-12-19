@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 use dioxus_components::Alert;
-use dioxus_components::alert::{Alert, AlertVariant};
+use dioxus_components::alert::AlertVariant;
 
 #[component]
 pub fn Demo() -> Element {

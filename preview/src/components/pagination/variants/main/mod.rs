@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 use dioxus_components::Pagination;
-use dioxus_components::pagination::Pagination;
 
 #[component]
 pub fn Demo() -> Element {
