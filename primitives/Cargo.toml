@@ -15,6 +15,7 @@ repository = "https://github.com/iamAhsanMalik/dioxus-ui"
 dioxus-attributes = { path = "../dioxus-attributes" }
 dioxus-config-macro.workspace = true
 dioxus-core.workspace = true
+dioxus-document = { workspace = true, optional = true }
 dioxus-fullstack-core.workspace = true
 dioxus-router.workspace = true
 dioxus-timers.workspace = true
@@ -23,6 +24,7 @@ time = { version = "0.3.44", features = ["std", "macros", "parsing", "local-offs
 num-integer = "0.1.46"
 tracing.workspace = true
 serde = { version = "1.0", features = ["derive"] }
+serde_json = { version = "1.0", optional = true }
 palette = "0.7.6"
 
 # enable js-backed time and typed web-sys dom bindings on browser wasm
@@ -68,3 +70,5 @@ dioxus-ssr.workspace = true
 default = []
 data-grid = []
 web = ["time/wasm-bindgen"]
+desktop = ["dep:dioxus-document", "dep:serde_json"]
+mobile = ["dep:dioxus-document", "dep:serde_json"]

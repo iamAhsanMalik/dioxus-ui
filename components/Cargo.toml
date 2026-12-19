@@ -24,3 +24,5 @@ dioxus-ssr.workspace = true
 
 [features]
 web = ["dioxus-primitives/web"]
+desktop = ["dioxus-primitives/desktop"]
+mobile = ["dioxus-primitives/mobile"]
