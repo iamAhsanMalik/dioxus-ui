@@ -16,6 +16,7 @@ test('pointer navigation', async ({ page }) => {
 });
 
 test('menu lands at the tap coordinates on touch long-press', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1080 });
   await page.goto('http://127.0.0.1:8080/component/?name=context_menu&', { timeout: 20 * 60 * 1000 });
   // Push the trigger down so the tap point isn't at viewport (0, 0) — any
   // misalignment will then have a non-zero direction to detect.

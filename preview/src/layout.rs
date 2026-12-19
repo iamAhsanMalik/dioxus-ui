@@ -47,8 +47,10 @@ pub(crate) fn NavigationLayout() -> Element {
     rsx! {
         div { class: "dx-app-shell",
             Navbar {}
-            Outlet::<Route> {}
             shell::ShellOverlays { in_iframe }
+            div { class: "dx-route-outlet",
+                Outlet::<Route> {}
+            }
         }
     }
 }
