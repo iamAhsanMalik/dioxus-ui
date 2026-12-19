@@ -1,6 +1,6 @@
 //! Defines the [`Root`] component and its sub-components.
 
-use crate::{merge_attributes, use_controlled, use_id_or, use_unique_id};
+use crate::{merge_attributes, use_animated_open, use_controlled, use_id_or, use_unique_id};
 use dioxus_attributes::attributes;
 use dioxus_core::prelude::*;
 
@@ -174,15 +174,17 @@ pub fn Panel(props: PanelProps) -> Element {
     let id = use_id_or(ctx.aria_controls_id, props.id);
 
     let open = ctx.open;
+    let animated = use_animated_open(open);
 
     rsx! {
         div {
             id: id,
             "data-open": open,
             "data-disabled": ctx.disabled,
+            onmounted: move |evt| animated.onmounted(evt.data()),
             ..props.attributes,
 
-            if open() || (ctx.keep_mounted)() {
+            if animated.render() || (ctx.keep_mounted)() {
                 {props.children}
             }
         }

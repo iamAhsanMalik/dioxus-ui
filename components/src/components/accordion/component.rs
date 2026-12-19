@@ -62,7 +62,7 @@ pub fn AccordionContent(props: Accordion::PanelProps) -> Element {
             class: Styles::dx_accordion_content,
             id: props.id,
             attributes: props.attributes,
-            {props.children}
+            div { class: Styles::dx_accordion_content_inner, {props.children} }
         }
     }
 }
