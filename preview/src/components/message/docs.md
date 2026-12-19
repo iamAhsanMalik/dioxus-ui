@@ -1,5 +1,16 @@
 Message structures AI and human conversation turns with semantic roles, delivery/streaming states, and action toolbars.
 
+> Built on the headless `dioxus_primitives::Message` primitive with zero `document::eval` overhead. Style it directly with Tailwind v4 utilities or the bundled theme tokens.
+
+## Import
+
+Install via the CLI (`dx components add message`) and import the component parts:
+
+```rust
+use dioxus::prelude::*;
+use dioxus_components::message::{Message, MessageHeader, MessageAuthor, MessageTimestamp, MessageContent, MessageActions, MessageAction, MessageRole, MessageStatus};
+```
+
 ## Component Structure
 
 ```rust
@@ -16,3 +27,79 @@ Message {
     }
 }
 ```
+
+## Component Parts
+
+| Part | Props Type | Description |
+| :--- | :--- | :--- |
+| `Message` | `MessagePrimitive::RootProps` | `Message` sub-component. |
+| `MessageHeader` | `MessagePrimitive::HeaderProps` | `MessageHeader` sub-component. |
+| `MessageAuthor` | `MessagePrimitive::AuthorProps` | `MessageAuthor` sub-component. |
+| `MessageTimestamp` | `MessagePrimitive::TimestampProps` | `MessageTimestamp` sub-component. |
+| `MessageContent` | `MessagePrimitive::ContentProps` | `MessageContent` sub-component. |
+| `MessageActions` | `MessagePrimitive::ActionsProps` | `MessageActions` sub-component. |
+| `MessageAction` | `MessagePrimitive::ActionProps` | `MessageAction` sub-component. |
+
+## Props & API Reference
+
+### `Message`
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `role` | `ReadSignal<MessageRole>` | `default` | Author role (`User`, `Assistant`, `System`, `Tool`). |
+| `status` | `ReadSignal<MessageStatus>` | `default` | Delivery/streaming status. |
+
+### `MessageTimestamp`
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `datetime` | `Option<String>` | `default` | Optional ISO-8601 `datetime` attribute value. |
+
+### `MessageActions`
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `aria_label` | `String` | `"Message actions"` | Accessible label for the action toolbar. |
+
+### `MessageAction`
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `disabled` | `ReadSignal<bool>` | `default` | Whether this action button is disabled. |
+| `aria_label` | `Option<String>` | `default` | Optional accessible label. |
+| `onclick` | `Callback<MouseEvent>` | `default` | Click callback. |
+
+### Variants & Enums
+
+| Enum | Values |
+| :--- | :--- |
+| `MessageRole` | `User`, `Assistant`, `System`, `Tool` |
+| `MessageStatus` | `Sending`, `Streaming`, `Sent`, `Error` |
+
+## Styling & Data Attributes
+
+Every interactive state is exposed through semantic `data-*` attributes so you can style transitions and states with Tailwind v4 (`data-[state=open]:...`) or custom CSS:
+
+| Attribute | Description |
+| :--- | :--- |
+| `data-disabled` | Present when the control or item is disabled. |
+| `data-message-action` | State or structural hook `data-message-action` applied by the primitive. |
+| `data-message-actions` | State or structural hook `data-message-actions` applied by the primitive. |
+| `data-message-author` | State or structural hook `data-message-author` applied by the primitive. |
+| `data-message-content` | State or structural hook `data-message-content` applied by the primitive. |
+| `data-message-header` | State or structural hook `data-message-header` applied by the primitive. |
+| `data-message-root` | State or structural hook `data-message-root` applied by the primitive. |
+| `data-message-timestamp` | State or structural hook `data-message-timestamp` applied by the primitive. |
+| `data-role` | Semantic actor role (e.g. `user`, `assistant`, `system`). |
+| `data-status` | Delivery, upload, or media load status (`loading`, `loaded`, `error`, `sent`). |
+| `data-streaming` | State or structural hook `data-streaming` applied by the primitive. |
+
+## Accessibility & Keyboard
+
+- **ARIA Roles:** `role="toolbar"`
+- **ARIA Attributes:** `aria-busy`, `aria-label`
+
+## Usage Patterns
+
+- **Tailwind v4 Composition:** Wrap or style any part with `class: "rounded-xl border border-border bg-surface text-foreground"` to stay automatically synced with light/dark mode and accent themes.
+- **Headless Mode:** If you want full styling control without bundled CSS, import directly from `dioxus_primitives::Message`.
