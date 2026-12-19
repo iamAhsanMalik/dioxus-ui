@@ -1,4 +1,5 @@
 use dioxus::prelude::*;
+use dioxus_components::DatePicker;
 use dioxus_components::date_picker::DatePicker;
 use time::Date;
 
@@ -14,7 +15,7 @@ pub fn Demo() -> Element {
                     "Enter a date directly or open the calendar popover."
                 }
             }
-            DatePicker {
+            DatePicker::Root {
                 selected_date: selected_date(),
                 on_value_change: move |v| {
                     selected_date.set(v);

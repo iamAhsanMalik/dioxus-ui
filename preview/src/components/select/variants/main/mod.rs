@@ -1,5 +1,6 @@
 use dioxus::prelude::*;
-use dioxus_components::select::{Select, SelectGroup, SelectGroupLabel, SelectOption};
+use dioxus_components::Select;
+use dioxus_components::select::{Select, SelectOption};
 use strum::{EnumCount, IntoEnumIterator};
 
 #[derive(Debug, Clone, Copy, PartialEq, strum::EnumCount, strum::EnumIter, strum::Display)]
@@ -48,12 +49,12 @@ pub fn Demo() -> Element {
                 }
             }
             Select::<Option<Fruit>> { width: "100%",
-                SelectGroup {
-                    SelectGroupLabel { "Fruits" }
+                Select::Group {
+                    Select::GroupLabel { "Fruits" }
                     {fruits}
                 }
-                SelectGroup {
-                    SelectGroupLabel { "Other" }
+                Select::Group {
+                    Select::GroupLabel { "Other" }
                     SelectOption::<Option<Fruit>> {
                         index: Fruit::COUNT,
                         value: None,

@@ -1,8 +1,6 @@
 use dioxus::prelude::*;
-use dioxus_components::drawer::{
-    Drawer, DrawerBackdrop, DrawerClose, DrawerContent, DrawerDescription, DrawerHandle,
-    DrawerSide, DrawerTitle, DrawerTrigger,
-};
+use dioxus_components::Drawer;
+use dioxus_components::drawer::{Drawer, DrawerSide};
 
 #[component]
 pub fn Demo() -> Element {
@@ -11,17 +9,17 @@ pub fn Demo() -> Element {
             p { class: "m-0 max-w-xs text-sm text-foreground-subtle",
                 "Slide-over drawer with smooth backdrop fade, directional motion, focus trap, and Escape dismissal."
             }
-            Drawer {
+            Drawer::Root {
                 side: DrawerSide::Right,
-                DrawerTrigger { class: "inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-surface-hover",
+                Drawer::Trigger { class: "inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-surface-hover",
                     "Open Drawer"
                 }
-                DrawerBackdrop {}
-                DrawerContent {
-                    DrawerHandle {}
+                Drawer::Backdrop {}
+                Drawer::Content {
+                    Drawer::Handle {}
                     div { class: "flex flex-col gap-1",
-                        DrawerTitle { "Workspace Settings" }
-                        DrawerDescription { "Configure notifications and display preferences." }
+                        Drawer::Title { "Workspace Settings" }
+                        Drawer::Description { "Configure notifications and display preferences." }
                     }
                     div { class: "my-2 flex flex-col gap-2.5",
                         div { class: "flex items-center justify-between rounded-lg border border-border bg-surface p-3",
@@ -52,7 +50,7 @@ pub fn Demo() -> Element {
                             }
                         }
                     }
-                    DrawerClose { "Close Drawer" }
+                    Drawer::Close { "Close Drawer" }
                 }
             }
         }

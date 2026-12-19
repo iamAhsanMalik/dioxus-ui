@@ -1,8 +1,6 @@
 use dioxus::prelude::*;
-use dioxus_components::bubble::{
-    Bubble, BubbleAvatar, BubbleContent, BubbleFooter, BubbleHeader, BubblePlacement, BubbleTyping,
-    BubbleVariant,
-};
+use dioxus_components::Bubble;
+use dioxus_components::bubble::{Bubble, BubblePlacement, BubbleVariant};
 
 #[component]
 pub fn Demo() -> Element {
@@ -20,21 +18,21 @@ pub fn Demo() -> Element {
                 }
             }
             div { class: "flex flex-col gap-3",
-                Bubble {
+                Bubble::Root {
                     placement: BubblePlacement::End,
                     variant: BubbleVariant::Filled,
-                    BubbleHeader { "You" }
-                    BubbleContent { "How fast is dioxus-ui?" }
-                    BubbleFooter { "10:41 AM" }
+                    Bubble::Header { "You" }
+                    Bubble::Content { "How fast is dioxus-ui?" }
+                    Bubble::Footer { "10:41 AM" }
                 }
-                Bubble {
+                Bubble::Root {
                     placement: BubblePlacement::Start,
                     variant: BubbleVariant::Outlined,
                     streaming: true,
-                    BubbleAvatar { "AI" }
-                    BubbleHeader { "Assistant" }
-                    BubbleContent { "Zero document::eval overhead with pure Rust signals." }
-                    BubbleTyping {}
+                    Bubble::Avatar { "AI" }
+                    Bubble::Header { "Assistant" }
+                    Bubble::Content { "Zero document::eval overhead with pure Rust signals." }
+                    Bubble::Typing {}
                 }
             }
         }

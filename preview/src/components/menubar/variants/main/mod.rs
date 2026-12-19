@@ -1,7 +1,6 @@
 use dioxus::prelude::*;
-use dioxus_components::menubar::{
-    Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarTrigger,
-};
+use dioxus_components::Menubar;
+use dioxus_components::menubar::Menubar;
 
 #[component]
 pub fn Demo() -> Element {
@@ -9,24 +8,24 @@ pub fn Demo() -> Element {
 
     rsx! {
         div { class: "flex w-full max-w-md flex-col gap-3 rounded-xl border border-border bg-surface-subtle p-5",
-            Menubar {
-                MenubarMenu { index: 0usize,
-                    MenubarTrigger { "File" }
-                    MenubarContent {
-                        MenubarItem {
+            Menubar::Root {
+                Menubar::Menu { index: 0usize,
+                    Menubar::Trigger { "File" }
+                    Menubar::Content {
+                        Menubar::Item {
                             index: 0usize,
                             value: "new".to_string(),
                             on_select: move |value| last_action.set(Some(value)),
                             "New"
                         }
-                        MenubarItem {
+                        Menubar::Item {
                             index: 1usize,
                             value: "open".to_string(),
                             disabled: true,
                             on_select: move |value| last_action.set(Some(value)),
                             "Open"
                         }
-                        MenubarItem {
+                        Menubar::Item {
                             index: 2usize,
                             value: "save".to_string(),
                             on_select: move |value| last_action.set(Some(value)),
@@ -34,22 +33,22 @@ pub fn Demo() -> Element {
                         }
                     }
                 }
-                MenubarMenu { index: 1usize,
-                    MenubarTrigger { "Edit" }
-                    MenubarContent {
-                        MenubarItem {
+                Menubar::Menu { index: 1usize,
+                    Menubar::Trigger { "Edit" }
+                    Menubar::Content {
+                        Menubar::Item {
                             index: 0usize,
                             value: "cut".to_string(),
                             on_select: move |value| last_action.set(Some(value)),
                             "Cut"
                         }
-                        MenubarItem {
+                        Menubar::Item {
                             index: 1usize,
                             value: "copy".to_string(),
                             on_select: move |value| last_action.set(Some(value)),
                             "Copy"
                         }
-                        MenubarItem {
+                        Menubar::Item {
                             index: 2usize,
                             value: "paste".to_string(),
                             on_select: move |value| last_action.set(Some(value)),

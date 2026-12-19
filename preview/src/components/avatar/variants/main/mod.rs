@@ -1,5 +1,6 @@
 use dioxus::prelude::*;
-use dioxus_components::avatar::*;
+use dioxus_components::Avatar;
+use dioxus_components::avatar::{AvatarImageSize, AvatarShape, ImageAvatar};
 
 // Keep this request pending so the example uses the real avatar loading state.
 const LOADING_AVATAR_SRC: &str = "https://httpbin.org/delay/3600";
@@ -50,10 +51,10 @@ pub fn Demo() -> Element {
                     span { class: "text-[11px] font-medium text-foreground-muted", "Rounded" }
                 }
                 div { class: "flex flex-col items-center justify-between gap-2.5 rounded-lg border border-border bg-surface-subtle p-3",
-                    Avatar {
+                    Avatar::Root {
                         size: AvatarImageSize::Small,
                         aria_label: "Loading avatar",
-                        AvatarImage { src: LOADING_AVATAR_SRC, alt: "" }
+                        Avatar::Image { src: LOADING_AVATAR_SRC, alt: "" }
                     }
                     span { class: "text-[11px] font-medium text-foreground-muted", "Loading" }
                 }

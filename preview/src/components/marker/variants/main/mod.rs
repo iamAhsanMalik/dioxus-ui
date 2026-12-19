@@ -1,5 +1,6 @@
 use dioxus::prelude::*;
-use dioxus_components::marker::{Marker, MarkerBadge, MarkerLabel, MarkerVariant};
+use dioxus_components::Marker;
+use dioxus_components::marker::{Marker, MarkerVariant};
 
 #[component]
 pub fn Demo() -> Element {
@@ -18,22 +19,22 @@ pub fn Demo() -> Element {
                     "Dioxus 0.8 compiles reactive UI trees directly to WebAssembly, desktop, and mobile targets with headless ARIA primitives."
                 }
                 div { class: "flex flex-wrap items-center gap-2",
-                    Marker {
+                    Marker::Root {
                         variant: MarkerVariant::Citation,
                         index: Some(1),
                         interactive: true,
                         onclick: move |_| active_source.set("dioxus.dev".into()),
-                        MarkerBadge { "1" }
-                        MarkerLabel { "dioxus.dev" }
+                        Marker::Badge { "1" }
+                        Marker::Label { "dioxus.dev" }
                     }
-                    Marker {
+                    Marker::Root {
                         variant: MarkerVariant::Success,
                         interactive: true,
                         onclick: move |_| active_source.set("verified".into()),
-                        MarkerLabel { "Verified" }
+                        Marker::Label { "Verified" }
                     }
-                    Marker { variant: MarkerVariant::Warning,
-                        MarkerLabel { "Beta API" }
+                    Marker::Root { variant: MarkerVariant::Warning,
+                        Marker::Label { "Beta API" }
                     }
                 }
             }

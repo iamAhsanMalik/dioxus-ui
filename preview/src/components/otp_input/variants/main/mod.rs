@@ -1,5 +1,6 @@
 use dioxus::prelude::*;
-use dioxus_components::otp_input::{OtpInput, OtpInputGroup, OtpInputSeparator, OtpInputSlot};
+use dioxus_components::OtpInput;
+use dioxus_components::otp_input::OtpInput;
 
 #[component]
 pub fn Demo() -> Element {
@@ -14,21 +15,21 @@ pub fn Demo() -> Element {
                     "Enter or paste the 6-digit code from your authenticator app."
                 }
             }
-            OtpInput {
+            OtpInput::Root {
                 length: 6,
                 value: code(),
                 on_value_change: move |v| code.set(v),
                 on_complete: move |v| completed.set(v),
-                OtpInputGroup {
-                    OtpInputSlot { index: 0 }
-                    OtpInputSlot { index: 1 }
-                    OtpInputSlot { index: 2 }
+                OtpInput::Group {
+                    OtpInput::Slot { index: 0 }
+                    OtpInput::Slot { index: 1 }
+                    OtpInput::Slot { index: 2 }
                 }
-                OtpInputSeparator {}
-                OtpInputGroup {
-                    OtpInputSlot { index: 3 }
-                    OtpInputSlot { index: 4 }
-                    OtpInputSlot { index: 5 }
+                OtpInput::Separator {}
+                OtpInput::Group {
+                    OtpInput::Slot { index: 3 }
+                    OtpInput::Slot { index: 4 }
+                    OtpInput::Slot { index: 5 }
                 }
             }
             p {

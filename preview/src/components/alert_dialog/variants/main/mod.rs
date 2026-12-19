@@ -1,8 +1,6 @@
 use dioxus::prelude::*;
-use dioxus_components::alert_dialog::{
-    AlertDialog, AlertDialogAction, AlertDialogActions, AlertDialogCancel, AlertDialogDescription,
-    AlertDialogTitle,
-};
+use dioxus_components::AlertDialog;
+use dioxus_components::alert_dialog::AlertDialog;
 use dioxus_components::button::{Button, ButtonVariant};
 
 #[component]
@@ -38,14 +36,14 @@ pub fn Demo() -> Element {
                 }
             }
         }
-        AlertDialog { open: open(), on_open_change: move |v| open.set(v),
-            AlertDialogTitle { "Delete item" }
-            AlertDialogDescription {
+        AlertDialog::Root { open: open(), on_open_change: move |v| open.set(v),
+            AlertDialog::Title { "Delete item" }
+            AlertDialog::Description {
                 "Are you sure you want to delete this item? All associated preview deployments and logs will be permanently removed. This action cannot be undone."
             }
-            AlertDialogActions {
-                AlertDialogCancel { "Cancel" }
-                AlertDialogAction { on_click: move |_| confirmed.set(true), "Delete" }
+            AlertDialog::Actions {
+                AlertDialog::Cancel { "Cancel" }
+                AlertDialog::Action { on_click: move |_| confirmed.set(true), "Delete" }
             }
         }
     }

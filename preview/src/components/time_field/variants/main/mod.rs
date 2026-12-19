@@ -1,7 +1,6 @@
 use dioxus::prelude::*;
-use dioxus_components::time_field::{
-    TimeField, TimeFieldPeriod, TimeFieldSegment, TimeFieldSeparator, TimeSegmentKind, TimeValue,
-};
+use dioxus_components::TimeField;
+use dioxus_components::time_field::{TimeField, TimeSegmentKind, TimeValue};
 
 #[component]
 pub fn Demo() -> Element {
@@ -15,13 +14,13 @@ pub fn Demo() -> Element {
                     "Type digits or use Up/Down arrows on each segment."
                 }
             }
-            TimeField {
+            TimeField::Root {
                 value: time(),
                 on_value_change: move |next| time.set(next),
-                TimeFieldSegment { kind: TimeSegmentKind::Hour }
-                TimeFieldSeparator {}
-                TimeFieldSegment { kind: TimeSegmentKind::Minute }
-                TimeFieldPeriod {}
+                TimeField::Segment { kind: TimeSegmentKind::Hour }
+                TimeField::Separator {}
+                TimeField::Segment { kind: TimeSegmentKind::Minute }
+                TimeField::Period {}
             }
             p {
                 class: "m-0 text-xs font-medium tabular-nums text-foreground-muted",

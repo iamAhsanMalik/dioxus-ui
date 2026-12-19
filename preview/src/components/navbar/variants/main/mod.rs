@@ -1,35 +1,36 @@
 use crate::Route;
 use dioxus::prelude::*;
-use dioxus_components::navbar::{Navbar, NavbarContent, NavbarItem, NavbarNav, NavbarTrigger};
+use dioxus_components::Navbar;
+use dioxus_components::navbar::Navbar;
 
 #[component]
 pub fn Demo() -> Element {
     rsx! {
         div { class: "flex w-full max-w-xl flex-col items-center gap-3 rounded-xl border border-border bg-surface-subtle p-5",
-            Navbar { aria_label: "Components",
-                NavbarNav { index: 0usize,
-                    NavbarTrigger { "Inputs" }
-                    NavbarContent {
-                        NavbarItem {
+            Navbar::Root { aria_label: "Components",
+                Navbar::Nav { index: 0usize,
+                    Navbar::Trigger { "Inputs" }
+                    Navbar::Content {
+                        Navbar::Item {
                             index: 0usize,
                             value: "calendar".to_string(),
                             to: Route::component("calendar"),
                             "Calendar"
                         }
-                        NavbarItem {
+                        Navbar::Item {
                             index: 1usize,
                             value: "slider".to_string(),
                             to: Route::component("slider"),
                             disabled: true,
                             "Slider"
                         }
-                        NavbarItem {
+                        Navbar::Item {
                             index: 2usize,
                             value: "checkbox".to_string(),
                             to: Route::component("checkbox"),
                             "Checkbox"
                         }
-                        NavbarItem {
+                        Navbar::Item {
                             index: 3usize,
                             value: "radio_group".to_string(),
                             to: Route::component("radio_group"),
@@ -37,34 +38,34 @@ pub fn Demo() -> Element {
                         }
                     }
                 }
-                NavbarNav { index: 1usize,
-                    NavbarTrigger { "Information" }
-                    NavbarContent {
-                        NavbarItem {
+                Navbar::Nav { index: 1usize,
+                    Navbar::Trigger { "Information" }
+                    Navbar::Content {
+                        Navbar::Item {
                             index: 0usize,
                             value: "toast".to_string(),
                             to: Route::component("toast"),
                             "Toast"
                         }
-                        NavbarItem {
+                        Navbar::Item {
                             index: 1usize,
                             value: "tabs".to_string(),
                             to: Route::component("tabs"),
                             "Tabs"
                         }
-                        NavbarItem {
+                        Navbar::Item {
                             index: 2usize,
                             value: "dialog".to_string(),
                             to: Route::component("dialog"),
                             "Dialog"
                         }
-                        NavbarItem {
+                        Navbar::Item {
                             index: 3usize,
                             value: "alert_dialog".to_string(),
                             to: Route::component("alert_dialog"),
                             "Alert Dialog"
                         }
-                        NavbarItem {
+                        Navbar::Item {
                             index: 4usize,
                             value: "tooltip".to_string(),
                             to: Route::component("tooltip"),
@@ -72,7 +73,7 @@ pub fn Demo() -> Element {
                         }
                     }
                 }
-                NavbarItem {
+                Navbar::Item {
                     index: 2usize,
                     value: "home".to_string(),
                     to: Route::home(),

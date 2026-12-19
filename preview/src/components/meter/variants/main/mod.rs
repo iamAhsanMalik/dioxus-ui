@@ -1,5 +1,6 @@
 use dioxus::prelude::*;
-use dioxus_components::meter::{Meter, MeterIndicator, MeterLabel, MeterTrack, MeterValue};
+use dioxus_components::Meter;
+use dioxus_components::meter::Meter;
 
 #[component]
 pub fn Demo() -> Element {
@@ -26,10 +27,10 @@ pub fn Demo() -> Element {
                     "{status_label}"
                 }
             }
-            Meter { value: current, min: 0.0, max: 100.0,
-                MeterLabel { "Storage Used" }
-                MeterValue {}
-                MeterTrack { MeterIndicator {} }
+            Meter::Root { value: current, min: 0.0, max: 100.0,
+                Meter::Label { "Storage Used" }
+                Meter::Value {}
+                Meter::Track { Meter::Indicator {} }
             }
             div { class: "mt-4 flex items-center justify-between border-t border-border pt-3",
                 span { class: "text-xs text-foreground-subtle", "Simulate usage" }

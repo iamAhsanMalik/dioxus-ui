@@ -1,4 +1,5 @@
 use dioxus::prelude::*;
+use dioxus_components::Calendar;
 use dioxus_components::calendar::Calendar;
 use time::{macros::date, Date};
 
@@ -9,7 +10,7 @@ pub fn Demo() -> Element {
 
     rsx! {
         div { style: "padding: 20px;",
-            Calendar {
+            Calendar::Root {
                 selected_date: selected_date(),
                 on_date_change: move |date| {
                     selected_date.set(date);

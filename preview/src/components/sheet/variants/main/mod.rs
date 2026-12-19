@@ -2,10 +2,8 @@ use dioxus::prelude::*;
 use dioxus_components::button::{Button, ButtonVariant};
 use dioxus_components::input::Input;
 use dioxus_components::label::Label;
-use dioxus_components::sheet::{
-    Sheet, SheetClose, SheetContentClose, SheetDescription, SheetFooter, SheetHeader, SheetSide,
-    SheetTitle,
-};
+use dioxus_components::Sheet;
+use dioxus_components::sheet::{Sheet, SheetSide};
 
 #[component]
 pub fn Demo() -> Element {
@@ -36,10 +34,10 @@ pub fn Demo() -> Element {
                 span { class: "text-xs font-medium text-emerald-500", "Profile changes saved." }
             }
         }
-        Sheet { open: open(), on_open_change: move |v| open.set(v), "data-side": side().as_str(),
-            SheetHeader {
-                SheetTitle { "Edit profile" }
-                SheetDescription {
+        Sheet::Root { open: open(), on_open_change: move |v| open.set(v), "data-side": side().as_str(),
+            Sheet::Header {
+                Sheet::Title { "Edit profile" }
+                Sheet::Description {
                     "Update your public handle and display name. Press Escape or click outside to dismiss."
                 }
             }
@@ -70,7 +68,7 @@ pub fn Demo() -> Element {
                 }
             }
 
-            SheetFooter {
+            Sheet::Footer {
                 Button {
                     onclick: move |_| {
                         saved.set(true);
@@ -78,13 +76,13 @@ pub fn Demo() -> Element {
                     },
                     "Save changes"
                 }
-                SheetClose {
+                Sheet::Close {
                     as: |attributes| rsx! {
                         Button { variant: ButtonVariant::Outline, attributes, "Cancel" }
                     },
                 }
             }
-            SheetContentClose {}
+            Sheet::ContentClose {}
         }
     }
 }

@@ -1,5 +1,6 @@
 use dioxus::prelude::*;
-use dioxus_components::field::{Field, FieldControl, FieldDescription, FieldError, FieldLabel};
+use dioxus_components::Field;
+use dioxus_components::field::Field;
 
 #[component]
 pub fn Demo() -> Element {
@@ -8,17 +9,17 @@ pub fn Demo() -> Element {
 
     rsx! {
         div { class: "flex w-full max-w-sm flex-col gap-3 rounded-xl border border-border bg-surface-subtle p-5",
-            Field {
+            Field::Root {
                 invalid: is_invalid(),
-                FieldLabel { "Work email" }
-                FieldControl {
+                Field::Label { "Work email" }
+                Field::Control {
                     placeholder: "name@company.com",
                     value: email(),
                     on_value_change: move |v| email.set(v),
                 }
-                FieldDescription { "Used for workspace alerts and billing receipts." }
+                Field::Description { "Used for workspace alerts and billing receipts." }
                 if is_invalid() {
-                    FieldError { "Please enter a valid work email." }
+                    Field::Error { "Please enter a valid work email." }
                 }
             }
         }

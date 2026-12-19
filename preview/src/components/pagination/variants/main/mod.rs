@@ -1,8 +1,6 @@
 use dioxus::prelude::*;
-use dioxus_components::pagination::{
-    Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink,
-    PaginationNext, PaginationPrevious,
-};
+use dioxus_components::Pagination;
+use dioxus_components::pagination::Pagination;
 
 #[component]
 pub fn Demo() -> Element {
@@ -12,25 +10,25 @@ pub fn Demo() -> Element {
                 span { "Showing 11–20 of 48 components" }
                 span { "Page 2 of 5" }
             }
-            Pagination {
-                PaginationContent {
-                    PaginationItem {
-                        PaginationPrevious { href: "#" }
+            Pagination::Root {
+                Pagination::Content {
+                    Pagination::Item {
+                        Pagination::Previous { href: "#" }
                     }
-                    PaginationItem {
-                        PaginationLink { href: "#", "1" }
+                    Pagination::Item {
+                        Pagination::Link { href: "#", "1" }
                     }
-                    PaginationItem {
-                        PaginationLink { href: "#", is_active: true, "2" }
+                    Pagination::Item {
+                        Pagination::Link { href: "#", is_active: true, "2" }
                     }
-                    PaginationItem {
-                        PaginationLink { href: "#", "3" }
+                    Pagination::Item {
+                        Pagination::Link { href: "#", "3" }
                     }
-                    PaginationItem {
-                        PaginationEllipsis {}
+                    Pagination::Item {
+                        Pagination::Ellipsis {}
                     }
-                    PaginationItem {
-                        PaginationNext { href: "#" }
+                    Pagination::Item {
+                        Pagination::Next { href: "#" }
                     }
                 }
             }

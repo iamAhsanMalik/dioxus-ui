@@ -1,5 +1,6 @@
 use dioxus::prelude::*;
-use dioxus_components::accordion::{Accordion, AccordionContent, AccordionItem, AccordionTrigger};
+use dioxus_components::Accordion;
+use dioxus_components::accordion::Accordion;
 
 const ITEMS: &[(&str, &str, bool)] = &[
     (
@@ -27,11 +28,11 @@ const ITEMS: &[(&str, &str, bool)] = &[
 #[component]
 pub fn Demo() -> Element {
     rsx! {
-        Accordion { allow_multiple_open: false, horizontal: false,
+        Accordion::Root { allow_multiple_open: false, horizontal: false,
             for (i, (title, body, disabled)) in ITEMS.iter().copied().enumerate() {
-                AccordionItem { index: i, disabled,
-                    AccordionTrigger { "{title}" }
-                    AccordionContent {
+                Accordion::Item { index: i, disabled,
+                    Accordion::Trigger { "{title}" }
+                    Accordion::Content {
                         div { padding_bottom: "1rem",
                             p { margin: "0", "{body}" }
                         }

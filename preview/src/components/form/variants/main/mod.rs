@@ -1,6 +1,7 @@
 use dioxus::prelude::*;
 use dioxus_components::button::{Button, ButtonVariant};
-use dioxus_components::form::{Form, FormActions, FormField, FormMessage};
+use dioxus_components::Form;
+use dioxus_components::form::Form;
 use dioxus_components::input::Input;
 use dioxus_components::label::Label;
 
@@ -13,7 +14,7 @@ pub fn Demo() -> Element {
 
     rsx! {
         div { class: "w-full max-w-md rounded-xl border border-border bg-surface-subtle p-6",
-            Form {
+            Form::Root {
                 novalidate: true,
                 onsubmit: move |evt: FormEvent| {
                     evt.prevent_default();
@@ -31,7 +32,7 @@ pub fn Demo() -> Element {
                         "Set up a new Dioxus Ui project workspace."
                     }
                 }
-                FormField { invalid: error().is_some(),
+                Form::Field { invalid: error().is_some(),
                     Label { html_for: "form-email", "Work email" }
                     Input {
                         id: "form-email",
@@ -40,12 +41,12 @@ pub fn Demo() -> Element {
                         oninput: move |e: FormEvent| email.set(e.value()),
                     }
                     if let Some(msg) = error() {
-                        FormMessage { error: true, "{msg}" }
+                        Form::Message { error: true, "{msg}" }
                     } else {
-                        FormMessage { "We'll send your setup invite here." }
+                        Form::Message { "We'll send your setup invite here." }
                     }
                 }
-                FormField {
+                Form::Field {
                     Label { html_for: "form-workspace", "Workspace name" }
                     Input {
                         id: "form-workspace",
@@ -54,7 +55,7 @@ pub fn Demo() -> Element {
                         oninput: move |e: FormEvent| workspace.set(e.value()),
                     }
                 }
-                FormActions {
+                Form::Actions {
                     Button {
                         r#type: "button",
                         variant: ButtonVariant::Outline,

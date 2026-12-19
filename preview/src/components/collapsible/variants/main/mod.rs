@@ -1,5 +1,5 @@
 use dioxus::prelude::*;
-use dioxus_components::collapsible::*;
+use dioxus_components::Collapsible;
 
 #[component]
 pub fn Demo() -> Element {
@@ -16,15 +16,15 @@ pub fn Demo() -> Element {
                     "3 updates"
                 }
             }
-            Collapsible {
-                CollapsibleTrigger {
+            Collapsible::Root {
+                Collapsible::Trigger {
                     b { "Recent Activity" }
                 }
-                CollapsibleList {
-                    CollapsibleItem { "Added a new feature to the collapsible component" }
-                    CollapsibleContent {
-                        CollapsibleItem { "Fixed a bug in the collapsible component" }
-                        CollapsibleItem { "Updated the documentation for the collapsible component" }
+                Collapsible::List {
+                    Collapsible::Item { "Added a new feature to the collapsible component" }
+                    Collapsible::Content {
+                        Collapsible::Item { "Fixed a bug in the collapsible component" }
+                        Collapsible::Item { "Updated the documentation for the collapsible component" }
                     }
                 }
             }

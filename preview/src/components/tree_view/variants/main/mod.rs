@@ -1,7 +1,6 @@
 use dioxus::prelude::*;
-use dioxus_components::tree_view::{
-    TreeView, TreeViewContent, TreeViewIndicator, TreeViewItem, TreeViewTrigger,
-};
+use dioxus_components::TreeView;
+use dioxus_components::tree_view::TreeView;
 
 #[component]
 pub fn Demo() -> Element {
@@ -21,33 +20,33 @@ pub fn Demo() -> Element {
                 }
             }
             div { class: "rounded-lg border border-border bg-surface-subtle p-2.5",
-                TreeView {
+                TreeView::Root {
                     default_expanded: vec!["src".to_string()],
                     on_selected_change: move |vals: Vec<String>| {
                         selected.set(vals.first().cloned().unwrap_or_else(|| "None".into()));
                     },
-                    TreeViewItem { value: "src".to_string(),
-                        TreeViewTrigger {
-                            TreeViewIndicator {}
+                    TreeView::Item { value: "src".to_string(),
+                        TreeView::Trigger {
+                            TreeView::Indicator {}
                             "src"
                         }
-                        TreeViewContent {
-                            TreeViewItem { value: "src/main.rs".to_string(),
-                                TreeViewTrigger { "main.rs" }
+                        TreeView::Content {
+                            TreeView::Item { value: "src/main.rs".to_string(),
+                                TreeView::Trigger { "main.rs" }
                             }
-                            TreeViewItem { value: "src/lib.rs".to_string(),
-                                TreeViewTrigger { "lib.rs" }
+                            TreeView::Item { value: "src/lib.rs".to_string(),
+                                TreeView::Trigger { "lib.rs" }
                             }
                         }
                     }
-                    TreeViewItem { value: "docs".to_string(),
-                        TreeViewTrigger {
-                            TreeViewIndicator {}
+                    TreeView::Item { value: "docs".to_string(),
+                        TreeView::Trigger {
+                            TreeView::Indicator {}
                             "docs"
                         }
-                        TreeViewContent {
-                            TreeViewItem { value: "docs/guide.md".to_string(),
-                                TreeViewTrigger { "guide.md" }
+                        TreeView::Content {
+                            TreeView::Item { value: "docs/guide.md".to_string(),
+                                TreeView::Trigger { "guide.md" }
                             }
                         }
                     }

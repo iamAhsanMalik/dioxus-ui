@@ -1,6 +1,7 @@
 use dioxus::prelude::*;
 use dioxus_components::button::{Button, ButtonVariant};
-use dioxus_components::dialog::{Dialog, DialogDescription, DialogTitle, Styles};
+use dioxus_components::Dialog;
+use dioxus_components::dialog::{Dialog, Styles};
 
 #[component]
 pub fn Demo() -> Element {
@@ -21,7 +22,7 @@ pub fn Demo() -> Element {
                 "Show Dialog"
             }
         }
-        Dialog { open: open(), on_open_change: move |v| open.set(v),
+        Dialog::Root { open: open(), on_open_change: move |v| open.set(v),
             button {
                 class: Styles::dx_dialog_close,
                 r#type: "button",
@@ -38,8 +39,8 @@ pub fn Demo() -> Element {
                     }
                 }
                 div { class: "flex flex-col gap-1",
-                    DialogTitle { "Item information" }
-                    DialogDescription {
+                    Dialog::Title { "Item information" }
+                    Dialog::Description {
                         "Production WASM bundle compiled cleanly with zero eval calls and full WCAG 2.2 AA contrast."
                     }
                 }

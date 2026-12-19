@@ -1,7 +1,6 @@
 use dioxus::prelude::*;
-use dioxus_components::list::{
-    List, ListContent, ListItem, ListSearch, ListSection, ListSectionFooter, ListSectionHeader,
-};
+use dioxus_components::List;
+use dioxus_components::list::List;
 
 #[component]
 pub fn Demo() -> Element {
@@ -20,33 +19,33 @@ pub fn Demo() -> Element {
                     "3 files"
                 }
             }
-            List {
+            List::Root {
                 default_value: Some("main.rs".to_string()),
                 on_select: move |val: String| selected.set(val),
-                ListSearch {}
-                ListContent {
-                    ListSection { id: "source".to_string(),
-                        ListSectionHeader { "Source" }
-                        ListItem {
+                List::Search {}
+                List::Content {
+                    List::Section { id: "source".to_string(),
+                        List::SectionHeader { "Source" }
+                        List::Item {
                             value: "main.rs".to_string(),
                             keywords: "rust entry".to_string(),
                             "main.rs"
                         }
-                        ListItem {
+                        List::Item {
                             value: "lib.rs".to_string(),
                             keywords: "rust crate".to_string(),
                             "lib.rs"
                         }
-                        ListSectionFooter { "2 Rust files" }
+                        List::SectionFooter { "2 Rust files" }
                     }
-                    ListSection { id: "config".to_string(),
-                        ListSectionHeader { "Config" }
-                        ListItem {
+                    List::Section { id: "config".to_string(),
+                        List::SectionHeader { "Config" }
+                        List::Item {
                             value: "Cargo.toml".to_string(),
                             keywords: "manifest dependencies".to_string(),
                             "Cargo.toml"
                         }
-                        ListSectionFooter { "1 manifest" }
+                        List::SectionFooter { "1 manifest" }
                     }
                 }
             }

@@ -1,5 +1,6 @@
 use dioxus::prelude::*;
-use dioxus_components::diff::{Diff, DiffBody, DiffHeader, DiffModeToggle, DiffStats, DiffTitle};
+use dioxus_components::Diff;
+use dioxus_components::diff::Diff;
 
 #[component]
 pub fn Demo() -> Element {
@@ -25,13 +26,13 @@ pub fn Demo() -> Element {
                     "PR #42"
                 }
             }
-            Diff { original, modified,
-                DiffHeader {
-                    DiffTitle { "src/main.rs" }
-                    DiffStats {}
-                    DiffModeToggle {}
+            Diff::Root { original, modified,
+                Diff::Header {
+                    Diff::Title { "src/main.rs" }
+                    Diff::Stats {}
+                    Diff::ModeToggle {}
                 }
-                DiffBody {}
+                Diff::Body {}
             }
         }
     }

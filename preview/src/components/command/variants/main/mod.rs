@@ -1,8 +1,6 @@
 use dioxus::prelude::*;
-use dioxus_components::command::{
-    Command, CommandEmpty, CommandGroup, CommandGroupLabel, CommandInput, CommandItem,
-    CommandList, CommandSeparator,
-};
+use dioxus_components::Command;
+use dioxus_components::command::Command;
 
 #[component]
 pub fn Demo() -> Element {
@@ -18,22 +16,22 @@ pub fn Demo() -> Element {
                     "⌘K"
                 }
             }
-            Command {
+            Command::Root {
                 on_select: move |val: String| selected.set(val),
-                CommandInput { placeholder: "Search commands..." }
-                CommandList {
-                    CommandEmpty { "No matching commands." }
-                    CommandGroup {
-                        CommandGroupLabel { "Suggestions" }
-                        CommandItem { value: "calendar".to_string(), "Calendar" }
-                        CommandItem { value: "search".to_string(), "Search Emoji" }
-                        CommandItem { value: "calculator".to_string(), "Calculator" }
+                Command::Input { placeholder: "Search commands..." }
+                Command::List {
+                    Command::Empty { "No matching commands." }
+                    Command::Group {
+                        Command::GroupLabel { "Suggestions" }
+                        Command::Item { value: "calendar".to_string(), "Calendar" }
+                        Command::Item { value: "search".to_string(), "Search Emoji" }
+                        Command::Item { value: "calculator".to_string(), "Calculator" }
                     }
-                    CommandSeparator {}
-                    CommandGroup {
-                        CommandGroupLabel { "Settings" }
-                        CommandItem { value: "profile".to_string(), "Profile" }
-                        CommandItem { value: "billing".to_string(), "Billing" }
+                    Command::Separator {}
+                    Command::Group {
+                        Command::GroupLabel { "Settings" }
+                        Command::Item { value: "profile".to_string(), "Profile" }
+                        Command::Item { value: "billing".to_string(), "Billing" }
                     }
                 }
             }

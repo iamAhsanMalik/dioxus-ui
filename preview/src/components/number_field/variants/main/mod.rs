@@ -1,7 +1,6 @@
 use dioxus::prelude::*;
-use dioxus_components::number_field::{
-    NumberField, NumberFieldDecrement, NumberFieldGroup, NumberFieldIncrement, NumberFieldInput,
-};
+use dioxus_components::NumberField;
+use dioxus_components::number_field::NumberField;
 
 #[component]
 pub fn Demo() -> Element {
@@ -13,15 +12,15 @@ pub fn Demo() -> Element {
                     "Between 0 and 10 seats. Use +/- or Arrow keys."
                 }
             }
-            NumberField {
+            NumberField::Root {
                 default_value: Some(5.0),
                 min: Some(0.0),
                 max: Some(10.0),
                 step: 1.0,
-                NumberFieldGroup {
-                    NumberFieldDecrement { aria_label: "Decrease", "-" }
-                    NumberFieldInput { aria_label: "Quantity" }
-                    NumberFieldIncrement { aria_label: "Increase", "+" }
+                NumberField::Group {
+                    NumberField::Decrement { aria_label: "Decrease", "-" }
+                    NumberField::Input { aria_label: "Quantity" }
+                    NumberField::Increment { aria_label: "Increase", "+" }
                 }
             }
         }
