@@ -1,0 +1,2156 @@
+# Dioxus Ui — Complete LLM Reference
+
+---
+name: dioxus-ui
+description: Build accessible, keyboard-navigable Dioxus 0.8 user interfaces with Dioxus Ui (headless dioxus-primitives compound components, styled dioxus-components wrappers, and Tailwind v4 composition).
+---
+
+# Dioxus Ui Skill
+
+Use this guide when building or refactoring UI in a Dioxus 0.8 application with **Dioxus Ui** (`https://github.com/iamAhsanMalik/dioxus-ui`).
+
+## Architecture & Packages
+
+- **`dioxus-primitives` (headless default):** 81 accessible, unstyled compound components with WAI-ARIA roles, roving tabindex, focus trapping, outside-click dismissal, and animated open/close lifecycles. Zero `document::eval` calls — uses typed `web-sys` bindings on WASM and zero-cost fallbacks on SSR/native.
+- **`dioxus-components` (optional styled layer):** Styled wrappers using scoped CSS modules and CSS custom property design tokens (`--primary-color-*`, `--secondary-color-*`, `--focused-border-color`).
+
+## Installation
+
+Add `dioxus-primitives` (headless) and optionally `dioxus-components` (styled) to `Cargo.toml`:
+
+```toml
+[dependencies]
+dioxus = "0.8"
+dioxus-primitives = { git = "https://github.com/iamAhsanMalik/dioxus-ui", package = "dioxus-primitives" }
+# Optional pre-styled wrappers:
+dioxus-components = { git = "https://github.com/iamAhsanMalik/dioxus-ui", package = "dioxus-components" }
+```
+
+## Core Patterns (Dioxus 0.8)
+
+### 1. Prefer Compound API Syntax
+Headless primitives expose namespaced sub-components (`Root`, `Trigger`, `Panel`, `Popup`, `Item`, `Content`):
+
+```rust
+use dioxus::prelude::*;
+use dioxus_primitives::Accordion;
+
+#[component]
+fn Faq() -> Element {
+    rsx! {
+        Accordion::Root { class: "w-full divide-y",
+            Accordion::Item { index: 0,
+                Accordion::Trigger { class: "flex w-full items-center justify-between py-4 text-left font-medium",
+                    "Is Dioxus Ui accessible?"
+                }
+                Accordion::Panel { class: "pb-4 text-sm text-neutral-400",
+                    "Yes. All interactive primitives implement WAI-ARIA patterns and keyboard navigation."
+                }
+            }
+        }
+    }
+}
+```
+
+### 2. Styling with Data Attributes (Tailwind v4 or CSS)
+Primitives expose predictable state attributes for CSS and Tailwind v4 arbitrary variants (`data-[state=open]:...`, `data-[open=true]:...`):
+
+- `data-state="open" | "closed"` (overlays, popovers, dialogs, menus, drawers)
+- `data-open="true" | "false"` (accordion, collapsible, disclosure)
+- `data-disabled="true" | "false"`
+- `data-highlighted="true" | "false"` (combobox, select, menu items)
+- `data-side="top" | "right" | "bottom" | "left"` (drawer, sheet, popover, tooltip)
+
+### 3. Controlled & Uncontrolled State
+Most stateful primitives accept both `default_*` (uncontrolled) and controlled (`open` / `value` + `on_*_change: Callback<T>`) props:
+
+```rust
+let mut open = use_signal(|| false);
+
+rsx! {
+    Dialog::Root {
+        open: open(),
+        on_open_change: move |next| open.set(next),
+        Dialog::Trigger { "Open" }
+        Dialog::Backdrop { class: "fixed inset-0 bg-black/50" }
+        Dialog::Popup { class: "fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-xl p-6",
+            Dialog::Title { "Confirm action" }
+            Dialog::Description { "This change can be undone later." }
+        }
+    }
+}
+```
+
+### 4. Scoped vs Document Theme
+`Theme::Provider` syncs `data-theme` on `<html>` by default. For local preview cards or embedded surfaces, pass `sync_document: false` so it only themes its own subtree.
+
+### 5. Rules & Best Practices
+- Never use `document::eval` inside reusable components; rely on Dioxus events and typed `web-sys` helpers.
+- Always provide accessible labels (`aria_label`, `Dialog::Title`, `<label r#for=...>`) on interactive controls.
+- Respect `prefers-reduced-motion: reduce` for transitions and keyframe animations.
+
+## Component Catalog (81 Components)
+
+- **Forms (23):** `button`, `input`, `textarea`, `label`, `checkbox`, `switch`, `radio_group`, `toggle`, `toggle_group`, `select`, `combobox`, `slider`, `calendar`, `date_picker`, `color_picker`, `field`, `fieldset`, `form`, `number_field`, `otp_input`, `rating`, `time_field`, `questionnaire`
+- **Navigation (11):** `navbar`, `sidebar`, `tabs`, `pagination`, `menubar`, `toolbar`, `dropdown_menu`, `breadcrumb`, `command`, `stepper`, `dock`
+- **Overlays (8):** `dialog`, `alert_dialog`, `sheet`, `popover`, `tooltip`, `hover_card`, `drawer`, `context_menu`
+- **Feedback (7):** `toast`, `progress`, `skeleton`, `badge`, `alert`, `meter`, `spinner`
+- **Disclosure (3):** `accordion`, `collapsible`, `tree_view`
+- **Data Display (29):** `avatar`, `card`, `separator`, `aspect_ratio`, `item`, `list`, `drag_and_drop_list`, `virtual_list`, `scroll_area`, `tag_group`, `carousel`, `data_grid`, `grid_layout`, `description_list`, `image`, `kbd`, `resizable`, `status_bar`, `theme`, `attachment`, `bubble`, `marker`, `message`, `message_scroller`, `chart`, `diff`, `editor`, `settings`, `text_view`
+
+## References
+
+- Live Docs: https://iamahsanmalik.github.io/dioxus-ui/
+- LLM Index: https://iamahsanmalik.github.io/dioxus-ui/llms.txt
+- Full LLM Docs: https://iamahsanmalik.github.io/dioxus-ui/llms-full.txt
+- Repository: https://github.com/iamAhsanMalik/dioxus-ui
+
+# Component Documentation
+
+## Category: Forms
+
+### Button (`button`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=button
+
+A button component for triggering actions or events when clicked.
+
+The button element is used to trigger actions or events in a user interface.
+
+## Component Structure
+
+```rust
+button {
+    // Global html attributes
+    class: "dx-button",
+    "data-style": "outline",
+    "data-size": "default",
+    // Children
+    {children}
+}
+```
+
+### Input (`input`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=input
+
+An input field component for user text entry.
+
+The input element is used to accept a text input from the user. It can be styled and configured to fit various use cases, such as forms or search bars.
+
+## Component Structure
+
+```rust
+input {
+    // Global html attributes
+    class: "dx-input",
+    // Children
+    {children}
+}
+```
+
+### Textarea (`textarea`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=textarea
+
+a textarea component used to allow users to enter multi-line text input
+
+The textarea element is used to allow users to enter multi-line text input in a user interface.
+
+## Component Structure
+
+```rust
+textarea {
+    // Global html attributes
+    class: "dx-textarea",
+    "data-style": "default",
+    // Children
+    {children}
+}
+```
+
+### Label (`label`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=label
+
+An accessible label component for form elements.
+
+The Label component is used to provide a label for form elements, enhancing accessibility and usability. It is typically used in conjunction with form controls like inputs, selects, and textareas.
+
+## Component Structure
+
+```rust
+Label {
+    html_for: "id", // The ID of the form control this label is associated with
+}
+button {
+    id: "id", // The ID of the labeled element
+}
+```
+
+### Checkbox (`checkbox`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=checkbox
+
+A togglable checkbox component.
+
+The Checkbox component is used to create an accessible checkbox input.
+
+## Component Structure
+
+```rust
+// The checkbox component creates a checkbox button
+Checkbox {
+    // The checkbox indicator is a child component which will only be visible when the checkbox is checked.
+    CheckboxIndicator {
+        // The content of the checkbox indicator, typically an icon or image.
+        {children}
+    }
+}
+```
+
+### Switch (`switch`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=switch
+
+A togglable switch component.
+
+The Switch component allows users to toggle between two states, such as on and off.
+
+## Component Structure
+
+```rust
+// The Switch component includes the switch thumb.
+Switch {
+    // The current state of the switch, true for on and false for off.
+    checked: true,
+    // Callback function triggered when the switch state changes.
+    on_checked_change: |checked: bool| {
+        // Handle the change in switch state.
+    }
+}
+```
+
+### Radio Group (`radio_group`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=radio_group
+
+A group of radio buttons for selecting one option from a set.
+
+The RadioGroup component is used to create a group of radio buttons that allows the user to select one option from a set.
+
+## Component Structure
+
+```rust
+// The RadioGroup component wraps all radio items in the group.
+RadioGroup {
+    // The value property represents the currently selected radio button in the group.
+    value: "option1",
+    on_value_change: |value: String| {
+        // This callback is triggered when the selected radio button changes.
+        // The value parameter contains the value of the newly selected radio button.
+    },
+    // The RadioItem component represents each individual radio button in the group.
+    RadioItem {
+        // The index of the radio item, used to determine the order in which items are displayed.
+        index: 0,
+        // The value of the radio button, which is used to identify the selected option and will be passed to the on_value_change callback when selected.
+        value: "option1",
+        // The contents of the radio item button
+        {children}
+    }
+}
+```
+
+### Toggle (`toggle`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=toggle
+
+A simple toggle button component.
+
+The Toggle component is used to create a toggle button that can be pressed or unpressed. It is useful for creating a binary option, such as enabling or disabling a feature.
+
+## Component Structure
+
+```rust
+// The Toggle component is used to create a toggle button that can be pressed or unpressed.
+Toggle {
+    // The contents of the toggle button.
+    "Bold",
+}
+```
+
+### Toggle Group (`toggle_group`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=toggle_group
+
+A group of toggle buttons for selecting one or more options from a set.
+
+The Toggle Group component is used to create a group of toggle buttons that allows the user to select one or more options from a set. It is useful for creating a set of options.
+
+## Component Structure
+
+```rust
+// The ToggleGroup component wraps all toggle items in the group.
+ToggleGroup {
+    // The orientation of the toggle group, true for horizontal and false for vertical.
+    horizontal: true,
+    // The toggle item represents each individual toggle button in the group.
+    ToggleItem {
+        // The index of the toggle item, used to determine the order in which items are focused.
+        index: 0,
+        // The contents of the toggle item button
+        {children}
+    }
+}
+```
+
+### Select (`select`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=select
+
+A select dropdown component with typeahead support.
+
+The Select component is used to create a dropdown menu that allows users to select one or more options from the select groups.
+
+## Component Structure
+
+```rust
+Select::<String> {
+    value: "option1",
+    on_value_change: |value: String| {
+        // Handle the change in selected value.
+    },
+    SelectGroup {
+        SelectGroupLabel { "Group A" }
+        SelectOption::<String> {
+            index: 0,
+            value: "option1",
+            "Option 1"
+        }
+    }
+}
+```
+
+### Combobox (`combobox`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=combobox
+
+An autocomplete input + popover for picking a value from a filterable list of options.
+
+The Combobox component is an autocomplete input with a filterable popup list.
+
+Filtering preserves the order defined by the rendered `ComboboxOption` elements and their `index`
+props. If you want query-dependent ranking, control `query`, sort your item data in user code,
+render the options in that sorted order, and assign indexes from the sorted list.
+
+## Component Structure
+
+```rust
+let mut value = use_signal(|| None::<String>);
+let mut query = use_signal(String::new);
+
+Combobox::<String> {
+    value: Some(value.into()),
+    on_value_change: move |next: Option<String>| {
+        value.set(next);
+    },
+    query: Some(query()),
+    on_query_change: move |next| query.set(next),
+    placeholder: "Select framework...",
+    aria_label: "Select framework",
+    list_aria_label: "Frameworks",
+    ComboboxEmpty { "No framework found." }
+    ComboboxOption::<String> {
+        index: 0usize,
+        value: "next".to_string(),
+        text_value: "Next.js",
+        "Next.js"
+    }
+}
+```
+
+### Slider (`slider`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=slider
+
+An accessable slider component.
+
+The slider component allows users to select a value from a range by sliding a handle along a track.
+
+## Component Structure
+
+```rust
+Slider {
+    value: 0.0,
+    horizontal: true,
+    on_value_change: |value: f64| {
+        // Handle the change in slider value.
+    },
+}
+```
+
+For a two-thumb range selector, use `RangeSlider`:
+
+```rust
+RangeSlider {
+    default_value: 20.0..80.0,
+    on_value_change: |value: std::ops::Range<f64>| {
+        // value.start and value.end give the two endpoints
+    },
+}
+```
+
+### Calendar (`calendar`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=calendar
+
+A calendar grid component for selecting dates.
+
+The Calendar component is used to display a calendar interface, allowing users to select dates. It provides a grid layout of days for a specific month and year.
+
+## Component Structure
+
+```rust
+Calendar {
+    // The currently selected date in the calendar (if any).
+    selected_date,
+    on_date_change: |date: Option<CalendarDate>| {
+        // This callback is triggered when a date is selected in the calendar.
+        // The date parameter contains the selected date.
+    },
+    // The current view date of the calendar, which determines the month and year displayed.
+    view_date,
+    on_view_change: |date: CalendarDate| {
+        // This callback is triggered when the view date changes.
+        // The date parameter contains the new view date.
+    },
+    // Optional number of pre-composed month views to render.
+    month_count: 1,
+}
+```
+
+The styled `Calendar` and `RangeCalendar` render a complete month view by default, including the header, navigation, month/year selectors, and date grid.
+
+### Date Picker (`date_picker`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=date_picker
+
+A date picker component to select or input dates.
+
+The DatePicker component is used to display a date input and a Calendar popover, allowing users to enter or select a date value.
+
+## Component Structure
+
+```rust
+DatePicker {
+    // The currently selected date in the date picker (if any).
+    selected_date,
+    on_value_change: move |v: Option<Date>| {
+        // This callback is triggered when a date is selected in the
+        // calendar or the user entered it from the keyboard.
+        // The date parameter contains the selected date.
+    },
+    // Optional number of pre-composed calendar months to show in the popover.
+    month_count: 1,
+    // Optional placeholder formatters for the input fields.
+    on_format_day_placeholder: || "D",
+    on_format_month_placeholder: || "M",
+    on_format_year_placeholder: || "Y",
+}
+```
+
+The styled `DatePicker` and `DateRangePicker` render the input, trigger, popover content, and calendar by default.
+
+### Color Picker (`color_picker`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=color_picker
+
+Allows to select a color using a variety of input methods
+
+Color picker used when the user needs to make a customized color selection.
+
+## Component Structure
+
+```rust
+ColorPicker {
+    // The currently selected color in the color picker.
+    color,
+    on_color_change: move |c: Hsv<encoding::Srgb, f64>| {
+        // This callback is triggered when a color is selected in the popover.
+        // The HSV parameter contains the selected color.
+    },
+
+    // Optional label on the trigger button.
+    label: "Pick",
+}
+```
+
+### Custom Popover
+
+`ColorPicker` renders the default trigger and `ColorPickerSelect` content. If you
+want to fully replace the default popover UI, compose the picker from
+`ColorPickerRoot`, `ColorPickerTrigger`, and `ColorPickerPopover`:
+
+```rust
+ColorPickerRoot {
+    color,
+    on_color_change: move |c: Hsv<encoding::Srgb, f64>| { /* ... */ },
+
+    ColorPickerTrigger {
+        label: "Pick",
+    }
+
+    ColorPickerPopover {
+        div {
+            "Custom color picker content"
+        }
+    }
+}
+```
+
+If you only need to add content after the default controls, pass children to
+`ColorPicker`; they will be appended inside the default popover.
+
+### Field (`field`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=field
+
+Accessible form field wrapper binding label, control, description, and error state.
+
+Field wires accessible label, description, and validation error IDs to a form control automatically.
+
+## Component Structure
+
+```rust
+Field {
+    invalid: true,
+    FieldLabel { "Email" }
+    FieldControl { placeholder: "you@example.com" }
+    FieldDescription { "We never share your email." }
+    FieldError { "Please enter a valid email address." }
+}
+```
+
+### Fieldset (`fieldset`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=fieldset
+
+Accessible grouping container for related form fields with a legend.
+
+Fieldset groups related form controls under an accessible `<fieldset>` and `<legend>`.
+
+## Component Structure
+
+```rust
+Fieldset {
+    FieldsetLegend { "Account Details" }
+    // form fields
+}
+```
+
+### Form (`form`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=form
+
+A form component for collecting user input.
+
+### Number Field (`number_field`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=number_field
+
+Accessible numeric input with increment and decrement controls.
+
+NumberField provides an accessible numeric spinbutton with increment/decrement steppers, min/max clamping, and keyboard arrow controls.
+
+## Component Structure
+
+```rust
+NumberField {
+    default_value: Some(5.0),
+    min: Some(0.0),
+    max: Some(10.0),
+    step: 1.0,
+    NumberFieldGroup {
+        NumberFieldDecrement { "-" }
+        NumberFieldInput {}
+        NumberFieldIncrement { "+" }
+    }
+}
+```
+
+### Otp Input (`otp_input`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=otp_input
+
+Accessible one-time passcode and PIN input with native autofill and paste support.
+
+OtpInput renders segmented one-time passcode slots backed by a single `autocomplete="one-time-code"` input with auto-advance, Backspace, and multi-digit paste support.
+
+## Component Structure
+
+```rust
+OtpInput {
+    length: 6,
+    OtpInputGroup {
+        OtpInputSlot { index: 0 }
+        OtpInputSlot { index: 1 }
+        OtpInputSlot { index: 2 }
+    }
+    OtpInputSeparator {}
+    OtpInputGroup {
+        OtpInputSlot { index: 3 }
+        OtpInputSlot { index: 4 }
+        OtpInputSlot { index: 5 }
+    }
+}
+```
+
+### Rating (`rating`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=rating
+
+Interactive accessible star rating control with hover preview and keyboard support.
+
+Rating provides an accessible `radiogroup` star rating input with click and keyboard arrow navigation.
+
+## Component Structure
+
+```rust
+Rating {
+    default_value: 3.0,
+    RatingItem { value: 1.0 }
+    RatingItem { value: 2.0 }
+    RatingItem { value: 3.0 }
+    RatingItem { value: 4.0 }
+    RatingItem { value: 5.0 }
+}
+```
+
+### Time Field (`time_field`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=time_field
+
+Accessible segmented time-of-day input supporting 12-hour and 24-hour clocks.
+
+TimeField provides accessible Hour, Minute, Second, and AM/PM spinbutton segments with keyboard arrow controls.
+
+## Component Structure
+
+```rust
+TimeField {
+    TimeFieldSegment { kind: TimeSegmentKind::Hour }
+    TimeFieldSeparator {}
+    TimeFieldSegment { kind: TimeSegmentKind::Minute }
+    TimeFieldPeriod {}
+}
+```
+
+### Questionnaire (`questionnaire`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=questionnaire
+
+Multi-step interactive questionnaire for AI clarifying flows and guided surveys.
+
+Questionnaire guides users through single-select and multi-select clarifying steps with progress tracking and answer submission.
+
+## Component Structure
+
+```rust
+Questionnaire {
+    total_steps: 2usize,
+    QuestionnaireHeader {
+        QuestionnaireTitle { "Setup" }
+        QuestionnaireProgress {}
+    }
+    QuestionnaireStep {
+        index: 0,
+        question_id: "target".to_string(),
+        QuestionnaireQuestion { "Choose platform" }
+        QuestionnaireOption { value: "web".to_string(), "Web" }
+    }
+    QuestionnaireNavigation {
+        QuestionnairePrev {}
+        QuestionnaireNext {}
+        QuestionnaireSubmit {}
+    }
+}
+```
+
+## Category: Navigation
+
+### Navbar (`navbar`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=navbar
+
+A navbar component for navigation between pages.
+
+The Navbar component can be used to display a navigation bar with collapsible sections.
+
+## Component Structure
+
+```rust
+// The Navbar component wraps the entire menu bar and contains the individual menus in the order of their index.
+Navbar {
+    // The NavbarNav contains the individual menus that can be opened.
+    NavbarNav {
+        // The index of the menu, used to determine the order in which menus are displayed.
+        index: 0,
+        // The menubar trigger is the element that will display the menu when activated.
+        NavbarTrigger {
+            // The content of the trigger button
+            {children}
+        }
+        // The menubar content contains all the items that will be displayed in the menu when it is opened.
+        NavbarContent {
+            // Each menubar item represents an individual items in the menu.
+            NavbarItem {
+                // The value of the item which will be passed to the on_select callback when the item is selected.
+                value: "",
+                on_select: |value: String| {
+                    // This callback is triggered when the item is selected.
+                    // The value parameter contains the value of the selected item.
+                },
+            }
+        }
+    }
+}
+```
+
+### Sidebar (`sidebar`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=sidebar
+
+A sidebar component as a vertical interface panel fixed to the screen edge, enable quick access to different sections of an application
+
+The Sidebar component is a vertical interface panel fixed to the screen edge, displaying navigation menus or filters that enable quick access to different sections of an application.
+
+## Component Structure
+
+```rust
+// Provider: supplies open/side/collapsible signals and ⌘/Ctrl+B toggle
+SidebarProvider {
+    Sidebar {
+        side: SidebarSide::Left,                     // left/right placement
+        variant: SidebarVariant::Sidebar,            // chrome: Sidebar | Floating | Inset
+        collapsible: SidebarCollapsible::Offcanvas,  // behavior: Offcanvas | Icon | None
+
+        // Layout - Header
+        SidebarHeader {
+            SidebarTrigger {}                        // toggle button (as)
+        }
+
+        // Layout - Scrollable content area
+        SidebarContent {
+            SidebarGroup {
+                SidebarGroupLabel { "..." }          // optional label (as)
+                SidebarGroupAction { "..." }         // optional action (as)
+                SidebarGroupContent {                // wraps menus
+                    SidebarMenu {
+                        SidebarMenuItem {
+                            SidebarMenuButton {      // primary item (as)
+                                is_active: true,     // highlight state
+                                tooltip: rsx!("..."),// Option<Element>; wraps tooltip only when Some
+                                Icon {}              // icon node
+                                span { "..." }       // text node
+                            }
+                            SidebarMenuAction { show_on_hover: true, Icon {} } // trailing action (as)
+                            SidebarMenuBadge { "+..." }                        // optional badge
+                        }
+                        SidebarMenuItem {            // nested submenu
+                            SidebarMenuSub {
+                                SidebarMenuSubItem {
+                                    SidebarMenuSubButton { "..." } // submenu button/link (as)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Layout -  Footer
+        SidebarFooter {
+            SidebarMenu { /* ... */ }
+        }
+    }
+
+    // Optional desktop rail controller placed between rail and content
+    SidebarRail {}                               // draggable resize handle
+
+    // Layout - Main content area beside the rail
+    SidebarInset { /* ... */ }
+}
+```
+
+## Behaviors
+- Layout: `variant` adjusts chrome (`Floating/Inset` adds padding/radius); `side` selects left/right.
+- Collapse: `Offcanvas` hides the rail; `Icon` keeps a thin icon strip and hides labels/actions/badges; `None` is static.
+- Keyboard: ⌘/Ctrl+B toggles via provider. Focus rings are defined in `sidebar/style.css`; keep or replace with `:focus-visible` styles.
+- Tooltips: `tooltip: Option<Element>` on `SidebarMenuButton`; `None` skips wrapping in Tooltip.
+
+## Custom Rendering with `as`
+Supported components: `SidebarTrigger`, `SidebarGroupLabel`, `SidebarGroupAction`, `SidebarMenuButton`, `SidebarMenuAction`, `SidebarMenuSubButton`. Use `as: |attrs| rsx! { ... }` and spread `..attrs` to retain merged attributes, state data, and handlers.
+
+### Tabs (`tabs`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=tabs
+
+A tabbed interface component.
+
+The Tabs component is used to create a tabbed interface, allowing users to switch between different views or sections of content.
+
+## Component Structure
+
+```rust
+// The Tabs component wraps all tab triggers and contents and orders them based on their index.
+Tabs {
+    // The TabList component contains all the tab triggers
+    TabList {
+        // The TabTrigger component is used to create a clickable tab button that switches the active tab.
+        TabTrigger {
+            // The index of the tab trigger, used to determine the focus order of the tabs.
+            index: 0,
+            // The value of the tab trigger, which must be unique and is used to identify the active tab.
+            value: "tab1",
+            // The contents of the tab trigger button
+            {children}
+        }
+    }
+    // The TabContent component contains the content that is displayed when the corresponding tab is active.
+    TabContent {
+        // The index of the tab content, used to determine the focus order of the tabs.
+        index: 0,
+        // The value of the tab content, which must match the value of the corresponding TabTrigger to be displayed.
+        value: "tab1",
+        // The content of the tab, which is displayed when the tab is active.
+        {children}
+    }
+}
+```
+
+### Pagination (`pagination`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=pagination
+
+Navigation controls for paged content.
+
+The pagination component provides navigational controls for paged content. It exposes a consistent structure for previous/next actions, individual page links, and an optional ellipsis for truncated ranges.
+
+## Component Structure
+
+```rust
+// The Pagination component wraps the entire control.
+Pagination {
+    // PaginationContent groups all items in a horizontal list.
+    PaginationContent {
+        // PaginationItem is the container for a single pagination element.
+        // Use one item at a time and swap the inner component as needed.
+        PaginationItem {
+            // PaginationPrevious renders a previous-page link.
+            // - Set href to your previous page url.
+            PaginationPrevious { href: "#" }
+
+            // PaginationLink renders a numbered page link.
+            // - is_active marks the current page.
+            // - href sets the target page.
+            PaginationLink { href: "#", is_active: true, "2" }
+
+            // PaginationEllipsis indicates truncated pages.
+            PaginationEllipsis {}
+
+            // PaginationNext renders a next-page link.
+            // - Set href to your next page url.
+            PaginationNext { href: "#" }
+        }
+    }
+}
+```
+
+## Notes
+
+- `PaginationLink` uses `is_active` to indicate the current page.
+- `PaginationPrevious` and `PaginationNext` show labels on larger (non-mobile) screens; labels are hidden on smaller screens to keep the control compact.
+
+### Menubar (`menubar`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=menubar
+
+A menubar component for a collection of menu items.
+
+The Menubar component can be used to display a menu bar with collapsible menus.
+
+## Component Structure
+
+```rust
+// The Menubar component wraps the entire menu bar and contains the individual menus in the order of their index.
+Menubar {
+    // The MenubarMenu contains the individual menus that can be opened.
+    MenubarMenu {
+        // The index of the menu, used to determine the order in which menus are displayed.
+        index: 0,
+        // The menubar trigger is the element that will display the menu when activated.
+        MenubarTrigger {
+            // The content of the trigger button
+            {children}
+        }
+        // The menubar content contains all the items that will be displayed in the menu when it is opened.
+        MenubarContent {
+            // Each menubar item represents an individual items in the menu.
+            MenubarItem {
+                // The value of the item which will be passed to the on_select callback when the item is selected.
+                value: "",
+                on_select: |value: String| {
+                    // This callback is triggered when the item is selected.
+                    // The value parameter contains the value of the selected item.
+                },
+            }
+        }
+    }
+}
+```
+
+### Toolbar (`toolbar`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=toolbar
+
+A toolbar component for grouping related inputs.
+
+The toolbar component is a flexible and customizable component that can be used to create a variety of toolbars. It can be used to create a simple toolbar with a title, or a more complex toolbar with multiple buttons and actions.
+
+## Component Structure
+
+```rust
+// The Toolbar component wraps all toolbar items.
+Toolbar {
+    // The aria_label of the toolbar, used for accessibility purposes.
+    aria_label: "Toolbar Title",
+    // The ToolbarButton component represents each individual button in the toolbar.
+    ToolbarButton {
+        // The index of the toolbar button, used to determine the order in which buttons are focused.
+        index: 0,
+        on_click: |_: ()| {
+            // This callback is triggered when the button is clicked.
+        },
+        // The contents of the toolbar button
+        {children}
+    }
+    // The ToolbarSeparator component represents a separator line in the toolbar.
+    ToolbarSeparator {
+        // The orientation of the separator, true for horizontal and false for vertical.
+        horizontal: true,
+        // The decorative property controls if the separator is decorative and should not be visible to screen readers.
+        decorative: false,
+    }
+}
+```
+
+### Dropdown Menu (`dropdown_menu`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=dropdown_menu
+
+A dropdown menu component for selecting options from a list.
+
+The DropdownMenu component is used to create a dropdown menu that can be triggered by a button click. It allows users to select an option from a list of items.
+
+## Component Structure
+
+```rust
+// The dropdown menu component must wrap all dropdown items.
+DropdownMenu {
+    // The dropdown menu trigger is the button that will display the dropdown menu when clicked.
+    DropdownMenuTrigger {
+        // The content of the trigger to display inside the button.
+        {children}
+    }
+    // The dropdown menu content contains all the items that will be displayed in the dropdown menu.
+    DropdownMenuContent {
+        // Each dropdown menu item represents an individual option in the dropdown menu. Items are displayed in order based on the order of the index property.
+        DropdownMenuItem {
+            // The index of the item, used to determine the order in which items are displayed.
+            index: 0,
+            // The value of the item which will be passed to the on_select callback when the item is selected.
+            value: "",
+            on_select: |value: String| {
+                // This callback is triggered when the item is selected.
+                // The value parameter contains the value of the selected item.
+            },
+        }
+    }
+}
+```
+
+### Breadcrumb (`breadcrumb`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=breadcrumb
+
+WAI-ARIA breadcrumb navigation trail for hierarchical pages.
+
+Breadcrumbs show the current page hierarchy inside a `<nav aria-label="Breadcrumb">` landmark.
+
+## Component Structure
+
+```rust
+Breadcrumb {
+    BreadcrumbList {
+        BreadcrumbItem { BreadcrumbLink { href: "/", "Home" } }
+        BreadcrumbSeparator {}
+        BreadcrumbItem { BreadcrumbPage { "Components" } }
+    }
+}
+```
+
+### Command (`command`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=command
+
+A searchable command palette with keyboard navigation.
+
+Command palettes provide instant keyboard-first search and action selection (`combobox` + `listbox`).
+
+## Component Structure
+
+```rust
+Command {
+    CommandInput { placeholder: "Type a command..." }
+    CommandList {
+        CommandEmpty { "No results found." }
+        CommandGroup {
+            CommandItem { value: "calendar".to_string(), "Calendar" }
+        }
+    }
+}
+```
+
+### Stepper (`stepper`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=stepper
+
+Multi-step progress indicator for workflows, checkouts, and wizards.
+
+Stepper tracks multi-step workflows with `completed`, `active`, and `inactive` states and `aria-current="step"`.
+
+## Component Structure
+
+```rust
+Stepper {
+    default_step: 0,
+    StepperItem {
+        index: 0,
+        StepperTrigger {
+            StepperIndicator {}
+            StepperTitle { "Account" }
+        }
+    }
+}
+```
+
+### Dock (`dock`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=dock
+
+IDE-style dockable workspace with split panes, tabbed groups, zoom toggle, and persisted layout.
+
+# Dock
+
+IDE-style dockable workspace with split panes, tabbed groups, zoom toggle, and persisted layout.
+
+## Category: Overlays
+
+### Dialog (`dialog`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=dialog
+
+A dialog component for displaying modal content.
+
+The dialog component can be used to display additional information or actions related to an item. It is a simple modal dialog that can be opened and closed by the user.
+
+## Component Structure
+
+```rust
+// The dialog component must wrap all dialog elements.
+Dialog {
+    // The open prop determines if the dialog is currently open or closed.
+    open: open(),
+    // The dialog title defines the heading of the dialog.
+    DialogTitle {
+        "Item information"
+    }
+    // The dialog description provides additional information about the dialog.
+    DialogDescription {
+        "Here is some additional information about the item."
+    }
+}
+```
+
+### Alert Dialog (`alert_dialog`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=alert_dialog
+
+An alert dialog component for displaying important messages and requiring user confirmation.
+
+The AlertDialog primitive provides an accessible, composable modal dialog for critical user confirmations (such as destructive actions).
+
+## Component Structure
+
+```rust
+let mut open = use_signal(|| false);
+rsx! {
+    button { onclick: move |_| open.set(true), type: "button", "Show Alert Dialog" }
+    AlertDialog { open: open(), on_open_change: move |v| open.set(v),
+        AlertDialogTitle { "Title" }
+        AlertDialogDescription { "Description" }
+        AlertDialogActions {
+            AlertDialogCancel { "Cancel" }
+            AlertDialogAction { on_click: move |_| { /* destructive action */ }, "Confirm" }
+        }
+    }
+}
+```
+
+### Components
+- **AlertDialog**: Provides context, manages open state, renders the backdrop and the content panel.
+- **AlertDialogTitle**: The dialog's heading.
+- **AlertDialogDescription**: Additional description for the dialog.
+- **AlertDialogActions**: Container for action buttons.
+- **AlertDialogAction**: Main action button (e.g., confirm/delete). Closes dialog and calls optional `on_click`.
+- **AlertDialogCancel**: Cancel/close button. Closes dialog and calls optional `on_click`.
+
+### Sheet (`sheet`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=sheet
+
+A sheet component as an edge panel that complements the main content
+
+The sheet component is a panel that slides in from the edge of the screen. It can be used to display additional content, forms, or navigation menus without leaving the current page.
+
+## Component Structure
+
+```rust
+Sheet {
+    open: open(),
+    // Which edge to slide in from. Available sides: Top, Right (default), Bottom, Left.
+    "data-side": SheetSide::Right.as_str(),
+    SheetContentClose {}
+    SheetHeader {
+        SheetTitle { "Edit Profile" }
+        SheetDescription { "Make changes to your profile here." }
+    }
+    SheetFooter {
+        SheetClose { "Close" }
+    }
+}
+```
+
+## SheetClose with `as` prop
+
+The `as` prop allows you to render a custom element while preserving the close behavior, similar to shadcn/ui's `asChild` pattern.
+
+```rust
+// Default: renders as <button>
+SheetClose { "Close" }
+
+// Custom element: attributes include the preset onclick handler
+SheetClose {
+    as: |attributes| rsx! {
+        a { href: "#", ..attributes, "Go back" }
+    }
+}
+```
+
+### Popover (`popover`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=popover
+
+A popover component for colapsible content.
+
+The Popover primitive provides an interactive modal that is positioned relative to the target element. It can be used to display additional options, or actions related to the trigger.
+
+## Component Structure
+
+```rust
+// The PopoverRoot is the root component that contains the trigger and content.
+PopoverRoot {
+    // The PopoverTrigger contains the elements that will trigger the popover to display when clicked.
+    PopoverTrigger {
+        "Show Popover"
+    }
+    // The PopoverContent contains the content that will be displayed when the user clicks on the trigger.
+    PopoverContent {
+        side: ContentSide::Top,
+        align: ContentAlign::Center,
+        {children}
+    }
+}
+```
+
+### Tooltip (`tooltip`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=tooltip
+
+A tooltip component for additional information on hover or focus.
+
+The Tooltip component is used to display additional information when a user hovers over an element.
+
+## Component Structure
+
+```rust
+// The Tooltip component wraps the trigger element and the content that will be displayed on hover.
+Tooltip {
+    // The TooltipTrigger contains the elements that will trigger the tooltip to display when hovered over.
+    TooltipTrigger {
+        // The elements that will trigger the tooltip when hovered over.
+        {children}
+    }
+    // The TooltipContent contains the content that will be displayed when the user hovers over the trigger.
+    TooltipContent {
+        // The side of the TooltipTrigger where the content will be displayed. Can be one of Top, Right, Bottom, or Left.
+        side: ContentSide::Top,
+        // The alignment of the TooltipContent relative to the TooltipTrigger. Can be one of Start, Center, or End.
+        align: ContentAlign::Center,
+        // The content of the tooltip, which can include text, images, or any other elements.
+        {children}
+    }
+}
+```
+
+### Hover Card (`hover_card`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=hover_card
+
+A hover card component for displaying additional information on hover.
+
+The HoverCard component can be used to display additional information when a user hovers over an element. It is useful for showing tooltips, additional details, or any other content that should be revealed on hover.
+
+## Component Structure
+
+```rust
+// The HoverCard component wraps the trigger element and the content that will be displayed on hover.
+HoverCard {
+    HoverCardTrigger {
+        // Anything inside the trigger (icon, text, rich markup) acts as the hover target.
+        {children}
+    }
+    HoverCardContent {
+        side: ContentSide::Bottom,
+        align: ContentAlign::Start,
+        {children}
+    }
+}
+```
+
+### Drawer (`drawer`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=drawer
+
+Accessible slide-over drawer with bottom, left, right, and top placement.
+
+Drawers slide in from any screen edge with backdrop dismissal, Escape-to-close, and modal focus trapping.
+
+## Component Structure
+
+```rust
+Drawer {
+    DrawerTrigger { "Open Drawer" }
+    DrawerBackdrop {}
+    DrawerContent {
+        DrawerHandle {}
+        DrawerTitle { "Filters" }
+        DrawerDescription { "Adjust view settings." }
+        DrawerClose { "Close" }
+    }
+}
+```
+
+### Context Menu (`context_menu`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=context_menu
+
+A context menu component for displaying a list of actions or option after right clicking an area.
+
+The context menu component can be used to define a context menu that is displayed when the user right-clicks on an element. It can contain various menu items that the user can interact with.
+
+## Component Structure
+
+```rust
+// The context menu component must wrap all context menu items.
+ContextMenu {
+    // The context menu trigger is the element that will display the context menu when right-clicked.
+    ContextMenuTrigger {
+        // The content of the trigger
+        {children}
+    }
+    // The context menu content contains all the items that will be displayed in the context menu.
+    ContextMenuContent {
+        // Each context menu item represents an individual action in the context menu. Items are displayed in order based on the order of the index property.
+        ContextMenuItem {
+            // The index of the item, used to determine the order in which items are displayed.
+            index: 0,
+            // The value of the item which will be passed to the on_select callback when the item is selected.
+            value: "",
+            on_select: |value: String| {
+                // This callback is triggered when the item is selected.
+                // The value parameter contains the value of the selected item.
+            },
+        }
+    }
+}
+```
+
+## Category: Feedback
+
+### Toast (`toast`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=toast
+
+A toast notification component.
+
+The Toast component is used to display brief messages to the user, typically for notifications or alerts. The toast messages can be focused with the keyboard with the `f6` key.
+
+## Component Structure
+
+```rust
+// The Toast provider provides the toast context to its children and handler rendering any toasts that are sent.
+ToastProvider {
+    // Any child component can consume the toast context and send a toast to be rendered.
+    button {
+        onclick: |event: MouseEvent| {
+            // Consume the toast context to send a toast.
+            let toast_api = consume_toast();
+            toast_api
+                .error(
+                    "Critical Error".to_string(),
+                    ToastOptions::new()
+                        .description("Some info you need")
+                        .duration(Duration::from_secs(60))
+                        .permanent(false),
+                );
+        },
+        "Show Toast"
+    }
+}
+```
+
+### Progress (`progress`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=progress
+
+An accessable progress bar indicator.
+
+The Progress component is used to display the progress of a task or operation. It can be used to indicate loading states, file uploads, or any other process that takes time to complete.
+
+## Component Structure
+
+```rust
+Progress {
+    // The current progress value (0 to max
+    value: 0.5,
+    // The maximum value of the progress (default is 100.0)
+    max: 1.0,
+    // Elements that will be displayed inside the progress bar
+    {children}
+}
+```
+
+### Skeleton (`skeleton`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=skeleton
+
+A placeholder component for all loading elements.
+
+The Skeleton component is used to display a placeholder preview of content before the data gets loaded. This helps improve perceived performance and provides users with a visual indication that content is being loaded.
+
+## Component Structure
+
+```rust
+Skeleton {
+    // Accepts all GlobalAttributes, commonly used with style for sizing
+    style: "width: 15rem; height: 1rem;",
+}
+```
+
+### Badge (`badge`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=badge
+
+A small label to display status or categorization
+
+The Badge is a component designed to display small, distinct labels that help highlight important content or status indicators. Perfect for use cases like notifications, status labels, or categorization.
+
+## Component Structure
+
+```rust
+Badge {
+    {children}
+}
+```
+
+### Alert (`alert`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=alert
+
+Accessible semantic alert banner with info, success, warning, and destructive variants.
+
+Alerts display concise status messages with semantic ARIA roles (`status` or `alert`).
+
+## Component Structure
+
+```rust
+Alert {
+    variant: AlertVariant::Success,
+    AlertTitle { "Deployment complete" }
+    AlertDescription { "Your changes are live in production." }
+}
+```
+
+### Meter (`meter`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=meter
+
+Accessible scalar measurement bar for known ranges such as disk or quota usage.
+
+Meter visualizes a scalar measurement within a known range using `role="meter"`.
+
+## Component Structure
+
+```rust
+Meter {
+    value: 72.0,
+    min: 0.0,
+    max: 100.0,
+    MeterLabel { "Storage" }
+    MeterValue {}
+    MeterTrack { MeterIndicator {} }
+}
+```
+
+### Spinner (`spinner`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=spinner
+
+Accessible CSS-animated loading spinner with configurable sizes.
+
+Spinner renders an accessible `role="status"` loading indicator with screen-reader text.
+
+## Component Structure
+
+```rust
+Spinner { size: SpinnerSize::Md, label: "Loading..." }
+```
+
+## Category: Disclosure
+
+### Accordion (`accordion`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=accordion
+
+An accordion component for displaying collapsible content sections.
+
+The accordion component is used to display collapsible content panels for presenting information in a limited amount of space. It allows users to expand and collapse sections to view more or less content.
+
+## Component Structure
+
+```rust
+// The accordion component must wrap all accordion items.
+Accordion {
+    // Each accordion item contains both a trigger the expanded contents of the item.
+    AccordionItem {
+        // Each item must have an index starting from 0 to control where the item is placed.
+        index: 0,
+        // The trigger is used to expand or collapse the item.
+        AccordionTrigger {}
+        // The content that is shown when the item is expanded.
+        AccordionContent {}
+    }
+}
+```
+
+### Collapsible (`collapsible`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=collapsible
+
+A collapsible component for showing and hiding content sections.
+
+The `Collapsible` component allows users to create expandable sections that can be toggled open or closed. This is useful for displaying content in a compact manner, such as FAQs, menus, or any content that benefits from being hidden until needed.
+
+## Component Structure
+
+```rust
+// The collapsible component must wrap all collapsible items.
+Collapsible {
+    // The trigger is used to expand or collapse the item.
+    CollapsibleTrigger {}
+    // The content that is shown when the item is expanded.
+    CollapsibleContent {}
+}
+```
+
+### Tree View (`tree_view`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=tree_view
+
+Accessible hierarchical tree view for file explorers, navigation, and nested structures.
+
+TreeView renders hierarchical WAI-ARIA `tree` and `treeitem` nodes with expand/collapse and keyboard navigation.
+
+## Component Structure
+
+```rust
+TreeView {
+    default_expanded: vec!["src".to_string()],
+    TreeViewItem {
+        value: "src".to_string(),
+        TreeViewTrigger {
+            TreeViewIndicator {}
+            "src"
+        }
+        TreeViewContent {
+            TreeViewItem {
+                value: "src/main.rs".to_string(),
+                TreeViewTrigger { "main.rs" }
+            }
+        }
+    }
+}
+```
+
+## Category: Data Display
+
+### Avatar (`avatar`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=avatar
+
+An avatar component for displaying user profile images or initials.
+
+The Avatar components display a user's profile picture or fallback initials. Use the composable `Avatar`, `AvatarImage`, and `AvatarFallback` primitives when you need full control, or `ImageAvatar` for the common image-with-fallback case.
+
+## Component Structure
+
+```rust
+Avatar {
+    aria_label: "Jane Doe",
+    AvatarImage {
+        src: "https://example.com/avatar.png",
+        alt: "Jane Doe",
+    }
+    AvatarFallback { "JD" }
+}
+```
+
+```rust
+ImageAvatar {
+    src: "https://example.com/avatar.png",
+    alt: "Jane Doe",
+    on_state_change: |state: AvatarState| { /* image is loading/loaded/failed */ },
+    "JD"
+}
+```
+
+### Card (`card`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=card
+
+A simple card component
+
+The card component is a flexible container for grouping related content and actions. It provides a structured layout with optional header, content, and footer sections.
+
+## Component Structure
+
+```rust
+// The Card component must wrap all card elements.
+Card {
+    // CardHeader contains the title, description, and optional action.
+    CardHeader {
+        // CardTitle displays the main heading.
+        CardTitle { "Card Title" }
+        // CardDescription provides supporting text.
+        CardDescription { "Card description goes here." }
+        // CardAction positions action elements (e.g., buttons) in the header.
+        CardAction {
+            Button { "Action" }
+        }
+    }
+    // CardContent holds the main body content.
+    CardContent {
+        p { "Main content of the card." }
+    }
+    // CardFooter contains footer actions or information.
+    CardFooter {
+        Button { "Submit" }
+    }
+}
+```
+
+## Layout Notes
+
+- When `CardAction` is present inside `CardHeader`, the header automatically switches to a two-column grid layout.
+
+### Separator (`separator`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=separator
+
+A visual separator between different sections of the page.
+
+The Separator component is a simple horizontal or vertical line that can be used to visually separate content in your application.
+
+## Component Structure
+
+```rust
+// The Separator component can be oriented horizontally or vertically.
+Separator {
+    // The orientation of the separator line. true for horizontal, false for vertical.
+    horizontal: true,
+    // The decorative property controls if the separator is decorative and should not be visible to screen readers.
+    decorative: false,
+}
+```
+
+### Aspect Ratio (`aspect_ratio`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=aspect_ratio
+
+An aspect ratio component for maintaining a consistent width-to-height ratio of an element.
+
+The AspectRatio component is used to maintain a specific aspect ratio for its children. This is particularly useful for responsive designs where you want to ensure that an element retains its proportions regardless of the screen size.
+
+## Component Structure
+
+```rust
+AspectRatio {
+    // The aspect ratio to maintain (width / height)
+    ratio: 4. / 3.,
+    // The children of the AspectRatio component will be rendered within it.
+    {children}
+}
+```
+
+### Item (`item`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=item
+
+A component for displaying content.
+
+A versatile component for displaying content with media, title, description, and actions.
+
+## Component Structure
+
+```rust
+ItemGroup {
+    Item {
+        // Available variants: Default, Outline, Muted
+        variant: ItemVariant::Outline,
+
+        // Available sizes: Default, Sm
+        size: ItemSize::Default,
+
+        ItemHeader {
+            "Optional header"
+        }
+
+        ItemMedia {
+            // Media variants: Default, Icon, Image
+            variant: ItemMediaVariant::Image,
+            img { src: "/path/to/image.png", alt: "Description" }
+        }
+
+        ItemContent {
+            ItemTitle { "Item title" }
+            ItemDescription { "Detailed description that can span multiple lines." }
+        }
+
+        ItemActions {
+            button { "Primary action" }
+        }
+
+        ItemFooter {
+            "Optional footer"
+        }
+    }
+
+    ItemSeparator {}
+
+    Item {
+        // ... next item in the group
+    }
+}
+```
+
+### List (`list`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=list
+
+Sectioned, searchable list with sticky headers, footers, and WAI-ARIA listbox selection.
+
+# List
+
+Sectioned, searchable list with headers, footers, and WAI-ARIA listbox selection.
+
+### Drag And Drop List (`drag_and_drop_list`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=drag_and_drop_list
+
+Allows users to create vertically sortable lists supporting drag and drop, touch or keyboard input.
+
+Allows users to create vertically sortable lists supporting drag and drop, touch or keyboard input.
+
+## Component Structure
+
+```rust
+DragAndDropList {
+    // Items to be rendered
+    items
+    // Whether the list items should be removable
+    is_removable
+}
+```
+
+### Virtual List (`virtual_list`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=virtual_list
+
+A virtualized list component for large datasets.
+
+The VirtualList component virtualizes large lists by rendering only visible rows plus a buffer. It is useful for long, dynamic-height datasets where rendering every row at once would be expensive.
+
+## Component Structure
+
+```rust
+VirtualList {
+    // Total number of items.
+    count: 2000usize,
+    // Render buffer (approximate row count) above and below viewport.
+    buffer: 8usize,
+    // Row renderer callback receives the absolute index.
+    render_item: move |idx: usize| rsx! {
+        article { key: "{idx}", "{rows[idx].title}" }
+    },
+}
+```
+
+### Scroll Area (`scroll_area`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=scroll_area
+
+A scrollable area component.
+
+The ScrollArea component is used to create a scrollable container for its children. It can be used to enable scrolling for content that overflows the available space.
+
+## Component Structure
+
+```rust
+// The ScrollArea component wraps all scrollable content.
+ScrollArea {
+    // The direction in which the scroll area can scroll. Can be one of Horizontal, Vertical, or Both.
+    scroll_direction: ScrollDirection::Vertical,
+    // The content of the scrollable area
+    {children}
+}
+```
+
+### Tag Group (`tag_group`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=tag_group
+
+A focusable group of tags (labels, categories, filters and similar items).
+
+# Tag group
+
+A Tag Group is a focusable group of tags (labels, categories, filters and similar items) with keyboard navigation, optional selection and removal.
+
+## Structure
+
+Single selection with [`TagGroup`](component.rs):
+
+```rust
+TagGroup {
+    value: Some(value.into()),
+    on_value_change: move |value| { /* ... */ },
+    TagGroupLabel { "Labels" }
+    TagList {
+        TagGroupEmpty { "No tags" }
+        Tag { index: 0usize, value: "bug", "bug" RemoveButton {} }
+        Tag { index: 1usize, value: "feature", disabled: true, "feature" }
+    }
+}
+```
+
+### Carousel (`carousel`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=carousel
+
+Accessible carousel with keyboard navigation, slide indicators, and looping.
+
+Carousels cycle through slides with keyboard navigation, previous/next controls, and indicator tabs.
+
+## Component Structure
+
+```rust
+Carousel {
+    count: 3usize,
+    CarouselViewport {
+        CarouselTrack {
+            CarouselSlide { index: 0, "Slide 1" }
+            CarouselSlide { index: 1, "Slide 2" }
+            CarouselSlide { index: 2, "Slide 3" }
+        }
+    }
+    CarouselPrevious {}
+    CarouselNext {}
+}
+```
+
+### Data Grid (`data_grid`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=data_grid
+
+A styled, accessible data grid with search, sorting, selection, and pagination.
+
+DataGrid is a zero-`document::eval` enterprise table with sorting, search filtering, pagination, row selection, keyboard navigation, inline cell editing, column totals, and CSV export.
+
+## Component Structure
+
+```rust
+DataGrid::<Row> {
+    rows,
+    columns,
+    row_id: |r: &Row| r.id.to_string(),
+    selectable: true,
+    page_size: 4,
+    export_csv_filename: Some("team.csv"),
+}
+```
+
+### Grid Layout (`grid_layout`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=grid_layout
+
+Draggable and resizable CSS Grid dashboard widget board with keyboard and pointer controls.
+
+# Grid Layout
+
+Draggable and resizable CSS Grid widget board with keyboard arrow move and Shift+Arrow resize.
+
+### Description List (`description_list`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=description_list
+
+Structured key-value description list for metadata, specs, and detail panels.
+
+DescriptionList renders structured key-value pairs using semantic `<dl>`, `<dt>`, and `<dd>` elements.
+
+## Component Structure
+
+```rust
+DescriptionList {
+    columns: 2,
+    bordered: true,
+    DescriptionItem {
+        DescriptionTerm { "Runtime" }
+        DescriptionDetails { "Dioxus 0.8" }
+    }
+}
+```
+
+### Image (`image`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=image
+
+Stateful image display with built-in loading and error fallback slots.
+
+Image tracks `onload` and `onerror` states natively and swaps between loading, loaded, and fallback slots.
+
+## Component Structure
+
+```rust
+Image {
+    ImageImg { src: "/photo.png", alt: "Preview" }
+    ImageLoading { "Loading..." }
+    ImageFallback { "Image unavailable" }
+}
+```
+
+### Kbd (`kbd`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=kbd
+
+Styled keyboard shortcut keycap and chord grouping indicator.
+
+Kbd renders semantic `<kbd>` keyboard shortcut hints and grouped key chords.
+
+## Component Structure
+
+```rust
+KbdGroup {
+    Kbd { "Ctrl" }
+    Kbd { "K" }
+}
+```
+
+### Resizable (`resizable`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=resizable
+
+Accessible resizable split-pane layout with keyboard-adjustable handles.
+
+Resizable splits layouts into adjustable panels with both pointer-drag and keyboard arrow resizing.
+
+## Component Structure
+
+```rust
+ResizableGroup {
+    ResizablePanel { index: 0, "Left" }
+    ResizableHandle { index: 0 }
+    ResizablePanel { index: 1, "Right" }
+}
+```
+
+### Status Bar (`status_bar`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=status_bar
+
+Bottom application status bar with start, center, and end regions.
+
+StatusBar provides an IDE/desktop-style bottom bar with `Start`, `Center`, and `End` aligned sections.
+
+## Component Structure
+
+```rust
+StatusBar {
+    StatusBarSection {
+        align: StatusSectionAlign::Start,
+        StatusBarItem { "main" }
+    }
+    StatusBarSeparator {}
+    StatusBarSection {
+        align: StatusSectionAlign::End,
+        StatusBarItem { "UTF-8" }
+    }
+}
+```
+
+### Theme (`theme`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=theme
+
+Application-level theme provider and toggle button supporting light, dark, and system modes.
+
+ThemeProvider manages Light, Dark, and System theme modes with `data-theme` synchronization and typed `web_sys` storage persistence.
+
+## Component Structure
+
+```rust
+ThemeProvider {
+    default_mode: ThemeMode::Light,
+    ThemeToggle { "Toggle theme" }
+}
+```
+
+### Attachment (`attachment`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=attachment
+
+File and media attachment list and cards with upload progress and remove action.
+
+Attachment displays uploaded or queued files with previews, metadata, progress bars, and removal actions.
+
+## Component Structure
+
+```rust
+AttachmentList {
+    AttachmentItem {
+        status: AttachmentStatus::Ready,
+        AttachmentName { "report.pdf" }
+        AttachmentMeta { "1.2 MB" }
+        AttachmentRemove {}
+    }
+}
+```
+
+### Bubble (`bubble`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=bubble
+
+Chat bubble container with placement, variants, streaming indicator, and typing dots.
+
+Bubble renders incoming and outgoing chat bubbles with avatars, headers, footers, variants, and typing indicators.
+
+## Component Structure
+
+```rust
+Bubble {
+    placement: BubblePlacement::Start,
+    BubbleHeader { "Assistant" }
+    BubbleContent { "Hello! How can I help?" }
+    BubbleFooter { "Just now" }
+}
+```
+
+### Marker (`marker`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=marker
+
+Inline citation, highlight, and status marker pill for AI responses.
+
+Marker renders inline citation pills, highlights, and semantic status badges inside AI responses.
+
+## Component Structure
+
+```rust
+Marker {
+    variant: MarkerVariant::Citation,
+    index: Some(1),
+    interactive: true,
+    MarkerBadge { "1" }
+    MarkerLabel { "dioxus.dev" }
+}
+```
+
+### Message (`message`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=message
+
+Semantic chat message container with author role, delivery status, timestamp, and action toolbar.
+
+Message structures AI and human conversation turns with semantic roles, delivery/streaming states, and action toolbars.
+
+## Component Structure
+
+```rust
+Message {
+    role: MessageRole::Assistant,
+    status: MessageStatus::Sent,
+    MessageHeader {
+        MessageAuthor { "Gemini" }
+        MessageTimestamp { "10:42 AM" }
+    }
+    MessageContent { "Ready to ship." }
+    MessageActions {
+        MessageAction { "Copy" }
+    }
+}
+```
+
+### Message Scroller (`message_scroller`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=message_scroller
+
+Tail-following chat scroll viewport with unread tracking and JumpToBottom action.
+
+MessageScroller provides a tail-following `role="log"` conversation viewport with unread tracking and a JumpToBottom action.
+
+## Component Structure
+
+```rust
+MessageScroller {
+    item_count: messages.len(),
+    unread_count: unread(),
+    MessageScrollerViewport {
+        MessageScrollerList { /* messages */ }
+    }
+    MessageScrollerJumpToBottom {}
+}
+```
+
+### Chart (`chart`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=chart
+
+Pure-SVG responsive charts supporting Line, Bar, Area, Pie, and Candlestick modes.
+
+# Chart
+
+High-speed headless charting component supporting **Line**, **Bar**, **StackedBar**, **Area**, **Pie/Donut**, **Scatter**, **Sparkline**, and **Candlestick** visualizations.
+
+- **Hybrid rendering**: `ChartRenderer::Svg` (default, full SSR + DOM/ARIA), `ChartRenderer::Canvas` (HiDPI HTML5 `<canvas>` via typed `web_sys`, zero `document::eval`), and `ChartRenderer::Auto` (switches automatically above `canvas_threshold`).
+- **Large dataset support**: Optional `max_points` enables pure-Rust LTTB downsampling preserving visual peaks and valleys.
+- **Interactive polish**: Smooth cubic Bezier curves (`smooth: true`), nice axis ticks, hover crosshair guide, and clickable legend series toggling.
+
+### Diff (`diff`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=diff
+
+Code and text diff viewer with pure-Rust LCS diffing and Unified/Split toggle.
+
+Diff computes pure-Rust line-level diffs and toggles seamlessly between Unified and Split views.
+
+## Component Structure
+
+```rust
+Diff {
+    original,
+    modified,
+    DiffHeader {
+        DiffTitle { "main.rs" }
+        DiffStats {}
+        DiffModeToggle {}
+    }
+    DiffBody {}
+}
+```
+
+### Editor (`editor`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=editor
+
+Code editor surface with line-number gutter, fold toggles, Tab indentation, and status bar.
+
+Editor provides a code editing surface with a live line-number gutter, fold toggles, Tab indentation, and status readout.
+
+## Component Structure
+
+```rust
+Editor {
+    default_value: "fn main() {
+    println!("hi");
+}".to_string(),
+    language: "rust".to_string(),
+    EditorToolbar { "main.rs" }
+    EditorBody {
+        EditorGutter {}
+        EditorInput {}
+    }
+    EditorStatus {}
+}
+```
+
+### Settings (`settings`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=settings
+
+Structured application settings workspace with sidebar categories and live keyword search.
+
+Settings organizes application preferences into searchable sections and category navigation.
+
+## Component Structure
+
+```rust
+Settings {
+    default_section: "general".to_string(),
+    SettingsSearch {}
+    SettingsSidebar {
+        SettingsNavItem { id: "general".to_string(), "General" }
+    }
+    SettingsContent {
+        SettingsSection { id: "general".to_string(), /* groups & items */ }
+    }
+}
+```
+
+### Text View (`text_view`)
+
+URL: https://iamahsanmalik.github.io/dioxus-ui/component/?name=text_view
+
+XSS-safe pure-Rust Markdown and rich-text document viewer with copyable code blocks.
+
+TextView parses Markdown blocks in pure Rust without `innerHTML`, rendering semantic headings, lists, blockquotes, and copyable code blocks.
+
+## Component Structure
+
+```rust
+TextView {
+    source: "# Guide
+
+- Fast
+- Headless".to_string(),
+}
+```

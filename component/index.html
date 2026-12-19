@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-accent="ocean">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dioxus Uidioxus | ⛺</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d1117'/%3E%3Cpath d='M9 9c5 4 9 10 14 14M23 9c-5 4-9 10-14 14' stroke='%235e6ad2' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23e96020'/%3E%3C/svg%3E"
+    />
+    <script>
+      (function () {
+        function getCookie(name) {
+          var prefix = name + '=';
+          var parts = document.cookie.split(';');
+          for (var i = 0; i < parts.length; i++) {
+            var p = parts[i].trim();
+            if (p.indexOf(prefix) === 0) return decodeURIComponent(p.slice(prefix.length));
+          }
+          return null;
+        }
+        var t = getCookie('dx_theme');
+        document.documentElement.setAttribute('data-theme', (t === 'light' || t === 'dark') ? t : 'dark');
+        var a = getCookie('dx_accent');
+        document.documentElement.setAttribute('data-accent', (a === 'neutral' || a === 'ocean' || a === 'emerald' || a === 'rose') ? a : 'ocean');
+      })();
+    </script>
+  <link rel="preload" as="script" href="/dioxus-ui/assets/preview-dxh9c57d272fb4c61b.js" crossorigin><link rel="stylesheet" href="/dioxus-ui/assets/tailwind-dxhd4e84f281b731fd2.css"/><link rel="stylesheet" href="/dioxus-ui/assets/main-dxh34bd824b2a684cf2.css"/><link rel="stylesheet" href="/dioxus-ui/assets/dx-components-theme-dxhf41ea656afd4e062.css"/><link rel="stylesheet" href="/dioxus-ui/assets/linear-shell-dxhe3cc747284dd72e.css"/><link rel="stylesheet" href="/dioxus-ui/assets/language-select-dxh7115a77fb820a52f.css"/></head>
+  <body>
+    <div id="main"><script>window.hydrate_queue=[];window.dx_hydrate=(id,data,debug_types,debug_locations)=>{let decoded=atob(data),bytes=Uint8Array.from(decoded,(c)=>c.charCodeAt(0));if(window.hydration_callback)window.hydration_callback(id,bytes,debug_types,debug_locations);else window.hydrate_queue.push([id,bytes,debug_types,debug_locations])};
+</script><div class="dx-app-shell"><nav class="dx-preview-navbar" aria-label="Primary"><div class="dx-navbar-inner"><div class="dx-navbar-primary"><a href="/dioxus-ui/" class="dx-navbar-brand"><img alt="Dioxus Logo" width="18" height="18" src="/dioxus-ui/assets/dioxus_color-dxh58ce279eab44129d.svg"/><span>Dioxus Ui</span></a><div class="dx-version-wrap"><button class="dx-version-trigger" type="button" aria-label="v0.8 — Documentation version" aria-expanded=false><span>v0.8</span><svg fill="none" height="13px" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="13px" xmlns="http://www.w3.org/2000/svg"><path d="m6 9 6 6 6-6"></path></svg></button></div><div class="dx-navbar-nav"><a href="/dioxus-ui/docs" class="dx-navbar-link dx-navbar-link-active">Docs</a><a href="/dioxus-ui/catalog" class="dx-navbar-link">Catalog</a><a href="/dioxus-ui/demos" class="dx-navbar-link">Demos</a><a target="_blank" rel="noopener noreferrer" class="dx-navbar-link" href="/dioxus-ui/llms.txt">llms.txt</a></div></div><div class="dx-navbar-utilities"><button class="dx-search-trigger" type="button"><span class="dx-search-trigger-left"><svg fill="none" height="14px" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="14px" xmlns="http://www.w3.org/2000/svg"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>Search 81 components...</span></span><span class="dx-kbd" aria-hidden="true">⌘K</span></button><div class="dx-accent-group" role="group" aria-label="Accent color"><button type="button" class="dx-accent-dot dx-accent-dot-neutral" aria-label="Neutral accent" title="Neutral accent"></button><button type="button" class="dx-accent-dot dx-accent-dot-ocean dx-accent-dot-active" aria-label="Ocean accent" title="Ocean accent"></button><button type="button" class="dx-accent-dot dx-accent-dot-emerald" aria-label="Emerald accent" title="Emerald accent"></button><button type="button" class="dx-accent-dot dx-accent-dot-rose" aria-label="Rose accent" title="Rose accent"></button></div><a href="https://github.com/iamAhsanMalik/dioxus-ui" class="dx-icon-btn" rel="noopener noreferrer" aria-label="GitHub repository"><img class="dx-light-mode-only" alt="GitHub" width="16" height="16" src="/dioxus-ui/assets/github-mark-dxh7fd362519ed29496.svg"/><img class="dx-dark-mode-only" alt="GitHub" width="16" height="16" src="/dioxus-ui/assets/github-mark-white-dxhc3b3dae6cbf63fd5.svg"/></a><button class="dx-dark-mode-toggle dx-dark-mode-only" type="button" aria-label="Switch to light mode"><svg fill="none" height="16px" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16px" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="dx-dark-mode-toggle dx-light-mode-only" type="button" aria-label="Switch to dark mode"><svg fill="none" height="16px" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16px" xmlns="http://www.w3.org/2000/svg"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg></button><div class="dx-language-container"><button class="dx-language-select-value" type="button" aria-haspopup="menu" aria-label="EN — Select language" aria-expanded=false><span>EN</span><svg fill="none" height="13px" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="13px" xmlns="http://www.w3.org/2000/svg"><path d="m6 9 6 6 6-6"></path></svg></button></div></div></div></nav><div class="dx-shell-overlays"></div><div class="dx-route-outlet"><main class="dx-component-demo-not-found" aria-busy="true"><p>Loading component...</p></main></div></div><script>window.initial_dioxus_hydration_data="iIEY9pIYcRgvGGMYbxhtGHAYbxhuGGUYbhh0GC8YPxhuGGEYbRhlGD32gRj1gRj1gRj1gRj1gRj1";</script></div>
+  <script type="module" async src="/dioxus-ui/assets/preview-dxh9c57d272fb4c61b.js"></script>
+            </body>
+</html>
