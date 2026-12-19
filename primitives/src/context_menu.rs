@@ -450,6 +450,20 @@ pub fn Popup(props: PopupProps) -> Element {
         ctx.set_open.call(false);
     });
 
+    // Keep the fixed-position menu within the viewport when opened near an edge.
+    let mut position = ctx.position;
+    use_effect(move || {
+        if !open() || menu_ref().is_none() {
+            return;
+        }
+        let (cur_x, cur_y) = position();
+        if let Some((clamped_x, clamped_y)) =
+            dom::clamp_fixed_position_to_viewport(&id(), cur_x, cur_y, 8)
+        {
+            position.set((clamped_x, clamped_y));
+        }
+    });
+
     // A `position: fixed` menu pinned to a click point drifts away from the
     // click target as soon as the page scrolls. Native context menus block
     // scroll while open; match that by suppressing wheel/touchmove outside

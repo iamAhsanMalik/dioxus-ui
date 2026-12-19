@@ -14,6 +14,49 @@ pub(crate) enum ImageLoadStatus {
     Unsupported,
 }
 
+/// Clamp a fixed-position anchor `(x, y)` so a popup of size `(width, height)`
+/// stays inside `(viewport_w, viewport_h)` with `margin` pixels of padding when
+/// it would otherwise overflow. Coordinates that already fit are returned unchanged.
+#[allow(dead_code)]
+pub(crate) fn clamp_point_to_viewport(
+    x: i32,
+    y: i32,
+    width: f64,
+    height: f64,
+    viewport_w: f64,
+    viewport_h: f64,
+    margin: i32,
+) -> (i32, i32) {
+    if width <= 0.0 || height <= 0.0 || viewport_w <= 0.0 || viewport_h <= 0.0 {
+        return (x, y);
+    }
+    let margin = margin.max(0);
+    let max_x = (viewport_w - width - margin as f64).floor() as i32;
+    let max_y = (viewport_h - height - margin as f64).floor() as i32;
+
+    let clamped_x = if max_x < margin {
+        margin
+    } else if x > max_x {
+        max_x
+    } else if x < 0 {
+        margin
+    } else {
+        x
+    };
+
+    let clamped_y = if max_y < margin {
+        margin
+    } else if y > max_y {
+        max_y
+    } else if y < 0 {
+        margin
+    } else {
+        y
+    };
+
+    (clamped_x, clamped_y)
+}
+
 #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 mod imp {
     use super::ImageLoadStatus;
@@ -389,6 +432,36 @@ mod imp {
             .unwrap_or((0.0, 0.0))
     }
 
+    /// Clamp a fixed-positioned element's `(x, y)` to the current viewport bounds.
+    /// Returns `Some((cx, cy))` only when the coordinates need adjustment.
+    pub(crate) fn clamp_fixed_position_to_viewport(
+        element_id: &str,
+        x: i32,
+        y: i32,
+        margin: i32,
+    ) -> Option<(i32, i32)> {
+        let win = window()?;
+        let doc = win.document()?;
+        let el = doc.get_element_by_id(element_id)?;
+        let rect = el.get_bounding_client_rect();
+        let viewport_w = win.inner_width().ok()?.as_f64()?;
+        let viewport_h = win.inner_height().ok()?.as_f64()?;
+        let (cx, cy) = super::clamp_point_to_viewport(
+            x,
+            y,
+            rect.width(),
+            rect.height(),
+            viewport_w,
+            viewport_h,
+            margin,
+        );
+        if (cx, cy) != (x, y) {
+            Some((cx, cy))
+        } else {
+            None
+        }
+    }
+
     /// Attach document-level dragover/drop/dragend listeners for drag-and-drop lists.
     pub(crate) fn add_document_drag_drop_listener(
         mut on_drop: impl FnMut() + 'static,
@@ -538,6 +611,15 @@ mod imp {
         (0.0, 0.0)
     }
 
+    pub(crate) fn clamp_fixed_position_to_viewport(
+        _element_id: &str,
+        _x: i32,
+        _y: i32,
+        _margin: i32,
+    ) -> Option<(i32, i32)> {
+        None
+    }
+
     pub(crate) fn add_document_drag_drop_listener(
         _on_drop: impl FnMut() + 'static,
         _on_end: impl FnMut() + 'static,
@@ -561,3 +643,36 @@ mod imp {
 }
 
 pub(crate) use imp::*;
+
+#[cfg(test)]
+mod tests {
+    use super::clamp_point_to_viewport;
+
+    #[test]
+    fn keeps_coordinates_when_menu_fits_in_viewport() {
+        assert_eq!(
+            clamp_point_to_viewport(120, 300, 180.0, 140.0, 1280.0, 720.0, 8),
+            (120, 300)
+        );
+    }
+
+    #[test]
+    fn clamps_right_and_bottom_overflow() {
+        assert_eq!(
+            clamp_point_to_viewport(1200, 680, 180.0, 140.0, 1280.0, 720.0, 8),
+            (1092, 572)
+        );
+    }
+
+    #[test]
+    fn clamps_negative_coordinates_and_oversized_menus_to_margin() {
+        assert_eq!(
+            clamp_point_to_viewport(-20, -10, 180.0, 140.0, 1280.0, 720.0, 8),
+            (8, 8)
+        );
+        assert_eq!(
+            clamp_point_to_viewport(50, 50, 500.0, 400.0, 320.0, 300.0, 8),
+            (8, 8)
+        );
+    }
+}
