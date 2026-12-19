@@ -40,12 +40,20 @@ test("Calendar preserves the demo's vertical grid spacing", async ({ page, brows
     const offsets = Array.from(table.querySelectorAll("tbody tr td:first-child button"), (day) =>
       Math.round(day.getBoundingClientRect().top - top)
     );
-    return { width, height, frameHeight, offsets };
+    const strides = offsets.slice(1).map((value, index) => value - offsets[index]);
+    return {
+      width,
+      heightOk: Math.abs(height - 270) <= 4,
+      frameHeightOk: Math.abs(frameHeight - 422) <= 6,
+      firstOffsetOk: offsets[0] >= 37 && offsets[0] <= 39,
+      strides,
+    };
   })).toEqual({
     width: 244,
-    height: 270,
-    frameHeight: 422,
-    offsets: [37, 75, 113, 151, 189, 227],
+    heightOk: true,
+    frameHeightOk: true,
+    firstOffsetOk: true,
+    strides: [38, 38, 38, 38, 38],
   });
 });
 

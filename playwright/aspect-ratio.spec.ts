@@ -5,7 +5,7 @@ test("AspectRatio locks container dimensions across ratio presets", async ({ pag
   const frame = page.locator("#component-preview-frame").first();
   await expect(frame.getByText("Media Frame")).toBeVisible({ timeout: 30000 });
 
-  const container = frame.locator("[style*='aspect-ratio']").first();
+  const container = frame.locator("[style*='padding-bottom']").first();
   await expect(container).toBeVisible();
 
   // Default 4:3
