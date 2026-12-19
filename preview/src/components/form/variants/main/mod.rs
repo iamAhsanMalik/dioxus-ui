@@ -1,30 +1,78 @@
 use dioxus::prelude::*;
-use dioxus_primitives::Checkbox;
-
-use super::super::component::Styles;
+use dioxus_components::button::{Button, ButtonVariant};
+use dioxus_components::form::{Form, FormActions, FormField, FormMessage};
+use dioxus_components::input::Input;
+use dioxus_components::label::Label;
 
 #[component]
 pub fn Demo() -> Element {
+    let mut email = use_signal(String::new);
+    let mut workspace = use_signal(String::new);
     let mut submitted = use_signal(|| false);
+    let mut error = use_signal(|| None::<&'static str>);
 
     rsx! {
-        form {
-            class: Styles::dx_form_example,
-            onsubmit: move |e| {
-                tracing::info!("{:?}", e.values());
-                submitted.set(true);
-            },
-            Checkbox::Root {
-                id: "tos-check",
-                class: Styles::dx_tos_check,
-                name: "tos-check",
-                Checkbox::Indicator { "✓" }
-            }
-            label { r#for: "tos-check", "I agree to the terms presented." }
-            br {}
-            button { r#type: "submit", "Submit" }
-            if submitted() {
-                p { "Form submitted." }
+        div { class: "w-full max-w-md rounded-xl border border-border bg-surface-subtle p-6",
+            Form {
+                novalidate: true,
+                onsubmit: move |evt: FormEvent| {
+                    evt.prevent_default();
+                    if !email.read().contains('@') {
+                        submitted.set(false);
+                        error.set(Some("Enter a valid email address before submitting."));
+                    } else {
+                        error.set(None);
+                        submitted.set(true);
+                    }
+                },
+                div { class: "flex flex-col gap-1",
+                    h3 { class: "m-0 text-base font-semibold text-foreground", "Create workspace" }
+                    p { class: "m-0 text-xs text-foreground-subtle",
+                        "Set up a new Dioxus Ui project workspace."
+                    }
+                }
+                FormField { invalid: error().is_some(),
+                    Label { html_for: "form-email", "Work email" }
+                    Input {
+                        id: "form-email",
+                        placeholder: "you@company.com",
+                        value: email,
+                        oninput: move |e: FormEvent| email.set(e.value()),
+                    }
+                    if let Some(msg) = error() {
+                        FormMessage { error: true, "{msg}" }
+                    } else {
+                        FormMessage { "We'll send your setup invite here." }
+                    }
+                }
+                FormField {
+                    Label { html_for: "form-workspace", "Workspace name" }
+                    Input {
+                        id: "form-workspace",
+                        placeholder: "acme-studio",
+                        value: workspace,
+                        oninput: move |e: FormEvent| workspace.set(e.value()),
+                    }
+                }
+                FormActions {
+                    Button {
+                        r#type: "button",
+                        variant: ButtonVariant::Outline,
+                        onclick: move |_| {
+                            email.set(String::new());
+                            workspace.set(String::new());
+                            error.set(None);
+                            submitted.set(false);
+                        },
+                        "Reset"
+                    }
+                    Button { r#type: "submit", "Create" }
+                }
+                if submitted() {
+                    p { class: "m-0 rounded-lg border border-border bg-surface px-3 py-2 text-xs font-medium text-emerald-500",
+                        "Workspace created for {email}!"
+                    }
+                }
             }
         }
     }
