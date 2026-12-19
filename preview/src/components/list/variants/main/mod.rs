@@ -1,21 +1,31 @@
+use dioxus::prelude::*;
 use dioxus_components::list::{
     List, ListContent, ListItem, ListSearch, ListSection, ListSectionFooter, ListSectionHeader,
 };
-use dioxus::prelude::*;
 
 #[component]
 pub fn Demo() -> Element {
     let mut selected = use_signal(|| "main.rs".to_string());
 
     rsx! {
-        div { style: "width: 100%; max-width: 28rem; display: flex; flex-direction: column; gap: 0.5rem;",
+        div { class: "w-full max-w-md rounded-xl border border-border bg-surface p-5 shadow-sm",
+            div { class: "mb-3 flex items-center justify-between gap-2",
+                div {
+                    h3 { class: "text-sm font-semibold text-foreground", "Quick File Switcher" }
+                    p { class: "mt-0.5 text-xs text-foreground-muted",
+                        "Filter sectioned items by filename or keywords."
+                    }
+                }
+                span { class: "rounded-md border border-border bg-surface-subtle px-2 py-0.5 font-mono text-[11px] text-foreground-muted",
+                    "3 files"
+                }
+            }
             List {
                 default_value: Some("main.rs".to_string()),
                 on_select: move |val: String| selected.set(val),
                 ListSearch {}
                 ListContent {
-                    ListSection {
-                        id: "source".to_string(),
+                    ListSection { id: "source".to_string(),
                         ListSectionHeader { "Source" }
                         ListItem {
                             value: "main.rs".to_string(),
@@ -29,8 +39,7 @@ pub fn Demo() -> Element {
                         }
                         ListSectionFooter { "2 Rust files" }
                     }
-                    ListSection {
-                        id: "config".to_string(),
+                    ListSection { id: "config".to_string(),
                         ListSectionHeader { "Config" }
                         ListItem {
                             value: "Cargo.toml".to_string(),
@@ -41,7 +50,14 @@ pub fn Demo() -> Element {
                     }
                 }
             }
-            p { "data-list-selected": "{selected()}", "Selected: {selected()}" }
+            div { class: "mt-3 flex items-center justify-between border-t border-border pt-2.5 text-xs",
+                p {
+                    class: "font-mono text-foreground-muted",
+                    "data-list-selected": "{selected()}",
+                    "Selected: {selected()}"
+                }
+                span { class: "text-[11px] text-foreground-subtle", "Try \"manifest\"" }
+            }
         }
     }
 }

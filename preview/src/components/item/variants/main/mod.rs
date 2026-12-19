@@ -1,44 +1,59 @@
-use dioxus_components::item::*;
-use crate::components::button::{Button, ButtonVariant};
 use dioxus::prelude::*;
+use dioxus_components::button::{Button, ButtonVariant};
+use dioxus_components::item::*;
 use dioxus_icons::lucide::{BadgeCheck, ChevronRight};
 
 #[component]
 pub fn Demo() -> Element {
-    rsx! {
-        div {
-            display: "flex",
-            flex_direction: "column",
-            gap: "1.5rem",
-            width: "100%",
-            max_width: "28rem",
+    let mut last_action = use_signal(|| None::<&'static str>);
 
-            Item { variant: ItemVariant::Outline,
-                ItemContent {
-                    ItemTitle { "Basic Item" }
-                    ItemDescription { "A simple item with title and description." }
-                }
-                ItemActions {
-                    Button { variant: ButtonVariant::Outline, "Action" }
+    rsx! {
+        div { class: "w-full max-w-lg rounded-xl border border-border bg-surface p-5 shadow-sm",
+            div { class: "mb-4",
+                h3 { class: "text-sm font-semibold text-foreground", "Account & Workspace Items" }
+                p { class: "mt-0.5 text-xs text-foreground-muted",
+                    "Composable list rows with leading media, descriptions, and trailing actions."
                 }
             }
-
-            Item {
-                variant: ItemVariant::Outline,
-                size: ItemSize::Sm,
-                as: move |attrs: Vec<Attribute>| rsx! {
-                    a { href: "#", ..attrs,
-                        ItemMedia { variant: ItemMediaVariant::Icon,
-                            BadgeCheckIcon {}
-                        }
-                        ItemContent {
-                            ItemTitle { "Your profile has been verified." }
-                        }
-                        ItemActions {
-                            ChevronRightIcon {}
+            div { class: "flex flex-col gap-3",
+                Item { variant: ItemVariant::Outline,
+                    ItemContent {
+                        ItemTitle { "Two-factor authentication" }
+                        ItemDescription { "Require a passkey or authenticator code on new devices." }
+                    }
+                    ItemActions {
+                        Button {
+                            variant: ButtonVariant::Outline,
+                            onclick: move |_| last_action.set(Some("Opened 2FA configuration")),
+                            "Configure"
                         }
                     }
-                },
+                }
+
+                Item {
+                    variant: ItemVariant::Outline,
+                    size: ItemSize::Sm,
+                    as: move |attrs: Vec<Attribute>| rsx! {
+                        a {
+                            href: "#",
+                            onclick: move |evt| {
+                                evt.prevent_default();
+                                last_action.set(Some("Opened verified profile details"));
+                            },
+                            ..attrs,
+                            ItemMedia { variant: ItemMediaVariant::Icon, BadgeCheckIcon {} }
+                            ItemContent {
+                                ItemTitle { "Your profile has been verified." }
+                            }
+                            ItemActions { ChevronRightIcon {} }
+                        }
+                    },
+                }
+            }
+            if let Some(action) = last_action() {
+                p { class: "mt-3 border-t border-border pt-2.5 text-xs text-foreground-muted",
+                    "{action}"
+                }
             }
         }
     }
