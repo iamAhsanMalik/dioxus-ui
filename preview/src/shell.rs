@@ -589,24 +589,32 @@ pub fn ComponentPager(current_name: &'static str) -> Element {
 #[component]
 pub fn ShellOverlays(in_iframe: bool) -> Element {
     let shell = use_shell_state();
+    let mut mounted = use_signal(|| false);
+    use_effect(move || {
+        mounted.set(true);
+    });
+
+    if in_iframe || !mounted() {
+        return rsx! {
+            div { class: "dx-shell-overlays" }
+        };
+    }
 
     rsx! {
-        div {
-            class: "dx-shell-overlays",
-            "data-in-iframe": if in_iframe { "true" } else { "false" },
+        div { class: "dx-shell-overlays",
             MobileBottomNav {}
             div { class: "dx-overlay-slot",
-                if !in_iframe && (shell.search_open)() {
+                if (shell.search_open)() {
                     QuickSearchModal {}
                 }
             }
             div { class: "dx-overlay-slot",
-                if !in_iframe && (shell.browse_sheet_open)() {
+                if (shell.browse_sheet_open)() {
                     MobileBrowseSheet {}
                 }
             }
             div { class: "dx-overlay-slot",
-                if !in_iframe && (shell.theme_sheet_open)() {
+                if (shell.theme_sheet_open)() {
                     MobileThemeSheet {}
                 }
             }

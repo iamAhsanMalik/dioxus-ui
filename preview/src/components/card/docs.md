@@ -50,6 +50,15 @@ Card {
 | `CardContent` | `Inline props` | `CardContent` sub-component. |
 | `CardFooter` | `Inline props` | `CardFooter` sub-component. |
 
+## Props & API Reference
+
+### `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`, `CardFooter`
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `attributes` | `Vec<Attribute>` | `[]` | Standard HTML `GlobalAttributes` (`class`, `style`, `id`, `aria-*`, `data-*`) forwarded to the underlying `div`. |
+| `children` | `Element` | Required | Child content rendered inside the card slot. |
+
 ## Styling & Data Attributes
 
 All component parts forward standard HTML `class` and `style` attributes, so you can compose them directly with Tailwind v4 utilities and `@theme inline` tokens (`bg-surface`, `border-border`, `text-foreground`, `text-foreground-muted`).

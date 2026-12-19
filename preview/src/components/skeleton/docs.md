@@ -26,6 +26,14 @@ Skeleton {
 | :--- | :--- | :--- |
 | `Skeleton` | `Inline props` | `Skeleton` sub-component. |
 
+## Props & API Reference
+
+### `Skeleton`
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `attributes` | `Vec<Attribute>` | `[]` | Standard HTML `GlobalAttributes` (`class`, `style`, `id`) merged with the `.dx-skeleton` class and `aria-hidden="true"`. |
+
 ## Styling & Data Attributes
 
 All component parts forward standard HTML `class` and `style` attributes, so you can compose them directly with Tailwind v4 utilities and `@theme inline` tokens (`bg-surface`, `border-border`, `text-foreground`, `text-foreground-muted`).

@@ -27,6 +27,15 @@ KbdGroup {
 | `Kbd` | `KbdPrimitive::RootProps` | `Kbd` sub-component. |
 | `KbdGroup` | `KbdPrimitive::GroupProps` | `KbdGroup` sub-component. |
 
+## Props & API Reference
+
+### `Kbd` (`KbdPrimitive::RootProps`) & `KbdGroup` (`KbdPrimitive::GroupProps`)
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `attributes` | `Vec<Attribute>` | `[]` | Standard HTML `GlobalAttributes` forwarded to the `<kbd>` (`Kbd`) or container (`KbdGroup`) element. |
+| `children` | `Element` | Required | Key label text or grouped `Kbd` children. |
+
 ## Styling & Data Attributes
 
 Every interactive state is exposed through semantic `data-*` attributes so you can style transitions and states with Tailwind v4 (`data-[state=open]:...`) or custom CSS:
