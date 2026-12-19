@@ -1,4 +1,4 @@
-use super::super::component::{
+use dioxus_components::questionnaire::{
     Questionnaire, QuestionnaireAnswers, QuestionnaireDescription, QuestionnaireHeader,
     QuestionnaireNavigation, QuestionnaireNext, QuestionnaireOption, QuestionnairePrev,
     QuestionnaireProgress, QuestionnaireQuestion, QuestionnaireStep, QuestionnaireSubmit,

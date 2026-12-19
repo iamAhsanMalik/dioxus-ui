@@ -1,4 +1,4 @@
-use super::super::component::{
+use dioxus_components::dock::{
     Dock, DockCloseButton, DockHeader, DockOrientation, DockPane, DockPanel, DockSplit, DockTab,
     DockTabList, DockZoomButton,
 };

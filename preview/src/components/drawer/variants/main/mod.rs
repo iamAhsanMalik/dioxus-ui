@@ -1,4 +1,4 @@
-use super::super::component::{
+use dioxus_components::drawer::{
     Drawer, DrawerBackdrop, DrawerClose, DrawerContent, DrawerDescription, DrawerHandle,
     DrawerSide, DrawerTitle, DrawerTrigger,
 };

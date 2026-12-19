@@ -1,4 +1,4 @@
-use super::super::component::{
+use dioxus_components::bubble::{
     Bubble, BubbleAvatar, BubbleContent, BubbleFooter, BubbleHeader, BubblePlacement,
     BubbleTyping, BubbleVariant,
 };

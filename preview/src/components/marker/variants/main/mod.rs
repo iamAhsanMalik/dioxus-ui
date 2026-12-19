@@ -1,4 +1,4 @@
-use super::super::component::{Marker, MarkerBadge, MarkerLabel, MarkerVariant};
+use dioxus_components::marker::{Marker, MarkerBadge, MarkerLabel, MarkerVariant};
 use dioxus::prelude::*;
 
 #[component]

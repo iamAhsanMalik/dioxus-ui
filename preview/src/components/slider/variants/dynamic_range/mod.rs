@@ -1,4 +1,4 @@
-use super::super::component::*;
+use dioxus_components::slider::*;
 use crate::components::label::Label;
 use crate::components::switch::Switch;
 use dioxus::prelude::*;

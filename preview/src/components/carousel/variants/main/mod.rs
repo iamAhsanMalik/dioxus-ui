@@ -1,4 +1,4 @@
-use super::super::component::{
+use dioxus_components::carousel::{
     Carousel, CarouselIndicator, CarouselIndicators, CarouselNext, CarouselPrevious,
     CarouselSlide, CarouselTrack, CarouselViewport,
 };

@@ -1,4 +1,4 @@
-use super::super::component::{
+use dioxus_components::editor::{
     Editor, EditorBody, EditorGutter, EditorInput, EditorStatus, EditorToolbar,
 };
 use dioxus::prelude::*;

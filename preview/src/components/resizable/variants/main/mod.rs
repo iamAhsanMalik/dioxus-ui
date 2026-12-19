@@ -1,4 +1,4 @@
-use super::super::component::{ResizableGroup, ResizableHandle, ResizablePanel};
+use dioxus_components::resizable::{ResizableGroup, ResizableHandle, ResizablePanel};
 use dioxus::prelude::*;
 
 #[component]

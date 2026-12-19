@@ -1,10 +1,10 @@
-use super::super::component::{
+use dioxus_components::dropdown_menu::{
     DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 };
 use dioxus::prelude::*;
 use strum::IntoEnumIterator;
 
-use super::super::component::Styles;
+use dioxus_components::dropdown_menu::Styles;
 
 #[derive(Clone, Copy, strum::Display, strum::EnumIter, PartialEq)]
 enum Operation {

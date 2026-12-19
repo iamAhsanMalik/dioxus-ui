@@ -1,4 +1,4 @@
-use super::super::component::{OtpInput, OtpInputGroup, OtpInputSeparator, OtpInputSlot};
+use dioxus_components::otp_input::{OtpInput, OtpInputGroup, OtpInputSeparator, OtpInputSlot};
 use dioxus::prelude::*;
 
 #[component]

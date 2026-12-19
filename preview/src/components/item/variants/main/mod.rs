@@ -1,4 +1,4 @@
-use super::super::component::*;
+use dioxus_components::item::*;
 use crate::components::button::{Button, ButtonVariant};
 use dioxus::prelude::*;
 use dioxus_icons::lucide::{BadgeCheck, ChevronRight};

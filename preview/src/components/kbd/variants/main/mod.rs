@@ -1,4 +1,4 @@
-use super::super::component::{Kbd, KbdGroup};
+use dioxus_components::kbd::{Kbd, KbdGroup};
 use dioxus::prelude::*;
 
 #[component]

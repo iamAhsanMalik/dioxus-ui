@@ -1,4 +1,4 @@
-use super::super::component::*;
+use dioxus_components::progress::*;
 use dioxus::prelude::*;
 use std::time::Duration;
 

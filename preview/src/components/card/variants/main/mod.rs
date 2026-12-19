@@ -1,4 +1,4 @@
-use super::super::component::*;
+use dioxus_components::card::*;
 use crate::components::button::{Button, ButtonVariant};
 use crate::components::input::Input;
 use crate::components::label::Label;

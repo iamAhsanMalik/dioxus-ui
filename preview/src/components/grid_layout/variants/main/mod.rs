@@ -1,4 +1,4 @@
-use super::super::component::{
+use dioxus_components::grid_layout::{
     GridLayout, GridLayoutHandle, GridLayoutItem, GridLayoutResizeHandle,
 };
 use dioxus::prelude::*;

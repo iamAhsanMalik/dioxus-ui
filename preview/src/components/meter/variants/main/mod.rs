@@ -1,4 +1,4 @@
-use super::super::component::{Meter, MeterIndicator, MeterLabel, MeterTrack, MeterValue};
+use dioxus_components::meter::{Meter, MeterIndicator, MeterLabel, MeterTrack, MeterValue};
 use dioxus::prelude::*;
 
 #[component]

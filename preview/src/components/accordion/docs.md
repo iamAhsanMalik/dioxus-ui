@@ -5,7 +5,7 @@ The accordion component is used to display collapsible content panels for presen
 ```rust
 // The accordion component must wrap all accordion items.
 Accordion {
-    // Each accordion item contains both a trigger the expanded contents of the item.
+    // Each accordion item contains both a trigger and the expanded contents of the item.
     AccordionItem {
         // Each item must have an index starting from 0 to control where the item is placed.
         index: 0,

@@ -1,4 +1,4 @@
-use super::super::component::{
+use dioxus_components::chart::{
     CandlePoint, Chart, ChartCanvas, ChartHeader, ChartKind, ChartLegend, ChartPoint,
     ChartRenderer, ChartSeries, ChartTitle, ChartTooltip,
 };

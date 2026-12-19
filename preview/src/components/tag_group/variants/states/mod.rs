@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-use super::super::component::*;
+use dioxus_components::tag_group::*;
 
 #[component]
 pub fn Demo() -> Element {

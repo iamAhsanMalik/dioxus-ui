@@ -1,4 +1,4 @@
-use super::super::component::{
+use dioxus_components::attachment::{
     AttachmentItem, AttachmentList, AttachmentMeta, AttachmentName, AttachmentPreview,
     AttachmentProgress, AttachmentRemove, AttachmentStatus,
 };

@@ -1,4 +1,4 @@
-use super::super::component::TextView;
+use dioxus_components::text_view::TextView;
 use dioxus::prelude::*;
 
 #[component]

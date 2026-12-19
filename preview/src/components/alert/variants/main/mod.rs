@@ -1,4 +1,4 @@
-use super::super::component::{Alert, AlertDescription, AlertTitle, AlertVariant};
+use dioxus_components::alert::{Alert, AlertDescription, AlertTitle, AlertVariant};
 use dioxus::prelude::*;
 
 #[component]

@@ -1,8 +1,8 @@
 use dioxus::prelude::*;
 
-use super::super::component::*;
+use dioxus_components::badge::*;
 
-use super::super::component::Styles;
+use dioxus_components::badge::Styles;
 
 #[component]
 pub fn Demo() -> Element {

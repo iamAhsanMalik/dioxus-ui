@@ -1,4 +1,4 @@
-use super::super::component::{
+use dioxus_components::status_bar::{
     StatusBar, StatusBarItem, StatusBarSection, StatusBarSeparator, StatusSectionAlign,
 };
 use dioxus::prelude::*;

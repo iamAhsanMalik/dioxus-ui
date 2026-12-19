@@ -1,7 +1,7 @@
-use super::super::component::*;
+use dioxus_components::switch::*;
 use dioxus::prelude::*;
 
-use super::super::component::Styles;
+use dioxus_components::switch::Styles;
 
 #[component]
 pub fn Demo() -> Element {
