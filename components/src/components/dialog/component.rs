@@ -41,10 +41,9 @@ pub fn Dialog(props: DialogProps) -> Element {
             open: props.open,
             default_open: props.default_open,
             on_open_change: props.on_open_change,
-            Dialog::Backdrop {
-                class: Styles::dx_dialog_backdrop,
-                id: props.id,
+            Dialog::Backdrop { class: Styles::dx_dialog_backdrop,
                 Dialog::Popup {
+                    id: props.id,
                     class: None,
                     attributes: merged,
                     {props.children}

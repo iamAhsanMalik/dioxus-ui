@@ -75,6 +75,8 @@
 }
 
 .dx-accordion {
+  width: 100%;
+  max-width: 28rem;
   contain: inline-size;
 }
 
