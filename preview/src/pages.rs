@@ -529,16 +529,9 @@ fn ComponentVariantHighlight(
         css_highlighted: _,
         component: Comp,
     } = variant;
-    let mut viewport = use_signal(|| "desktop");
     let mut active_tab = use_signal(|| "Demo".to_string());
     let mut fullscreen = use_signal(|| false);
     let mut reset_key = use_signal(|| 0u32);
-
-    let stage_class = match viewport() {
-        "tablet" => "dx-stage-inner dx-stage-tablet",
-        "mobile" => "dx-stage-inner dx-stage-mobile",
-        _ => "dx-stage-inner",
-    };
     let chrome_label = match window_title {
         Some(title) => format!("{} — Dioxus Ui", title_case_slug(&title)),
         None => format!("{} — Dioxus Ui", title_case_slug(name)),
@@ -585,29 +578,6 @@ fn ComponentVariantHighlight(
                         span { class: "dx-window-title", "{chrome_label}" }
                         div { class: "dx-window-chrome-actions",
                             if active_tab() == "Demo" {
-                                div {
-                                    class: "dx-viewport-switcher",
-                                    role: "group",
-                                    aria_label: "Preview viewport width",
-                                    button {
-                                        class: if viewport() == "desktop" { "dx-viewport-btn dx-viewport-btn-active" } else { "dx-viewport-btn" },
-                                        r#type: "button",
-                                        onclick: move |_| viewport.set("desktop"),
-                                        "Desktop"
-                                    }
-                                    button {
-                                        class: if viewport() == "tablet" { "dx-viewport-btn dx-viewport-btn-active" } else { "dx-viewport-btn" },
-                                        r#type: "button",
-                                        onclick: move |_| viewport.set("tablet"),
-                                        "Tablet"
-                                    }
-                                    button {
-                                        class: if viewport() == "mobile" { "dx-viewport-btn dx-viewport-btn-active" } else { "dx-viewport-btn" },
-                                        r#type: "button",
-                                        onclick: move |_| viewport.set("mobile"),
-                                        "Mobile"
-                                    }
-                                }
                                 button {
                                     class: "dx-window-action-btn",
                                     r#type: "button",
@@ -647,7 +617,7 @@ fn ComponentVariantHighlight(
                             width: "100%",
                             position: "relative",
                             div { class: "dx-window-canvas",
-                                div { key: "{reset_key()}", class: "{stage_class}",
+                                div { key: "{reset_key()}", class: "dx-stage-inner",
                                     Comp {}
                                 }
                             }
