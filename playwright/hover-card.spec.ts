@@ -12,7 +12,7 @@ test("test", async ({ page }) => {
   await expect(tooltip).toHaveCount(0);
 
   // hovering over the trigger element should show the tooltip
-  await page.getByRole("button", { name: "Dioxus" }).hover();
+  await page.getByRole("button", { name: "Dioxus", exact: true }).hover();
   await expect(tooltip).toBeVisible();
 
   // moving the mouse away from the trigger element should hide the tooltip

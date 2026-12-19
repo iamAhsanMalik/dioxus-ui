@@ -653,7 +653,13 @@ fn compute_bounds_for_kind(
 }
 
 #[cfg(target_arch = "wasm32")]
-fn scale_canvas_coords(canvas_id: &str, logical_w: f64, logical_h: f64, raw_x: f64, raw_y: f64) -> (f64, f64) {
+fn scale_canvas_coords(
+    canvas_id: &str,
+    logical_w: f64,
+    logical_h: f64,
+    raw_x: f64,
+    raw_y: f64,
+) -> (f64, f64) {
     let Some(window) = web_sys::window() else {
         return (raw_x, raw_y);
     };
@@ -672,7 +678,13 @@ fn scale_canvas_coords(canvas_id: &str, logical_w: f64, logical_h: f64, raw_x: f
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-fn scale_canvas_coords(_canvas_id: &str, _logical_w: f64, _logical_h: f64, raw_x: f64, raw_y: f64) -> (f64, f64) {
+fn scale_canvas_coords(
+    _canvas_id: &str,
+    _logical_w: f64,
+    _logical_h: f64,
+    raw_x: f64,
+    raw_y: f64,
+) -> (f64, f64) {
     (raw_x, raw_y)
 }
 
@@ -1027,8 +1039,8 @@ fn draw_canvas_2d(
                 if !is_spark {
                     for (pi, &(px, py)) in coords.iter().enumerate() {
                         let pt_label = s.points.get(pi).map(|p| p.label.as_str()).unwrap_or("");
-                        let is_active = active
-                            .is_some_and(|d| d.series == s.name && d.label == pt_label);
+                        let is_active =
+                            active.is_some_and(|d| d.series == s.name && d.label == pt_label);
                         if is_active {
                             ctx.begin_path();
                             ctx.set_fill_style_str(color);
@@ -1287,7 +1299,10 @@ pub fn Canvas(props: CanvasProps) -> Element {
         let eff_candles = (ctx.candles)();
         let eff_active = (ctx.active)();
         let eff_visible = prepare_visible_series(&eff_series, &eff_hidden, ctx.max_points);
-        let eff_total: usize = eff_visible.iter().map(|(_, s)| s.points.len()).sum::<usize>()
+        let eff_total: usize = eff_visible
+            .iter()
+            .map(|(_, s)| s.points.len())
+            .sum::<usize>()
             + if eff_kind == ChartKind::Candlestick {
                 eff_candles.len()
             } else {
@@ -1316,7 +1331,8 @@ pub fn Canvas(props: CanvasProps) -> Element {
     let map_y = |v: f64| pad_t + plot_h * (1.0 - ((v - min_v) / span));
 
     if use_canvas {
-        let style_attr = format!("aspect-ratio: {w} / {h}; width: 100%; height: auto; display: block;");
+        let style_attr =
+            format!("aspect-ratio: {w} / {h}; width: 100%; height: auto; display: block;");
         let cid_move = canvas_id();
         let cid_click = cid_move.clone();
         let visible_move = visible.clone();

@@ -469,14 +469,18 @@ pub(crate) fn CopyButton(#[props(extends=GlobalAttributes)] attributes: Vec<Attr
 }
 
 #[component]
-pub(crate) fn CopyCommandButton(command: String) -> Element {
+pub(crate) fn CopyCommandButton(
+    command: String,
+    #[props(default)] label: Option<String>,
+) -> Element {
     let mut copied = use_signal(|| false);
+    let aria_label = label.unwrap_or_else(|| format!("Copy command {command}"));
 
     rsx! {
         button {
             class: "dx-copy-button dx-component-card-copy",
             r#type: "button",
-            aria_label: "Copy command {command}",
+            aria_label: "{aria_label}",
             "data-copied": copied,
             "data-copy-text": "{command}",
             "onclick": "navigator.clipboard.writeText(this.dataset.copyText);",
