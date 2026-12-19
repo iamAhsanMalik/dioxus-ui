@@ -1,5 +1,5 @@
-use dioxus_components::otp_input::{OtpInput, OtpInputGroup, OtpInputSeparator, OtpInputSlot};
 use dioxus::prelude::*;
+use dioxus_components::otp_input::{OtpInput, OtpInputGroup, OtpInputSeparator, OtpInputSlot};
 
 #[component]
 pub fn Demo() -> Element {
@@ -7,7 +7,13 @@ pub fn Demo() -> Element {
     let mut completed = use_signal(String::new);
 
     rsx! {
-        div { style: "display: flex; flex-direction: column; gap: 0.75rem; align-items: flex-start;",
+        div { class: "flex w-full max-w-sm flex-col gap-4 rounded-xl border border-border bg-surface-subtle p-5",
+            div { class: "flex flex-col gap-1",
+                span { class: "text-sm font-semibold text-foreground", "Two-factor verification" }
+                span { class: "text-xs text-foreground-subtle",
+                    "Enter or paste the 6-digit code from your authenticator app."
+                }
+            }
             OtpInput {
                 length: 6,
                 value: code(),
@@ -25,7 +31,11 @@ pub fn Demo() -> Element {
                     OtpInputSlot { index: 5 }
                 }
             }
-            p { "data-otp-completed": "{completed()}", "Completed: {completed()}" }
+            p {
+                class: "m-0 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-foreground-muted",
+                "data-otp-completed": "{completed()}",
+                "Completed: {completed()}"
+            }
         }
     }
 }

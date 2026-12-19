@@ -1,5 +1,5 @@
-use dioxus_components::select::*;
 use dioxus::prelude::*;
+use dioxus_components::select::{Select, SelectGroup, SelectGroupLabel, SelectOption};
 use strum::{EnumCount, IntoEnumIterator};
 
 #[derive(Debug, Clone, Copy, PartialEq, strum::EnumCount, strum::EnumIter, strum::Display)]
@@ -29,7 +29,10 @@ impl Fruit {
 pub fn Demo() -> Element {
     let fruits = Fruit::iter().enumerate().map(|(i, f)| {
         rsx! {
-            SelectOption::<Option<Fruit>> { index: i, value: f, text_value: "{f}",
+            SelectOption::<Option<Fruit>> {
+                index: i,
+                value: f,
+                text_value: "{f}",
                 disabled: matches!(f, Fruit::Orange),
                 "{f.emoji()} {f}"
             }
@@ -37,19 +40,26 @@ pub fn Demo() -> Element {
     });
 
     rsx! {
-        Select::<Option<Fruit>> {
-            width: "12rem",
-            SelectGroup {
-                SelectGroupLabel { "Fruits" }
-                {fruits}
+        div { class: "flex w-full max-w-xs flex-col gap-3 rounded-xl border border-border bg-surface-subtle p-5",
+            div { class: "flex flex-col gap-0.5",
+                span { class: "text-sm font-semibold text-foreground", "Favorite fruit" }
+                span { class: "text-xs text-foreground-subtle",
+                    "Supports typeahead search and skips disabled items."
+                }
             }
-            SelectGroup {
-                SelectGroupLabel { "Other" }
-                SelectOption::<Option<Fruit>> {
-                    index: Fruit::COUNT,
-                    value: None,
-                    text_value: "Other",
-                    "Other"
+            Select::<Option<Fruit>> { width: "100%",
+                SelectGroup {
+                    SelectGroupLabel { "Fruits" }
+                    {fruits}
+                }
+                SelectGroup {
+                    SelectGroupLabel { "Other" }
+                    SelectOption::<Option<Fruit>> {
+                        index: Fruit::COUNT,
+                        value: None,
+                        text_value: "Other",
+                        "Other"
+                    }
                 }
             }
         }

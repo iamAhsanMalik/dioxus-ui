@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
-
-use dioxus_components::color_picker::*;
+use dioxus_components::color_picker::ColorPicker;
 use dioxus_primitives::ColorPicker::Color;
 use palette::{encoding, Hsv, IntoColor};
 
@@ -11,13 +10,18 @@ pub fn Demo() -> Element {
     });
 
     rsx! {
-        ColorPicker {
-            label: "Pick a color",
-            color: color(),
-            on_color_change: move |c| {
-                tracing::info!("Color changed: {:?}", c);
-                color.set(c);
-            },
+        div { class: "flex flex-col items-center gap-3 rounded-xl border border-border bg-surface-subtle p-5",
+            div { class: "flex w-full items-center justify-between gap-2",
+                span { class: "text-sm font-semibold text-foreground", "Brand Accent" }
+                span { class: "text-xs text-foreground-subtle", "HSV / sRGB" }
+            }
+            ColorPicker {
+                label: "Pick a color",
+                color: color(),
+                on_color_change: move |c| {
+                    color.set(c);
+                },
+            }
         }
     }
 }

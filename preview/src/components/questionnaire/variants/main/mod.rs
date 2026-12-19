@@ -1,17 +1,17 @@
+use dioxus::prelude::*;
 use dioxus_components::questionnaire::{
     Questionnaire, QuestionnaireAnswers, QuestionnaireDescription, QuestionnaireHeader,
     QuestionnaireNavigation, QuestionnaireNext, QuestionnaireOption, QuestionnairePrev,
     QuestionnaireProgress, QuestionnaireQuestion, QuestionnaireStep, QuestionnaireSubmit,
     QuestionnaireTitle,
 };
-use dioxus::prelude::*;
 
 #[component]
 pub fn Demo() -> Element {
     let mut submitted = use_signal(String::new);
 
     rsx! {
-        div { style: "width: 100%; max-width: 28rem; display: flex; flex-direction: column; gap: 0.5rem;",
+        div { class: "flex w-full max-w-md flex-col gap-3 rounded-xl border border-border bg-surface-subtle p-5",
             Questionnaire {
                 total_steps: 2usize,
                 on_submit: move |answers: QuestionnaireAnswers| {
@@ -48,7 +48,11 @@ pub fn Demo() -> Element {
                     QuestionnaireSubmit { "Finish" }
                 }
             }
-            p { "data-questionnaire-submitted": "{submitted()}", "Submitted: {submitted()}" }
+            p {
+                class: "m-0 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-foreground-muted",
+                "data-questionnaire-submitted": "{submitted()}",
+                "Submitted: {submitted()}"
+            }
         }
     }
 }
