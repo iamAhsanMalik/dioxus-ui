@@ -694,20 +694,20 @@ mod tests {
         let html = dioxus_ssr::render_element(rsx! { App {} });
 
         // Popover forwards id to root
-        assert!(html.contains("id="pop-root-id""));
+        assert!(html.contains(r#"id="pop-root-id""#));
 
         // Input merges consumer class with component class
         assert!(html.contains(InputStyles::dx_input));
         assert!(html.contains("custom-input"));
 
         // Badge omits stray padding attribute and merges classes
-        assert!(!html.contains("padding="true""));
+        assert!(!html.contains(r#"padding="true""#));
         assert!(html.contains(BadgeStyles::dx_badge));
         assert!(html.contains("custom-badge"));
 
         // Button defaults to type="button" and preserves explicit type="submit"
-        assert!(html.contains("type="button""));
-        assert!(html.contains("type="submit""));
+        assert!(html.contains(r#"type="button""#));
+        assert!(html.contains(r#"type="submit""#));
 
         // Accordion drops hardcoded width="15rem" and merges classes
         assert!(!html.contains("15rem"));
@@ -721,7 +721,7 @@ mod tests {
         assert!(html.contains("custom-checkbox"));
 
         // Dialog binds id to the dialog popup element
-        assert!(html.contains("id="dlg-popup-id""));
+        assert!(html.contains(r#"id="dlg-popup-id""#));
         assert!(html.contains("Confirm Action"));
 
         // Progress merges classes and renders children alongside indicator
