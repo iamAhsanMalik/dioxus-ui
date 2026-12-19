@@ -24,13 +24,13 @@ const INLINE_STYLE: &str = r#".dx-virtual-list-container {
 
 .dx-virtual-list-card h3 {
   margin: 0 0 0.3rem;
-  color: var(--primary-color-12);
+  color: var(--secondary-color-1);
   font-size: 0.95rem;
 }
 
 .dx-virtual-list-card p {
   margin: 0;
-  color: var(--primary-color-11);
+  color: var(--secondary-color-4);
   font-size: 0.875rem;
   line-height: 1.4;
 }"#;
@@ -48,7 +48,7 @@ fn pseudo_random_repeats(idx: usize) -> usize {
 pub fn Demo() -> Element {
     rsx! {
         div { class: "dx-virtual-list-demo",
-            p { style: "color: var(--primary-color-9); font-size: 0.9rem; margin-bottom: 0.75rem;",
+            p { style: "color: var(--secondary-color-5); font-size: 0.9rem; margin-bottom: 0.75rem;",
                 "Random heights variant - tests adaptive estimation with highly variable item sizes"
             }
             style { {INLINE_STYLE} }

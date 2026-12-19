@@ -5,7 +5,7 @@
 
 .dx-popover-content {
   position: fixed;
-  z-index: 1000;
+  z-index: 1500;
   display: flex;
   min-width: 200px;
   max-width: calc(100% - 2rem);

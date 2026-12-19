@@ -57,7 +57,7 @@ pub fn Demo() -> Element {
     ];
 
     let donut_series = vec![ChartSeries::new(
-        "Revenue",
+        "Revenue Mix",
         vec![
             ChartPoint::new("Enterprise", 420.0),
             ChartPoint::new("Pro Teams", 285.0),
@@ -177,7 +177,9 @@ pub fn Demo() -> Element {
                     }
                 }
                 ChartCanvas {}
-                ChartLegend {}
+                if active_kind != ChartKind::Candlestick {
+                    ChartLegend {}
+                }
                 ChartTooltip {}
             }
         }
