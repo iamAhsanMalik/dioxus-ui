@@ -280,6 +280,10 @@ pub(crate) fn DocsSidebar(
     let compact = (shell.compact_sidebar)();
     let q = filter().trim().to_lowercase();
     let total_count = components::DEMOS.len();
+    let any_matches = q.is_empty()
+        || components::DEMOS
+            .iter()
+            .any(|c| c.name.replace('_', " ").to_lowercase().contains(&q));
 
     rsx! {
         aside {
@@ -344,6 +348,11 @@ pub(crate) fn DocsSidebar(
                             }
                             span { class: "dx-sidebar-count-pill", "{total_count}" }
                         }
+                    }
+                }
+                if !any_matches {
+                    div { class: "dx-docs-sidebar-section",
+                        p { class: "dx-docs-sidebar-heading", "No components found" }
                     }
                 }
                 for category in components::ComponentCategory::ALL {
