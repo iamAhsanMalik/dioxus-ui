@@ -107,6 +107,7 @@
 
 .dx-calendar-grid-day-header {
     flex: 1;
+    padding: 1px 0;
     color: var(--secondary-color-5);
     font-size: 12px;
     font-weight: 300;

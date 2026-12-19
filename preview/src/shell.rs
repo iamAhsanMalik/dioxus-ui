@@ -526,7 +526,10 @@ pub fn DocsRightPanel(mode: RightPanelMode) -> Element {
                         }
                         div { class: "dx-skill-install-box",
                             code { class: "dx-skill-install-code", "Add AI Skill" }
-                            CopyCommandButton { command: skill_cmd }
+                            CopyCommandButton {
+                                command: skill_cmd,
+                                label: Some("Copy AI skill install command".to_string()),
+                            }
                         }
                     }
                 }
