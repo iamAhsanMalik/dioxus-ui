@@ -1,20 +1,34 @@
-use dioxus_components::hover_card::*;
 use dioxus::prelude::*;
+use dioxus_components::hover_card::{HoverCard, HoverCardContent, HoverCardTrigger};
 use dioxus_primitives::ContentSide;
 
 #[component]
 pub fn Demo() -> Element {
     rsx! {
-        div { style: "padding: 50px; display: flex; flex-direction: row; flex-wrap: wrap; gap: 40px; justify-content: center; align-items: center;",
+        div { class: "flex items-center justify-center p-10",
             HoverCard {
-                HoverCardTrigger {
-                    i { "Dioxus" }
+                HoverCardTrigger { class: "inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-subtle px-3.5 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-hover",
+                    span { class: "inline-block h-2 w-2 rounded-full bg-sky-500" }
+                    span { "Dioxus" }
                 }
                 HoverCardContent { side: ContentSide::Bottom,
-                    div { padding: "1rem",
-                        "Dioxus is"
-                        i { " the " }
-                        "Rust framework for building fullstack web, desktop, and mobile apps. Iterate with live hotreloading, add server functions, and deploy in record time."
+                    div { class: "flex w-72 flex-col gap-3 p-4 text-left",
+                        div { class: "flex items-center gap-3",
+                            div { class: "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-elevated text-sm font-bold text-foreground",
+                                "DX"
+                            }
+                            div { class: "flex flex-col",
+                                span { class: "text-sm font-semibold text-foreground", "Dioxus" }
+                                span { class: "text-xs text-foreground-subtle", "@DioxusLabs · Rust UI" }
+                            }
+                        }
+                        p { class: "m-0 text-xs leading-relaxed text-foreground-muted",
+                            "The Rust framework for fullstack web, desktop, and mobile apps with instant hot-reloading and native performance."
+                        }
+                        div { class: "flex items-center gap-4 border-t border-border pt-2.5 text-xs text-foreground-subtle",
+                            span { "100% Rust" }
+                            span { "WASM · Desktop · Mobile" }
+                        }
                     }
                 }
             }

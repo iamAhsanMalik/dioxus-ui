@@ -1,53 +1,67 @@
-use crate::components::{
-    button::{Button, ButtonVariant},
-    input::Input,
-    label::Label,
-    sheet::{
-        Sheet, SheetClose, SheetContentClose, SheetDescription, SheetFooter, SheetHeader,
-        SheetSide, SheetTitle,
-    },
-};
 use dioxus::prelude::*;
+use dioxus_components::button::{Button, ButtonVariant};
+use dioxus_components::input::Input;
+use dioxus_components::label::Label;
+use dioxus_components::sheet::{
+    Sheet, SheetClose, SheetContentClose, SheetDescription, SheetFooter, SheetHeader, SheetSide,
+    SheetTitle,
+};
 
 #[component]
 pub fn Demo() -> Element {
     let mut open = use_signal(|| false);
     let mut side = use_signal(|| SheetSide::Right);
+    let mut saved = use_signal(|| false);
 
     let open_sheet = move |s: SheetSide| {
         move |_| {
+            saved.set(false);
             side.set(s);
             open.set(true);
         }
     };
 
     rsx! {
-        div { display: "flex", gap: "0.5rem",
-            Button { variant: ButtonVariant::Outline, onclick: open_sheet(SheetSide::Top), "Top" }
-            Button { variant: ButtonVariant::Outline, onclick: open_sheet(SheetSide::Right), "Right" }
-            Button { variant: ButtonVariant::Outline, onclick: open_sheet(SheetSide::Bottom), "Bottom" }
-            Button { variant: ButtonVariant::Outline, onclick: open_sheet(SheetSide::Left), "Left" }
+        div { class: "flex flex-col items-center gap-3 rounded-xl border border-border bg-surface-subtle p-6",
+            span { class: "text-xs font-medium uppercase tracking-wider text-foreground-subtle",
+                "Open sheet from any viewport edge"
+            }
+            div { class: "flex flex-wrap items-center justify-center gap-2",
+                Button { variant: ButtonVariant::Outline, onclick: open_sheet(SheetSide::Top), "Top" }
+                Button { variant: ButtonVariant::Outline, onclick: open_sheet(SheetSide::Right), "Right" }
+                Button { variant: ButtonVariant::Outline, onclick: open_sheet(SheetSide::Bottom), "Bottom" }
+                Button { variant: ButtonVariant::Outline, onclick: open_sheet(SheetSide::Left), "Left" }
+            }
+            if saved() {
+                span { class: "text-xs font-medium text-emerald-500", "Profile changes saved." }
+            }
         }
         Sheet { open: open(), on_open_change: move |v| open.set(v), "data-side": side().as_str(),
             SheetHeader {
-                SheetTitle { "Sheet Title" }
-                SheetDescription { "Sheet description goes here." }
+                SheetTitle { "Edit profile" }
+                SheetDescription {
+                    "Update your public handle and display name. Press Escape or click outside to dismiss."
+                }
             }
 
-            div {
-                display: "grid",
-                flex: "1 1 0%",
-                grid_auto_rows: "min-content",
-                gap: "1.5rem",
-                padding: "0 1rem",
-                div { display: "grid", gap: "0.75rem",
+            div { class: "grid flex-1 auto-rows-min gap-5 px-4",
+                div { class: "flex items-center gap-3 rounded-lg border border-border bg-surface p-3",
+                    div { class: "flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-elevated text-xs font-semibold text-foreground",
+                        "DX"
+                    }
+                    div { class: "flex flex-col",
+                        span { class: "text-sm font-medium text-foreground", "Dioxus Workspace" }
+                        span { class: "text-xs text-foreground-subtle", "Maintainer · Pro Plan" }
+                    }
+                }
+                div { class: "grid gap-2",
                     Label { html_for: "sheet-demo-name", "Name" }
                     Input {
                         id: "sheet-demo-name",
                         initial_value: "Dioxus",
                     }
                 }
-                div { display: "grid", gap: "0.75rem",
+                div { class: "grid gap-2",
                     Label { html_for: "sheet-demo-username", "Username" }
                     Input {
                         id: "sheet-demo-username",
@@ -57,7 +71,13 @@ pub fn Demo() -> Element {
             }
 
             SheetFooter {
-                Button { "Save changes" }
+                Button {
+                    onclick: move |_| {
+                        saved.set(true);
+                        open.set(false);
+                    },
+                    "Save changes"
+                }
                 SheetClose {
                     as: |attributes| rsx! {
                         Button { variant: ButtonVariant::Outline, attributes, "Cancel" }

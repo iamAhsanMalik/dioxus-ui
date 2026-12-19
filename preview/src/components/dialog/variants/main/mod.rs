@@ -1,20 +1,25 @@
-use dioxus_components::button::Button;
-
-use dioxus_components::dialog::{Dialog, DialogDescription, DialogTitle};
 use dioxus::prelude::*;
-
-use dioxus_components::dialog::Styles;
+use dioxus_components::button::{Button, ButtonVariant};
+use dioxus_components::dialog::{Dialog, DialogDescription, DialogTitle, Styles};
 
 #[component]
 pub fn Demo() -> Element {
     let mut open = use_signal(|| false);
 
     rsx! {
-        Button {
-            r#type: "button",
-            "data-style": "outline",
-            onclick: move |_| open.set(true),
-            "Show Dialog"
+        div { class: "flex flex-col items-center gap-3 rounded-xl border border-border bg-surface-subtle p-6 text-center",
+            span { class: "inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs font-medium text-foreground-muted",
+                "v0.8.0-alpha.4 · Production"
+            }
+            p { class: "max-w-sm text-sm text-foreground-subtle m-0",
+                "Inspect build artifacts, bundle size, and deployment metadata in an accessible modal dialog."
+            }
+            Button {
+                r#type: "button",
+                variant: ButtonVariant::Outline,
+                onclick: move |_| open.set(true),
+                "Show Dialog"
+            }
         }
         Dialog { open: open(), on_open_change: move |v| open.set(v),
             button {
@@ -25,8 +30,38 @@ pub fn Demo() -> Element {
                 onclick: move |_| open.set(false),
                 "×"
             }
-            DialogTitle { "Item information" }
-            DialogDescription { "Here is some additional information about the item." }
+            div { class: "flex flex-col gap-4 text-left",
+                div { class: "flex items-center gap-2",
+                    span { class: "inline-block h-2 w-2 rounded-full bg-emerald-500" }
+                    span { class: "text-xs font-medium uppercase tracking-wider text-foreground-subtle",
+                        "Deployment Verified"
+                    }
+                }
+                div { class: "flex flex-col gap-1",
+                    DialogTitle { "Item information" }
+                    DialogDescription {
+                        "Production WASM bundle compiled cleanly with zero eval calls and full WCAG 2.2 AA contrast."
+                    }
+                }
+                div { class: "grid grid-cols-2 gap-3 rounded-lg border border-border bg-surface p-3 text-sm",
+                    div { class: "flex flex-col gap-0.5",
+                        span { class: "text-xs text-foreground-subtle", "Target" }
+                        span { class: "font-medium text-foreground", "wasm32-unknown" }
+                    }
+                    div { class: "flex flex-col gap-0.5",
+                        span { class: "text-xs text-foreground-subtle", "Components" }
+                        span { class: "font-medium text-foreground", "81 primitives" }
+                    }
+                    div { class: "flex flex-col gap-0.5",
+                        span { class: "text-xs text-foreground-subtle", "Focus Trap" }
+                        span { class: "font-medium text-foreground", "Active (Modal)" }
+                    }
+                    div { class: "flex flex-col gap-0.5",
+                        span { class: "text-xs text-foreground-subtle", "Dismiss" }
+                        span { class: "font-medium text-foreground", "Esc / Outside" }
+                    }
+                }
+            }
         }
     }
 }
