@@ -1,104 +1,6 @@
-use dioxus_components::drag_and_drop_list::*;
-use crate::components::avatar::{ImageAvatar, AvatarImageSize};
 use dioxus::prelude::*;
-
-const INLINE_STYLE: &str = r#".dx-tasks-demo {
-  width: 100%;
-  max-width: 460px;
-  margin: 0 auto;
-}
-
-.dx-tasks-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  padding: 0 2px 14px;
-  gap: 16px;
-}
-
-.dx-tasks-title {
-  margin: 0;
-  color: var(--secondary-color-2);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.dx-tasks-subtitle {
-  margin: 4px 0 0;
-  color: var(--secondary-color-5);
-  font-size: 12px;
-  line-height: 1.4;
-}
-
-.dx-tasks-count {
-  color: var(--secondary-color-5);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.dx-task-card {
-  display: flex;
-  width: 100%;
-  min-width: 0;
-  align-items: center;
-  gap: 12px;
-}
-
-.dx-task-body {
-  display: flex;
-  min-width: 0;
-  flex: 1;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.dx-task-title {
-  overflow: hidden;
-  color: var(--secondary-color-2);
-  font-size: 13.5px;
-  font-weight: 500;
-  line-height: 1.35;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.dx-task-meta {
-  display: flex;
-  align-items: center;
-  color: var(--secondary-color-5);
-  font-size: 11.5px;
-  font-variant-numeric: tabular-nums;
-  gap: 7px;
-  line-height: 1.3;
-}
-
-.dx-task-code {
-  color: var(--secondary-color-6);
-  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
-  font-size: 10.5px;
-  font-weight: 500;
-  letter-spacing: 0.03em;
-}
-
-.dx-task-sep {
-  width: 2px;
-  height: 2px;
-  flex-shrink: 0;
-  border-radius: 999px;
-  background: var(--primary-color-7);
-}
-
-.dx-task-due[data-urgent="true"] {
-  color: var(--secondary-color-2);
-  font-weight: 500;
-}
-
-.dx-tasks-demo .dx-dnd-list-item:hover .dx-task-code {
-  color: var(--secondary-color-4);
-}"#;
+use dioxus_components::avatar::{AvatarImageSize, ImageAvatar};
+use dioxus_components::drag_and_drop_list::*;
 
 #[derive(Clone, Copy)]
 struct TaskView {
@@ -111,9 +13,6 @@ struct TaskView {
     urgent: bool,
 }
 
-// Avatar images are the same GitHub portraits used by the Avatar
-// component demo. Each task indexes into this list and the initials fall
-// back in if the image fails to load.
 const AVATARS: &[&str] = &[
     "https://avatars.githubusercontent.com/u/66571940?s=96&v=4",
     "https://avatars.githubusercontent.com/u/1007307?s=70&v=4",
@@ -182,16 +81,17 @@ pub fn Demo() -> Element {
     let items: Vec<Element> = TASKS.iter().map(|t| task_item(*t)).collect();
 
     rsx! {
-        style { {INLINE_STYLE} }
-        div { class: "dx-tasks-demo",
-            div { class: "dx-tasks-header",
+        div { class: "mx-auto w-full max-w-md rounded-xl border border-border bg-surface p-5 shadow-sm",
+            div { class: "mb-4 flex items-baseline justify-between gap-4",
                 div {
-                    h3 { class: "dx-tasks-title", "Launch priorities" }
-                    p { class: "dx-tasks-subtitle",
-                        "Drag to reorder - top is highest priority"
+                    h3 { class: "text-sm font-semibold text-foreground", "Launch priorities" }
+                    p { class: "mt-0.5 text-xs text-foreground-muted",
+                        "Drag or press Space / Enter + arrows to reorder."
                     }
                 }
-                span { class: "dx-tasks-count", "6 active" }
+                span { class: "rounded-full border border-border bg-surface-subtle px-2.5 py-0.5 text-[11px] font-medium tabular-nums text-foreground-muted",
+                    "6 active"
+                }
             }
             div {
                 DragAndDropList { items }
@@ -203,21 +103,30 @@ pub fn Demo() -> Element {
 fn task_item(t: TaskView) -> Element {
     let urgent_attr = if t.urgent { "true" } else { "false" };
     let avatar_label = format!("Assigned to {}", t.assignee);
+    let due_class = if t.urgent {
+        "font-medium text-foreground"
+    } else {
+        "text-foreground-muted"
+    };
 
     rsx! {
-        div { key: "{t.code}", class: "dx-task-card",
-            div { class: "dx-task-body",
-                div { class: "dx-task-title", "{t.title}" }
-                div { class: "dx-task-meta",
-                    span { class: "dx-task-code", "{t.code}" }
-                    span { class: "dx-task-sep", aria_hidden: "true" }
-                    span { "{t.status}" }
-                    span { class: "dx-task-sep", aria_hidden: "true" }
-                    span {
-                        class: "dx-task-due",
-                        "data-urgent": "{urgent_attr}",
-                        "{t.due}"
+        div { key: "{t.code}", class: "flex w-full min-w-0 items-center gap-3",
+            div { class: "flex min-w-0 flex-1 flex-col gap-0.5",
+                div { class: "truncate text-[13.5px] font-medium text-foreground", "{t.title}" }
+                div { class: "flex items-center gap-1.5 text-[11.5px] tabular-nums text-foreground-muted",
+                    span { class: "font-mono text-[10.5px] font-medium tracking-wide text-foreground-subtle",
+                        "{t.code}"
                     }
+                    span {
+                        class: "h-0.5 w-0.5 shrink-0 rounded-full bg-border-strong",
+                        aria_hidden: "true",
+                    }
+                    span { "{t.status}" }
+                    span {
+                        class: "h-0.5 w-0.5 shrink-0 rounded-full bg-border-strong",
+                        aria_hidden: "true",
+                    }
+                    span { class: "{due_class}", "data-urgent": "{urgent_attr}", "{t.due}" }
                 }
             }
             ImageAvatar {
