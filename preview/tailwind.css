@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-surface: var(--primary-color-1);
+  --color-surface-subtle: var(--primary-color-2);
+  --color-surface-elevated: var(--primary-color-3);
+  --color-surface-hover: var(--primary-color-4);
+  --color-border: var(--primary-color-6);
+  --color-border-strong: var(--primary-color-7);
+  --color-foreground: var(--secondary-color-1);
+  --color-foreground-muted: var(--secondary-color-4);
+  --color-foreground-subtle: var(--secondary-color-5);
+  --color-ring: var(--focused-border-color);
+  --color-danger: var(--primary-error-color);
+}

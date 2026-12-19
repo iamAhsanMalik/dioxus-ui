@@ -103,6 +103,7 @@ pub fn App() -> Element {
     });
 
     rsx! {
+        document::Link { rel: "stylesheet", href: asset!("/assets/tailwind.css") }
         document::Link { rel: "stylesheet", href: asset!("/assets/main.css") }
         document::Link { rel: "stylesheet", href: dioxus_components::THEME }
         document::Link { rel: "stylesheet", href: asset!("/assets/linear-shell.css") }
