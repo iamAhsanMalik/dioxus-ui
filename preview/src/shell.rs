@@ -43,6 +43,7 @@ pub enum RightPanelMode {
     Component {
         name: &'static str,
         has_variants: bool,
+        docs_html: &'static str,
     },
 }
 
@@ -400,31 +401,46 @@ pub fn DocsRightPanel(mode: RightPanelMode) -> Element {
     rsx! {
         aside { class: "dx-right-panel", aria_label: "Page context",
             match mode {
-                RightPanelMode::Component { name, has_variants } => rsx! {
-                    div { class: "dx-right-block",
-                        p { class: "dx-right-heading", "On This Page" }
-                        ul { class: "dx-toc-list",
-                            li {
-                                a { class: "dx-toc-link", href: "#component-preview", "Preview" }
-                            }
-                            li {
-                                a { class: "dx-toc-link", href: "#installation", "Installation" }
-                            }
-                            li {
-                                a { class: "dx-toc-link", href: "#usage-notes", "Usage notes" }
-                            }
-                            if has_variants {
+                RightPanelMode::Component {
+                    name,
+                    has_variants,
+                    docs_html,
+                } => {
+                    let doc_headings = extract_doc_headings(docs_html);
+                    rsx! {
+                        div { class: "dx-right-block",
+                            p { class: "dx-right-heading", "On This Page" }
+                            ul { class: "dx-toc-list",
                                 li {
-                                    a { class: "dx-toc-link", href: "#variants", "Variants" }
+                                    a { class: "dx-toc-link", href: "#component-preview", "Preview" }
+                                }
+                                li {
+                                    a { class: "dx-toc-link", href: "#installation", "Installation" }
+                                }
+                                if doc_headings.is_empty() {
+                                    li {
+                                        a { class: "dx-toc-link", href: "#usage-notes", "Usage notes" }
+                                    }
+                                } else {
+                                    for (slug , label) in doc_headings {
+                                        li { key: "{slug}",
+                                            a { class: "dx-toc-link", href: "#{slug}", "{label}" }
+                                        }
+                                    }
+                                }
+                                if has_variants {
+                                    li {
+                                        a { class: "dx-toc-link", href: "#variants", "Variants" }
+                                    }
                                 }
                             }
                         }
+                        div { class: "dx-right-block",
+                            p { class: "dx-right-heading", "Quick Install" }
+                            ComponentInstallCommand { name }
+                        }
                     }
-                    div { class: "dx-right-block",
-                        p { class: "dx-right-heading", "Quick Install" }
-                        ComponentInstallCommand { name }
-                    }
-                },
+                }
                 RightPanelMode::Docs => rsx! {
                     div { class: "dx-right-block",
                         p { class: "dx-right-heading", "On This Page" }
@@ -894,4 +910,41 @@ fn MobileThemeSheet() -> Element {
             }
         }
     }
+}
+
+fn extract_doc_headings(html: &str) -> Vec<(String, String)> {
+    let mut out = Vec::new();
+    let mut rest = html;
+    while let Some(start) = rest.find("<h2 id=\"") {
+        let after_attr = &rest[start + 8..];
+        let Some(id_end) = after_attr.find('"') else {
+            break;
+        };
+        let slug = after_attr[..id_end].to_string();
+        let after_id = &after_attr[id_end + 1..];
+        let Some(tag_close) = after_id.find('>') else {
+            break;
+        };
+        let body = &after_id[tag_close + 1..];
+        let Some(end) = body.find("</h2>") else {
+            break;
+        };
+        let raw_label = &body[..end];
+        let mut label = String::new();
+        let mut in_tag = false;
+        for ch in raw_label.chars() {
+            match ch {
+                '<' => in_tag = true,
+                '>' => in_tag = false,
+                _ if !in_tag => label.push(ch),
+                _ => {}
+            }
+        }
+        let label = label.replace("&amp;", "&").trim().to_string();
+        if !slug.is_empty() && !label.is_empty() {
+            out.push((slug, label));
+        }
+        rest = &body[end + 5..];
+    }
+    out
 }

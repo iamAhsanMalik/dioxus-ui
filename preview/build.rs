@@ -88,7 +88,68 @@ fn process_markdown_to_html(markdown_path: &std::path::Path) -> String {
 
     let mut html_output = String::new();
     pulldown_cmark::html::push_html(&mut html_output, events.into_iter());
-    html_output
+    add_heading_ids(&html_output)
+}
+
+fn add_heading_ids(html: &str) -> String {
+    let mut out = String::with_capacity(html.len() + 128);
+    let mut rest = html;
+    for tag in ["<h2>", "<h3>"] {
+        let close_tag = if tag == "<h2>" { "</h2>" } else { "</h3>" };
+        let open_prefix = if tag == "<h2>" { "<h2" } else { "<h3" };
+        let mut rebuilt = String::with_capacity(rest.len() + 64);
+        let mut cursor = rest;
+        while let Some(pos) = cursor.find(tag) {
+            rebuilt.push_str(&cursor[..pos]);
+            let after_open = &cursor[pos + tag.len()..];
+            if let Some(end_pos) = after_open.find(close_tag) {
+                let inner = &after_open[..end_pos];
+                let slug = slugify_heading(inner);
+                rebuilt.push_str(open_prefix);
+                if !slug.is_empty() {
+                    rebuilt.push_str(" id=\"");
+                    rebuilt.push_str(&slug);
+                    rebuilt.push('"');
+                }
+                rebuilt.push('>');
+                rebuilt.push_str(inner);
+                rebuilt.push_str(close_tag);
+                cursor = &after_open[end_pos + close_tag.len()..];
+            } else {
+                rebuilt.push_str(tag);
+                cursor = after_open;
+            }
+        }
+        rebuilt.push_str(cursor);
+        out = rebuilt;
+        rest = &out;
+    }
+    out
+}
+
+fn slugify_heading(inner_html: &str) -> String {
+    let mut plain = String::new();
+    let mut in_tag = false;
+    for ch in inner_html.chars() {
+        match ch {
+            '<' => in_tag = true,
+            '>' => in_tag = false,
+            _ if !in_tag => plain.push(ch),
+            _ => {}
+        }
+    }
+    let mut slug = String::new();
+    let mut prev_dash = false;
+    for ch in plain.chars() {
+        if ch.is_ascii_alphanumeric() {
+            slug.push(ch.to_ascii_lowercase());
+            prev_dash = false;
+        } else if !prev_dash && !slug.is_empty() {
+            slug.push('-');
+            prev_dash = true;
+        }
+    }
+    slug.trim_end_matches('-').to_string()
 }
 
 fn read_component_description(component_json_path: &std::path::Path) -> String {
