@@ -16,12 +16,20 @@ pub fn matches_list_query(query: &str, haystack: &str) -> bool {
     haystack.to_lowercase().contains(&q.to_lowercase())
 }
 
+#[derive(Clone)]
+struct ListItemEntry {
+    value: String,
+    haystack: String,
+    disabled: bool,
+    node: Rc<MountedData>,
+}
+
 #[derive(Clone, Copy)]
 struct ListContext {
     query: Signal<String>,
     selected: Signal<Option<String>>,
     on_select: Option<Callback<String>>,
-    item_refs: Signal<Vec<(String, String, bool, Rc<MountedData>)>>,
+    item_refs: Signal<Vec<ListItemEntry>>,
 }
 
 /// Props for [`Root`].
@@ -264,17 +272,17 @@ pub fn Item(props: ItemProps) -> Element {
             "data-disabled": disabled.to_string(),
             onmounted: move |evt| {
                 let mut refs = ctx.item_refs.write();
-                if let Some(entry) = refs.iter_mut().find(|(v, _, _, _)| v == &val_mount) {
-                    entry.1 = haystack_mount.clone();
-                    entry.2 = disabled;
-                    entry.3 = evt.data();
+                if let Some(entry) = refs.iter_mut().find(|e| e.value == val_mount) {
+                    entry.haystack = haystack_mount.clone();
+                    entry.disabled = disabled;
+                    entry.node = evt.data();
                 } else {
-                    refs.push((
-                        val_mount.clone(),
-                        haystack_mount.clone(),
+                    refs.push(ListItemEntry {
+                        value: val_mount.clone(),
+                        haystack: haystack_mount.clone(),
                         disabled,
-                        evt.data(),
-                    ));
+                        node: evt.data(),
+                    });
                 }
             },
             onclick: move |_| {
@@ -304,10 +312,8 @@ pub fn Item(props: ItemProps) -> Element {
                         .item_refs
                         .read()
                         .iter()
-                        .filter(|(_, hay, is_dis, _)| {
-                            !*is_dis && matches_list_query(&current_query, hay)
-                        })
-                        .map(|(v, _, _, md)| (v.clone(), md.clone()))
+                        .filter(|e| !e.disabled && matches_list_query(&current_query, &e.haystack))
+                        .map(|e| (e.value.clone(), e.node.clone()))
                         .collect();
                     if let Some(pos) = visible.iter().position(|(v, _)| v == &val_key) {
                         evt.prevent_default();

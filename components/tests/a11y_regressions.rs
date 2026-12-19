@@ -53,7 +53,10 @@ fn marker_non_interactive_handles_aria_label_and_role_cleanly() {
             "1"
         }
     });
-    assert!(labelled_html.contains(r#"role="img""#), "html: {labelled_html}");
+    assert!(
+        labelled_html.contains(r#"role="img""#),
+        "html: {labelled_html}"
+    );
     assert!(
         labelled_html.contains(r#"aria-label="Citation 1""#),
         "html: {labelled_html}"
