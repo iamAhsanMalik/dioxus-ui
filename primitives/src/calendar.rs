@@ -1516,6 +1516,12 @@ pub struct GridWeekProps {
 /// The props for the [`GridCell`] component.
 #[derive(Props, Clone, PartialEq)]
 pub struct GridCellProps {
+    /// Optional date represented by this cell. When provided inside a range
+    /// calendar, the `<td>` exposes `data-selection-start` and
+    /// `data-selection-end` attributes so CSS can style range caps without `:has()`.
+    #[props(default)]
+    pub date: Option<Date>,
+
     /// Additional attributes to apply to the day cell element
     #[props(extends = GlobalAttributes)]
     pub attributes: Vec<Attribute>,
@@ -1793,8 +1799,22 @@ pub fn GridWeek(props: GridWeekProps) -> Element {
 /// A day cell in a calendar grid.
 #[component]
 pub fn GridCell(props: GridCellProps) -> Element {
+    let range_ctx = try_use_context::<RangeCalendarContext>();
+    let selection_start = props.date.is_some_and(|d| {
+        range_ctx
+            .as_ref()
+            .is_some_and(|ctx| is_start(d, ctx.highlighted_range.cloned()))
+    });
+    let selection_end = props.date.is_some_and(|d| {
+        range_ctx
+            .as_ref()
+            .is_some_and(|ctx| is_end(d, ctx.highlighted_range.cloned()))
+    });
+
     rsx! {
         td {
+            "data-selection-start": if selection_start { "true" },
+            "data-selection-end": if selection_end { "true" },
             ..props.attributes,
             {props.children}
         }

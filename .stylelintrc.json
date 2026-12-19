@@ -8,6 +8,21 @@
   },
   "overrides": [
     {
+      "files": ["components/**/*.css"],
+      "rules": {
+        "property-disallowed-list": [
+          "/^backdrop-filter$/",
+          "/^-webkit-backdrop-filter$/",
+          "/^perspective$/"
+        ],
+        "declaration-property-value-disallowed-list": {
+          "/^position$/": ["/^sticky$/"],
+          "/^transform-style$/": ["/^preserve-3d$/"]
+        },
+        "function-disallowed-list": ["color-mix", "light-dark"]
+      }
+    },
+    {
       "files": ["components/src/components/**/*.css", "preview/src/components/**/*.css"],
       "rules": {
         "selector-disallowed-list": [

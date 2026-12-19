@@ -19,7 +19,7 @@
     width: 2rem;
     height: 2rem;
     box-sizing: border-box;
-    border: 1px solid color-mix(in oklab, var(--primary-color) 10%, transparent);
+    border: 1px solid var(--dx-primary-10);
     border-radius: 0.25rem;
     background-color: var(--swatch-color);
     background-image:
@@ -131,7 +131,7 @@
 
 .dx-color-area-thumb:hover,
 .dx-color-area-thumb:focus-visible,
-.dx-color-area-thumb:has(:focus-visible) {
+.dx-color-area-thumb:focus-within {
     transform: translate(-50%, -50%) scale(1.15);
 }
 
@@ -175,7 +175,7 @@
 
 .dx-color-picker-button:focus-visible {
     box-shadow: 0 0 0 3px
-        color-mix(in oklab, var(--focused-border-color) 50%, transparent);
+        var(--dx-focus-ring);
 }
 
 .dx-color-picker-popover {

@@ -10,12 +10,10 @@
   padding-left: 0;
   margin: 0;
   gap: var(--dx-item-gap);
-  perspective: 1200px;
 }
 
 .dx-dnd-list-item {
   --gap-shift: 0px;
-  --tilt: 0deg;
 
   position: relative;
   display: flex;
@@ -31,8 +29,7 @@
   cursor: grab;
   list-style: none;
   outline: none;
-  transform: translateY(var(--gap-shift)) rotateX(var(--tilt));
-  transform-style: preserve-3d;
+  transform: translateY(var(--gap-shift));
   transition:
     border-color 150ms ease,
     background-color 150ms ease,
@@ -68,7 +65,6 @@
 
 .dx-dnd-list-item[data-is-grabbing="true"] {
   --gap-shift: 0px;
-  --tilt: 0deg;
 
   border-style: dashed;
   border-color: var(--primary-color-7);
@@ -159,10 +155,7 @@
   content: "";
   opacity: 0;
   pointer-events: none;
-  transform:
-    rotateX(calc(-1 * var(--tilt)))
-    translateY(calc(-1 * var(--gap-shift)))
-    scaleX(0.7);
+  transform: translateY(calc(-1 * var(--gap-shift))) scaleX(0.7);
   transition:
     opacity 140ms ease-out,
     transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -179,24 +172,19 @@
 }
 
 .dx-drop-indicator[data-position="before"] + .dx-dnd-list-item::before,
-.dx-dnd-list-item:has(+ .dx-drop-indicator[data-position="after"])::after {
+.dx-dnd-list-item[data-drop-after="true"]::after {
   opacity: 0.9;
-  transform:
-    rotateX(calc(-1 * var(--tilt)))
-    translateY(calc(-1 * var(--gap-shift)))
-    scaleX(1);
+  transform: translateY(calc(-1 * var(--gap-shift))) scaleX(1);
 }
 
-.dx-dnd-list-item:has(+ .dx-drop-indicator) {
-  --gap-shift: -1px;
-  --tilt: -3deg;
+.dx-dnd-list-item[data-adjacent-drop="true"] {
+  --gap-shift: -2px;
 
   transform-origin: center bottom;
 }
 
 .dx-drop-indicator + .dx-dnd-list-item {
-  --gap-shift: 1px;
-  --tilt: 3deg;
+  --gap-shift: 2px;
 
   transform-origin: center top;
 }

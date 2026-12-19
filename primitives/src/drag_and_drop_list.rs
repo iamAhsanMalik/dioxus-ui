@@ -674,6 +674,12 @@ pub fn Item(props: ItemProps) -> Element {
             // the drop indicator in that case (no gap to point to), so styling
             // hooks off this attribute to surface the "stays here" state.
             "data-drop-at-origin": if ctx.drag_from().is_some_and(|from| from == index) && ctx.drop_to() == Some(index) { "true" },
+            "data-drop-after": if ctx.drop_to() == Some(index) && ctx.drop_position() == DropPosition::After { "true" },
+            "data-adjacent-drop": if (ctx.drop_to() == Some(index) && ctx.drop_position() == DropPosition::After)
+                || (ctx.drop_to() == Some(index + 1) && ctx.drop_position() == DropPosition::Before)
+            {
+                "true"
+            },
             "data-focus-visible": if ctx.is_focused(index) { "true" },
             onmounted: move |event| {
                 item_ref.set(Some(event.data()));
