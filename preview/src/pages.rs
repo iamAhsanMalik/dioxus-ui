@@ -10,7 +10,8 @@ use crate::{ComponentDemoData, ComponentType, ComponentVariantDemoData, Highligh
 use dioxus::prelude::*;
 use dioxus_code::{advanced::HighlightedSource, Code, CodeTheme, Theme};
 use dioxus_icons::lucide::{
-    ArrowRight, ChartColumn, ExternalLink, LayoutPanelLeft, Mail, MessageSquare, Table,
+    ArrowRight, ChartColumn, ExternalLink, LayoutPanelLeft, Mail, Maximize2, MessageSquare,
+    Minimize2, RotateCcw, Table,
 };
 
 #[component]
@@ -374,7 +375,12 @@ fn ComponentHighlight(demo: ComponentDemoData) -> Element {
                 section { id: "component-preview", class: "dx-component-section",
                     match r#type {
                         ComponentType::Normal => rsx! {
-                            ComponentVariantHighlight { variant: main.clone(), main_variant: true, component_name: None }
+                            ComponentVariantHighlight {
+                                variant: main.clone(),
+                                main_variant: true,
+                                component_name: None,
+                                window_title: Some(name.clone()),
+                            }
                         },
                         ComponentType::Block => rsx! {
                             BlockComponentVariantHighlight { variant: main.clone(), main_variant: true, component_name: raw_name, show_install: false }
@@ -409,7 +415,12 @@ fn ComponentHighlight(demo: ComponentDemoData) -> Element {
                             div { class: "dx-component-variant",
                                 match r#type {
                                     ComponentType::Normal => rsx! {
-                                        ComponentVariantHighlight { variant: variant.clone(), main_variant: false, component_name: None }
+                                        ComponentVariantHighlight {
+                                            variant: variant.clone(),
+                                            main_variant: false,
+                                            component_name: None,
+                                            window_title: None,
+                                        }
                                     },
                                     ComponentType::Block => rsx! {
                                         BlockComponentVariantHighlight { variant: variant.clone(), main_variant: false, component_name: raw_name, show_install: false }
@@ -425,6 +436,7 @@ fn ComponentHighlight(demo: ComponentDemoData) -> Element {
                 mode: shell::RightPanelMode::Component {
                     name: raw_name,
                     has_variants: !variants.is_empty(),
+                    docs_html: docs,
                 },
             }
         }
@@ -461,11 +473,26 @@ fn ManualComponentInstallation(component: HighlightedCode, style: HighlightedCod
     }
 }
 
+fn title_case_slug(raw: &str) -> String {
+    raw.split(['_', ' ', '-'])
+        .filter(|w| !w.is_empty())
+        .map(|w| {
+            let mut chars = w.chars();
+            match chars.next() {
+                Some(first) => format!("{}{}", first.to_uppercase(), chars.as_str()),
+                None => String::new(),
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
 #[component]
 fn ComponentVariantHighlight(
     variant: ComponentVariantDemoData,
     main_variant: bool,
     component_name: Option<&'static str>,
+    window_title: Option<String>,
 ) -> Element {
     let ComponentVariantDemoData {
         name,
@@ -475,81 +502,160 @@ fn ComponentVariantHighlight(
     } = variant;
     let mut viewport = use_signal(|| "desktop");
     let mut active_tab = use_signal(|| "Demo".to_string());
+    let mut fullscreen = use_signal(|| false);
+    let mut reset_key = use_signal(|| 0u32);
+
     let stage_class = match viewport() {
         "tablet" => "dx-stage-inner dx-stage-tablet",
         "mobile" => "dx-stage-inner dx-stage-mobile",
         _ => "dx-stage-inner",
+    };
+    let chrome_label = match window_title {
+        Some(title) => format!("{} — Dioxus Ui", title_case_slug(&title)),
+        None => format!("{} — Dioxus Ui", title_case_slug(name)),
+    };
+    let wrapper_class = if fullscreen() {
+        "dx-preview-shell dx-preview-fullscreen"
+    } else {
+        "dx-preview-shell"
     };
 
     rsx! {
         if !main_variant {
             h3 { class: "dx-component-variant-title", "{name}" }
         }
-        Tabs {
-            value: active_tab(),
-            on_value_change: move |v: String| active_tab.set(v),
-            default_value: "Demo",
-            border_bottom_left_radius: "0.5rem",
-            border_bottom_right_radius: "0.5rem",
-            horizontal: true,
-            width: "100%",
-            variant: TabsVariant::Ghost,
-            div { class: "dx-component-tabs-header",
-                TabList {
-                    TabTrigger { value: "Demo", index: 0usize, "DEMO" }
-                    TabTrigger { value: "Code", index: 1usize, "CODE" }
-                }
-                if active_tab() == "Demo" {
-                div { class: "dx-viewport-switcher", role: "group", aria_label: "Preview viewport width",
-                    button {
-                        class: if viewport() == "desktop" { "dx-viewport-btn dx-viewport-btn-active" } else { "dx-viewport-btn" },
-                        r#type: "button",
-                        onclick: move |_| viewport.set("desktop"),
-                        "Desktop"
-                    }
-                    button {
-                        class: if viewport() == "tablet" { "dx-viewport-btn dx-viewport-btn-active" } else { "dx-viewport-btn" },
-                        r#type: "button",
-                        onclick: move |_| viewport.set("tablet"),
-                        "Tablet"
-                    }
-                    button {
-                        class: if viewport() == "mobile" { "dx-viewport-btn dx-viewport-btn-active" } else { "dx-viewport-btn" },
-                        r#type: "button",
-                        onclick: move |_| viewport.set("mobile"),
-                        "Mobile"
-                    }
-                }
-                }
-                if let Some(component_name) = component_name {
-                    ComponentInstallCommand { name: component_name }
+        if main_variant {
+            div { class: "dx-preview-eyebrow",
+                span { class: "dx-preview-eyebrow-label", "EXAMPLE" }
+                span { class: "dx-wasm-badge",
+                    span { class: "dx-wasm-dot", aria_hidden: "true" }
+                    "RUST & WASM"
                 }
             }
-            div {
+        }
+        div {
+            class: "{wrapper_class}",
+            onkeydown: move |evt: KeyboardEvent| {
+                if fullscreen() && evt.key() == Key::Named(NamedKey::Escape) {
+                    fullscreen.set(false);
+                }
+            },
+            Tabs {
+                value: active_tab(),
+                on_value_change: move |v: String| active_tab.set(v),
+                default_value: "Demo",
+                border_bottom_left_radius: "0.5rem",
+                border_bottom_right_radius: "0.5rem",
+                horizontal: true,
                 width: "100%",
-                height: "100%",
-                display: "flex",
-                flex_direction: "column",
-                justify_content: "center",
-                align_items: "center",
-                TabContent {
-                    index: 0usize,
-                    class: "dx-component-preview-frame",
-                    id: if main_variant { Some("component-preview-frame".to_string()) } else { None },
-                    value: "Demo",
-                    width: "100%",
-                    position: "relative",
-                    div { class: "{stage_class}",
-                        Comp {}
+                variant: TabsVariant::Ghost,
+                div { class: "dx-component-tabs-header",
+                    TabList {
+                        TabTrigger { value: "Demo", index: 0usize, "DEMO" }
+                        TabTrigger { value: "Code", index: 1usize, "CODE" }
+                    }
+                    if active_tab() == "Demo" {
+                        div { class: "dx-preview-toolbar-right",
+                            div {
+                                class: "dx-viewport-switcher",
+                                role: "group",
+                                aria_label: "Preview viewport width",
+                                button {
+                                    class: if viewport() == "desktop" { "dx-viewport-btn dx-viewport-btn-active" } else { "dx-viewport-btn" },
+                                    r#type: "button",
+                                    onclick: move |_| viewport.set("desktop"),
+                                    "Desktop"
+                                }
+                                button {
+                                    class: if viewport() == "tablet" { "dx-viewport-btn dx-viewport-btn-active" } else { "dx-viewport-btn" },
+                                    r#type: "button",
+                                    onclick: move |_| viewport.set("tablet"),
+                                    "Tablet"
+                                }
+                                button {
+                                    class: if viewport() == "mobile" { "dx-viewport-btn dx-viewport-btn-active" } else { "dx-viewport-btn" },
+                                    r#type: "button",
+                                    onclick: move |_| viewport.set("mobile"),
+                                    "Mobile"
+                                }
+                            }
+                            button {
+                                class: "dx-window-action-btn",
+                                r#type: "button",
+                                title: "Reset demo state",
+                                aria_label: "Reset demo",
+                                onclick: move |_| reset_key += 1,
+                                RotateCcw { size: "14" }
+                            }
+                            button {
+                                class: "dx-window-action-btn",
+                                r#type: "button",
+                                title: if fullscreen() { "Exit fullscreen (Esc)" } else { "Expand preview fullscreen" },
+                                aria_label: if fullscreen() { "Exit fullscreen preview" } else { "Fullscreen preview" },
+                                onclick: move |_| fullscreen.toggle(),
+                                if fullscreen() {
+                                    Minimize2 { size: "14" }
+                                } else {
+                                    Maximize2 { size: "14" }
+                                }
+                            }
+                        }
+                    }
+                    if let Some(component_name) = component_name {
+                        ComponentInstallCommand { name: component_name }
                     }
                 }
-                TabContent {
-                    index: 1usize,
-                    class: "dx-component-preview-frame",
-                    value: "Code",
+                div {
+                    class: "dx-preview-body",
                     width: "100%",
-                    position: "relative",
-                    CodeBlock { source: highlighted }
+                    height: "100%",
+                    display: "flex",
+                    flex_direction: "column",
+                    justify_content: "center",
+                    align_items: "center",
+                    TabContent {
+                        index: 0usize,
+                        class: "dx-component-preview-frame dx-window-frame",
+                        id: if main_variant { Some("component-preview-frame".to_string()) } else { None },
+                        value: "Demo",
+                        width: "100%",
+                        position: "relative",
+                        div { class: "dx-window-chrome",
+                            div { class: "dx-window-dots", aria_hidden: "true",
+                                span { class: "dx-window-dot dx-window-dot-red" }
+                                span { class: "dx-window-dot dx-window-dot-amber" }
+                                span { class: "dx-window-dot dx-window-dot-green" }
+                            }
+                            span { class: "dx-window-title", "{chrome_label}" }
+                            div { class: "dx-window-chrome-actions",
+                                button {
+                                    class: "dx-window-zoom-btn",
+                                    r#type: "button",
+                                    title: if fullscreen() { "Exit fullscreen (Esc)" } else { "Zoom window" },
+                                    aria_label: if fullscreen() { "Exit fullscreen" } else { "Zoom window" },
+                                    onclick: move |_| fullscreen.toggle(),
+                                    if fullscreen() {
+                                        Minimize2 { size: "13" }
+                                    } else {
+                                        Maximize2 { size: "13" }
+                                    }
+                                }
+                            }
+                        }
+                        div { class: "dx-window-canvas",
+                            div { key: "{reset_key()}", class: "{stage_class}",
+                                Comp {}
+                            }
+                        }
+                    }
+                    TabContent {
+                        index: 1usize,
+                        class: "dx-component-preview-frame",
+                        value: "Code",
+                        width: "100%",
+                        position: "relative",
+                        CodeBlock { source: highlighted }
+                    }
                 }
             }
         }

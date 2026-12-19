@@ -1719,3 +1719,234 @@
     transform: none;
   }
 }
+
+
+/* GPUI-Kit-inspired Preview Window Chrome & Fullscreen Zoom */
+.dx-preview-eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.dx-preview-eyebrow-label {
+  color: var(--secondary-color-5);
+}
+
+.dx-wasm-badge {
+  display: inline-flex;
+  align-items: center;
+  color: var(--secondary-color-4);
+  font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  gap: 0.4rem;
+}
+
+.dx-wasm-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  background-color: #22c55e;
+  box-shadow: 0 0 0 3px rgb(34 197 94 / 18%);
+}
+
+.dx-preview-shell {
+  width: 100%;
+}
+
+.dx-preview-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.dx-window-action-btn,
+.dx-window-zoom-btn {
+  display: inline-flex;
+  width: 1.85rem;
+  height: 1.85rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--primary-color-6);
+  border-radius: 0.45rem;
+  background-color: var(--primary-color-1);
+  color: var(--secondary-color-4);
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.dx-window-action-btn:hover,
+.dx-window-zoom-btn:hover {
+  border-color: var(--primary-color-7);
+  background-color: var(--primary-color-3);
+  color: var(--secondary-color-1);
+}
+
+.dx-window-frame {
+  padding: 0 !important;
+  overflow: hidden;
+  border: 1px solid var(--primary-color-6);
+  border-radius: 0.85rem;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 12%);
+}
+
+.dx-window-chrome {
+  display: grid;
+  width: 100%;
+  align-items: center;
+  padding: 0.55rem 0.85rem;
+  border-bottom: 1px solid var(--primary-color-6);
+  background-color: var(--primary-color-2);
+  grid-template-columns: 1fr auto 1fr;
+}
+
+.dx-window-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+}
+
+.dx-window-dot {
+  width: 0.68rem;
+  height: 0.68rem;
+  border-radius: 999px;
+}
+
+.dx-window-dot-red {
+  background-color: #ff5f56;
+}
+
+.dx-window-dot-amber {
+  background-color: #ffbd2e;
+}
+
+.dx-window-dot-green {
+  background-color: #27c93f;
+}
+
+.dx-window-title {
+  color: var(--secondary-color-4);
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.dx-window-chrome-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.dx-window-canvas {
+  display: flex;
+  width: 100%;
+  min-height: 18rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.5rem;
+}
+
+.dx-preview-fullscreen {
+  position: fixed;
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem;
+  background-color: var(--primary-color-1);
+  inset: 0;
+  overflow-y: auto;
+}
+
+.dx-preview-fullscreen .dx-window-canvas {
+  min-height: calc(100vh - 9.5rem);
+  justify-content: flex-start;
+  padding: 2.5rem 2rem;
+}
+
+/* Rich Markdown API Tables & Section Headings in Component Docs */
+.dx-component-description h2 {
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--primary-color-6);
+  margin: 2rem 0 0.85rem;
+  color: var(--secondary-color-1);
+  font-size: 1.25rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  scroll-margin-top: 5rem;
+}
+
+.dx-component-description h2:first-child {
+  margin-top: 0;
+}
+
+.dx-component-description h3 {
+  margin: 1.35rem 0 0.5rem;
+  color: var(--secondary-color-2);
+  font-size: 1rem;
+  font-weight: 600;
+  scroll-margin-top: 5rem;
+}
+
+.dx-component-description table {
+  width: 100%;
+  border: 1px solid var(--primary-color-6);
+  border-radius: 0.6rem;
+  margin: 1rem 0 1.5rem;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.85rem;
+  overflow: hidden;
+}
+
+.dx-component-description thead {
+  background-color: var(--primary-color-2);
+}
+
+.dx-component-description th {
+  padding: 0.65rem 0.9rem;
+  border-bottom: 1px solid var(--primary-color-6);
+  color: var(--secondary-color-2);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.dx-component-description td {
+  padding: 0.65rem 0.9rem;
+  border-bottom: 1px solid var(--primary-color-5);
+  color: var(--secondary-color-4);
+  vertical-align: top;
+}
+
+.dx-component-description tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.dx-component-description tbody tr:hover {
+  background-color: var(--primary-color-2);
+}
+
+.dx-component-description td code {
+  padding: 0.12rem 0.38rem;
+  border: 1px solid var(--primary-color-6);
+  border-radius: 0.3rem;
+  background-color: var(--primary-color-2);
+  color: var(--secondary-color-1);
+  font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8em;
+}
+
+.dx-component-description blockquote {
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--dx-accent, var(--focused-border-color));
+  border-radius: 0 0.5rem 0.5rem 0;
+  margin: 1rem 0;
+  background-color: var(--primary-color-2);
+  color: var(--secondary-color-3);
+}
