@@ -1920,10 +1920,41 @@ body:has(.dx-modal-backdrop) {
   z-index: 1500;
   display: flex;
   flex-direction: column;
-  padding: 1.25rem;
+  padding: 0;
   background-color: var(--primary-color-1);
   inset: 0;
   overflow-y: auto;
+}
+
+.dx-preview-fullscreen > [data-orientation],
+.dx-preview-fullscreen .dx-window-frame {
+  display: flex;
+  min-height: 100vh;
+  flex: 1;
+  flex-direction: column;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.dx-preview-fullscreen .dx-window-chrome {
+  border-radius: 0;
+}
+
+.dx-preview-fullscreen .dx-preview-body {
+  flex: 1;
+  justify-content: stretch;
+}
+
+.dx-preview-fullscreen .dx-component-preview-frame {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  border-radius: 0;
+}
+
+.dx-preview-fullscreen .dx-preview-install-footer {
+  display: none;
 }
 
 .dx-table-scroll {
@@ -1950,9 +1981,10 @@ body:has(.dx-modal-backdrop) {
 }
 
 .dx-preview-fullscreen .dx-window-canvas {
-  min-height: calc(100vh - 9.5rem);
-  justify-content: flex-start;
-  padding: 2.5rem 2rem;
+  min-height: 0;
+  flex: 1;
+  justify-content: center;
+  padding: 1.5rem;
 }
 
 .dx-block-canvas {
@@ -1961,12 +1993,24 @@ body:has(.dx-modal-backdrop) {
   width: 100%;
   justify-content: center;
   border-radius: 0 0 0.85rem 0.85rem;
-  background-color: var(--primary-color-1);
+  background-color: var(--primary-color-2);
+}
+
+.dx-preview-fullscreen .dx-block-canvas {
+  flex: 1;
+  border-radius: 0;
 }
 
 .dx-block-stage {
   width: 100%;
   transition: max-width 0.18s ease;
+}
+
+.dx-block-stage.dx-stage-tablet,
+.dx-block-stage.dx-stage-mobile {
+  border-right: 1px solid var(--primary-color-6);
+  border-left: 1px solid var(--primary-color-6);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 10%);
 }
 
 .dx-component-block-iframe {
@@ -1979,7 +2023,7 @@ body:has(.dx-modal-backdrop) {
 }
 
 .dx-preview-fullscreen .dx-component-block-iframe {
-  height: calc(100vh - 7.5rem);
+  height: calc(100vh - 3.25rem);
 }
 
 /* Rich Markdown API Tables & Section Headings in Component Docs */
