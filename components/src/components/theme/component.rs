@@ -14,6 +14,7 @@ pub fn ThemeProvider(props: ThemePrimitive::ProviderProps) -> Element {
             default_mode: props.default_mode,
             on_mode_change: props.on_mode_change,
             persist_key: props.persist_key,
+            sync_document: props.sync_document,
             attributes: props.attributes,
             {props.children}
         }

@@ -90,18 +90,20 @@ fn read_persisted_mode(_key: &str) -> Option<ThemeMode> {
 }
 
 #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
-fn sync_dom_and_storage(mode: ThemeMode, persist_key: Option<&str>) {
+fn sync_dom_and_storage(mode: ThemeMode, persist_key: Option<&str>, sync_document: bool) {
     if let Some(window) = web_sys::window() {
-        if let Some(root) = window.document().and_then(|d| d.document_element()) {
-            match mode {
-                ThemeMode::Light => {
-                    let _ = root.set_attribute("data-theme", "light");
-                }
-                ThemeMode::Dark => {
-                    let _ = root.set_attribute("data-theme", "dark");
-                }
-                ThemeMode::System => {
-                    let _ = root.remove_attribute("data-theme");
+        if sync_document {
+            if let Some(root) = window.document().and_then(|d| d.document_element()) {
+                match mode {
+                    ThemeMode::Light => {
+                        let _ = root.set_attribute("data-theme", "light");
+                    }
+                    ThemeMode::Dark => {
+                        let _ = root.set_attribute("data-theme", "dark");
+                    }
+                    ThemeMode::System => {
+                        let _ = root.remove_attribute("data-theme");
+                    }
                 }
             }
         }
@@ -114,7 +116,7 @@ fn sync_dom_and_storage(mode: ThemeMode, persist_key: Option<&str>) {
 }
 
 #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
-fn sync_dom_and_storage(_mode: ThemeMode, _persist_key: Option<&str>) {}
+fn sync_dom_and_storage(_mode: ThemeMode, _persist_key: Option<&str>, _sync_document: bool) {}
 
 /// Props for [`Provider`].
 #[derive(Props, Clone, PartialEq)]
@@ -134,6 +136,11 @@ pub struct ProviderProps {
     /// Optional `localStorage` key for persisting the user's chosen theme.
     #[props(default)]
     pub persist_key: Option<&'static str>,
+
+    /// Whether to synchronize `data-theme` onto the document root (`<html>`).
+    /// Set to `false` for locally scoped theme preview surfaces.
+    #[props(default = ReadSignal::new(Signal::new(true)))]
+    pub sync_document: ReadSignal<bool>,
 
     /// Additional HTML attributes applied to the theme wrapper `<div>`.
     #[props(extends = GlobalAttributes)]
@@ -171,7 +178,7 @@ pub fn Provider(props: ProviderProps) -> Element {
     let persist_key = props.persist_key;
 
     use_effect(move || {
-        sync_dom_and_storage(mode(), persist_key);
+        sync_dom_and_storage(mode(), persist_key, (props.sync_document)());
     });
 
     use_context_provider(|| ThemeContext { mode, set_mode });

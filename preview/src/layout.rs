@@ -6,7 +6,7 @@ use crate::Route;
 use dioxus::prelude::*;
 use dioxus_icons::lucide::{
     BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, LayoutGrid, Menu, PanelLeft,
-    Search, SlidersHorizontal, X,
+    Search, X,
 };
 use strum::{Display, EnumIter, EnumString, IntoEnumIterator};
 use unic_langid::{langid, LanguageIdentifier};
@@ -158,17 +158,6 @@ pub(crate) fn Navbar() -> Element {
                         }
                     }
                     theme::DarkModeToggle {}
-                    button {
-                        class: "dx-icon-btn",
-                        r#type: "button",
-                        aria_label: "Appearance settings",
-                        onclick: move |_| {
-                            shell.browse_sheet_open.set(false);
-                            shell.search_open.set(false);
-                            shell.theme_sheet_open.toggle();
-                        },
-                        SlidersHorizontal { size: "15px" }
-                    }
                     LanguageSelect {}
                 }
             }

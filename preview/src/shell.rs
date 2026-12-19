@@ -796,6 +796,7 @@ fn MobileBrowseSheet() -> Element {
 #[component]
 fn MobileThemeSheet() -> Element {
     let mut shell = use_shell_state();
+    let mut is_dark = use_signal(|| true);
 
     let current_accent = (shell.accent)();
     let current_version = (shell.version)();
@@ -811,6 +812,12 @@ fn MobileThemeSheet() -> Element {
     rsx! {
         div {
             class: "dx-sheet-backdrop",
+            tabindex: "-1",
+            onkeydown: move |e: KeyboardEvent| {
+                if e.key() == Key::Named(NamedKey::Escape) {
+                    shell.theme_sheet_open.set(false);
+                }
+            },
             onclick: move |_| shell.theme_sheet_open.set(false),
             div {
                 class: "dx-bottom-sheet",
@@ -832,16 +839,22 @@ fn MobileThemeSheet() -> Element {
                     p { class: "dx-right-heading", "Color Mode" }
                     div { class: "dx-sheet-option-grid",
                         button {
-                            class: "dx-sheet-option-btn",
+                            class: if !is_dark() { "dx-sheet-option-btn dx-sheet-option-btn-active" } else { "dx-sheet-option-btn" },
                             r#type: "button",
-                            onclick: move |_| theme::set_theme(false),
+                            onclick: move |_| {
+                                is_dark.set(false);
+                                theme::set_theme(false);
+                            },
                             Sun { size: "15px" }
                             span { "Light" }
                         }
                         button {
-                            class: "dx-sheet-option-btn",
+                            class: if is_dark() { "dx-sheet-option-btn dx-sheet-option-btn-active" } else { "dx-sheet-option-btn" },
                             r#type: "button",
-                            onclick: move |_| theme::set_theme(true),
+                            onclick: move |_| {
+                                is_dark.set(true);
+                                theme::set_theme(true);
+                            },
                             Moon { size: "15px" }
                             span { "Dark" }
                         }

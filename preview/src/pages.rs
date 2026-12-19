@@ -312,6 +312,13 @@ pub(crate) fn ComponentDemo(
     let _ = (iframe, dark_mode);
     let route = router().current::<Route>();
     tracing::info!("route: {route}");
+    if name.trim().is_empty() {
+        return rsx! {
+            main { class: "dx-component-demo-not-found", aria_busy: "true",
+                p { "Loading component..." }
+            }
+        };
+    }
     let Some(demo) = components::DEMOS
         .iter()
         .find(|demo| demo.name == name)
@@ -325,7 +332,7 @@ pub(crate) fn ComponentDemo(
         };
     };
     rsx! {
-        ComponentHighlight { demo }
+        ComponentHighlight { key: "{demo.name}", demo }
     }
 }
 
@@ -467,6 +474,7 @@ fn ComponentVariantHighlight(
         component: Comp,
     } = variant;
     let mut viewport = use_signal(|| "desktop");
+    let mut active_tab = use_signal(|| "Demo".to_string());
     let stage_class = match viewport() {
         "tablet" => "dx-stage-inner dx-stage-tablet",
         "mobile" => "dx-stage-inner dx-stage-mobile",
@@ -478,6 +486,8 @@ fn ComponentVariantHighlight(
             h3 { class: "dx-component-variant-title", "{name}" }
         }
         Tabs {
+            value: active_tab(),
+            on_value_change: move |v: String| active_tab.set(v),
             default_value: "Demo",
             border_bottom_left_radius: "0.5rem",
             border_bottom_right_radius: "0.5rem",
@@ -489,6 +499,7 @@ fn ComponentVariantHighlight(
                     TabTrigger { value: "Demo", index: 0usize, "DEMO" }
                     TabTrigger { value: "Code", index: 1usize, "CODE" }
                 }
+                if active_tab() == "Demo" {
                 div { class: "dx-viewport-switcher", role: "group", aria_label: "Preview viewport width",
                     button {
                         class: if viewport() == "desktop" { "dx-viewport-btn dx-viewport-btn-active" } else { "dx-viewport-btn" },
@@ -508,6 +519,7 @@ fn ComponentVariantHighlight(
                         onclick: move |_| viewport.set("mobile"),
                         "Mobile"
                     }
+                }
                 }
                 if let Some(component_name) = component_name {
                     ComponentInstallCommand { name: component_name }
