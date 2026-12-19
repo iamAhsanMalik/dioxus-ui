@@ -114,7 +114,7 @@ fn process_markdown_to_html(markdown_path: &std::path::Path, markdown_input: &st
             }
             (None, Event::Start(Tag::Table(align))) => {
                 events.push(Event::Html(CowStr::Borrowed(
-                    "<div class=\"dx-table-scroll\" role=\"region\" aria-label=\"Scrollable table\" tabindex=\"0\">",
+                    "<div class=\"dx-table-scroll\" tabindex=\"0\">",
                 )));
                 events.push(Event::Start(Tag::Table(align)));
             }
