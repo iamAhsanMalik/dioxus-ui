@@ -16,6 +16,7 @@ pub fn ToggleGroup(props: ToggleGroup::RootProps) -> Element {
             allow_multiple_pressed: props.allow_multiple_pressed,
             horizontal: props.horizontal,
             roving_loop: props.roving_loop,
+            aria_label: props.aria_label,
             attributes: props.attributes,
             {props.children}
         }

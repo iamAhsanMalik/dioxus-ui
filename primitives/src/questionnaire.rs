@@ -3,9 +3,11 @@
 //! `Next`, `Submit`) for AI follow-up clarifying flows and guided surveys.
 
 use std::collections::BTreeMap;
+use std::rc::Rc;
 
 use crate::{data_flag, use_controlled};
 use dioxus_core::prelude::*;
+use dioxus_html::input_data::keyboard_types::{Key, NamedKey};
 
 /// Map of question key -> selected option values.
 pub type QuestionnaireAnswers = BTreeMap<String, Vec<String>>;
@@ -45,6 +47,7 @@ struct QuestionnaireContext {
 struct StepContext {
     question_id: String,
     multi_select: bool,
+    option_refs: Signal<Vec<(String, bool, Rc<MountedData>)>>,
 }
 
 /// Props for [`Root`].
@@ -285,9 +288,12 @@ pub fn Step(props: StepProps) -> Element {
         return rsx! {};
     }
 
+    let option_refs = use_signal(Vec::new);
+
     use_context_provider(|| StepContext {
         question_id: props.question_id.clone(),
         multi_select: props.multi_select,
+        option_refs,
     });
 
     rsx! {
@@ -347,7 +353,7 @@ pub struct OptionProps {
 #[component]
 pub fn Option(props: OptionProps) -> Element {
     let ctx: QuestionnaireContext = use_context();
-    let step_ctx: StepContext = use_context();
+    let mut step_ctx: StepContext = use_context();
     let disabled = (props.disabled)();
 
     let selected = (ctx.answers)()
@@ -360,7 +366,10 @@ pub fn Option(props: OptionProps) -> Element {
         "radio"
     };
     let qid = step_ctx.question_id.clone();
+    let qid_key = step_ctx.question_id.clone();
     let val = props.value.clone();
+    let val_mount = props.value.clone();
+    let val_key = props.value.clone();
     let multi = step_ctx.multi_select;
 
     rsx! {
@@ -373,11 +382,67 @@ pub fn Option(props: OptionProps) -> Element {
             "data-value": "{props.value}",
             "data-selected": data_flag(selected),
             "data-disabled": data_flag(disabled),
+            onmounted: move |evt| {
+                let mut refs = step_ctx.option_refs.write();
+                if let Some(entry) = refs.iter_mut().find(|(v, _, _)| v == &val_mount) {
+                    entry.1 = disabled;
+                    entry.2 = evt.data();
+                } else {
+                    refs.push((val_mount.clone(), disabled, evt.data()));
+                }
+            },
             onclick: move |_| {
                 if !disabled {
                     let next = toggle_answer(&(ctx.answers)(), &qid, &val, multi);
                     ctx.set_answers.call(next);
                 }
+            },
+            onkeydown: move |evt| {
+                if disabled || multi {
+                    return;
+                }
+                let key = evt.key();
+                if !matches!(
+                    key,
+                    Key::Named(
+                        NamedKey::ArrowDown
+                            | NamedKey::ArrowRight
+                            | NamedKey::ArrowUp
+                            | NamedKey::ArrowLeft
+                            | NamedKey::Home
+                            | NamedKey::End
+                    )
+                ) {
+                    return;
+                }
+                let enabled: Vec<(String, Rc<MountedData>)> = step_ctx
+                    .option_refs
+                    .read()
+                    .iter()
+                    .filter(|(_, is_dis, _)| !*is_dis)
+                    .map(|(v, _, md)| (v.clone(), md.clone()))
+                    .collect();
+                let Some(pos) = enabled.iter().position(|(v, _)| v == &val_key) else {
+                    return;
+                };
+                evt.prevent_default();
+                let next_idx = match key {
+                    Key::Named(NamedKey::ArrowDown | NamedKey::ArrowRight) => {
+                        (pos + 1) % enabled.len()
+                    }
+                    Key::Named(NamedKey::ArrowUp | NamedKey::ArrowLeft) => {
+                        (pos + enabled.len() - 1) % enabled.len()
+                    }
+                    Key::Named(NamedKey::Home) => 0,
+                    Key::Named(NamedKey::End) => enabled.len() - 1,
+                    _ => return,
+                };
+                let (next_val, next_md) = enabled[next_idx].clone();
+                let next_answers = toggle_answer(&(ctx.answers)(), &qid_key, &next_val, false);
+                ctx.set_answers.call(next_answers);
+                spawn(async move {
+                    let _ = next_md.set_focus(true).await;
+                });
             },
             ..props.attributes,
             {props.children}

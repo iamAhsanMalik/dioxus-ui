@@ -104,6 +104,10 @@ pub struct RootProps {
     #[props(default = ReadSignal::new(Signal::new(true)))]
     pub roving_loop: ReadSignal<bool>,
 
+    /// Optional accessible label for the toggle group (`aria-label`).
+    #[props(default)]
+    pub aria_label: Option<String>,
+
     /// Additional attributes to apply to the toggle group element
     #[props(extends = GlobalAttributes)]
     pub attributes: Vec<Attribute>,
@@ -160,6 +164,8 @@ pub fn Root(props: RootProps) -> Element {
 
     rsx! {
         div {
+            role: "group",
+            aria_label: props.aria_label,
             onfocusout: move |_| ctx.focus.clear_focus(),
 
             "data-orientation": ctx.orientation(),

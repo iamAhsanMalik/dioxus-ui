@@ -2,7 +2,10 @@
 //! `Tab`, `CloseButton`, `ZoomButton`, `Panel`) with layout serialization and typed
 //! `web_sys::Storage` persistence (zero `document::eval`).
 
+use std::rc::Rc;
+
 use dioxus_core::prelude::*;
+use dioxus_html::input_data::keyboard_types::{Key, NamedKey};
 
 /// Split axis orientation for [`Split`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
@@ -182,6 +185,7 @@ impl DockContext {
 struct DockPaneContext {
     pane_id: String,
     default_tab: String,
+    tab_refs: Signal<Vec<(String, Rc<MountedData>)>>,
 }
 
 /// Props for [`Root`].
@@ -330,10 +334,12 @@ pub fn Pane(props: PaneProps) -> Element {
     let ctx = use_context::<DockContext>();
     let pane_id = props.id.clone();
     let default_tab = props.default_tab.clone();
+    let tab_refs = use_signal(Vec::new);
 
     use_context_provider(move || DockPaneContext {
         pane_id: pane_id.clone(),
         default_tab: default_tab.clone(),
+        tab_refs,
     });
 
     let zoomed_pane = (ctx.state)().zoomed_pane;
@@ -416,7 +422,7 @@ pub struct TabProps {
 #[component]
 pub fn Tab(props: TabProps) -> Element {
     let mut ctx = use_context::<DockContext>();
-    let pane = use_context::<DockPaneContext>();
+    let mut pane = use_context::<DockPaneContext>();
 
     if (ctx.state)().closed_tabs.iter().any(|t| t == &props.id) {
         return rsx! {};
@@ -427,16 +433,75 @@ pub fn Tab(props: TabProps) -> Element {
         .unwrap_or_else(|| pane.default_tab.clone());
     let is_active = current == props.id;
     let pane_id = pane.pane_id.clone();
+    let pane_id_key = pane.pane_id.clone();
     let tab_id = props.id.clone();
+    let tab_id_mount = props.id.clone();
+    let tab_id_key = props.id.clone();
+    let dom_id = format!("dx-dock-tab-{}-{}", pane.pane_id, props.id);
+    let panel_id = format!("dx-dock-panel-{}-{}", pane.pane_id, props.id);
 
     rsx! {
         button {
+            id: "{dom_id}",
             r#type: "button",
             role: "tab",
+            tabindex: if is_active { "0" } else { "-1" },
             aria_selected: is_active.to_string(),
+            aria_controls: "{panel_id}",
             "data-dock-tab": "{props.id}",
             "data-state": if is_active { "active" } else { "inactive" },
+            onmounted: move |evt| {
+                let mut refs = pane.tab_refs.write();
+                if let Some(entry) = refs.iter_mut().find(|(id, _)| id == &tab_id_mount) {
+                    entry.1 = evt.data();
+                } else {
+                    refs.push((tab_id_mount.clone(), evt.data()));
+                }
+            },
             onclick: move |_| ctx.set_active_tab(&pane_id, &tab_id),
+            onkeydown: move |evt| {
+                let key = evt.key();
+                if !matches!(
+                    key,
+                    Key::Named(
+                        NamedKey::ArrowRight
+                            | NamedKey::ArrowLeft
+                            | NamedKey::Home
+                            | NamedKey::End
+                    )
+                ) {
+                    return;
+                }
+                let closed = (ctx.state)().closed_tabs;
+                let open_tabs: Vec<(String, Rc<MountedData>)> = pane
+                    .tab_refs
+                    .read()
+                    .iter()
+                    .filter(|(id, _)| !closed.iter().any(|c| c == id))
+                    .cloned()
+                    .collect();
+                if open_tabs.is_empty() {
+                    return;
+                }
+                let Some(pos) = open_tabs.iter().position(|(id, _)| id == &tab_id_key) else {
+                    return;
+                };
+                evt.prevent_default();
+                let next_idx = match key {
+                    Key::Named(NamedKey::ArrowRight) => (pos + 1) % open_tabs.len(),
+                    Key::Named(NamedKey::ArrowLeft) => {
+                        (pos + open_tabs.len() - 1) % open_tabs.len()
+                    }
+                    Key::Named(NamedKey::Home) => 0,
+                    Key::Named(NamedKey::End) => open_tabs.len() - 1,
+                    _ => return,
+                };
+                let (next_id, next_md) = open_tabs[next_idx].clone();
+                ctx.set_active_tab(&pane_id_key, &next_id);
+                spawn(async move {
+                    let _ = next_md.set_focus(true).await;
+                });
+            },
             ..props.attributes,
             {props.children}
         }
@@ -553,10 +618,14 @@ pub fn Panel(props: PanelProps) -> Element {
         .active_tab_for(&pane.pane_id)
         .unwrap_or_else(|| pane.default_tab.clone());
     let is_active = current == props.tab_id;
+    let panel_id = format!("dx-dock-panel-{}-{}", pane.pane_id, props.tab_id);
+    let tab_dom_id = format!("dx-dock-tab-{}-{}", pane.pane_id, props.tab_id);
 
     rsx! {
         div {
+            id: "{panel_id}",
             role: "tabpanel",
+            aria_labelledby: "{tab_dom_id}",
             "data-dock-panel": "{props.tab_id}",
             "data-state": if is_active { "active" } else { "inactive" },
             hidden: !is_active,

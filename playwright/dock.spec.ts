@@ -22,3 +22,33 @@ test("Dock switches tabs, zooms panes, and closes tabs", async ({ page }) => {
   await page.getByRole("button", { name: "Close notes tab" }).click();
   await expect(page.getByRole("tab", { name: "notes.md" })).toHaveCount(0);
 });
+
+test("Dock supports WAI-ARIA keyboard navigation across tabs", async ({ page }) => {
+  await page.goto("http://127.0.0.1:8080/component/?name=dock&", {
+    timeout: 20 * 60 * 1000,
+    waitUntil: "networkidle",
+  });
+
+  const filesTab = page.getByRole("tab", { name: "Files" });
+  const outlineTab = page.getByRole("tab", { name: "Outline" });
+
+  await expect(filesTab).toHaveAttribute("aria-selected", "true");
+  await expect(filesTab).toHaveAttribute("tabindex", "0");
+  await expect(outlineTab).toHaveAttribute("tabindex", "-1");
+
+  await filesTab.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(outlineTab).toBeFocused();
+  await expect(outlineTab).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator('[data-dock-panel="outline"]')).toBeVisible();
+
+  await page.keyboard.press("ArrowLeft");
+  await expect(filesTab).toBeFocused();
+  await expect(filesTab).toHaveAttribute("aria-selected", "true");
+
+  await page.keyboard.press("End");
+  await expect(outlineTab).toBeFocused();
+
+  await page.keyboard.press("Home");
+  await expect(filesTab).toBeFocused();
+});

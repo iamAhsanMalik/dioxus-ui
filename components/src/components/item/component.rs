@@ -60,6 +60,9 @@ impl ItemMediaVariant {
     }
 }
 
+#[derive(Clone, Copy)]
+struct ItemGroupCtx;
+
 #[component]
 pub fn ItemGroup(
     #[props(extends=GlobalAttributes)]
@@ -67,6 +70,7 @@ pub fn ItemGroup(
     attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
+    use_context_provider(|| ItemGroupCtx);
     let base = attributes!(div {
         class: Styles::dx_item_group,
         role: "list",
@@ -100,6 +104,7 @@ pub fn ItemSeparator(
 pub fn Item(
     #[props(default)] variant: ItemVariant,
     #[props(default)] size: ItemSize,
+    #[props(default)] disabled: bool,
     #[props(extends=GlobalAttributes)]
     #[props(extends=div)]
     attributes: Vec<Attribute>,
@@ -108,12 +113,21 @@ pub fn Item(
     r#as: Option<Callback<Vec<Attribute>, Element>>,
     children: Element,
 ) -> Element {
+    let in_group = try_use_context::<ItemGroupCtx>().is_some();
     let interactive = onclick.is_some();
+    let role = if interactive {
+        Some("button")
+    } else if in_group {
+        Some("listitem")
+    } else {
+        None
+    };
     let base = attributes!(div {
         class: Styles::dx_item,
         "data-slot": "item",
         "data-variant": variant.class(),
         "data-size": size.class(),
+        "data-disabled": disabled.then_some(""),
     });
     let merged = merge_attributes(vec![base, attributes]);
 
@@ -122,14 +136,21 @@ pub fn Item(
             {dynamic.call(merged)}
         } else {
             div {
-                role: interactive.then_some("button"),
-                tabindex: interactive.then_some("0"),
+                role,
+                tabindex: (interactive && !disabled).then_some("0"),
+                aria_disabled: disabled.then_some("true"),
                 onclick: move |event| {
+                    if disabled {
+                        return;
+                    }
                     if let Some(f) = &onclick {
                         f.call(event);
                     }
                 },
                 onkeydown: move |event| {
+                    if disabled {
+                        return;
+                    }
                     if let Some(f) = &onkeydown {
                         f.call(event);
                     }

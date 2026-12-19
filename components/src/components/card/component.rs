@@ -41,14 +41,14 @@ pub fn CardTitle(
     #[props(extends=GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
-    let base = attributes!(div {
+    let base = attributes!(h3 {
         class: Styles::dx_card_title,
         "data-slot": "card-title",
     });
     let merged = merge_attributes(vec![base, attributes]);
 
     rsx! {
-        div { ..merged, {children} }
+        h3 { ..merged, {children} }
     }
 }
 
@@ -57,14 +57,14 @@ pub fn CardDescription(
     #[props(extends=GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
-    let base = attributes!(div {
+    let base = attributes!(p {
         class: Styles::dx_card_description,
         "data-slot": "card-description",
     });
     let merged = merge_attributes(vec![base, attributes]);
 
     rsx! {
-        div { ..merged, {children} }
+        p { ..merged, {children} }
     }
 }
 

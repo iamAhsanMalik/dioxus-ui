@@ -2,6 +2,8 @@
 //! `SectionFooter`, `Item`, `Empty`) with case-insensitive filtering, keyboard
 //! selection, and WAI-ARIA `listbox`/`option`/`group` semantics.
 
+use std::rc::Rc;
+
 use dioxus_core::prelude::*;
 use dioxus_html::input_data::keyboard_types::{Key, NamedKey};
 
@@ -19,6 +21,7 @@ struct ListContext {
     query: Signal<String>,
     selected: Signal<Option<String>>,
     on_select: Option<Callback<String>>,
+    item_refs: Signal<Vec<(String, String, bool, Rc<MountedData>)>>,
 }
 
 /// Props for [`Root`].
@@ -66,11 +69,13 @@ pub struct RootProps {
 pub fn Root(props: RootProps) -> Element {
     let query = use_signal(move || props.default_query.clone());
     let selected = use_signal(move || props.default_value.clone());
+    let item_refs = use_signal(Vec::new);
 
     use_context_provider(move || ListContext {
         query,
         selected,
         on_select: props.on_select,
+        item_refs,
     });
 
     rsx! {
@@ -242,6 +247,8 @@ pub fn Item(props: ItemProps) -> Element {
     }
 
     let is_selected = (ctx.selected)().as_deref() == Some(props.value.as_str());
+    let val_mount = props.value.clone();
+    let haystack_mount = haystack.clone();
     let val_click = props.value.clone();
     let val_key = props.value.clone();
     let disabled = props.disabled;
@@ -255,6 +262,21 @@ pub fn Item(props: ItemProps) -> Element {
             "data-list-item": "{props.value}",
             "data-state": if is_selected { "selected" } else { "unselected" },
             "data-disabled": disabled.to_string(),
+            onmounted: move |evt| {
+                let mut refs = ctx.item_refs.write();
+                if let Some(entry) = refs.iter_mut().find(|(v, _, _, _)| v == &val_mount) {
+                    entry.1 = haystack_mount.clone();
+                    entry.2 = disabled;
+                    entry.3 = evt.data();
+                } else {
+                    refs.push((
+                        val_mount.clone(),
+                        haystack_mount.clone(),
+                        disabled,
+                        evt.data(),
+                    ));
+                }
+            },
             onclick: move |_| {
                 if !disabled {
                     ctx.selected.set(Some(val_click.clone()));
@@ -264,12 +286,50 @@ pub fn Item(props: ItemProps) -> Element {
                 }
             },
             onkeydown: move |evt: KeyboardEvent| {
-                if !disabled && matches!(evt.key(), Key::Named(NamedKey::Enter) | Key::Character(_)) {
-                    if let Key::Character(ref s) = evt.key() {
-                        if s != " " {
-                            return;
-                        }
+                if disabled {
+                    return;
+                }
+                let key = evt.key();
+                if matches!(
+                    key,
+                    Key::Named(
+                        NamedKey::ArrowDown
+                            | NamedKey::ArrowUp
+                            | NamedKey::Home
+                            | NamedKey::End
+                    )
+                ) {
+                    let current_query = (ctx.query)();
+                    let visible: Vec<(String, Rc<MountedData>)> = ctx
+                        .item_refs
+                        .read()
+                        .iter()
+                        .filter(|(_, hay, is_dis, _)| {
+                            !*is_dis && matches_list_query(&current_query, hay)
+                        })
+                        .map(|(v, _, _, md)| (v.clone(), md.clone()))
+                        .collect();
+                    if let Some(pos) = visible.iter().position(|(v, _)| v == &val_key) {
+                        evt.prevent_default();
+                        let next_idx = match key {
+                            Key::Named(NamedKey::ArrowDown) => (pos + 1) % visible.len(),
+                            Key::Named(NamedKey::ArrowUp) => {
+                                (pos + visible.len() - 1) % visible.len()
+                            }
+                            Key::Named(NamedKey::Home) => 0,
+                            Key::Named(NamedKey::End) => visible.len() - 1,
+                            _ => return,
+                        };
+                        let next_md = visible[next_idx].1.clone();
+                        spawn(async move {
+                            let _ = next_md.set_focus(true).await;
+                        });
                     }
+                    return;
+                }
+                let is_activate = matches!(key, Key::Named(NamedKey::Enter))
+                    || matches!(key, Key::Character(ref s) if s == " ");
+                if is_activate {
                     evt.prevent_default();
                     ctx.selected.set(Some(val_key.clone()));
                     if let Some(cb) = ctx.on_select {

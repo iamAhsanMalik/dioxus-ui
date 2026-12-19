@@ -61,6 +61,7 @@ pub fn ToolbarGroup(
 ) -> Element {
     let base = attributes!(div {
         class: Styles::dx_toolbar_group,
+        role: "group",
     });
     let merged = merge_attributes(vec![base, attributes]);
 

@@ -7,6 +7,15 @@ test("test", async ({ page }) => {
   await page.locator("#component-preview-frame").focus();
   await page.keyboard.press("Tab");
   await expect(tooltip).toBeVisible();
+
+  // pressing Escape should dismiss the open hover card
+  await page.keyboard.press("Escape");
+  await expect(tooltip).toHaveCount(0);
+
+  // refocusing the trigger should reopen it
+  await page.locator("#component-preview-frame").focus();
+  await page.keyboard.press("Tab");
+  await expect(tooltip).toBeVisible();
   // tabbing out of the trigger element should hide the tooltip
   await page.keyboard.press("Tab");
   await expect(tooltip).toHaveCount(0);
