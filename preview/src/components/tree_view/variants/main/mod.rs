@@ -1,4 +1,4 @@
-use super::super::component::{
+use dioxus_components::tree_view::{
     TreeView, TreeViewContent, TreeViewIndicator, TreeViewItem, TreeViewTrigger,
 };
 use dioxus::prelude::*;

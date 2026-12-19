@@ -1,4 +1,4 @@
-use super::super::component::{Diff, DiffBody, DiffHeader, DiffModeToggle, DiffStats, DiffTitle};
+use dioxus_components::diff::{Diff, DiffBody, DiffHeader, DiffModeToggle, DiffStats, DiffTitle};
 use dioxus::prelude::*;
 
 #[component]

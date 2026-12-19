@@ -1,4 +1,4 @@
-use super::super::component::{Fieldset, FieldsetLegend};
+use dioxus_components::fieldset::{Fieldset, FieldsetLegend};
 use dioxus::prelude::*;
 
 #[component]

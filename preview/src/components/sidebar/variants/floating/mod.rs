@@ -19,7 +19,7 @@ use dioxus::prelude::*;
 #[css_module("/src/components/sidebar/variants/demo.css")]
 struct DemoStyles;
 
-use super::super::component::Styles;
+use dioxus_components::sidebar::Styles;
 
 #[derive(Clone, PartialEq)]
 struct Team {

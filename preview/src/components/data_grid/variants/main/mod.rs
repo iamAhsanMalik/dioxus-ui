@@ -1,6 +1,6 @@
 use std::rc::Rc;
 
-use super::super::component::{Aggregate, DataGrid, GridColumn};
+use dioxus_components::data_grid::{Aggregate, DataGrid, GridColumn};
 use dioxus::prelude::*;
 
 #[derive(Clone, PartialEq)]

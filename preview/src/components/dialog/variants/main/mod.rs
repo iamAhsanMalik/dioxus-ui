@@ -1,9 +1,9 @@
-use crate::components::button::component::Button;
+use dioxus_components::button::Button;
 
-use super::super::component::{Dialog, DialogDescription, DialogTitle};
+use dioxus_components::dialog::{Dialog, DialogDescription, DialogTitle};
 use dioxus::prelude::*;
 
-use super::super::component::Styles;
+use dioxus_components::dialog::Styles;
 
 #[component]
 pub fn Demo() -> Element {

@@ -1,4 +1,4 @@
-use super::super::component::{
+use dioxus_components::description_list::{
     DescriptionDetails, DescriptionItem, DescriptionList, DescriptionTerm,
 };
 use dioxus::prelude::*;

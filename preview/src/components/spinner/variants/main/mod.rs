@@ -1,4 +1,4 @@
-use super::super::component::{Spinner, SpinnerSize};
+use dioxus_components::spinner::{Spinner, SpinnerSize};
 use dioxus::prelude::*;
 
 #[component]

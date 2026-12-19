@@ -1,4 +1,4 @@
-use super::super::component::{
+use dioxus_components::message::{
     Message, MessageAction, MessageActions, MessageAuthor, MessageContent, MessageHeader,
     MessageRole, MessageStatus, MessageTimestamp,
 };

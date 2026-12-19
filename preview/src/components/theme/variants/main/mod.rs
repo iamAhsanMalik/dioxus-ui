@@ -1,4 +1,4 @@
-use super::super::component::{ThemeMode, ThemeProvider, ThemeToggle};
+use dioxus_components::theme::{ThemeMode, ThemeProvider, ThemeToggle};
 use dioxus::prelude::*;
 
 #[component]

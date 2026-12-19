@@ -1,7 +1,7 @@
-use super::super::component::AspectRatio;
+use dioxus_components::aspect_ratio::AspectRatio;
 use dioxus::prelude::*;
 
-use super::super::component::Styles;
+use dioxus_components::aspect_ratio::Styles;
 
 #[component]
 pub fn Demo() -> Element {

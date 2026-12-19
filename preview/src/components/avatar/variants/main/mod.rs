@@ -1,7 +1,7 @@
-use super::super::component::*;
+use dioxus_components::avatar::*;
 use dioxus::prelude::*;
 
-use super::super::component::Styles;
+use dioxus_components::avatar::Styles;
 
 // Keep this request pending so the example uses the real avatar loading state.
 const LOADING_AVATAR_SRC: &str = "https://httpbin.org/delay/3600";

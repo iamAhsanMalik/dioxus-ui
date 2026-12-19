@@ -1,4 +1,4 @@
-use super::super::component::{
+use dioxus_components::field::{
     Field, FieldControl, FieldDescription, FieldError, FieldLabel,
 };
 use dioxus::prelude::*;

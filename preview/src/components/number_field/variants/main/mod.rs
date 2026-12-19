@@ -1,4 +1,4 @@
-use super::super::component::{
+use dioxus_components::number_field::{
     NumberField, NumberFieldDecrement, NumberFieldGroup, NumberFieldIncrement, NumberFieldInput,
 };
 use dioxus::prelude::*;

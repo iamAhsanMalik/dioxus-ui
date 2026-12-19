@@ -1,4 +1,4 @@
-use super::super::component::{
+use dioxus_components::list::{
     List, ListContent, ListItem, ListSearch, ListSection, ListSectionFooter, ListSectionHeader,
 };
 use dioxus::prelude::*;

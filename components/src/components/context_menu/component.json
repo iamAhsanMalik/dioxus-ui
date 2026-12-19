@@ -1,6 +1,6 @@
 {
   "name": "context_menu",
-  "description": "A context menu component for displaying a list of actions or option after right clicking an area.",
+  "description": "A context menu component for displaying a list of actions or options after right clicking an area.",
   "authors": ["Evan Almloff"],
   "exclude": ["component.json"],
   "cargoDependencies": [

@@ -1,4 +1,4 @@
-use super::super::component::{
+use dioxus_components::stepper::{
     Stepper, StepperDescription, StepperIndicator, StepperItem, StepperSeparator, StepperTitle,
     StepperTrigger,
 };

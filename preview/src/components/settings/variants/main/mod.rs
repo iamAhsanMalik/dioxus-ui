@@ -1,4 +1,4 @@
-use super::super::component::{
+use dioxus_components::settings::{
     Settings, SettingsContent, SettingsGroup, SettingsItem, SettingsItemControl,
     SettingsItemDescription, SettingsItemTitle, SettingsNavItem, SettingsSearch, SettingsSection,
     SettingsSidebar,

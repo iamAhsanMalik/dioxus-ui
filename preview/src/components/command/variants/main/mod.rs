@@ -1,4 +1,4 @@
-use super::super::component::{
+use dioxus_components::command::{
     Command, CommandEmpty, CommandGroup, CommandGroupLabel, CommandInput, CommandItem,
     CommandList, CommandSeparator,
 };

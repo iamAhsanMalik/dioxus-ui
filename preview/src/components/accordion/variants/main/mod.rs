@@ -1,17 +1,39 @@
-use super::super::component::{Accordion, AccordionContent, AccordionItem, AccordionTrigger};
 use dioxus::prelude::*;
+use dioxus_components::accordion::{Accordion, AccordionContent, AccordionItem, AccordionTrigger};
+
+const ITEMS: &[(&str, &str, bool)] = &[
+    (
+        "Is Dioxus Ui accessible by default?",
+        "Yes. Every interactive component is built on dioxus-primitives with WAI-ARIA roles, roving focus, and full keyboard navigation.",
+        false,
+    ),
+    (
+        "Can I customize the styling?",
+        "All components use CSS custom properties and scoped CSS modules, so you can override tokens or wrap primitives with your own styles.",
+        false,
+    ),
+    (
+        "Disabled section example",
+        "This panel is disabled to demonstrate keyboard focus skipping and aria-disabled handling.",
+        true,
+    ),
+    (
+        "Does it work across Web, Desktop, and SSR?",
+        "Yes. Primitives avoid raw eval scripts and degrade cleanly on SSR and native targets while using typed web-sys bindings on WASM.",
+        false,
+    ),
+];
+
 #[component]
 pub fn Demo() -> Element {
     rsx! {
         Accordion { allow_multiple_open: false, horizontal: false,
-            for i in 0..4 {
-                AccordionItem { index: i, disabled: i == 2,
-                    AccordionTrigger { "the quick brown fox" }
+            for (i, (title, body, disabled)) in ITEMS.iter().copied().enumerate() {
+                AccordionItem { index: i, disabled,
+                    AccordionTrigger { "{title}" }
                     AccordionContent {
                         div { padding_bottom: "1rem",
-                            p { padding: "0",
-                                "lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum"
-                            }
+                            p { margin: "0", "{body}" }
                         }
                     }
                 }

@@ -1,4 +1,4 @@
-use super::super::component::{Rating, RatingItem};
+use dioxus_components::rating::{Rating, RatingItem};
 use dioxus::prelude::*;
 
 #[component]

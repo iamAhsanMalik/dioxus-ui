@@ -1,4 +1,4 @@
-use super::super::component::{
+use dioxus_components::time_field::{
     TimeField, TimeFieldPeriod, TimeFieldSegment, TimeFieldSeparator, TimeSegmentKind, TimeValue,
 };
 use dioxus::prelude::*;
