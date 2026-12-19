@@ -18,6 +18,7 @@ jobs:
   add-all-components:
     if: github.event.pull_request.draft == false
     name: Add All Components
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     env:
       CARGO_INCREMENTAL: 1
@@ -51,10 +52,17 @@ jobs:
           cargo check --all-features
   add-each-component:
     if: github.event.pull_request.draft == false
-    name: Add Each Components
+    name: Add Each Component (${{ matrix.shard }}/4)
+    timeout-minutes: 45
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     env:
       CARGO_INCREMENTAL: 1
+      SHARD_INDEX: ${{ matrix.shard }}
+      SHARD_TOTAL: 4
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -70,17 +78,19 @@ jobs:
       - uses: DioxusLabs/dioxus-ci/actions/install-dioxus-cli@v0.1.0
         with:
           version: 0.7.6
-      - name: Add each component and check
+      - name: Add each component and check (shard ${{ matrix.shard }}/4)
         run: |
-          cd components/src/components/
-          for file in *; do
-            if [ -d "$file" ]; then
-              echo "Testing component: $file"
-            else
+          set -euo pipefail
+          mapfile -t all_components < <(find components/src/components -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort)
+          idx=0
+          for file in "${all_components[@]}"; do
+            if [ $((idx % SHARD_TOTAL + 1)) -ne "$SHARD_INDEX" ]; then
+              idx=$((idx + 1))
               continue
             fi
-            # Go to test harness
-            cd ../../../test-harness
+            idx=$((idx + 1))
+            echo "=== [Shard ${SHARD_INDEX}/${SHARD_TOTAL}] Testing component: $file ==="
+            pushd test-harness > /dev/null
             # Add dependencies manually; TODO: remove this once dx components supports local dependencies
             if [ "$file" = "date_picker" ]; then
               dx components add calendar,popover --path ..
@@ -93,11 +103,13 @@ jobs:
             fi
             # Add the component
             dx components add "$file" --path ..
-            # Switch to the local version of dioxus-primitives
-            cargo add dioxus-primitives --path ../primitives
+            # Switch to the local version of dioxus-primitives only if needed to preserve cargo cache
+            if ! grep -Eq 'dioxus-primitives.*(path|workspace)' Cargo.toml; then
+              cargo add dioxus-primitives --path ../primitives
+            fi
             # Make sure it still builds
             cargo check --all-features
             # Undo changes
             dx components remove --all --path ..
-            cd ../components/src/components/
+            popd > /dev/null
           done
