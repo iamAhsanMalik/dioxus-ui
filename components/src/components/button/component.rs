@@ -73,6 +73,7 @@ pub fn Button(
     children: Element,
 ) -> Element {
     let base = attributes!(button {
+        r#type: "button",
         class: Styles::dx_button,
         "data-style": variant.class(),
         "data-size": size.class(),

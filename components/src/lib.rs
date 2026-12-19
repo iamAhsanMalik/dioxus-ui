@@ -640,4 +640,94 @@ mod tests {
         assert!(html.contains("Overview"));
         assert!(html.contains("Compound Card"));
     }
+
+    #[test]
+    fn core_implementation_bug_regressions_render_correctly_via_ssr() {
+        use crate::accordion::{
+            Accordion, AccordionContent, AccordionItem, AccordionTrigger,
+            Styles as AccordionStyles,
+        };
+        use crate::badge::{Badge, Styles as BadgeStyles};
+        use crate::button::Button;
+        use crate::card::{Card, CardContent, CardHeader, CardTitle, Styles as CardStyles};
+        use crate::checkbox::{Checkbox, Styles as CheckboxStyles};
+        use crate::dialog::{Dialog, DialogTitle};
+        use crate::input::{Input, Styles as InputStyles};
+        use crate::popover::{PopoverRoot, PopoverTrigger};
+        use crate::progress::{Progress, Styles as ProgressStyles};
+
+        #[component]
+        fn App() -> Element {
+            let pop_id = use_signal(|| Some("pop-root-id".to_string()));
+            let dlg_id = use_signal(|| Some("dlg-popup-id".to_string()));
+
+            rsx! {
+                PopoverRoot { id: pop_id,
+                    PopoverTrigger { "Open Popover" }
+                }
+                Input { class: "custom-input", placeholder: "Email" }
+                Badge { class: "custom-badge", "Beta" }
+                Button { "Default Button" }
+                Button { r#type: "submit", "Submit Button" }
+                Accordion { class: "custom-accordion",
+                    AccordionItem { index: 0, class: "custom-acc-item",
+                        AccordionTrigger { class: "custom-acc-trigger", "Item 1" }
+                        AccordionContent { class: "custom-acc-content", "Body 1" }
+                    }
+                }
+                Card { class: "custom-card",
+                    CardHeader { class: "custom-card-header",
+                        CardTitle { "Card Heading" }
+                    }
+                    CardContent { "Card Body" }
+                }
+                Checkbox { class: "custom-checkbox" }
+                Dialog { id: dlg_id, default_open: true,
+                    DialogTitle { "Confirm Action" }
+                }
+                Progress { value: 50.0, class: "custom-progress",
+                    span { "50% complete" }
+                }
+            }
+        }
+
+        let html = dioxus_ssr::render_element(rsx! { App {} });
+
+        // Popover forwards id to root
+        assert!(html.contains("id="pop-root-id""));
+
+        // Input merges consumer class with component class
+        assert!(html.contains(InputStyles::dx_input));
+        assert!(html.contains("custom-input"));
+
+        // Badge omits stray padding attribute and merges classes
+        assert!(!html.contains("padding="true""));
+        assert!(html.contains(BadgeStyles::dx_badge));
+        assert!(html.contains("custom-badge"));
+
+        // Button defaults to type="button" and preserves explicit type="submit"
+        assert!(html.contains("type="button""));
+        assert!(html.contains("type="submit""));
+
+        // Accordion drops hardcoded width="15rem" and merges classes
+        assert!(!html.contains("15rem"));
+        assert!(html.contains(AccordionStyles::dx_accordion));
+        assert!(html.contains("custom-accordion"));
+
+        // Card and Checkbox merge consumer classes
+        assert!(html.contains(CardStyles::dx_card));
+        assert!(html.contains("custom-card"));
+        assert!(html.contains(CheckboxStyles::dx_checkbox));
+        assert!(html.contains("custom-checkbox"));
+
+        // Dialog binds id to the dialog popup element
+        assert!(html.contains("id="dlg-popup-id""));
+        assert!(html.contains("Confirm Action"));
+
+        // Progress merges classes and renders children alongside indicator
+        assert!(html.contains(ProgressStyles::dx_progress));
+        assert!(html.contains("custom-progress"));
+        assert!(html.contains(ProgressStyles::dx_progress_indicator));
+        assert!(html.contains("50% complete"));
+    }
 }

@@ -18,6 +18,7 @@ pub fn PopoverRoot(props: Popover::RootProps) -> Element {
             open: props.open,
             default_open: props.default_open,
             on_open_change: props.on_open_change,
+            id: props.id,
             attributes: merged,
             {props.children}
         }
