@@ -15,27 +15,18 @@ pub fn Demo() -> Element {
                     TabTrigger { value: "tab3".to_string(), index: 2usize, "Tab 3" }
                 }
                 TabContent { index: 0usize, value: "tab1".to_string(),
-                    div { class: "mt-3 flex flex-col gap-1 rounded-lg border border-border bg-surface p-4",
-                        span { class: "text-sm font-semibold text-foreground", "Tab 1 Content" }
-                        span { class: "text-xs text-foreground-subtle",
-                            "Manage workspace profile, default locale, and display preferences."
-                        }
+                    div { class: "mt-3 rounded-lg border border-border bg-surface p-4 text-sm font-medium text-foreground",
+                        "Tab 1 Content"
                     }
                 }
                 TabContent { index: 1usize, value: "tab2".to_string(),
-                    div { class: "mt-3 flex flex-col gap-1 rounded-lg border border-border bg-surface p-4",
-                        span { class: "text-sm font-semibold text-foreground", "Tab 2 Content" }
-                        span { class: "text-xs text-foreground-subtle",
-                            "Review active API tokens, webhook secrets, and OAuth scopes."
-                        }
+                    div { class: "mt-3 rounded-lg border border-border bg-surface p-4 text-sm font-medium text-foreground",
+                        "Tab 2 Content"
                     }
                 }
                 TabContent { index: 2usize, value: "tab3".to_string(),
-                    div { class: "mt-3 flex flex-col gap-1 rounded-lg border border-border bg-surface p-4",
-                        span { class: "text-sm font-semibold text-foreground", "Tab 3 Content" }
-                        span { class: "text-xs text-foreground-subtle",
-                            "Inspect monthly seat usage, invoices, and plan upgrades."
-                        }
+                    div { class: "mt-3 rounded-lg border border-border bg-surface p-4 text-sm font-medium text-foreground",
+                        "Tab 3 Content"
                     }
                 }
             }

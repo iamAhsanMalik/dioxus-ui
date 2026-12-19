@@ -8,19 +8,7 @@ pub fn Demo() -> Element {
     let mut view_date = use_signal(|| date!(2026 - 05 - 15));
 
     rsx! {
-        div { class: "flex flex-col items-center gap-3 rounded-xl border border-border bg-surface-subtle p-5",
-            div { class: "flex w-full items-center justify-between gap-2",
-                span { class: "text-xs font-medium uppercase tracking-wider text-foreground-subtle",
-                    "Schedule Date"
-                }
-                span { class: "rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs font-medium text-foreground-muted",
-                    if let Some(d) = selected_date() {
-                        "{d}"
-                    } else {
-                        "No date selected"
-                    }
-                }
-            }
+        div { style: "padding: 20px;",
             Calendar {
                 selected_date: selected_date(),
                 on_date_change: move |date| {
