@@ -30,6 +30,7 @@ pub(crate) struct ComponentDemoData {
     pub(crate) r#type: ComponentType,
     pub(crate) description: &'static str,
     pub(crate) docs: &'static str,
+    pub(crate) docs_md: &'static str,
     pub(crate) component: HighlightedCode,
     pub(crate) style: HighlightedCode,
     pub(crate) variants: &'static [ComponentVariantDemoData],

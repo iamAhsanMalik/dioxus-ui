@@ -4,6 +4,7 @@ fn main() {
     let out_dir = std::env::var("OUT_DIR").unwrap();
     let out_dir = std::path::PathBuf::from(out_dir);
     println!("cargo:rerun-if-changed=src/components");
+    sync_root_skill_file();
     // Process all markdown files in each component folder.
     for folder in std::fs::read_dir("src/components").unwrap().flatten() {
         if !folder.file_type().unwrap().is_dir() {
@@ -41,23 +42,59 @@ fn walk_markdown_dir(dir: &std::path::Path, out_dir: &std::path::Path) -> std::i
             continue;
         }
         if file.path().extension() == Some(std::ffi::OsStr::new("md")) {
-            let markdown = process_markdown_to_html(&file.path());
+            let raw_markdown =
+                std::fs::read_to_string(file.path()).expect("Failed to read markdown file");
+            let markdown = process_markdown_to_html(&file.path(), &raw_markdown);
             let out_file_path = out_folder.join(file.file_name()).with_extension("html");
             std::fs::write(out_file_path, markdown).unwrap();
+            if file.file_name() == std::ffi::OsStr::new("docs.md") {
+                std::fs::write(out_folder.join("docs.md"), raw_markdown).unwrap();
+            }
             continue;
         }
     }
     Ok(())
 }
 
-fn process_markdown_to_html(markdown_path: &std::path::Path) -> String {
+fn sync_root_skill_file() {
+    let root_skill = std::path::Path::new("../SKILL.md");
+    println!("cargo:rerun-if-changed={}", root_skill.display());
+    let Ok(content) = std::fs::read(root_skill) else {
+        return;
+    };
+    let public_skill = std::path::Path::new("public/SKILL.md");
+    if let Ok(existing) = std::fs::read(public_skill) {
+        if existing == content {
+            return;
+        }
+    }
+    if let Some(parent) = public_skill.parent() {
+        let _ = std::fs::create_dir_all(parent);
+    }
+    let _ = std::fs::write(public_skill, content);
+}
+
+fn strip_leading_h1(input: &str) -> &str {
+    let trimmed = input.trim_start();
+    if let Some(rest) = trimmed.strip_prefix("# ") {
+        rest.split_once('\n')
+            .map(|(_, after)| after.trim_start_matches(['\r', '\n']))
+            .unwrap_or("")
+    } else {
+        input
+    }
+}
+
+fn process_markdown_to_html(markdown_path: &std::path::Path, markdown_input: &str) -> String {
     println!("cargo:rerun-if-changed={}", markdown_path.display());
     use pulldown_cmark::{CodeBlockKind, CowStr, Event, Options, Parser, Tag, TagEnd};
-    let markdown_input =
-        std::fs::read_to_string(markdown_path).expect("Failed to read markdown file");
+    let cleaned_input = strip_leading_h1(markdown_input);
     let mut options = Options::empty();
+    options.insert(Options::ENABLE_TABLES);
+    options.insert(Options::ENABLE_STRIKETHROUGH);
+    options.insert(Options::ENABLE_TASKLISTS);
     options.insert(Options::ENABLE_GFM);
-    let parser = Parser::new_ext(&markdown_input, options);
+    let parser = Parser::new_ext(cleaned_input, options);
     let mut events = Vec::new();
     let mut code_block: Option<(CodeBlockKind<'_>, String)> = None;
 
@@ -74,6 +111,16 @@ fn process_markdown_to_html(markdown_path: &std::path::Path) -> String {
                     render_code_block_html(kind, source).into_boxed_str(),
                 )));
                 code_block = None;
+            }
+            (None, Event::Start(Tag::Table(align))) => {
+                events.push(Event::Html(CowStr::Borrowed(
+                    "<div class=\"dx-table-scroll\">",
+                )));
+                events.push(Event::Start(Tag::Table(align)));
+            }
+            (None, Event::End(TagEnd::Table)) => {
+                events.push(Event::End(TagEnd::Table));
+                events.push(Event::Html(CowStr::Borrowed("</div>")));
             }
             (None, event) => events.push(event),
             (Some((_, source)), Event::Code(text)) => {

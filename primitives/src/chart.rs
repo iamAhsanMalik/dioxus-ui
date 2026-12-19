@@ -490,8 +490,13 @@ pub struct RootProps {
 /// ```
 #[component]
 pub fn Root(props: RootProps) -> Element {
-    let active = use_signal(|| None::<ActiveDatum>);
+    let mut active = use_signal(|| None::<ActiveDatum>);
     let hidden_series = use_signal(BTreeSet::<String>::new);
+    let kind_sig = props.kind;
+    use_effect(move || {
+        let _ = kind_sig();
+        active.set(None);
+    });
 
     use_context_provider(|| ChartContext {
         kind: props.kind,
@@ -648,6 +653,152 @@ fn compute_bounds_for_kind(
 }
 
 #[cfg(target_arch = "wasm32")]
+fn scale_canvas_coords(canvas_id: &str, logical_w: f64, logical_h: f64, raw_x: f64, raw_y: f64) -> (f64, f64) {
+    let Some(window) = web_sys::window() else {
+        return (raw_x, raw_y);
+    };
+    let Some(document) = window.document() else {
+        return (raw_x, raw_y);
+    };
+    let Some(el) = document.get_element_by_id(canvas_id) else {
+        return (raw_x, raw_y);
+    };
+    let rect = el.get_bounding_client_rect();
+    let rw = rect.width();
+    let rh = rect.height();
+    let sx = if rw > 1.0 { logical_w / rw } else { 1.0 };
+    let sy = if rh > 1.0 { logical_h / rh } else { 1.0 };
+    (raw_x * sx, raw_y * sy)
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn scale_canvas_coords(_canvas_id: &str, _logical_w: f64, _logical_h: f64, raw_x: f64, raw_y: f64) -> (f64, f64) {
+    (raw_x, raw_y)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn resolve_canvas_datum(
+    kind: ChartKind,
+    visible: &[(usize, ChartSeries)],
+    candles: &[CandlePoint],
+    width: f64,
+    height: f64,
+    pad_l: f64,
+    pad_t: f64,
+    plot_w: f64,
+    plot_h: f64,
+    inner_radius: f64,
+    rel_x: f64,
+    rel_y: f64,
+) -> Option<ActiveDatum> {
+    match kind {
+        ChartKind::Candlestick => {
+            if candles.is_empty() {
+                return None;
+            }
+            let slot_w = plot_w / candles.len() as f64;
+            let raw_idx = ((rel_x - pad_l) / slot_w).floor() as isize;
+            let idx = raw_idx.clamp(0, candles.len().saturating_sub(1) as isize) as usize;
+            let c = &candles[idx];
+            let cx = pad_l + (idx as f64 + 0.5) * slot_w;
+            Some(ActiveDatum {
+                series: "OHLC".to_string(),
+                label: c.label.clone(),
+                value: format!(
+                    "O:{:.1} H:{:.1} L:{:.1} C:{:.1}",
+                    c.open, c.high, c.low, c.close
+                ),
+                crosshair_x: Some(cx),
+            })
+        }
+        ChartKind::Pie => {
+            let (_, first) = visible.first()?;
+            let total: f64 = first.points.iter().map(|p| p.value.max(0.0)).sum();
+            if total <= f64::EPSILON {
+                return None;
+            }
+            let cx = width / 2.0;
+            let cy = height / 2.0;
+            let outer_r = (plot_w.min(plot_h) / 2.0 - 4.0).max(20.0);
+            let inner_r = outer_r * inner_radius.clamp(0.0, 0.85);
+            let dx = rel_x - cx;
+            let dy = rel_y - cy;
+            let dist = dx.hypot(dy);
+            if dist < inner_r || dist > outer_r {
+                return None;
+            }
+            let mut theta = dy.atan2(dx) + std::f64::consts::FRAC_PI_2;
+            if theta < 0.0 {
+                theta += std::f64::consts::TAU;
+            }
+            let mut acc = 0.0;
+            for p in &first.points {
+                let sweep = (p.value.max(0.0) / total) * std::f64::consts::TAU;
+                if theta >= acc && theta <= acc + sweep {
+                    return Some(ActiveDatum {
+                        series: "Pie".to_string(),
+                        label: p.label.clone(),
+                        value: format!("{:.1}", p.value),
+                        crosshair_x: None,
+                    });
+                }
+                acc += sweep;
+            }
+            None
+        }
+        ChartKind::Bar | ChartKind::StackedBar => {
+            let group_count = visible
+                .iter()
+                .map(|(_, s)| s.points.len())
+                .max()
+                .unwrap_or(0);
+            if group_count == 0 {
+                return None;
+            }
+            let group_w = plot_w / group_count as f64;
+            let raw_idx = ((rel_x - pad_l) / group_w).floor() as isize;
+            let idx = raw_idx.clamp(0, group_count.saturating_sub(1) as isize) as usize;
+            let cx = pad_l + (idx as f64 + 0.5) * group_w;
+            let (_, s) = visible.first()?;
+            let pt = s.points.get(idx)?;
+            Some(ActiveDatum {
+                series: s.name.clone(),
+                label: pt.label.clone(),
+                value: format!("{:.2}", pt.value),
+                crosshair_x: Some(cx),
+            })
+        }
+        ChartKind::Line | ChartKind::Area | ChartKind::Scatter | ChartKind::Sparkline => {
+            let (min_v, max_v, _) = compute_bounds_for_kind(kind, visible, candles);
+            let span = (max_v - min_v).max(f64::EPSILON);
+            let map_y = |v: f64| pad_t + plot_h * (1.0 - ((v - min_v) / span));
+            let mut best: Option<(f64, ActiveDatum)> = None;
+            for (_, s) in visible {
+                if let Some(idx) = nearest_point_index(rel_x, pad_l, plot_w, s.points.len()) {
+                    let pt = &s.points[idx];
+                    let denom = s.points.len().saturating_sub(1).max(1) as f64;
+                    let px = pad_l + (idx as f64 / denom) * plot_w;
+                    let py = map_y(pt.value);
+                    let dist = (rel_x - px).hypot(rel_y - py);
+                    if best.as_ref().is_none_or(|(d, _)| dist < *d) {
+                        best = Some((
+                            dist,
+                            ActiveDatum {
+                                series: s.name.clone(),
+                                label: pt.label.clone(),
+                                value: format!("{:.2}", pt.value),
+                                crosshair_x: Some(px),
+                            },
+                        ));
+                    }
+                }
+            }
+            best.map(|(_, d)| d)
+        }
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
 #[allow(clippy::too_many_arguments)]
 fn draw_canvas_2d(
     canvas_id: &str,
@@ -660,9 +811,9 @@ fn draw_canvas_2d(
     show_grid: bool,
     show_axes: bool,
     inner_radius: f64,
-    crosshair_x: Option<f64>,
+    active: Option<&ActiveDatum>,
 ) {
-    use wasm_bindgen::JsCast;
+    use wasm_bindgen::{JsCast, JsValue};
     let Some(window) = web_sys::window() else {
         return;
     };
@@ -677,8 +828,33 @@ fn draw_canvas_2d(
     };
 
     let dpr = window.device_pixel_ratio().max(1.0);
-    canvas.set_width((width * dpr).round() as u32);
-    canvas.set_height((height * dpr).round() as u32);
+    let target_w = (width * dpr).round() as u32;
+    let target_h = (height * dpr).round() as u32;
+    if canvas.width() != target_w {
+        canvas.set_width(target_w);
+    }
+    if canvas.height() != target_h {
+        canvas.set_height(target_h);
+    }
+
+    let (text_color, surface_color) = window
+        .get_computed_style(&canvas)
+        .ok()
+        .flatten()
+        .map(|cs| {
+            let fg = cs
+                .get_property_value("color")
+                .ok()
+                .filter(|s| !s.trim().is_empty())
+                .unwrap_or_else(|| "rgb(113, 113, 122)".to_string());
+            let bg = cs
+                .get_property_value("--primary-color-1")
+                .ok()
+                .filter(|s| !s.trim().is_empty())
+                .unwrap_or_else(|| "#ffffff".to_string());
+            (fg, bg)
+        })
+        .unwrap_or_else(|| ("rgb(113, 113, 122)".to_string(), "#ffffff".to_string()));
 
     let Ok(Some(raw_ctx)) = canvas.get_context("2d") else {
         return;
@@ -714,7 +890,12 @@ fn draw_canvas_2d(
     let map_y = |v: f64| pad_t + plot_h * (1.0 - ((v - min_v) / span));
 
     if !is_spark && kind != ChartKind::Pie && show_grid {
-        ctx.set_stroke_style_str("rgba(113,113,122,0.18)");
+        let dash = js_sys::Array::new();
+        dash.push(&JsValue::from_f64(3.0));
+        dash.push(&JsValue::from_f64(4.0));
+        let _ = ctx.set_line_dash(&dash);
+        ctx.set_stroke_style_str(&text_color);
+        ctx.set_global_alpha(0.14);
         ctx.set_line_width(1.0);
         for &tick in &ticks {
             let gy = map_y(tick);
@@ -723,17 +904,49 @@ fn draw_canvas_2d(
             ctx.line_to(width - pad_r, gy);
             ctx.stroke();
         }
+        let _ = ctx.set_line_dash(&js_sys::Array::new());
+        ctx.set_global_alpha(1.0);
     }
 
     if !is_spark && kind != ChartKind::Pie && show_axes {
-        ctx.set_fill_style_str("rgba(113,113,122,0.85)");
+        ctx.set_fill_style_str(&text_color);
+        ctx.set_global_alpha(0.65);
         ctx.set_font("10px sans-serif");
         ctx.set_text_align("right");
         ctx.set_text_baseline("middle");
         for &tick in &ticks {
             let gy = map_y(tick);
-            let _ = ctx.fill_text(&format_tick(tick), pad_l - 6.0, gy);
+            let _ = ctx.fill_text(&format_tick(tick), pad_l - 8.0, gy);
         }
+
+        let x_labels: Vec<String> = if kind == ChartKind::Candlestick {
+            candles.iter().map(|c| c.label.clone()).collect()
+        } else {
+            visible
+                .first()
+                .map(|(_, s)| s.points.iter().map(|p| p.label.clone()).collect())
+                .unwrap_or_default()
+        };
+        if !x_labels.is_empty() {
+            let label_stride = (x_labels.len() / 6).max(1);
+            let denom = x_labels.len().saturating_sub(1).max(1) as f64;
+            let len_f = x_labels.len().max(1) as f64;
+            ctx.set_text_align("center");
+            ctx.set_text_baseline("alphabetic");
+            for (li, lbl) in x_labels.iter().enumerate() {
+                if li % label_stride != 0 && li + 1 != x_labels.len() {
+                    continue;
+                }
+                let lx = match kind {
+                    ChartKind::Bar | ChartKind::StackedBar | ChartKind::Candlestick => {
+                        pad_l + (li as f64 + 0.5) * (plot_w / len_f)
+                    }
+                    _ => pad_l + (li as f64 / denom) * plot_w,
+                };
+                let _ = ctx.fill_text(lbl, lx, height - 10.0);
+            }
+        }
+        ctx.set_global_alpha(1.0);
     }
 
     match kind {
@@ -779,7 +992,7 @@ fn draw_canvas_2d(
                     ctx.close_path();
                     let grad = ctx.create_linear_gradient(0.0, pad_t, 0.0, pad_t + plot_h);
                     let _ = grad.add_color_stop(0.0, color);
-                    let _ = grad.add_color_stop(1.0, "rgba(255,255,255,0)");
+                    let _ = grad.add_color_stop(1.0, "rgba(0,0,0,0)");
                     ctx.set_global_alpha(0.32);
                     ctx.set_fill_style_canvas_gradient(&grad);
                     ctx.fill();
@@ -788,7 +1001,7 @@ fn draw_canvas_2d(
 
                 ctx.begin_path();
                 ctx.set_stroke_style_str(color);
-                ctx.set_line_width(if is_spark { 1.75 } else { 2.0 });
+                ctx.set_line_width(if is_spark { 1.75 } else { 2.25 });
                 ctx.set_line_join("round");
                 ctx.set_line_cap("round");
                 ctx.move_to(coords[0].0, coords[0].1);
@@ -810,6 +1023,30 @@ fn draw_canvas_2d(
                     }
                 }
                 ctx.stroke();
+
+                if !is_spark {
+                    for (pi, &(px, py)) in coords.iter().enumerate() {
+                        let pt_label = s.points.get(pi).map(|p| p.label.as_str()).unwrap_or("");
+                        let is_active = active
+                            .is_some_and(|d| d.series == s.name && d.label == pt_label);
+                        if is_active {
+                            ctx.begin_path();
+                            ctx.set_fill_style_str(color);
+                            ctx.set_global_alpha(0.22);
+                            let _ = ctx.arc(px, py, 8.0, 0.0, std::f64::consts::TAU);
+                            ctx.fill();
+                            ctx.set_global_alpha(1.0);
+                        }
+                        ctx.begin_path();
+                        ctx.set_fill_style_str(color);
+                        let r = if is_active { 4.5 } else { 3.25 };
+                        let _ = ctx.arc(px, py, r, 0.0, std::f64::consts::TAU);
+                        ctx.fill();
+                        ctx.set_stroke_style_str(&surface_color);
+                        ctx.set_line_width(1.5);
+                        ctx.stroke();
+                    }
+                }
             }
         }
         ChartKind::Scatter => {
@@ -820,13 +1057,15 @@ fn draw_canvas_2d(
                     .unwrap_or(DEFAULT_PALETTE[*orig_idx % DEFAULT_PALETTE.len()]);
                 let denom = s.points.len().saturating_sub(1).max(1) as f64;
                 ctx.set_fill_style_str(color);
+                ctx.set_global_alpha(0.85);
                 for (i, p) in s.points.iter().enumerate() {
                     let x = pad_l + (i as f64 / denom) * plot_w;
                     let y = map_y(p.value);
                     ctx.begin_path();
-                    let _ = ctx.arc(x, y, 3.5, 0.0, std::f64::consts::TAU);
+                    let _ = ctx.arc(x, y, 4.5, 0.0, std::f64::consts::TAU);
                     ctx.fill();
                 }
+                ctx.set_global_alpha(1.0);
             }
         }
         ChartKind::Bar => {
@@ -838,7 +1077,7 @@ fn draw_canvas_2d(
                 .max(1);
             let s_count = visible.len().max(1) as f64;
             let group_w = plot_w / group_count as f64;
-            let bar_w = (group_w * 0.72 / s_count).max(1.5);
+            let bar_w = (group_w * 0.72 / s_count).max(4.0);
             for (pos, (orig_idx, s)) in visible.iter().enumerate() {
                 let color = s
                     .color
@@ -848,8 +1087,8 @@ fn draw_canvas_2d(
                 for (pi, p) in s.points.iter().enumerate() {
                     let x = pad_l + pi as f64 * group_w + (group_w * 0.14) + pos as f64 * bar_w;
                     let y = map_y(p.value);
-                    let h = ((pad_t + plot_h) - y).max(1.0);
-                    ctx.fill_rect(x, y, (bar_w - 1.0).max(1.0), h);
+                    let bh = ((pad_t + plot_h) - y).max(1.0);
+                    ctx.fill_rect(x, y, (bar_w - 2.0).max(2.0), bh);
                 }
             }
         }
@@ -861,7 +1100,7 @@ fn draw_canvas_2d(
                 .unwrap_or(1)
                 .max(1);
             let group_w = plot_w / group_count as f64;
-            let bar_w = (group_w * 0.68).max(2.0);
+            let bar_w = (group_w * 0.64).max(2.0);
             let mut bases = vec![0.0f64; group_count];
             for (orig_idx, s) in visible {
                 let color = s
@@ -882,7 +1121,7 @@ fn draw_canvas_2d(
         ChartKind::Pie => {
             let cx = width / 2.0;
             let cy = height / 2.0;
-            let outer_r = (plot_w.min(plot_h) / 2.0 - 4.0).max(12.0);
+            let outer_r = (plot_w.min(plot_h) / 2.0 - 4.0).max(20.0);
             let inner_r = outer_r * inner_radius.clamp(0.0, 0.85);
             if let Some((_, first)) = visible.first() {
                 let total: f64 = first.points.iter().map(|p| p.value.max(0.0)).sum();
@@ -902,14 +1141,33 @@ fn draw_canvas_2d(
                     ctx.close_path();
                     ctx.set_fill_style_str(color);
                     ctx.fill();
+                    ctx.set_stroke_style_str(&surface_color);
+                    ctx.set_line_width(1.5);
+                    ctx.stroke();
                     angle += sweep;
+                }
+                if inner_r > 18.0 {
+                    let (kpi_val, kpi_lbl) = match active {
+                        Some(d) if d.series == "Pie" => (d.value.clone(), d.label.clone()),
+                        _ => (format_tick(total), "Total".to_string()),
+                    };
+                    ctx.set_fill_style_str(&text_color);
+                    ctx.set_text_align("center");
+                    ctx.set_text_baseline("middle");
+                    ctx.set_font("700 18px sans-serif");
+                    ctx.set_global_alpha(1.0);
+                    let _ = ctx.fill_text(&kpi_val, cx, cy - 5.0);
+                    ctx.set_font("500 11px sans-serif");
+                    ctx.set_global_alpha(0.65);
+                    let _ = ctx.fill_text(&kpi_lbl, cx, cy + 13.0);
+                    ctx.set_global_alpha(1.0);
                 }
             }
         }
         ChartKind::Candlestick => {
             let count = candles.len().max(1) as f64;
             let slot_w = plot_w / count;
-            let body_w = (slot_w * 0.55).clamp(2.0, 18.0);
+            let body_w = (slot_w * 0.5).clamp(4.0, 20.0);
             for (ci, c) in candles.iter().enumerate() {
                 let cx = pad_l + (ci as f64 + 0.5) * slot_w;
                 let y_high = map_y(c.high);
@@ -939,14 +1197,21 @@ fn draw_canvas_2d(
         }
     }
 
-    if let Some(cx) = crosshair_x {
+    if let Some(cx) = active.and_then(|d| d.crosshair_x) {
         if kind != ChartKind::Pie && !is_spark {
-            ctx.set_stroke_style_str("rgba(113,113,122,0.5)");
+            let dash = js_sys::Array::new();
+            dash.push(&JsValue::from_f64(3.0));
+            dash.push(&JsValue::from_f64(3.0));
+            let _ = ctx.set_line_dash(&dash);
+            ctx.set_stroke_style_str(&text_color);
+            ctx.set_global_alpha(0.42);
             ctx.set_line_width(1.0);
             ctx.begin_path();
             ctx.move_to(cx, pad_t);
             ctx.line_to(cx, pad_t + plot_h);
             ctx.stroke();
+            let _ = ctx.set_line_dash(&js_sys::Array::new());
+            ctx.set_global_alpha(1.0);
         }
     }
 }
@@ -964,7 +1229,7 @@ fn draw_canvas_2d(
     _show_grid: bool,
     _show_axes: bool,
     _inner_radius: f64,
-    _crosshair_x: Option<f64>,
+    _active: Option<&ActiveDatum>,
 ) {
 }
 
@@ -1012,58 +1277,99 @@ pub fn Canvas(props: CanvasProps) -> Element {
     let canvas_id = crate::use_unique_id();
     let crosshair_x = (ctx.active)().and_then(|d| d.crosshair_x);
 
+    // Unconditional reactive effect: always redraws when kind, renderer, series,
+    // candles, legend visibility, or active hover datum changes.
+    use_effect(move || {
+        let eff_kind = (ctx.kind)();
+        let eff_renderer = (ctx.renderer)();
+        let eff_series = (ctx.series)();
+        let eff_hidden = (ctx.hidden_series)();
+        let eff_candles = (ctx.candles)();
+        let eff_active = (ctx.active)();
+        let eff_visible = prepare_visible_series(&eff_series, &eff_hidden, ctx.max_points);
+        let eff_total: usize = eff_visible.iter().map(|(_, s)| s.points.len()).sum::<usize>()
+            + if eff_kind == ChartKind::Candlestick {
+                eff_candles.len()
+            } else {
+                0
+            };
+        if !eff_renderer.should_use_canvas(eff_total, ctx.canvas_threshold) {
+            return;
+        }
+        draw_canvas_2d(
+            &canvas_id(),
+            eff_kind,
+            &eff_visible,
+            &eff_candles,
+            w,
+            h,
+            ctx.smooth,
+            ctx.show_grid,
+            ctx.show_axes,
+            ctx.inner_radius,
+            eff_active.as_ref(),
+        );
+    });
+
     let (min_v, max_v, ticks) = compute_bounds_for_kind(kind, &visible, &candles);
     let span = (max_v - min_v).max(f64::EPSILON);
     let map_y = |v: f64| pad_t + plot_h * (1.0 - ((v - min_v) / span));
 
     if use_canvas {
-        let canvas_id_draw = canvas_id();
-        let visible_draw = visible.clone();
-        let candles_draw = candles.clone();
-        use_effect(move || {
-            draw_canvas_2d(
-                &canvas_id_draw,
-                kind,
-                &visible_draw,
-                &candles_draw,
-                w,
-                h,
-                ctx.smooth,
-                ctx.show_grid,
-                ctx.show_axes,
-                ctx.inner_radius,
-                crosshair_x,
-            );
-        });
-
-        let style_attr = format!("width: {w}px; height: {h}px; display: block;");
-        let first_series = visible.first().map(|(_, s)| s.clone());
+        let style_attr = format!("aspect-ratio: {w} / {h}; width: 100%; height: auto; display: block;");
+        let cid_move = canvas_id();
+        let cid_click = cid_move.clone();
+        let visible_move = visible.clone();
+        let visible_click = visible.clone();
+        let candles_move = candles.clone();
+        let candles_click = candles.clone();
         return rsx! {
             canvas {
                 id: "{canvas_id()}",
                 role: "img",
                 "aria-label": "{props.aria_label}",
-                width: "{w as u32}",
-                height: "{h as u32}",
                 style: "{style_attr}",
                 "data-chart-canvas": "",
                 "data-renderer": "canvas",
                 "data-kind": kind.as_str(),
                 "data-point-count": "{total_points}",
                 onpointermove: move |evt| {
-                    if let Some(ref s) = first_series {
-                        let rel_x = evt.element_coordinates().x;
-                        if let Some(idx) = nearest_point_index(rel_x, pad_l, plot_w, s.points.len()) {
-                            let pt = &s.points[idx];
-                            let denom = s.points.len().saturating_sub(1).max(1) as f64;
-                            let cx = pad_l + (idx as f64 / denom) * plot_w;
-                            ctx.active.set(Some(ActiveDatum {
-                                series: s.name.clone(),
-                                label: pt.label.clone(),
-                                value: format!("{:.2}", pt.value),
-                                crosshair_x: Some(cx),
-                            }));
-                        }
+                    let coords = evt.element_coordinates();
+                    let (rx, ry) = scale_canvas_coords(&cid_move, w, h, coords.x, coords.y);
+                    let datum = resolve_canvas_datum(
+                        kind,
+                        &visible_move,
+                        &candles_move,
+                        w,
+                        h,
+                        pad_l,
+                        pad_t,
+                        plot_w,
+                        plot_h,
+                        ctx.inner_radius,
+                        rx,
+                        ry,
+                    );
+                    ctx.active.set(datum);
+                },
+                onclick: move |evt| {
+                    let coords = evt.element_coordinates();
+                    let (rx, ry) = scale_canvas_coords(&cid_click, w, h, coords.x, coords.y);
+                    if let Some(datum) = resolve_canvas_datum(
+                        kind,
+                        &visible_click,
+                        &candles_click,
+                        w,
+                        h,
+                        pad_l,
+                        pad_t,
+                        plot_w,
+                        plot_h,
+                        ctx.inner_radius,
+                        rx,
+                        ry,
+                    ) {
+                        ctx.active.set(Some(datum));
                     }
                 },
                 onpointerleave: move |_| ctx.active.set(None),

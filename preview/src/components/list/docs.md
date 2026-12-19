@@ -1,5 +1,3 @@
-# List
-
 Sectioned, searchable list with headers, footers, and WAI-ARIA listbox selection.
 
 > Built on the headless `dioxus_primitives::List` primitive with zero `document::eval` overhead. Style it directly with Tailwind v4 utilities or the bundled theme tokens.

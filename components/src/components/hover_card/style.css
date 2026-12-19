@@ -10,7 +10,7 @@
 
 .dx-hover-card-content {
   position: absolute;
-  z-index: 1000;
+  z-index: 1500;
   min-width: 200px;
   padding: 5px;
   border: 1px solid var(--light, var(--primary-color-6))

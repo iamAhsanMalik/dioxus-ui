@@ -95,6 +95,7 @@ macro_rules! examples {
                 "/description.txt"
             )),
             docs: include_str!(concat!(env!("OUT_DIR"), "/", stringify!($name), "/docs.html")),
+            docs_md: include_str!(concat!(env!("OUT_DIR"), "/", stringify!($name), "/docs.md")),
             component: HighlightedCode {
                 source: dioxus_code::code!(concat!("/../components/src/components/", stringify!($name), "/component.rs")),
             },
@@ -138,6 +139,7 @@ macro_rules! examples {
                 "/description.txt"
             )),
             docs: include_str!(concat!(env!("OUT_DIR"), "/", stringify!($name), "/docs.html")),
+            docs_md: include_str!(concat!(env!("OUT_DIR"), "/", stringify!($name), "/docs.md")),
             component: HighlightedCode {
                 source: dioxus_code::code!(concat!("/../components/src/components/", stringify!($name), "/component.rs")),
             },

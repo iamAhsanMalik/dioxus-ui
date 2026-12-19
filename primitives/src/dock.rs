@@ -291,11 +291,18 @@ pub fn Split(props: SplitProps) -> Element {
         .unwrap_or(props.default_ratio)
         .clamp(0.1, 0.9);
 
+    let split_style = if props.orientation.as_str() == "vertical" {
+        format!("grid-template-rows: {ratio:.4}fr {:.4}fr;", 1.0 - ratio)
+    } else {
+        format!("grid-template-columns: {ratio:.4}fr {:.4}fr;", 1.0 - ratio)
+    };
+
     rsx! {
         div {
             "data-dock-split": "{props.id}",
             "data-orientation": props.orientation.as_str(),
             "data-ratio": "{ratio:.2}",
+            style: "{split_style}",
             ..props.attributes,
             {props.children}
         }

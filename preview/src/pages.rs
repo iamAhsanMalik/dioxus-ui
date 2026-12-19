@@ -10,8 +10,8 @@ use crate::{ComponentDemoData, ComponentType, ComponentVariantDemoData, Highligh
 use dioxus::prelude::*;
 use dioxus_code::{advanced::HighlightedSource, Code, CodeTheme, Theme};
 use dioxus_icons::lucide::{
-    ArrowRight, ChartColumn, ExternalLink, LayoutPanelLeft, Mail, Maximize2, MessageSquare,
-    Minimize2, RotateCcw, Table,
+    ArrowRight, ChartColumn, Check, Copy, ExternalLink, LayoutPanelLeft, Mail, Maximize2,
+    MessageSquare, Minimize2, RotateCcw, Table,
 };
 
 #[component]
@@ -343,6 +343,7 @@ fn ComponentHighlight(demo: ComponentDemoData) -> Element {
         name: raw_name,
         r#type,
         docs,
+        docs_md,
         description,
         variants,
         component,
@@ -368,7 +369,10 @@ fn ComponentHighlight(demo: ComponentDemoData) -> Element {
                     p { class: "dx-docs-eyebrow", "Component" }
                     div { class: "dx-component-page-title-row",
                         h1 { "{name}" }
-                        ComponentInstallCommand { name: raw_name }
+                        div { class: "dx-component-header-actions",
+                            ComponentInstallCommand { name: raw_name }
+                            CopyMarkdownButton { markdown: docs_md }
+                        }
                     }
                     p { "{description}" }
                 }
@@ -456,6 +460,31 @@ pub(crate) fn ComponentInstallCommand(name: &'static str) -> Element {
 }
 
 #[component]
+fn CopyMarkdownButton(markdown: &'static str) -> Element {
+    let mut copied = use_signal(|| false);
+
+    rsx! {
+        button {
+            class: "dx-copy-md-btn",
+            r#type: "button",
+            title: "Copy component Markdown docs for LLMs",
+            aria_label: "Copy Markdown docs",
+            "data-copied": copied,
+            "data-copy-text": "{markdown}",
+            "onclick": "navigator.clipboard.writeText(this.dataset.copyText);",
+            onclick: move |_| copied.set(true),
+            if copied() {
+                Check { size: "14px" }
+                span { "Copied MD" }
+            } else {
+                Copy { size: "14px" }
+                span { "Copy MD" }
+            }
+        }
+    }
+}
+
+#[component]
 fn ManualComponentInstallation(component: HighlightedCode, style: HighlightedCode) -> Element {
     rsx! {
         div { class: "dx-component-manual-copy",
@@ -524,15 +553,6 @@ fn ComponentVariantHighlight(
         if !main_variant {
             h3 { class: "dx-component-variant-title", "{name}" }
         }
-        if main_variant {
-            div { class: "dx-preview-eyebrow",
-                span { class: "dx-preview-eyebrow-label", "EXAMPLE" }
-                span { class: "dx-wasm-badge",
-                    span { class: "dx-wasm-dot", aria_hidden: "true" }
-                    "RUST & WASM"
-                }
-            }
-        }
         div {
             class: "{wrapper_class}",
             onkeydown: move |evt: KeyboardEvent| {
@@ -549,112 +569,102 @@ fn ComponentVariantHighlight(
                 horizontal: true,
                 width: "100%",
                 variant: TabsVariant::Ghost,
-                div { class: "dx-component-tabs-header",
-                    TabList {
-                        TabTrigger { value: "Demo", index: 0usize, "DEMO" }
-                        TabTrigger { value: "Code", index: 1usize, "CODE" }
-                    }
-                    if active_tab() == "Demo" {
-                        div { class: "dx-preview-toolbar-right",
-                            div {
-                                class: "dx-viewport-switcher",
-                                role: "group",
-                                aria_label: "Preview viewport width",
-                                button {
-                                    class: if viewport() == "desktop" { "dx-viewport-btn dx-viewport-btn-active" } else { "dx-viewport-btn" },
-                                    r#type: "button",
-                                    onclick: move |_| viewport.set("desktop"),
-                                    "Desktop"
-                                }
-                                button {
-                                    class: if viewport() == "tablet" { "dx-viewport-btn dx-viewport-btn-active" } else { "dx-viewport-btn" },
-                                    r#type: "button",
-                                    onclick: move |_| viewport.set("tablet"),
-                                    "Tablet"
-                                }
-                                button {
-                                    class: if viewport() == "mobile" { "dx-viewport-btn dx-viewport-btn-active" } else { "dx-viewport-btn" },
-                                    r#type: "button",
-                                    onclick: move |_| viewport.set("mobile"),
-                                    "Mobile"
-                                }
-                            }
-                            button {
-                                class: "dx-window-action-btn",
-                                r#type: "button",
-                                title: "Reset demo state",
-                                aria_label: "Reset demo",
-                                onclick: move |_| reset_key += 1,
-                                RotateCcw { size: "14" }
-                            }
-                            button {
-                                class: "dx-window-action-btn",
-                                r#type: "button",
-                                title: if fullscreen() { "Exit fullscreen (Esc)" } else { "Expand preview fullscreen" },
-                                aria_label: if fullscreen() { "Exit fullscreen preview" } else { "Fullscreen preview" },
-                                onclick: move |_| fullscreen.toggle(),
-                                if fullscreen() {
-                                    Minimize2 { size: "14" }
-                                } else {
-                                    Maximize2 { size: "14" }
-                                }
-                            }
-                        }
-                    }
-                    if let Some(component_name) = component_name {
-                        ComponentInstallCommand { name: component_name }
-                    }
-                }
-                div {
-                    class: "dx-preview-body",
-                    width: "100%",
-                    height: "100%",
-                    display: "flex",
-                    flex_direction: "column",
-                    justify_content: "center",
-                    align_items: "center",
-                    TabContent {
-                        index: 0usize,
-                        class: "dx-component-preview-frame dx-window-frame",
-                        id: if main_variant { Some("component-preview-frame".to_string()) } else { None },
-                        value: "Demo",
-                        width: "100%",
-                        position: "relative",
-                        div { class: "dx-window-chrome",
+                div { class: "dx-window-frame",
+                    div { class: "dx-window-chrome",
+                        div { class: "dx-window-chrome-left",
                             div { class: "dx-window-dots", aria_hidden: "true",
                                 span { class: "dx-window-dot dx-window-dot-red" }
                                 span { class: "dx-window-dot dx-window-dot-amber" }
                                 span { class: "dx-window-dot dx-window-dot-green" }
                             }
-                            span { class: "dx-window-title", "{chrome_label}" }
-                            div { class: "dx-window-chrome-actions",
-                                button {
-                                    class: "dx-window-zoom-btn",
-                                    r#type: "button",
-                                    title: if fullscreen() { "Exit fullscreen (Esc)" } else { "Zoom window" },
-                                    aria_label: if fullscreen() { "Exit fullscreen" } else { "Zoom window" },
-                                    onclick: move |_| fullscreen.toggle(),
-                                    if fullscreen() {
-                                        Minimize2 { size: "13" }
-                                    } else {
-                                        Maximize2 { size: "13" }
+                            TabList {
+                                TabTrigger { value: "Demo", index: 0usize, "DEMO" }
+                                TabTrigger { value: "Code", index: 1usize, "CODE" }
+                            }
+                        }
+                        span { class: "dx-window-title", "{chrome_label}" }
+                        div { class: "dx-window-chrome-actions",
+                            if active_tab() == "Demo" {
+                                div {
+                                    class: "dx-viewport-switcher",
+                                    role: "group",
+                                    aria_label: "Preview viewport width",
+                                    button {
+                                        class: if viewport() == "desktop" { "dx-viewport-btn dx-viewport-btn-active" } else { "dx-viewport-btn" },
+                                        r#type: "button",
+                                        onclick: move |_| viewport.set("desktop"),
+                                        "Desktop"
                                     }
+                                    button {
+                                        class: if viewport() == "tablet" { "dx-viewport-btn dx-viewport-btn-active" } else { "dx-viewport-btn" },
+                                        r#type: "button",
+                                        onclick: move |_| viewport.set("tablet"),
+                                        "Tablet"
+                                    }
+                                    button {
+                                        class: if viewport() == "mobile" { "dx-viewport-btn dx-viewport-btn-active" } else { "dx-viewport-btn" },
+                                        r#type: "button",
+                                        onclick: move |_| viewport.set("mobile"),
+                                        "Mobile"
+                                    }
+                                }
+                                button {
+                                    class: "dx-window-action-btn",
+                                    r#type: "button",
+                                    title: "Reset demo state",
+                                    aria_label: "Reset demo",
+                                    onclick: move |_| reset_key += 1,
+                                    RotateCcw { size: "13" }
+                                }
+                            }
+                            button {
+                                class: "dx-window-zoom-btn",
+                                r#type: "button",
+                                title: if fullscreen() { "Exit fullscreen (Esc)" } else { "Expand preview fullscreen" },
+                                aria_label: if fullscreen() { "Exit fullscreen" } else { "Fullscreen preview" },
+                                onclick: move |_| fullscreen.toggle(),
+                                if fullscreen() {
+                                    Minimize2 { size: "13" }
+                                } else {
+                                    Maximize2 { size: "13" }
                                 }
                             }
                         }
-                        div { class: "dx-window-canvas",
-                            div { key: "{reset_key()}", class: "{stage_class}",
-                                Comp {}
+                    }
+                    div {
+                        class: "dx-preview-body",
+                        width: "100%",
+                        height: "100%",
+                        display: "flex",
+                        flex_direction: "column",
+                        justify_content: "center",
+                        align_items: "center",
+                        TabContent {
+                            index: 0usize,
+                            class: "dx-component-preview-frame dx-window-tab-panel",
+                            id: if main_variant { Some("component-preview-frame".to_string()) } else { None },
+                            value: "Demo",
+                            width: "100%",
+                            position: "relative",
+                            div { class: "dx-window-canvas",
+                                div { key: "{reset_key()}", class: "{stage_class}",
+                                    Comp {}
+                                }
                             }
                         }
+                        TabContent {
+                            index: 1usize,
+                            class: "dx-component-preview-frame dx-window-tab-panel",
+                            value: "Code",
+                            width: "100%",
+                            position: "relative",
+                            CodeBlock { source: highlighted }
+                        }
                     }
-                    TabContent {
-                        index: 1usize,
-                        class: "dx-component-preview-frame",
-                        value: "Code",
-                        width: "100%",
-                        position: "relative",
-                        CodeBlock { source: highlighted }
+                }
+                if let Some(component_name) = component_name {
+                    div { class: "dx-preview-install-footer",
+                        ComponentInstallCommand { name: component_name }
                     }
                 }
             }
