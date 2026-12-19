@@ -1,8 +1,6 @@
 use dioxus::prelude::*;
-use dioxus_components::attachment::{
-    AttachmentItem, AttachmentList, AttachmentMeta, AttachmentName, AttachmentPreview,
-    AttachmentProgress, AttachmentRemove, AttachmentStatus,
-};
+use dioxus_components::Attachment;
+use dioxus_components::attachment::AttachmentStatus;
 
 fn default_files() -> Vec<(String, String, AttachmentStatus, f64)> {
     vec![
@@ -48,18 +46,18 @@ pub fn Demo() -> Element {
                     }
                 }
             }
-            AttachmentList {
+            Attachment::List {
                 for (idx , (name , size , status , pct)) in files().into_iter().enumerate() {
-                    AttachmentItem { key: "{name}", status,
-                        AttachmentPreview { "FILE" }
+                    Attachment::Item { key: "{name}", status,
+                        Attachment::Preview { "FILE" }
                         div { class: "flex flex-1 flex-col gap-1",
-                            AttachmentName { "{name}" }
-                            AttachmentMeta { "{size}" }
+                            Attachment::Name { "{name}" }
+                            Attachment::Meta { "{size}" }
                             if status == AttachmentStatus::Uploading {
-                                AttachmentProgress { value: pct }
+                                Attachment::Progress { value: pct }
                             }
                         }
-                        AttachmentRemove {
+                        Attachment::Remove {
                             aria_label: format!("Remove {name}"),
                             on_remove: move |_| {
                                 files.with_mut(|list| {

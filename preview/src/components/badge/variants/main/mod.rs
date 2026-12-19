@@ -1,5 +1,6 @@
 use dioxus::prelude::*;
-use dioxus_components::badge::*;
+use dioxus_components::Badge;
+use dioxus_components::badge::{BadgeVariant, VerifiedIcon};
 
 #[component]
 pub fn Demo() -> Element {
@@ -12,11 +13,11 @@ pub fn Demo() -> Element {
                 }
             }
             div { class: "flex flex-wrap items-center gap-2",
-                Badge { "Primary" }
-                Badge { variant: BadgeVariant::Secondary, "Secondary" }
-                Badge { variant: BadgeVariant::Destructive, "Destructive" }
-                Badge { variant: BadgeVariant::Outline, "Outline" }
-                Badge {
+                Badge::Root { "Primary" }
+                Badge::Root { variant: BadgeVariant::Secondary, "Secondary" }
+                Badge::Root { variant: BadgeVariant::Destructive, "Destructive" }
+                Badge::Root { variant: BadgeVariant::Outline, "Outline" }
+                Badge::Root {
                     variant: BadgeVariant::Secondary,
                     style: "background-color: var(--focused-border-color)",
                     VerifiedIcon {}
@@ -29,8 +30,8 @@ pub fn Demo() -> Element {
                     span { class: "text-[11px] text-foreground-muted", "crates.io package" }
                 }
                 div { class: "flex items-center gap-1.5",
-                    Badge { variant: BadgeVariant::Outline, "v0.8.2" }
-                    Badge { variant: BadgeVariant::Secondary, "MIT" }
+                    Badge::Root { variant: BadgeVariant::Outline, "v0.8.2" }
+                    Badge::Root { variant: BadgeVariant::Secondary, "MIT" }
                 }
             }
         }

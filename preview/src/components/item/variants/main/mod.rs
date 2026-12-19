@@ -1,6 +1,7 @@
 use dioxus::prelude::*;
 use dioxus_components::button::{Button, ButtonVariant};
-use dioxus_components::item::*;
+use dioxus_components::Item;
+use dioxus_components::item::{ItemMediaVariant, ItemSize, ItemVariant};
 use dioxus_icons::lucide::{BadgeCheck, ChevronRight};
 
 #[component]
@@ -16,12 +17,12 @@ pub fn Demo() -> Element {
                 }
             }
             div { class: "flex flex-col gap-3",
-                Item { variant: ItemVariant::Outline,
-                    ItemContent {
-                        ItemTitle { "Two-factor authentication" }
-                        ItemDescription { "Require a passkey or authenticator code on new devices." }
+                Item::Root { variant: ItemVariant::Outline,
+                    Item::Content {
+                        Item::Title { "Two-factor authentication" }
+                        Item::Description { "Require a passkey or authenticator code on new devices." }
                     }
-                    ItemActions {
+                    Item::Actions {
                         Button {
                             variant: ButtonVariant::Outline,
                             onclick: move |_| last_action.set(Some("Opened 2FA configuration")),
@@ -30,7 +31,7 @@ pub fn Demo() -> Element {
                     }
                 }
 
-                Item {
+                Item::Root {
                     variant: ItemVariant::Outline,
                     size: ItemSize::Sm,
                     as: move |attrs: Vec<Attribute>| rsx! {
@@ -41,11 +42,11 @@ pub fn Demo() -> Element {
                                 last_action.set(Some("Opened verified profile details"));
                             },
                             ..attrs,
-                            ItemMedia { variant: ItemMediaVariant::Icon, BadgeCheckIcon {} }
-                            ItemContent {
-                                ItemTitle { "Your profile has been verified." }
+                            Item::Media { variant: ItemMediaVariant::Icon, BadgeCheckIcon {} }
+                            Item::Content {
+                                Item::Title { "Your profile has been verified." }
                             }
-                            ItemActions { ChevronRightIcon {} }
+                            Item::Actions { ChevronRightIcon {} }
                         }
                     },
                 }

@@ -1,4 +1,5 @@
 use dioxus::prelude::*;
+use dioxus_components::Slider;
 use dioxus_components::slider::Slider;
 
 #[component]
@@ -17,7 +18,7 @@ pub fn Demo() -> Element {
                 }
             }
             div { class: "flex justify-center py-1",
-                Slider {
+                Slider::Root {
                     label: "Demo Slider",
                     horizontal: true,
                     min: 0.0,

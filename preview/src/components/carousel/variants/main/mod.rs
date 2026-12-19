@@ -1,8 +1,6 @@
 use dioxus::prelude::*;
-use dioxus_components::carousel::{
-    Carousel, CarouselIndicator, CarouselIndicators, CarouselNext, CarouselPrevious, CarouselSlide,
-    CarouselTrack, CarouselViewport,
-};
+use dioxus_components::Carousel;
+use dioxus_components::carousel::Carousel;
 
 #[component]
 pub fn Demo() -> Element {
@@ -23,14 +21,14 @@ pub fn Demo() -> Element {
                     "Active slide: {index() + 1}"
                 }
             }
-            Carousel {
+            Carousel::Root {
                 count: 3usize,
                 index: index(),
                 on_index_change: move |next| index.set(next),
                 loop_slides: true,
-                CarouselViewport {
-                    CarouselTrack {
-                        CarouselSlide { index: 0,
+                Carousel::Viewport {
+                    Carousel::Track {
+                        Carousel::Slide { index: 0,
                             div { class: "flex flex-col items-center justify-center gap-2 rounded-lg border border-border bg-surface-subtle px-6 py-10 text-center",
                                 span { class: "rounded-full border border-border bg-surface px-2.5 py-0.5 text-[11px] font-medium text-foreground-muted",
                                     "01 / 03"
@@ -43,7 +41,7 @@ pub fn Demo() -> Element {
                                 }
                             }
                         }
-                        CarouselSlide { index: 1,
+                        Carousel::Slide { index: 1,
                             div { class: "flex flex-col items-center justify-center gap-2 rounded-lg border border-border bg-surface-subtle px-6 py-10 text-center",
                                 span { class: "rounded-full border border-border bg-surface px-2.5 py-0.5 text-[11px] font-medium text-foreground-muted",
                                     "02 / 03"
@@ -56,7 +54,7 @@ pub fn Demo() -> Element {
                                 }
                             }
                         }
-                        CarouselSlide { index: 2,
+                        Carousel::Slide { index: 2,
                             div { class: "flex flex-col items-center justify-center gap-2 rounded-lg border border-border bg-surface-subtle px-6 py-10 text-center",
                                 span { class: "rounded-full border border-border bg-surface px-2.5 py-0.5 text-[11px] font-medium text-foreground-muted",
                                     "03 / 03"
@@ -72,13 +70,13 @@ pub fn Demo() -> Element {
                     }
                 }
                 div { class: "mt-4 flex items-center justify-between",
-                    CarouselPrevious {}
-                    CarouselIndicators {
-                        CarouselIndicator { index: 0 }
-                        CarouselIndicator { index: 1 }
-                        CarouselIndicator { index: 2 }
+                    Carousel::Previous {}
+                    Carousel::Indicators {
+                        Carousel::Indicator { index: 0 }
+                        Carousel::Indicator { index: 1 }
+                        Carousel::Indicator { index: 2 }
                     }
-                    CarouselNext {}
+                    Carousel::Next {}
                 }
             }
         }

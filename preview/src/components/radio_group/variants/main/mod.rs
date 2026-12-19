@@ -1,5 +1,6 @@
 use dioxus::prelude::*;
-use dioxus_components::radio_group::{RadioGroup, RadioItem};
+use dioxus_components::RadioGroup;
+use dioxus_components::radio_group::RadioGroup;
 
 #[component]
 pub fn Demo() -> Element {
@@ -11,10 +12,10 @@ pub fn Demo() -> Element {
                     "Use Arrow keys to navigate options. Disabled items are skipped."
                 }
             }
-            RadioGroup {
-                RadioItem { value: "option1".to_string(), index: 0usize, "Blue" }
-                RadioItem { value: "option2".to_string(), index: 1usize, "Red" }
-                RadioItem { value: "option3".to_string(), index: 2usize, disabled: true, "Green" }
+            RadioGroup::Root {
+                RadioGroup::Item { value: "option1".to_string(), index: 0usize, "Blue" }
+                RadioGroup::Item { value: "option2".to_string(), index: 1usize, "Red" }
+                RadioGroup::Item { value: "option3".to_string(), index: 2usize, disabled: true, "Green" }
             }
         }
     }

@@ -1,5 +1,6 @@
 use dioxus::prelude::*;
-use dioxus_components::fieldset::{Fieldset, FieldsetLegend};
+use dioxus_components::Fieldset;
+use dioxus_components::fieldset::Fieldset;
 use dioxus_components::input::Input;
 use dioxus_components::label::Label;
 
@@ -7,8 +8,8 @@ use dioxus_components::label::Label;
 pub fn Demo() -> Element {
     rsx! {
         div { class: "w-full max-w-md",
-            Fieldset {
-                FieldsetLegend { "Shipping Address" }
+            Fieldset::Root {
+                Fieldset::Legend { "Shipping Address" }
                 div { class: "mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2",
                     div { class: "flex flex-col gap-1.5 sm:col-span-2",
                         Label { html_for: "fs-street", "Street" }

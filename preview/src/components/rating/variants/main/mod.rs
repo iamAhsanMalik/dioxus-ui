@@ -1,5 +1,6 @@
 use dioxus::prelude::*;
-use dioxus_components::rating::{Rating, RatingItem};
+use dioxus_components::Rating;
+use dioxus_components::rating::Rating;
 
 #[component]
 pub fn Demo() -> Element {
@@ -13,14 +14,14 @@ pub fn Demo() -> Element {
                     "Click a star or use Left/Right arrow keys."
                 }
             }
-            Rating {
+            Rating::Root {
                 value: value(),
                 on_value_change: move |v| value.set(v),
-                RatingItem { value: 1.0 }
-                RatingItem { value: 2.0 }
-                RatingItem { value: 3.0 }
-                RatingItem { value: 4.0 }
-                RatingItem { value: 5.0 }
+                Rating::Item { value: 1.0 }
+                Rating::Item { value: 2.0 }
+                Rating::Item { value: 3.0 }
+                Rating::Item { value: 4.0 }
+                Rating::Item { value: 5.0 }
             }
             p {
                 class: "m-0 text-xs font-medium text-foreground-muted",

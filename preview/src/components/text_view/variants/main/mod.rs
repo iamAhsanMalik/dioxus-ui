@@ -1,4 +1,5 @@
 use dioxus::prelude::*;
+use dioxus_components::TextView;
 use dioxus_components::text_view::TextView;
 
 #[component]
@@ -20,7 +21,7 @@ pub fn Demo() -> Element {
                     "Markdown"
                 }
             }
-            TextView { source, on_copy_code: move |code: String| copied.set(code) }
+            TextView::Root { source, on_copy_code: move |code: String| copied.set(code) }
             div { class: "mt-3 flex items-center justify-between border-t border-border pt-2.5 text-xs",
                 p {
                     class: "font-mono text-foreground-muted",

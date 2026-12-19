@@ -1,5 +1,6 @@
 use dioxus::prelude::*;
-use dioxus_components::combobox::{Combobox, ComboboxEmpty, ComboboxOption};
+use dioxus_components::Combobox;
+use dioxus_components::combobox::Combobox;
 
 #[component]
 pub fn Demo() -> Element {
@@ -22,15 +23,15 @@ pub fn Demo() -> Element {
                     "Type to filter or use Arrow keys to select."
                 }
             }
-            Combobox::<String> {
+            Combobox::Root::<String> {
                 query: Some(query()),
                 on_query_change: move |next| query.set(next),
                 placeholder: "Select framework...",
                 aria_label: "Select framework",
                 list_aria_label: "Frameworks",
-                ComboboxEmpty { "No framework found." }
+                Combobox::Empty { "No framework found." }
                 for (i , (value , label)) in frameworks.iter().enumerate() {
-                    ComboboxOption::<String> {
+                    Combobox::Option::<String> {
                         index: i,
                         value: value.to_string(),
                         text_value: label.to_string(),

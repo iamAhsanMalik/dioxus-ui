@@ -1,5 +1,6 @@
 use dioxus::prelude::*;
-use dioxus_components::toggle_group::{ToggleGroup, ToggleItem};
+use dioxus_components::ToggleGroup;
+use dioxus_components::toggle_group::ToggleGroup;
 
 #[component]
 pub fn Demo() -> Element {
@@ -8,14 +9,14 @@ pub fn Demo() -> Element {
             span { class: "text-xs font-medium uppercase tracking-wider text-foreground-subtle",
                 "Text Formatting Toolbar"
             }
-            ToggleGroup { horizontal: true, allow_multiple_pressed: true,
-                ToggleItem { index: 0usize,
+            ToggleGroup::Root { horizontal: true, allow_multiple_pressed: true,
+                ToggleGroup::Item { index: 0usize,
                     b { "B" }
                 }
-                ToggleItem { index: 1usize,
+                ToggleGroup::Item { index: 1usize,
                     i { "I" }
                 }
-                ToggleItem { index: 2usize,
+                ToggleGroup::Item { index: 2usize,
                     u { "U" }
                 }
             }

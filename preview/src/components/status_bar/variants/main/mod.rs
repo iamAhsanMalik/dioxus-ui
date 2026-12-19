@@ -1,7 +1,6 @@
 use dioxus::prelude::*;
-use dioxus_components::status_bar::{
-    StatusBar, StatusBarItem, StatusBarSection, StatusBarSeparator, StatusSectionAlign,
-};
+use dioxus_components::StatusBar;
+use dioxus_components::status_bar::{StatusBar, StatusSectionAlign};
 
 #[component]
 pub fn Demo() -> Element {
@@ -22,15 +21,15 @@ pub fn Demo() -> Element {
                 div { class: "border-b border-border px-4 py-3 font-mono text-xs text-foreground-muted",
                     "fn main() {{ dioxus::launch(App); }}"
                 }
-                StatusBar {
-                    StatusBarSection { align: StatusSectionAlign::Start,
-                        StatusBarItem { "Branch: main" }
-                        StatusBarItem { "0 Errors" }
+                StatusBar::Root {
+                    StatusBar::Section { align: StatusSectionAlign::Start,
+                        StatusBar::Item { "Branch: main" }
+                        StatusBar::Item { "0 Errors" }
                     }
-                    StatusBarSeparator {}
-                    StatusBarSection { align: StatusSectionAlign::End,
-                        StatusBarItem { "Ln 42, Col 8" }
-                        StatusBarItem { "UTF-8" }
+                    StatusBar::Separator {}
+                    StatusBar::Section { align: StatusSectionAlign::End,
+                        StatusBar::Item { "Ln 42, Col 8" }
+                        StatusBar::Item { "UTF-8" }
                     }
                 }
             }

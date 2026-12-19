@@ -1,12 +1,13 @@
 use dioxus::prelude::*;
-use dioxus_components::tag_group::*;
+use dioxus_components::TagGroup;
+use dioxus_components::tag_group::RemoveButton;
 
 #[component]
 pub fn Demo() -> Element {
     let labels = ["bug", "feature", "core", "desktop", "example", "duplicate"];
     let tags = labels.iter().enumerate().map(|(index, &t)| {
         rsx! {
-            Tag { index, value: t,
+            TagGroup::Item { index, value: t,
                 "{t}"
                 RemoveButton {}
             }
@@ -28,13 +29,13 @@ pub fn Demo() -> Element {
                     {value().unwrap_or_else(|| "none".to_string())}
                 }
             }
-            TagGroup {
+            TagGroup::Root {
                 value: Some(value.into()),
                 on_value_change: move |v| value.set(v),
                 allow_empty_selection: false,
-                TagGroupLabel { "Labels" }
-                TagList {
-                    TagGroupEmpty { "No tags" }
+                TagGroup::Label { "Labels" }
+                TagGroup::List {
+                    TagGroup::Empty { "No tags" }
                     {tags}
                 }
             }

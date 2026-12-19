@@ -1,17 +1,18 @@
 use dioxus::prelude::*;
-use dioxus_components::hover_card::{HoverCard, HoverCardContent, HoverCardTrigger};
+use dioxus_components::HoverCard;
+use dioxus_components::hover_card::HoverCard;
 use dioxus_primitives::ContentSide;
 
 #[component]
 pub fn Demo() -> Element {
     rsx! {
         div { class: "flex items-center justify-center p-10",
-            HoverCard {
-                HoverCardTrigger { class: "inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-subtle px-3.5 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-hover",
+            HoverCard::Root {
+                HoverCard::Trigger { class: "inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-subtle px-3.5 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-hover",
                     span { class: "inline-block h-2 w-2 rounded-full bg-sky-500" }
                     span { "Dioxus" }
                 }
-                HoverCardContent { side: ContentSide::Bottom,
+                HoverCard::Content { side: ContentSide::Bottom,
                     div { class: "flex w-72 flex-col gap-3 p-4 text-left",
                         div { class: "flex items-center gap-3",
                             div { class: "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-elevated text-sm font-bold text-foreground",

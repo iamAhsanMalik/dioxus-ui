@@ -1,4 +1,5 @@
 use dioxus::prelude::*;
+use dioxus_components::ColorPicker;
 use dioxus_components::color_picker::ColorPicker;
 use dioxus_primitives::ColorPicker::Color;
 use palette::{encoding, Hsv, IntoColor};
@@ -15,7 +16,7 @@ pub fn Demo() -> Element {
                 span { class: "text-sm font-semibold text-foreground", "Brand Accent" }
                 span { class: "text-xs text-foreground-subtle", "HSV / sRGB" }
             }
-            ColorPicker {
+            ColorPicker::Picker {
                 label: "Pick a color",
                 color: color(),
                 on_color_change: move |c| {

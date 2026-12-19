@@ -5,13 +5,8 @@ use crate::components::dropdown_menu::{
     DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 };
 use crate::components::separator::Separator;
-use crate::components::sidebar::{
-    Sidebar, SidebarCollapsible, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupLabel,
-    SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuAction, SidebarMenuBadge,
-    SidebarMenuButton, SidebarMenuButtonSize, SidebarMenuItem, SidebarMenuSub,
-    SidebarMenuSubButton, SidebarMenuSubItem, SidebarProvider, SidebarRail, SidebarSide,
-    SidebarTrigger, SidebarVariant,
-};
+use dioxus_components::Sidebar;
+use dioxus_components::sidebar::{SidebarCollapsible, SidebarMenuButtonSize, SidebarSide, SidebarVariant};
 use crate::components::skeleton::Skeleton;
 use dioxus_icons::lucide::{ChevronRight, Circle};
 use dioxus::prelude::*;
@@ -170,25 +165,25 @@ pub fn Demo() -> Element {
     let collapsible = use_signal(|| SidebarCollapsible::Offcanvas);
 
     rsx! {
-        SidebarProvider {
-            Sidebar {
+        Sidebar::Provider {
+            Sidebar::Root {
                 variant: SidebarVariant::Sidebar,
                 collapsible: collapsible(),
                 side: side(),
-                SidebarHeader {
+                Sidebar::Header {
                     TeamSwitcher { teams: TEAMS }
                 }
-                SidebarContent {
+                Sidebar::Content {
                     NavMain { items: NAV_MAIN }
                     NavProjects { projects: PROJECTS }
                 }
-                SidebarFooter { NavUser {} }
-                SidebarRail {}
+                Sidebar::Footer { NavUser {} }
+                Sidebar::Rail {}
             }
-            SidebarInset {
+            Sidebar::Inset {
                 header { style: "display:flex; align-items:center; justify-content:space-between; height:3.5rem; flex-shrink:0; padding:0 1rem; border-bottom:1px solid var(--dx-sidebar-border); background:var(--primary-color-1);",
                     div { style: "display: flex; align-items: center; gap: 0.75rem;",
-                        SidebarTrigger {}
+                        Sidebar::Trigger {}
                         Separator { height: "1rem", horizontal: false }
                         span { "Sidebar Setting" }
                     }
@@ -208,12 +203,12 @@ fn TeamSwitcher(teams: &'static [Team]) -> Element {
     let mut active_team = use_signal(|| 0usize);
 
     rsx! {
-        SidebarMenu {
-            SidebarMenuItem {
+        Sidebar::Menu {
+            Sidebar::MenuItem {
                 DropdownMenu { class: Styles::dx_sidebar_dropdown_menu,
                     DropdownMenuTrigger { class: Styles::dx_sidebar_dropdown_menu_trigger,
                         as: move |attributes: Vec<Attribute>| rsx! {
-                            SidebarMenuButton { class: DemoStyles::dx_sidebar_menu_disclosure_button, size: SidebarMenuButtonSize::Lg, attributes,
+                            Sidebar::MenuButton { class: DemoStyles::dx_sidebar_menu_disclosure_button, size: SidebarMenuButtonSize::Lg, attributes,
                                 div { style: "display:flex; flex-shrink:0; align-items:center; justify-content:center; width:2rem; height:2rem; aspect-ratio:1; border-radius:0.5rem; background:var(--dx-sidebar-accent); color:var(--dx-sidebar-accent-foreground);",
                                     DemoIcon {}
                                 }
@@ -259,17 +254,17 @@ fn TeamSwitcher(teams: &'static [Team]) -> Element {
 #[component]
 fn NavMain(items: &'static [NavMainItem]) -> Element {
     rsx! {
-        SidebarGroup {
-            SidebarGroupLabel { "Platform" }
-            SidebarMenu {
+        Sidebar::Group {
+            Sidebar::GroupLabel { "Platform" }
+            Sidebar::Menu {
                 for item in items.iter() {
                     Collapsible {
                         default_open: item.is_active,
                         as: move |attributes: Vec<Attribute>| rsx! {
-                            SidebarMenuItem { key: "{item.title}", attributes,
+                            Sidebar::MenuItem { key: "{item.title}", attributes,
                                 CollapsibleTrigger { class: Styles::dx_sidebar_collapsible_trigger,
                                     as: move |attributes: Vec<Attribute>| rsx! {
-                                        SidebarMenuButton {
+                                        Sidebar::MenuButton {
                                             class: DemoStyles::dx_sidebar_menu_disclosure_button,
                                             tooltip: rsx! {
                                                 {item.title}
@@ -282,10 +277,10 @@ fn NavMain(items: &'static [NavMainItem]) -> Element {
                                     },
                                 }
                                 CollapsibleContent {
-                                    SidebarMenuSub {
+                                    Sidebar::MenuSub {
                                         for sub_item in item.items {
-                                            SidebarMenuSubItem { key: "{sub_item.title}",
-                                                SidebarMenuSubButton {
+                                            Sidebar::MenuSubItem { key: "{sub_item.title}",
+                                                Sidebar::MenuSubButton {
                                                     as: move |attributes: Vec<Attribute>| rsx! {
                                                         a { href: sub_item.url, ..attributes,
                                                             span { {sub_item.title} }
@@ -308,12 +303,12 @@ fn NavMain(items: &'static [NavMainItem]) -> Element {
 #[component]
 fn NavProjects(projects: &'static [Project]) -> Element {
     rsx! {
-        SidebarGroup { class: DemoStyles::dx_sidebar_hide_on_collapse,
-            SidebarGroupLabel { "Projects" }
-            SidebarMenu {
+        Sidebar::Group { class: DemoStyles::dx_sidebar_hide_on_collapse,
+            Sidebar::GroupLabel { "Projects" }
+            Sidebar::Menu {
                 for project in projects.iter() {
-                    SidebarMenuItem { key: "{project.name}",
-                        SidebarMenuButton {
+                    Sidebar::MenuItem { key: "{project.name}",
+                        Sidebar::MenuButton {
                             as: move |attributes: Vec<Attribute>| rsx! {
                                 a { href: project.url, ..attributes,
                                     DemoIcon {}
@@ -324,7 +319,7 @@ fn NavProjects(projects: &'static [Project]) -> Element {
                         DropdownMenu { class: Styles::dx_sidebar_dropdown_menu,
                             DropdownMenuTrigger { class: Styles::dx_sidebar_dropdown_menu_trigger,
                                 as: move |attributes: Vec<Attribute>| rsx! {
-                                    SidebarMenuAction { show_on_hover: true, attributes,
+                                    Sidebar::MenuAction { show_on_hover: true, attributes,
                                         DemoIcon {}
                                         span { class: Styles::dx_sr_only, "More" }
                                     }
@@ -357,12 +352,12 @@ fn NavProjects(projects: &'static [Project]) -> Element {
                         }
                     }
                 }
-                SidebarMenuItem {
-                    SidebarMenuButton { style: "opacity:0.7; font-weight:500;",
+                Sidebar::MenuItem {
+                    Sidebar::MenuButton { style: "opacity:0.7; font-weight:500;",
                         DemoIcon {}
                         span { "More" }
                     }
-                    SidebarMenuBadge { "+99" }
+                    Sidebar::MenuBadge { "+99" }
                 }
             }
         }
@@ -372,12 +367,12 @@ fn NavProjects(projects: &'static [Project]) -> Element {
 #[component]
 fn NavUser() -> Element {
     rsx! {
-        SidebarMenu {
-            SidebarMenuItem {
+        Sidebar::Menu {
+            Sidebar::MenuItem {
                 DropdownMenu { class: Styles::dx_sidebar_dropdown_menu,
                     DropdownMenuTrigger { class: Styles::dx_sidebar_dropdown_menu_trigger,
                         as: move |attributes: Vec<Attribute>| rsx! {
-                            SidebarMenuButton { class: DemoStyles::dx_sidebar_menu_disclosure_button, size: SidebarMenuButtonSize::Lg, attributes,
+                            Sidebar::MenuButton { class: DemoStyles::dx_sidebar_menu_disclosure_button, size: SidebarMenuButtonSize::Lg, attributes,
                                 ImageAvatar {
                                     size: AvatarImageSize::Small,
                                     style: "border-radius:0.5rem;",

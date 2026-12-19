@@ -1,10 +1,6 @@
 use dioxus::prelude::*;
-use dioxus_components::questionnaire::{
-    Questionnaire, QuestionnaireAnswers, QuestionnaireDescription, QuestionnaireHeader,
-    QuestionnaireNavigation, QuestionnaireNext, QuestionnaireOption, QuestionnairePrev,
-    QuestionnaireProgress, QuestionnaireQuestion, QuestionnaireStep, QuestionnaireSubmit,
-    QuestionnaireTitle,
-};
+use dioxus_components::Questionnaire;
+use dioxus_components::questionnaire::{Questionnaire, QuestionnaireAnswers};
 
 #[component]
 pub fn Demo() -> Element {
@@ -12,7 +8,7 @@ pub fn Demo() -> Element {
 
     rsx! {
         div { class: "flex w-full max-w-md flex-col gap-3 rounded-xl border border-border bg-surface-subtle p-5",
-            Questionnaire {
+            Questionnaire::Root {
                 total_steps: 2usize,
                 on_submit: move |answers: QuestionnaireAnswers| {
                     let summary = answers
@@ -22,30 +18,30 @@ pub fn Demo() -> Element {
                         .join(";");
                     submitted.set(summary);
                 },
-                QuestionnaireHeader {
-                    QuestionnaireTitle { "Workspace Setup" }
-                    QuestionnaireProgress {}
+                Questionnaire::Header {
+                    Questionnaire::Title { "Workspace Setup" }
+                    Questionnaire::Progress {}
                 }
-                QuestionnaireDescription { "Answer two quick questions to tailor your template." }
-                QuestionnaireStep {
+                Questionnaire::Description { "Answer two quick questions to tailor your template." }
+                Questionnaire::Step {
                     index: 0,
                     question_id: "target".to_string(),
-                    QuestionnaireQuestion { "Primary target platform?" }
-                    QuestionnaireOption { value: "web".to_string(), "Web (WASM)" }
-                    QuestionnaireOption { value: "desktop".to_string(), "Desktop" }
+                    Questionnaire::Question { "Primary target platform?" }
+                    Questionnaire::Option { value: "web".to_string(), "Web (WASM)" }
+                    Questionnaire::Option { value: "desktop".to_string(), "Desktop" }
                 }
-                QuestionnaireStep {
+                Questionnaire::Step {
                     index: 1,
                     question_id: "features".to_string(),
                     multi_select: true,
-                    QuestionnaireQuestion { "Select features to include" }
-                    QuestionnaireOption { value: "auth".to_string(), "Authentication" }
-                    QuestionnaireOption { value: "charts".to_string(), "Charts" }
+                    Questionnaire::Question { "Select features to include" }
+                    Questionnaire::Option { value: "auth".to_string(), "Authentication" }
+                    Questionnaire::Option { value: "charts".to_string(), "Charts" }
                 }
-                QuestionnaireNavigation {
-                    QuestionnairePrev { "Back" }
-                    QuestionnaireNext { "Continue" }
-                    QuestionnaireSubmit { "Finish" }
+                Questionnaire::Navigation {
+                    Questionnaire::Prev { "Back" }
+                    Questionnaire::Next { "Continue" }
+                    Questionnaire::Submit { "Finish" }
                 }
             }
             p {

@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 use dioxus_components::button::{Button, ButtonVariant};
-use dioxus_components::card::*;
+use dioxus_components::Card;
 use dioxus_components::input::Input;
 use dioxus_components::label::Label;
 
@@ -10,15 +10,15 @@ pub fn Demo() -> Element {
     let mut status = use_signal(|| None::<String>);
 
     rsx! {
-        Card { class: "w-full max-w-sm shadow-sm",
-            CardHeader {
-                CardTitle { "Sign in to Dioxus Cloud" }
-                CardDescription { "Enter your workspace email to continue." }
-                CardAction {
+        Card::Root { class: "w-full max-w-sm shadow-sm",
+            Card::Header {
+                Card::Title { "Sign in to Dioxus Cloud" }
+                Card::Description { "Enter your workspace email to continue." }
+                Card::Action {
                     Button { variant: ButtonVariant::Ghost, "Sign Up" }
                 }
             }
-            CardContent {
+            Card::Content {
                 form {
                     id: "login-form",
                     class: "flex flex-col gap-4",
@@ -63,7 +63,7 @@ pub fn Demo() -> Element {
                     }
                 }
             }
-            CardFooter { class: "flex-col gap-2",
+            Card::Footer { class: "flex-col gap-2",
                 Button { r#type: "submit", form: "login-form", class: "w-full", "Login" }
                 Button { variant: ButtonVariant::Outline, class: "w-full", "Continue with GitHub" }
             }

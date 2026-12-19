@@ -1,5 +1,6 @@
 use dioxus::prelude::*;
-use dioxus_components::toolbar::{Toolbar, ToolbarButton, ToolbarGroup, ToolbarSeparator};
+use dioxus_components::Toolbar;
+use dioxus_components::toolbar::Toolbar;
 
 #[component]
 fn ToggleToolbarButton(
@@ -9,7 +10,7 @@ fn ToggleToolbarButton(
     children: Element,
 ) -> Element {
     rsx! {
-        ToolbarButton {
+        Toolbar::Button {
             index,
             on_click,
             "data-state": if is_on { "on" } else { "off" },
@@ -29,8 +30,8 @@ pub fn Demo() -> Element {
 
     rsx! {
         div { class: "dx-toolbar-demo flex w-full max-w-lg flex-col gap-3 rounded-xl border border-border bg-surface-subtle p-5",
-            Toolbar { aria_label: "Text formatting",
-                ToolbarGroup {
+            Toolbar::Root { aria_label: "Text formatting",
+                Toolbar::Group {
                     ToggleToolbarButton {
                         index: 0usize,
                         is_on: is_bold(),
@@ -50,8 +51,8 @@ pub fn Demo() -> Element {
                         "Underline"
                     }
                 }
-                ToolbarSeparator {}
-                ToolbarGroup {
+                Toolbar::Separator {}
+                Toolbar::Group {
                     ToggleToolbarButton {
                         index: 3usize,
                         is_on: text_align() == "left",

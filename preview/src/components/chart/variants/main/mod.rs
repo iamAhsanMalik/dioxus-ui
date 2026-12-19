@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
+use dioxus_components::Chart;
 use dioxus_components::chart::{
-    CandlePoint, Chart, ChartCanvas, ChartHeader, ChartKind, ChartLegend, ChartPoint,
-    ChartRenderer, ChartSeries, ChartTitle, ChartTooltip,
+    CandlePoint, Chart, ChartKind, ChartPoint, ChartRenderer, ChartSeries,
 };
 
 fn pill_class(active: bool) -> &'static str {
@@ -161,7 +161,7 @@ pub fn Demo() -> Element {
                     }
                 }
             }
-            Chart {
+            Chart::Root {
                 kind,
                 renderer,
                 smooth: true,
@@ -170,17 +170,17 @@ pub fn Demo() -> Element {
                 inner_radius: 0.62,
                 series: active_series,
                 candles,
-                ChartHeader {
-                    ChartTitle { "{title}" }
+                Chart::Header {
+                    Chart::Title { "{title}" }
                     span { class: "font-mono text-xs font-semibold tabular-nums text-emerald-500",
                         "{subtitle}"
                     }
                 }
-                ChartCanvas {}
+                Chart::Canvas {}
                 if active_kind != ChartKind::Candlestick {
-                    ChartLegend {}
+                    Chart::Legend {}
                 }
-                ChartTooltip {}
+                Chart::Tooltip {}
             }
         }
     }

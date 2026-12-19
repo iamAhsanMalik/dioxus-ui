@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 use dioxus_components::avatar::{AvatarImageSize, ImageAvatar};
-use dioxus_components::drag_and_drop_list::*;
+use dioxus_components::DragAndDropList;
 
 #[derive(Clone, Copy)]
 struct TaskView {
@@ -94,7 +94,7 @@ pub fn Demo() -> Element {
                 }
             }
             div {
-                DragAndDropList { items }
+                DragAndDropList::Root { items }
             }
         }
     }

@@ -1,7 +1,6 @@
 use dioxus::prelude::*;
-use dioxus_components::editor::{
-    Editor, EditorBody, EditorGutter, EditorInput, EditorStatus, EditorToolbar,
-};
+use dioxus_components::Editor;
+use dioxus_components::editor::Editor;
 
 #[component]
 pub fn Demo() -> Element {
@@ -23,13 +22,13 @@ pub fn Demo() -> Element {
                     "Rust · UTF-8"
                 }
             }
-            Editor { default_value, language: "rust".to_string(),
-                EditorToolbar { "src/main.rs" }
-                EditorBody {
-                    EditorGutter {}
-                    EditorInput {}
+            Editor::Root { default_value, language: "rust".to_string(),
+                Editor::Toolbar { "src/main.rs" }
+                Editor::Body {
+                    Editor::Gutter {}
+                    Editor::Input {}
                 }
-                EditorStatus {}
+                Editor::Status {}
             }
         }
     }

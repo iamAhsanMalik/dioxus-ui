@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 use dioxus_components::button::{Button, ButtonVariant};
-use dioxus_components::popover::{PopoverContent, PopoverRoot, PopoverTrigger};
+use dioxus_components::Popover;
 
 #[component]
 pub fn Demo() -> Element {
@@ -9,9 +9,9 @@ pub fn Demo() -> Element {
 
     rsx! {
         div { class: "flex flex-col items-center gap-3",
-            PopoverRoot { open: open(), on_open_change: move |v| open.set(v),
-                PopoverTrigger { "Show Popover" }
-                PopoverContent { gap: "0.75rem",
+            Popover::Root { open: open(), on_open_change: move |v| open.set(v),
+                Popover::Trigger { "Show Popover" }
+                Popover::Content { gap: "0.75rem",
                     div { class: "flex w-60 flex-col gap-1.5 text-left",
                         h3 { class: "m-0 text-sm font-semibold text-foreground", "Delete Item?" }
                         p { class: "m-0 text-xs leading-relaxed text-foreground-subtle",

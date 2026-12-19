@@ -1,5 +1,6 @@
 use dioxus::prelude::*;
-use dioxus_components::kbd::{Kbd, KbdGroup};
+use dioxus_components::Kbd;
+use dioxus_components::kbd::Kbd;
 
 #[component]
 pub fn Demo() -> Element {
@@ -18,10 +19,10 @@ pub fn Demo() -> Element {
                         "Jump to components, actions, or theme settings"
                     }
                 }
-                KbdGroup {
-                    Kbd { "Ctrl" }
-                    Kbd { "Shift" }
-                    Kbd { "P" }
+                Kbd::Group {
+                    Kbd::Root { "Ctrl" }
+                    Kbd::Root { "Shift" }
+                    Kbd::Root { "P" }
                 }
             }
         }

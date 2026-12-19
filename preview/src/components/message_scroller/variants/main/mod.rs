@@ -1,7 +1,6 @@
 use dioxus::prelude::*;
-use dioxus_components::message_scroller::{
-    MessageScroller, MessageScrollerJumpToBottom, MessageScrollerList, MessageScrollerViewport,
-};
+use dioxus_components::MessageScroller;
+use dioxus_components::message_scroller::MessageScroller;
 
 #[component]
 pub fn Demo() -> Element {
@@ -25,12 +24,12 @@ pub fn Demo() -> Element {
                     "{messages().len()} msgs"
                 }
             }
-            MessageScroller {
+            MessageScroller::Root {
                 item_count: messages().len(),
                 unread_count: unread(),
                 on_jump_to_bottom: move |_| unread.set(0),
-                MessageScrollerViewport {
-                    MessageScrollerList {
+                MessageScroller::Viewport {
+                    MessageScroller::List {
                         for msg in messages() {
                             div { class: "rounded-lg border border-border bg-surface-subtle px-3 py-2 text-xs text-foreground",
                                 "{msg}"
@@ -38,7 +37,7 @@ pub fn Demo() -> Element {
                         }
                     }
                 }
-                MessageScrollerJumpToBottom {}
+                MessageScroller::JumpToBottom {}
             }
             div { class: "mt-3 flex items-center justify-between border-t border-border pt-3",
                 span { class: "text-xs text-foreground-muted",

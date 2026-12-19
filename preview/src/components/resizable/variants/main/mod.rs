@@ -1,5 +1,5 @@
 use dioxus::prelude::*;
-use dioxus_components::resizable::{ResizableGroup, ResizableHandle, ResizablePanel};
+use dioxus_components::Resizable;
 
 #[component]
 pub fn Demo() -> Element {
@@ -17,8 +17,8 @@ pub fn Demo() -> Element {
                 }
             }
             div { class: "h-48 w-full overflow-hidden rounded-lg border border-border bg-surface-subtle",
-                ResizableGroup { default_sizes: vec![50.0, 50.0],
-                    ResizablePanel { index: 0, min_size: 20.0, max_size: 80.0,
+                Resizable::Group { default_sizes: vec![50.0, 50.0],
+                    Resizable::Panel { index: 0, min_size: 20.0, max_size: 80.0,
                         div { class: "flex h-full flex-col justify-between p-4",
                             div {
                                 span { class: "text-xs font-semibold text-foreground", "Left Panel" }
@@ -31,8 +31,8 @@ pub fn Demo() -> Element {
                             }
                         }
                     }
-                    ResizableHandle { index: 0 }
-                    ResizablePanel { index: 1, min_size: 20.0, max_size: 80.0,
+                    Resizable::Handle { index: 0 }
+                    Resizable::Panel { index: 1, min_size: 20.0, max_size: 80.0,
                         div { class: "flex h-full flex-col justify-between p-4",
                             div {
                                 span { class: "text-xs font-semibold text-foreground", "Right Panel" }

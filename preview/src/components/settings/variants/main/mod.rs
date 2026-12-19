@@ -1,9 +1,6 @@
 use dioxus::prelude::*;
-use dioxus_components::settings::{
-    Settings, SettingsContent, SettingsGroup, SettingsItem, SettingsItemControl,
-    SettingsItemDescription, SettingsItemTitle, SettingsNavItem, SettingsSearch, SettingsSection,
-    SettingsSidebar,
-};
+use dioxus_components::Settings;
+use dioxus_components::settings::Settings;
 
 #[component]
 pub fn Demo() -> Element {
@@ -20,33 +17,33 @@ pub fn Demo() -> Element {
                     "2 sections"
                 }
             }
-            Settings { default_section: "general".to_string(),
-                SettingsSearch { placeholder: "Search preferences..." }
-                SettingsSidebar {
-                    SettingsNavItem { id: "general".to_string(), "General" }
-                    SettingsNavItem { id: "security".to_string(), "Security" }
+            Settings::Root { default_section: "general".to_string(),
+                Settings::Search { placeholder: "Search preferences..." }
+                Settings::Sidebar {
+                    Settings::NavItem { id: "general".to_string(), "General" }
+                    Settings::NavItem { id: "security".to_string(), "Security" }
                 }
-                SettingsContent {
-                    SettingsSection { id: "general".to_string(),
-                        SettingsGroup {
-                            SettingsItem { keywords: "theme appearance dark light".to_string(),
-                                SettingsItemTitle { "Appearance" }
-                                SettingsItemDescription { "Switch between light and dark themes." }
-                                SettingsItemControl { "System" }
+                Settings::Content {
+                    Settings::Section { id: "general".to_string(),
+                        Settings::Group {
+                            Settings::Item { keywords: "theme appearance dark light".to_string(),
+                                Settings::ItemTitle { "Appearance" }
+                                Settings::ItemDescription { "Switch between light and dark themes." }
+                                Settings::ItemControl { "System" }
                             }
-                            SettingsItem { keywords: "language locale".to_string(),
-                                SettingsItemTitle { "Language" }
-                                SettingsItemDescription { "Display language for menus." }
-                                SettingsItemControl { "English" }
+                            Settings::Item { keywords: "language locale".to_string(),
+                                Settings::ItemTitle { "Language" }
+                                Settings::ItemDescription { "Display language for menus." }
+                                Settings::ItemControl { "English" }
                             }
                         }
                     }
-                    SettingsSection { id: "security".to_string(),
-                        SettingsGroup {
-                            SettingsItem { keywords: "two factor 2fa auth".to_string(),
-                                SettingsItemTitle { "Two-Factor Auth" }
-                                SettingsItemDescription { "Protect your account with OTP." }
-                                SettingsItemControl { "Enabled" }
+                    Settings::Section { id: "security".to_string(),
+                        Settings::Group {
+                            Settings::Item { keywords: "two factor 2fa auth".to_string(),
+                                Settings::ItemTitle { "Two-Factor Auth" }
+                                Settings::ItemDescription { "Protect your account with OTP." }
+                                Settings::ItemControl { "Enabled" }
                             }
                         }
                     }
