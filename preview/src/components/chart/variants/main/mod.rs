@@ -1,14 +1,14 @@
+use dioxus::prelude::*;
 use dioxus_components::chart::{
     CandlePoint, Chart, ChartCanvas, ChartHeader, ChartKind, ChartLegend, ChartPoint,
     ChartRenderer, ChartSeries, ChartTitle, ChartTooltip,
 };
-use dioxus::prelude::*;
 
-fn pill_style(active: bool) -> &'static str {
+fn pill_class(active: bool) -> &'static str {
     if active {
-        "padding: 0.32rem 0.7rem; border-radius: 0.45rem; border: 1px solid var(--primary-color-7, #d4d4d8); background: var(--primary-color-1, #ffffff); color: var(--secondary-color-1, #18181b); font-size: 0.8rem; font-weight: 600; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.08);"
+        "rounded-md border border-border-strong bg-surface px-2.5 py-1 text-xs font-semibold text-foreground shadow-xs"
     } else {
-        "padding: 0.32rem 0.7rem; border-radius: 0.45rem; border: 1px solid transparent; background: transparent; color: var(--secondary-color-4, #71717a); font-size: 0.8rem; font-weight: 500; cursor: pointer;"
+        "rounded-md border border-transparent bg-transparent px-2.5 py-1 text-xs font-medium text-foreground-muted transition-colors hover:text-foreground"
     }
 }
 
@@ -94,51 +94,51 @@ pub fn Demo() -> Element {
     };
 
     rsx! {
-        div { style: "width: 100%; max-width: 46rem; display: flex; flex-direction: column; gap: 0.875rem;",
-            div { style: "display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;",
+        div { class: "flex w-full max-w-4xl flex-col gap-4 rounded-xl border border-border bg-surface p-5 shadow-sm",
+            div { class: "flex flex-wrap items-center justify-between gap-2.5",
                 div {
                     role: "group",
                     aria_label: "Chart type",
-                    style: "display: inline-flex; flex-wrap: wrap; gap: 0.2rem; padding: 0.25rem; border-radius: 0.6rem; background: var(--primary-color-2, #f4f4f5); border: 1px solid var(--primary-color-6, #e4e4e7);",
+                    class: "inline-flex flex-wrap items-center gap-1 rounded-lg border border-border bg-surface-subtle p-1",
                     button {
                         r#type: "button",
-                        style: pill_style(active_kind == ChartKind::Area),
+                        class: pill_class(active_kind == ChartKind::Area),
                         onclick: move |_| kind.set(ChartKind::Area),
                         "Area"
                     }
                     button {
                         r#type: "button",
-                        style: pill_style(active_kind == ChartKind::Line),
+                        class: pill_class(active_kind == ChartKind::Line),
                         onclick: move |_| kind.set(ChartKind::Line),
                         "Line"
                     }
                     button {
                         r#type: "button",
-                        style: pill_style(active_kind == ChartKind::Bar),
+                        class: pill_class(active_kind == ChartKind::Bar),
                         onclick: move |_| kind.set(ChartKind::Bar),
                         "Bar"
                     }
                     button {
                         r#type: "button",
-                        style: pill_style(active_kind == ChartKind::StackedBar),
+                        class: pill_class(active_kind == ChartKind::StackedBar),
                         onclick: move |_| kind.set(ChartKind::StackedBar),
                         "Stacked"
                     }
                     button {
                         r#type: "button",
-                        style: pill_style(active_kind == ChartKind::Pie),
+                        class: pill_class(active_kind == ChartKind::Pie),
                         onclick: move |_| kind.set(ChartKind::Pie),
                         "Donut"
                     }
                     button {
                         r#type: "button",
-                        style: pill_style(active_kind == ChartKind::Candlestick),
+                        class: pill_class(active_kind == ChartKind::Candlestick),
                         onclick: move |_| kind.set(ChartKind::Candlestick),
                         "Candlestick"
                     }
                     button {
                         r#type: "button",
-                        style: pill_style(active_kind == ChartKind::Scatter),
+                        class: pill_class(active_kind == ChartKind::Scatter),
                         onclick: move |_| kind.set(ChartKind::Scatter),
                         "Scatter"
                     }
@@ -146,16 +146,16 @@ pub fn Demo() -> Element {
                 div {
                     role: "group",
                     aria_label: "Chart renderer",
-                    style: "display: inline-flex; gap: 0.2rem; padding: 0.25rem; border-radius: 0.6rem; background: var(--primary-color-2, #f4f4f5); border: 1px solid var(--primary-color-6, #e4e4e7);",
+                    class: "inline-flex items-center gap-1 rounded-lg border border-border bg-surface-subtle p-1",
                     button {
                         r#type: "button",
-                        style: pill_style(active_renderer == ChartRenderer::Svg),
+                        class: pill_class(active_renderer == ChartRenderer::Svg),
                         onclick: move |_| renderer.set(ChartRenderer::Svg),
                         "SVG"
                     }
                     button {
                         r#type: "button",
-                        style: pill_style(active_renderer == ChartRenderer::Canvas),
+                        class: pill_class(active_renderer == ChartRenderer::Canvas),
                         onclick: move |_| renderer.set(ChartRenderer::Canvas),
                         "Canvas"
                     }
@@ -172,8 +172,7 @@ pub fn Demo() -> Element {
                 candles,
                 ChartHeader {
                     ChartTitle { "{title}" }
-                    span {
-                        style: "font-size: 0.8125rem; font-weight: 600; color: #10b981; font-variant-numeric: tabular-nums;",
+                    span { class: "font-mono text-xs font-semibold tabular-nums text-emerald-500",
                         "{subtitle}"
                     }
                 }
