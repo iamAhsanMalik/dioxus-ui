@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 use dioxus_components::Message;
-use dioxus_components::message::{Message, MessageRole, MessageStatus};
+use dioxus_components::message::{MessageRole, MessageStatus};
 
 #[component]
 pub fn Demo() -> Element {

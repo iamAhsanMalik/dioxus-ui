@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 use dioxus_components::Carousel;
-use dioxus_components::carousel::Carousel;
 
 #[component]
 pub fn Demo() -> Element {

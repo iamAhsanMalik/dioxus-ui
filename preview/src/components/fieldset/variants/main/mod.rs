@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 use dioxus_components::Fieldset;
-use dioxus_components::fieldset::Fieldset;
 use dioxus_components::input::Input;
 use dioxus_components::label::Label;
 

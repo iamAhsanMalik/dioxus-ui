@@ -1,7 +1,6 @@
 use crate::Route;
 use dioxus::prelude::*;
 use dioxus_components::Navbar;
-use dioxus_components::navbar::Navbar;
 
 #[component]
 pub fn Demo() -> Element {

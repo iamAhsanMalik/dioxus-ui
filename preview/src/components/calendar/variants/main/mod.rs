@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 use dioxus_components::Calendar;
-use dioxus_components::calendar::Calendar;
 use time::{macros::date, Date};
 
 #[component]

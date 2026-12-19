@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 use dioxus_components::Field;
-use dioxus_components::field::Field;
 
 #[component]
 pub fn Demo() -> Element {

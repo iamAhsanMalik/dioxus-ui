@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 use dioxus_components::Slider;
-use dioxus_components::slider::Slider;
 
 #[component]
 pub fn Demo() -> Element {

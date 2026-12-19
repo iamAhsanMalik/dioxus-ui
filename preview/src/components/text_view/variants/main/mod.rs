@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 use dioxus_components::TextView;
-use dioxus_components::text_view::TextView;
 
 #[component]
 pub fn Demo() -> Element {

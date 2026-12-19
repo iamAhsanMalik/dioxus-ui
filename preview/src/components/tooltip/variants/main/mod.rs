@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 use dioxus_components::Tooltip;
-use dioxus_components::tooltip::Tooltip;
 use dioxus_primitives::ContentSide;
 
 #[component]

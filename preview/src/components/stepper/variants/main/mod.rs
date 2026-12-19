@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 use dioxus_components::Stepper;
-use dioxus_components::stepper::Stepper;
 
 #[component]
 pub fn Demo() -> Element {

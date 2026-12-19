@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 use dioxus_components::Diff;
-use dioxus_components::diff::Diff;
 
 #[component]
 pub fn Demo() -> Element {

@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 use dioxus_components::Tabs;
-use dioxus_components::tabs::Tabs;
 
 #[component]
 pub fn Demo() -> Element {

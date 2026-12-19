@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 use dioxus_components::AlertDialog;
-use dioxus_components::alert_dialog::AlertDialog;
 use dioxus_components::button::{Button, ButtonVariant};
 
 #[component]

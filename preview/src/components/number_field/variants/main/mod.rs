@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 use dioxus_components::NumberField;
-use dioxus_components::number_field::NumberField;
 
 #[component]
 pub fn Demo() -> Element {

@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 use dioxus_components::Drawer;
-use dioxus_components::drawer::{Drawer, DrawerSide};
+use dioxus_components::drawer::DrawerSide;
 
 #[component]
 pub fn Demo() -> Element {

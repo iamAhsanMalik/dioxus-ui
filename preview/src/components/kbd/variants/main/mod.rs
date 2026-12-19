@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 use dioxus_components::Kbd;
-use dioxus_components::kbd::Kbd;
 
 #[component]
 pub fn Demo() -> Element {

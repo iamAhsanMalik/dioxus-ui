@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 use dioxus_components::Marker;
-use dioxus_components::marker::{Marker, MarkerVariant};
+use dioxus_components::marker::MarkerVariant;
 
 #[component]
 pub fn Demo() -> Element {

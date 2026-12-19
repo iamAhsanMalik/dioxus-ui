@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 use dioxus_components::DatePicker;
-use dioxus_components::date_picker::DatePicker;
 use time::Date;
 
 #[component]

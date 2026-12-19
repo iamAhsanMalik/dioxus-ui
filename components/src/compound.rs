@@ -557,8 +557,8 @@ pub mod Sidebar {
 
 #[allow(non_snake_case)]
 pub mod Slider {
-    pub use crate::components::slider::Slider as Root;
     pub use crate::components::slider::RangeSlider as Range;
+    pub use crate::components::slider::Slider as Root;
     pub use crate::components::slider::*;
 }
 

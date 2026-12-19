@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 use dioxus_components::Menubar;
-use dioxus_components::menubar::Menubar;
 
 #[component]
 pub fn Demo() -> Element {

@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 use dioxus_components::ToggleGroup;
-use dioxus_components::toggle_group::ToggleGroup;
 
 #[component]
 pub fn Demo() -> Element {

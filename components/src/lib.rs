@@ -644,8 +644,7 @@ mod tests {
     #[test]
     fn core_implementation_bug_regressions_render_correctly_via_ssr() {
         use crate::accordion::{
-            Accordion, AccordionContent, AccordionItem, AccordionTrigger,
-            Styles as AccordionStyles,
+            Accordion, AccordionContent, AccordionItem, AccordionTrigger, Styles as AccordionStyles,
         };
         use crate::badge::{Badge, Styles as BadgeStyles};
         use crate::button::Button;

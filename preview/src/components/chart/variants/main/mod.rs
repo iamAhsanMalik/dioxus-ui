@@ -1,8 +1,6 @@
 use dioxus::prelude::*;
 use dioxus_components::Chart;
-use dioxus_components::chart::{
-    CandlePoint, Chart, ChartKind, ChartPoint, ChartRenderer, ChartSeries,
-};
+use dioxus_components::chart::{CandlePoint, ChartKind, ChartPoint, ChartRenderer, ChartSeries};
 
 fn pill_class(active: bool) -> &'static str {
     if active {

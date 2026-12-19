@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 use dioxus_components::Combobox;
-use dioxus_components::combobox::Combobox;
 
 #[component]
 pub fn Demo() -> Element {

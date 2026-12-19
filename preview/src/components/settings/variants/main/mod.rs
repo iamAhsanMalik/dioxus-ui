@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 use dioxus_components::Settings;
-use dioxus_components::settings::Settings;
 
 #[component]
 pub fn Demo() -> Element {

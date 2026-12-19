@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 use dioxus_components::DropdownMenu;
-use dioxus_components::dropdown_menu::{DropdownMenu, Styles};
+use dioxus_components::dropdown_menu::Styles;
 use strum::IntoEnumIterator;
 
 #[derive(Clone, Copy, strum::Display, strum::EnumIter, PartialEq)]

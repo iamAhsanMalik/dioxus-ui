@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 use dioxus_components::Accordion;
-use dioxus_components::accordion::Accordion;
 
 const ITEMS: &[(&str, &str, bool)] = &[
     (
