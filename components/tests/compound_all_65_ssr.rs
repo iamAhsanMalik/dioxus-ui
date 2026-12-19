@@ -203,7 +203,7 @@ fn ssr_navigation_and_menu_compound_namespaces() {
             DropdownMenu::Root {
                 DropdownMenu::Trigger { "Actions" }
                 DropdownMenu::Content {
-                    DropdownMenu::Item { index: 0usize, value: "edit".to_string(), "Edit" }
+                    DropdownMenu::Item::<String> { index: 0usize, value: "edit".to_string(), "Edit" }
                 }
             }
         },
@@ -582,7 +582,7 @@ fn ssr_data_ai_and_media_compound_namespaces() {
         "DragAndDropList",
         rsx! {
             DragAndDropList::Root { items: vec![rsx! { "Task 1" }],
-                DragAndDropList::Items {}
+                DragAndDropList::Items { aria_label: "Tasks".to_string() }
             }
         },
     );

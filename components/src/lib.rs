@@ -696,12 +696,12 @@ mod tests {
         assert!(html.contains(r#"id="pop-root-id""#));
 
         // Input merges consumer class with component class
-        assert!(html.contains(InputStyles::dx_input));
+        assert!(html.contains(&InputStyles::dx_input.to_string()));
         assert!(html.contains("custom-input"));
 
         // Badge omits stray padding attribute and merges classes
         assert!(!html.contains(r#"padding="true""#));
-        assert!(html.contains(BadgeStyles::dx_badge));
+        assert!(html.contains(&BadgeStyles::dx_badge.to_string()));
         assert!(html.contains("custom-badge"));
 
         // Button defaults to type="button" and preserves explicit type="submit"
@@ -710,13 +710,13 @@ mod tests {
 
         // Accordion drops hardcoded width="15rem" and merges classes
         assert!(!html.contains("15rem"));
-        assert!(html.contains(AccordionStyles::dx_accordion));
+        assert!(html.contains(&AccordionStyles::dx_accordion.to_string()));
         assert!(html.contains("custom-accordion"));
 
         // Card and Checkbox merge consumer classes
-        assert!(html.contains(CardStyles::dx_card));
+        assert!(html.contains(&CardStyles::dx_card.to_string()));
         assert!(html.contains("custom-card"));
-        assert!(html.contains(CheckboxStyles::dx_checkbox));
+        assert!(html.contains(&CheckboxStyles::dx_checkbox.to_string()));
         assert!(html.contains("custom-checkbox"));
 
         // Dialog binds id to the dialog popup element
@@ -724,9 +724,9 @@ mod tests {
         assert!(html.contains("Confirm Action"));
 
         // Progress merges classes and renders children alongside indicator
-        assert!(html.contains(ProgressStyles::dx_progress));
+        assert!(html.contains(&ProgressStyles::dx_progress.to_string()));
         assert!(html.contains("custom-progress"));
-        assert!(html.contains(ProgressStyles::dx_progress_indicator));
+        assert!(html.contains(&ProgressStyles::dx_progress_indicator.to_string()));
         assert!(html.contains("50% complete"));
     }
 }
