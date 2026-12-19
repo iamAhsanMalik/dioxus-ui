@@ -52,7 +52,7 @@ pub fn CollapsibleContent(props: Collapsible::PanelProps) -> Element {
             class: Styles::dx_collapsible_content,
             id: props.id,
             attributes: props.attributes,
-            {props.children}
+            div { class: Styles::dx_collapsible_content_inner, {props.children} }
         }
     }
 }

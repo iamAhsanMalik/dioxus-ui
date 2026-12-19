@@ -11,6 +11,36 @@
     z-index: 1400;
     background: rgb(0 0 0 / 50%);
     inset: 0;
+    will-change: opacity;
+}
+
+.dx-drawer-backdrop[data-state="open"] {
+    animation: dx-drawer-backdrop-in 200ms ease-out forwards;
+}
+
+.dx-drawer-backdrop[data-state="closed"] {
+    animation: dx-drawer-backdrop-out 160ms ease-in forwards;
+    pointer-events: none;
+}
+
+@keyframes dx-drawer-backdrop-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes dx-drawer-backdrop-out {
+    from {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 0;
+    }
 }
 
 .dx-drawer-content {
@@ -23,6 +53,11 @@
     background: var(--primary-color-2);
     color: var(--secondary-color-1);
     gap: 0.75rem;
+    will-change: transform, opacity;
+}
+
+.dx-drawer-content[data-state="closed"] {
+    pointer-events: none;
 }
 
 .dx-drawer-content[data-side="bottom"] {
@@ -33,12 +68,28 @@
     border-radius: 0.75rem 0.75rem 0 0;
 }
 
+.dx-drawer-content[data-side="bottom"][data-state="open"] {
+    animation: dx-drawer-slide-in-bottom 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.dx-drawer-content[data-side="bottom"][data-state="closed"] {
+    animation: dx-drawer-slide-out-bottom 180ms ease-in forwards;
+}
+
 .dx-drawer-content[data-side="top"] {
     top: 0;
     right: 0;
     left: 0;
     max-height: 85vh;
     border-radius: 0 0 0.75rem 0.75rem;
+}
+
+.dx-drawer-content[data-side="top"][data-state="open"] {
+    animation: dx-drawer-slide-in-top 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.dx-drawer-content[data-side="top"][data-state="closed"] {
+    animation: dx-drawer-slide-out-top 180ms ease-in forwards;
 }
 
 .dx-drawer-content[data-side="right"] {
@@ -48,11 +99,123 @@
     width: min(24rem, 90vw);
 }
 
+.dx-drawer-content[data-side="right"][data-state="open"] {
+    animation: dx-drawer-slide-in-right 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.dx-drawer-content[data-side="right"][data-state="closed"] {
+    animation: dx-drawer-slide-out-right 180ms ease-in forwards;
+}
+
 .dx-drawer-content[data-side="left"] {
     top: 0;
     bottom: 0;
     left: 0;
     width: min(24rem, 90vw);
+}
+
+.dx-drawer-content[data-side="left"][data-state="open"] {
+    animation: dx-drawer-slide-in-left 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.dx-drawer-content[data-side="left"][data-state="closed"] {
+    animation: dx-drawer-slide-out-left 180ms ease-in forwards;
+}
+
+@keyframes dx-drawer-slide-in-bottom {
+    from {
+        opacity: 0;
+        transform: translateY(100%);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes dx-drawer-slide-out-bottom {
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    to {
+        opacity: 0;
+        transform: translateY(100%);
+    }
+}
+
+@keyframes dx-drawer-slide-in-top {
+    from {
+        opacity: 0;
+        transform: translateY(-100%);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes dx-drawer-slide-out-top {
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    to {
+        opacity: 0;
+        transform: translateY(-100%);
+    }
+}
+
+@keyframes dx-drawer-slide-in-right {
+    from {
+        opacity: 0;
+        transform: translateX(100%);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes dx-drawer-slide-out-right {
+    from {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    to {
+        opacity: 0;
+        transform: translateX(100%);
+    }
+}
+
+@keyframes dx-drawer-slide-in-left {
+    from {
+        opacity: 0;
+        transform: translateX(-100%);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes dx-drawer-slide-out-left {
+    from {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    to {
+        opacity: 0;
+        transform: translateX(-100%);
+    }
 }
 
 .dx-drawer-handle {
@@ -84,4 +247,13 @@
     color: var(--secondary-color-1);
     cursor: pointer;
     font-size: 0.8125rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dx-drawer-backdrop[data-state="open"],
+    .dx-drawer-backdrop[data-state="closed"],
+    .dx-drawer-content[data-state="open"],
+    .dx-drawer-content[data-state="closed"] {
+        animation-duration: 1ms;
+    }
 }
