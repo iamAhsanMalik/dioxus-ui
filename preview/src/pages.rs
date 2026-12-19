@@ -685,6 +685,11 @@ fn BlockComponentVariantHighlight(
         css_highlighted,
         component: _,
     } = variant;
+    let mut viewport = use_signal(|| "desktop");
+    let mut active_tab = use_signal(|| "Demo".to_string());
+    let mut fullscreen = use_signal(|| false);
+    let mut reset_key = use_signal(|| 0u32);
+
     let route = Route::ComponentBlockDemo {
         name: component_name.to_string(),
         variant: Some(name.to_string()),
@@ -696,69 +701,162 @@ fn BlockComponentVariantHighlight(
         None => route_path,
     };
 
+    let stage_class = match viewport() {
+        "tablet" => "dx-block-stage dx-stage-tablet",
+        "mobile" => "dx-block-stage dx-stage-mobile",
+        _ => "dx-block-stage",
+    };
+    let chrome_label = if main_variant {
+        format!("{} — Dioxus Ui", title_case_slug(component_name))
+    } else {
+        format!(
+            "{} ({}) — Dioxus Ui",
+            title_case_slug(component_name),
+            title_case_slug(name)
+        )
+    };
+    let wrapper_class = if fullscreen() {
+        "dx-preview-shell dx-preview-fullscreen"
+    } else {
+        "dx-preview-shell"
+    };
+
     rsx! {
         if !main_variant {
             h3 { class: "dx-component-variant-title", "{name}" }
         }
-        Tabs {
-            default_value: "Demo",
-            border_bottom_left_radius: "0.5rem",
-            border_bottom_right_radius: "0.5rem",
-            horizontal: true,
-            width: "100%",
-            variant: TabsVariant::Ghost,
-            div { class: "dx-component-tabs-header",
-                TabList {
-                    TabTrigger { value: "Demo", index: 0usize, "DEMO" }
-                    TabTrigger { value: "Code", index: 1usize, "CODE" }
+        div {
+            class: "{wrapper_class}",
+            onkeydown: move |evt: KeyboardEvent| {
+                if fullscreen() && evt.key() == Key::Named(NamedKey::Escape) {
+                    fullscreen.set(false);
+                }
+            },
+            Tabs {
+                value: active_tab(),
+                on_value_change: move |v: String| active_tab.set(v),
+                default_value: "Demo",
+                border_bottom_left_radius: "0.5rem",
+                border_bottom_right_radius: "0.5rem",
+                horizontal: true,
+                width: "100%",
+                variant: TabsVariant::Ghost,
+                div { class: "dx-window-frame",
+                    div { class: "dx-window-chrome",
+                        div { class: "dx-window-chrome-left",
+                            div { class: "dx-window-dots", aria_hidden: "true",
+                                span { class: "dx-window-dot dx-window-dot-red" }
+                                span { class: "dx-window-dot dx-window-dot-amber" }
+                                span { class: "dx-window-dot dx-window-dot-green" }
+                            }
+                            TabList {
+                                TabTrigger { value: "Demo", index: 0usize, "DEMO" }
+                                TabTrigger { value: "Code", index: 1usize, "CODE" }
+                            }
+                        }
+                        span { class: "dx-window-title", "{chrome_label}" }
+                        div { class: "dx-window-chrome-actions",
+                            if active_tab() == "Demo" {
+                                div {
+                                    class: "dx-viewport-switcher",
+                                    role: "group",
+                                    aria_label: "Preview viewport width",
+                                    button {
+                                        class: if viewport() == "desktop" { "dx-viewport-btn dx-viewport-btn-active" } else { "dx-viewport-btn" },
+                                        r#type: "button",
+                                        onclick: move |_| viewport.set("desktop"),
+                                        "Desktop"
+                                    }
+                                    button {
+                                        class: if viewport() == "tablet" { "dx-viewport-btn dx-viewport-btn-active" } else { "dx-viewport-btn" },
+                                        r#type: "button",
+                                        onclick: move |_| viewport.set("tablet"),
+                                        "Tablet"
+                                    }
+                                    button {
+                                        class: if viewport() == "mobile" { "dx-viewport-btn dx-viewport-btn-active" } else { "dx-viewport-btn" },
+                                        r#type: "button",
+                                        onclick: move |_| viewport.set("mobile"),
+                                        "Mobile"
+                                    }
+                                }
+                                button {
+                                    class: "dx-window-action-btn",
+                                    r#type: "button",
+                                    title: "Reset demo state",
+                                    aria_label: "Reset demo",
+                                    onclick: move |_| reset_key += 1,
+                                    RotateCcw { size: "13" }
+                                }
+                                Link {
+                                    class: "dx-window-action-btn",
+                                    to: route.clone(),
+                                    new_tab: true,
+                                    title: "Open preview in new tab",
+                                    aria_label: "Open preview in new tab",
+                                    ExternalLink { size: "13" }
+                                }
+                            }
+                            button {
+                                class: "dx-window-zoom-btn",
+                                r#type: "button",
+                                title: if fullscreen() { "Exit fullscreen (Esc)" } else { "Expand preview fullscreen" },
+                                aria_label: if fullscreen() { "Exit fullscreen" } else { "Fullscreen preview" },
+                                onclick: move |_| fullscreen.toggle(),
+                                if fullscreen() {
+                                    Minimize2 { size: "13" }
+                                } else {
+                                    Maximize2 { size: "13" }
+                                }
+                            }
+                        }
+                    }
+                    div {
+                        class: "dx-preview-body",
+                        width: "100%",
+                        height: "100%",
+                        display: "flex",
+                        flex_direction: "column",
+                        justify_content: "center",
+                        align_items: "center",
+                        TabContent {
+                            index: 0usize,
+                            class: "dx-component-preview-frame dx-window-tab-panel dx-component-preview-frame-block",
+                            id: if main_variant { Some("component-preview-frame".to_string()) } else { None },
+                            value: "Demo",
+                            width: "100%",
+                            position: "relative",
+                            div { class: "dx-block-canvas",
+                                div { key: "{reset_key()}", class: "{stage_class}",
+                                    iframe {
+                                        class: "dx-component-block-iframe",
+                                        src: "{iframe_src}",
+                                        title: "{component_name} - {name} preview",
+                                    }
+                                }
+                            }
+                        }
+                        TabContent {
+                            index: 1usize,
+                            class: "dx-component-preview-frame dx-window-tab-panel",
+                            value: "Code",
+                            width: "100%",
+                            position: "relative",
+                            if let Some(css_highlighted) = css_highlighted {
+                                ComponentCode {
+                                    rs_highlighted: highlighted,
+                                    css_highlighted,
+                                    component_type: ComponentType::Block,
+                                }
+                            } else {
+                                CodeBlock { source: highlighted }
+                            }
+                        }
+                    }
                 }
                 if show_install {
-                    ComponentInstallCommand { name: component_name }
-                }
-            }
-            div {
-                width: "100%",
-                height: "100%",
-                display: "flex",
-                flex_direction: "column",
-                justify_content: "center",
-                align_items: "center",
-                TabContent {
-                    index: 0usize,
-                    class: "dx-component-preview-frame dx-component-preview-frame-block",
-                    value: "Demo",
-                    width: "100%",
-                    position: "relative",
-                    div { class: "dx-component-block-toolbar",
-                        Link {
-                            class: "dx-component-block-open",
-                            to: route.clone(),
-                            new_tab: true,
-                            aria_label: "Open preview in new tab",
-                            "Open in new tab"
-                            ExternalLink { size: "14px" }
-                        }
-                    }
-                    iframe {
-                        class: "dx-component-block-iframe",
-                        src: "{iframe_src}",
-                        title: "{component_name} - {name} preview",
-                    }
-                }
-                TabContent {
-                    index: 1usize,
-                    class: "dx-component-preview-frame",
-                    value: "Code",
-                    width: "100%",
-                    position: "relative",
-                    if let Some(css_highlighted) = css_highlighted {
-                        ComponentCode {
-                            rs_highlighted: highlighted,
-                            css_highlighted,
-                            component_type: ComponentType::Block,
-                        }
-                    } else {
-                        CodeBlock { source: highlighted }
+                    div { class: "dx-preview-install-footer",
+                        ComponentInstallCommand { name: component_name }
                     }
                 }
             }
