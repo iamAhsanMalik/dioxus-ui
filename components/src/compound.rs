@@ -84,6 +84,7 @@ pub mod Bubble {
 #[allow(non_snake_case)]
 pub mod Calendar {
     pub use crate::components::calendar::Calendar as Root;
+    pub use crate::components::calendar::RangeCalendar as Range;
     pub use crate::components::calendar::*;
 }
 
@@ -176,6 +177,7 @@ pub mod ContextMenu {
 #[allow(non_snake_case)]
 pub mod DatePicker {
     pub use crate::components::date_picker::DatePicker as Root;
+    pub use crate::components::date_picker::DateRangePicker as Range;
     pub use crate::components::date_picker::*;
 }
 
@@ -278,6 +280,15 @@ pub mod Fieldset {
     pub use crate::components::fieldset::Fieldset as Root;
     pub use crate::components::fieldset::FieldsetLegend as Legend;
     pub use crate::components::fieldset::*;
+}
+
+#[allow(non_snake_case)]
+pub mod Form {
+    pub use crate::components::form::Form as Root;
+    pub use crate::components::form::FormActions as Actions;
+    pub use crate::components::form::FormField as Field;
+    pub use crate::components::form::FormMessage as Message;
+    pub use crate::components::form::*;
 }
 
 #[allow(non_snake_case)]
@@ -547,6 +558,7 @@ pub mod Sidebar {
 #[allow(non_snake_case)]
 pub mod Slider {
     pub use crate::components::slider::Slider as Root;
+    pub use crate::components::slider::RangeSlider as Range;
     pub use crate::components::slider::*;
 }
 
