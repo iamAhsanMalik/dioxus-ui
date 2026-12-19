@@ -1,5 +1,3 @@
-# Tag group
-
 A Tag Group is a focusable group of tags (labels, categories, filters and similar items) with keyboard navigation, optional selection and removal.
 
 > Built on the headless `dioxus_primitives::TagGroup` primitive with zero `document::eval` overhead. Style it directly with Tailwind v4 utilities or the bundled theme tokens.

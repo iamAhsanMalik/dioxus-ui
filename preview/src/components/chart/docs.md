@@ -1,5 +1,3 @@
-# Chart
-
 High-speed headless charting component supporting **Line**, **Bar**, **StackedBar**, **Area**, **Pie/Donut**, **Scatter**, **Sparkline**, and **Candlestick** visualizations.
 
 - **Hybrid rendering**: `ChartRenderer::Svg` (default, full SSR + DOM/ARIA), `ChartRenderer::Canvas` (HiDPI HTML5 `<canvas>` via typed `web_sys`, zero `document::eval`), and `ChartRenderer::Auto` (switches automatically above `canvas_threshold`).

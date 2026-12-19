@@ -51,7 +51,7 @@
 
 .dx-combobox-list {
   position: absolute;
-  z-index: 50;
+  z-index: 1500;
   top: calc(100% + 0.25rem);
   left: 0;
   display: flex;

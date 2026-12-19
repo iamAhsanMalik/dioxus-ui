@@ -17,6 +17,10 @@
     transition: transform 250ms ease;
 }
 
+.dx-carousel[data-orientation="vertical"] .dx-carousel-track {
+    flex-direction: column;
+}
+
 .dx-carousel-slide {
     min-width: 100%;
     box-sizing: border-box;

@@ -122,6 +122,19 @@ pub(crate) fn Navbar() -> Element {
                             class: if on_demos { "dx-navbar-link dx-navbar-link-active" } else { "dx-navbar-link" },
                             "Demos"
                         }
+                        {
+                            let prefix = router().prefix().unwrap_or_default();
+                            let llms_href = format!("{prefix}/llms.txt");
+                            rsx! {
+                                a {
+                                    href: "{llms_href}",
+                                    target: "_blank",
+                                    rel: "noopener noreferrer",
+                                    class: "dx-navbar-link",
+                                    "llms.txt"
+                                }
+                            }
+                        }
                     }
                 }
                 div { class: "dx-navbar-utilities",

@@ -489,6 +489,49 @@ pub fn DocsRightPanel(mode: RightPanelMode) -> Element {
                 },
             }
 
+            {
+                let prefix = router().prefix().unwrap_or_default();
+                let llms_url = format!("{prefix}/llms.txt");
+                let llms_full_url = format!("{prefix}/llms-full.txt");
+                let skill_url = format!("{prefix}/SKILL.md");
+                let skill_cmd = "curl -fsSL https://iamahsanmalik.github.io/dioxus-ui/SKILL.md -o SKILL.md".to_string();
+                rsx! {
+                    div { class: "dx-right-block",
+                        p { class: "dx-right-heading", "AI & Skills" }
+                        div { class: "dx-featured-links",
+                            a {
+                                href: "{llms_url}",
+                                target: "_blank",
+                                rel: "noopener noreferrer",
+                                class: "dx-featured-link",
+                                span { "llms.txt" }
+                                ArrowRight { size: "13px" }
+                            }
+                            a {
+                                href: "{llms_full_url}",
+                                target: "_blank",
+                                rel: "noopener noreferrer",
+                                class: "dx-featured-link",
+                                span { "llms-full.txt" }
+                                ArrowRight { size: "13px" }
+                            }
+                            a {
+                                href: "{skill_url}",
+                                target: "_blank",
+                                rel: "noopener noreferrer",
+                                class: "dx-featured-link",
+                                span { "SKILL.md" }
+                                ArrowRight { size: "13px" }
+                            }
+                        }
+                        div { class: "dx-skill-install-box",
+                            code { class: "dx-skill-install-code", "Add AI Skill" }
+                            CopyCommandButton { command: skill_cmd }
+                        }
+                    }
+                }
+            }
+
             div { class: "dx-right-block",
                 p { class: "dx-right-heading", "Library Snapshot" }
                 div { class: "dx-snapshot-card",
@@ -547,27 +590,23 @@ pub fn ComponentPager(current_name: &'static str) -> Element {
 pub fn ShellOverlays(in_iframe: bool) -> Element {
     let shell = use_shell_state();
 
-    if in_iframe {
-        return rsx! {
-            div { class: "dx-shell-overlays" }
-        };
-    }
-
     rsx! {
-        div { class: "dx-shell-overlays",
+        div {
+            class: "dx-shell-overlays",
+            "data-in-iframe": if in_iframe { "true" } else { "false" },
             MobileBottomNav {}
             div { class: "dx-overlay-slot",
-                if (shell.search_open)() {
+                if !in_iframe && (shell.search_open)() {
                     QuickSearchModal {}
                 }
             }
             div { class: "dx-overlay-slot",
-                if (shell.browse_sheet_open)() {
+                if !in_iframe && (shell.browse_sheet_open)() {
                     MobileBrowseSheet {}
                 }
             }
             div { class: "dx-overlay-slot",
-                if (shell.theme_sheet_open)() {
+                if !in_iframe && (shell.theme_sheet_open)() {
                     MobileThemeSheet {}
                 }
             }
@@ -596,6 +635,12 @@ fn QuickSearchModal() -> Element {
     rsx! {
         div {
             class: "dx-modal-backdrop",
+            tabindex: "-1",
+            onkeydown: move |e: KeyboardEvent| {
+                if e.key() == Key::Named(NamedKey::Escape) {
+                    shell.search_open.set(false);
+                }
+            },
             onclick: move |_| shell.search_open.set(false),
             div {
                 class: "dx-command-modal",
@@ -720,6 +765,12 @@ fn MobileBrowseSheet() -> Element {
     rsx! {
         div {
             class: "dx-sheet-backdrop",
+            tabindex: "-1",
+            onkeydown: move |e: KeyboardEvent| {
+                if e.key() == Key::Named(NamedKey::Escape) {
+                    shell.browse_sheet_open.set(false);
+                }
+            },
             onclick: move |_| shell.browse_sheet_open.set(false),
             div {
                 class: "dx-bottom-sheet",
@@ -812,7 +863,7 @@ fn MobileBrowseSheet() -> Element {
 #[component]
 fn MobileThemeSheet() -> Element {
     let mut shell = use_shell_state();
-    let mut is_dark = use_signal(|| true);
+    let mut is_dark = use_signal(|| Route::in_dark_mode().unwrap_or(true));
 
     let current_accent = (shell.accent)();
     let current_version = (shell.version)();

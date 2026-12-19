@@ -1,5 +1,3 @@
-# Grid Layout
-
 Draggable and resizable CSS Grid widget board with keyboard arrow move and Shift+Arrow resize.
 
 > Built on the headless `dioxus_primitives::GridLayout` primitive with zero `document::eval` overhead. Style it directly with Tailwind v4 utilities or the bundled theme tokens.

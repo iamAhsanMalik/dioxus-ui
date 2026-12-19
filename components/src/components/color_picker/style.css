@@ -180,7 +180,7 @@
 
 .dx-color-picker-popover {
     position: absolute;
-    z-index: 1000;
+    z-index: 1500;
     top: 100%;
     left: 0;
     display: block;

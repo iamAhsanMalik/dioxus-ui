@@ -1,5 +1,3 @@
-# Dock
-
 IDE-style dockable workspace with split panes, tabbed groups, zoom toggle, and persisted layout.
 
 > Built on the headless `dioxus_primitives::Dock` primitive with zero `document::eval` overhead. Style it directly with Tailwind v4 utilities or the bundled theme tokens.

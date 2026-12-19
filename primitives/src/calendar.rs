@@ -1921,11 +1921,18 @@ pub fn SelectMonthSelect(props: SelectMonthSelectProps) -> Element {
         select {
             aria_label: "Month",
             onchange: move |e| {
-                let mut view_date = view_ctx.offset_view_date();
+                let view_date = view_ctx.offset_view_date();
                 let number = e.value().parse().unwrap_or(view_date.month() as u8);
-                let cur_month = Month::try_from(number).expect("Month out-of-range");
-                view_date = view_date.replace_month(cur_month).unwrap();
-                view_ctx.set_offset_view_date(view_date);
+                let Ok(cur_month) = Month::try_from(number) else {
+                    return;
+                };
+                let max_day = cur_month.length(view_date.year());
+                let clamped_day = view_date.day().min(max_day);
+                if let Ok(next_date) =
+                    Date::from_calendar_date(view_date.year(), cur_month, clamped_day)
+                {
+                    view_ctx.set_offset_view_date(next_date);
+                }
             },
             ..props.attributes,
             for month in months() {
