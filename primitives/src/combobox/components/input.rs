@@ -48,6 +48,14 @@ pub fn Input(props: InputProps) -> Element {
         }
     });
 
+    // Keep the currently chosen label visible as placeholder when reopening
+    // the popup with an empty search query so the field does not look blank.
+    let active_placeholder = use_memo(move || {
+        let selected = ctx.selectable.selected_text();
+        let fallback = (props.placeholder)();
+        resolve_input_placeholder(open(), &query(), selected.as_deref(), &fallback)
+    });
+
     let onkeydown = move |event: KeyboardEvent| match event.key() {
         Key::Named(NamedKey::ArrowDown) => {
             if !open() {
@@ -95,7 +103,7 @@ pub fn Input(props: InputProps) -> Element {
             id,
             r#type: "text",
             value: display_value(),
-            placeholder: props.placeholder,
+            placeholder: active_placeholder(),
             autocomplete: "off",
             spellcheck: "false",
             disabled: (ctx.selectable.disabled)(),
@@ -146,5 +154,48 @@ pub fn Input(props: InputProps) -> Element {
 
             ..props.attributes,
         }
+    }
+}
+
+fn resolve_input_placeholder(
+    open: bool,
+    query: &str,
+    selected: Option<&str>,
+    fallback: &str,
+) -> String {
+    if open && query.is_empty() {
+        if let Some(label) = selected.filter(|label| !label.is_empty()) {
+            return label.to_string();
+        }
+    }
+    fallback.to_string()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::resolve_input_placeholder;
+
+    #[test]
+    fn shows_selected_label_as_placeholder_when_reopened_with_empty_query() {
+        assert_eq!(
+            resolve_input_placeholder(true, "", Some("SvelteKit"), "Select framework..."),
+            "SvelteKit"
+        );
+    }
+
+    #[test]
+    fn falls_back_to_default_placeholder_when_closed_or_unselected() {
+        assert_eq!(
+            resolve_input_placeholder(false, "", Some("SvelteKit"), "Select framework..."),
+            "Select framework..."
+        );
+        assert_eq!(
+            resolve_input_placeholder(true, "", None, "Select framework..."),
+            "Select framework..."
+        );
+        assert_eq!(
+            resolve_input_placeholder(true, "sve", Some("SvelteKit"), "Select framework..."),
+            "Select framework..."
+        );
     }
 }
