@@ -1,15 +1,23 @@
+use dioxus::prelude::*;
 use dioxus_components::command::{
     Command, CommandEmpty, CommandGroup, CommandGroupLabel, CommandInput, CommandItem,
     CommandList, CommandSeparator,
 };
-use dioxus::prelude::*;
 
 #[component]
 pub fn Demo() -> Element {
     let mut selected = use_signal(|| String::from("None"));
 
     rsx! {
-        div { style: "width: 100%; max-width: 24rem; display: flex; flex-direction: column; gap: 0.5rem;",
+        div { class: "flex w-full max-w-md flex-col gap-3 rounded-xl border border-border bg-surface-subtle p-4",
+            div { class: "flex items-center justify-between px-1",
+                span { class: "text-xs font-medium uppercase tracking-wider text-foreground-subtle",
+                    "Quick Actions"
+                }
+                kbd { class: "rounded border border-border bg-surface px-1.5 py-0.5 text-[11px] text-foreground-subtle",
+                    "⌘K"
+                }
+            }
             Command {
                 on_select: move |val: String| selected.set(val),
                 CommandInput { placeholder: "Search commands..." }
@@ -29,7 +37,11 @@ pub fn Demo() -> Element {
                     }
                 }
             }
-            p { "data-command-selected": "{selected()}", "Selected: {selected()}" }
+            p {
+                class: "m-0 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-foreground-muted",
+                "data-command-selected": "{selected()}",
+                "Selected: {selected()}"
+            }
         }
     }
 }

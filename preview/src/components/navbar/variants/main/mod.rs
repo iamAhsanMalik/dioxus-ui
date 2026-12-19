@@ -1,11 +1,11 @@
-use dioxus_components::navbar::*;
 use crate::Route;
 use dioxus::prelude::*;
+use dioxus_components::navbar::{Navbar, NavbarContent, NavbarItem, NavbarNav, NavbarTrigger};
 
 #[component]
 pub fn Demo() -> Element {
     rsx! {
-        div {
+        div { class: "flex w-full max-w-xl flex-col items-center gap-3 rounded-xl border border-border bg-surface-subtle p-5",
             Navbar { aria_label: "Components",
                 NavbarNav { index: 0usize,
                     NavbarTrigger { "Inputs" }
@@ -78,6 +78,9 @@ pub fn Demo() -> Element {
                     to: Route::home(),
                     "Home"
                 }
+            }
+            span { class: "text-xs text-foreground-subtle",
+                "Hover or use Arrow keys to explore grouped navigation links."
             }
         }
     }
