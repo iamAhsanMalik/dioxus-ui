@@ -28,6 +28,9 @@ pub mod AspectRatio;
 #[path = "attachment.rs"]
 #[allow(non_snake_case)]
 pub mod Attachment;
+#[path = "audio_player.rs"]
+#[allow(non_snake_case)]
+pub mod AudioPlayer;
 #[path = "avatar.rs"]
 #[allow(non_snake_case)]
 pub mod Avatar;
@@ -118,6 +121,9 @@ pub mod List;
 #[path = "marker.rs"]
 #[allow(non_snake_case)]
 pub mod Marker;
+#[path = "markdown.rs"]
+#[allow(non_snake_case)]
+pub mod Markdown;
 #[path = "dropdown_menu.rs"]
 #[allow(non_snake_case)]
 pub mod Menu;
@@ -145,6 +151,9 @@ pub mod OtpInput;
 #[path = "popover.rs"]
 #[allow(non_snake_case)]
 pub mod Popover;
+#[path = "pdf_viewer.rs"]
+#[allow(non_snake_case)]
+pub mod PdfViewer;
 #[path = "progress.rs"]
 #[allow(non_snake_case)]
 pub mod Progress;
@@ -232,6 +241,9 @@ pub mod TreeView;
 #[path = "virtual_list.rs"]
 #[allow(non_snake_case)]
 pub mod VirtualList;
+#[path = "video_player.rs"]
+#[allow(non_snake_case)]
+pub mod VideoPlayer;
 #[path = "world_map.rs"]
 #[allow(non_snake_case)]
 pub mod WorldMap;

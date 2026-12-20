@@ -1,0 +1,125 @@
+use dioxus::prelude::*;
+use dioxus_icons::lucide::{ChevronLeft, ChevronRight, PanelLeft, RotateCw, ZoomIn, ZoomOut};
+use dioxus_primitives::{
+    dioxus_attributes::attributes,
+    merge_attributes,
+    PdfViewer::{self as PdfViewerPrimitive, use_pdf_viewer},
+    Sound::{play_sound, SoundEvent},
+};
+
+pub use dioxus_primitives::PdfViewer::{PdfFitMode, PdfViewMode, PdfViewerContext};
+
+#[css_module("/src/components/pdf_viewer/style.css")]
+pub struct Styles;
+
+/// Styled responsive PDF Viewer with page navigation, zoom, rotation, and thumbnail sidebar.
+#[component]
+pub fn PdfViewer(
+    src: String,
+    #[props(default = "Document.pdf".to_string())] title: String,
+    #[props(default = 1)] total_pages: usize,
+    #[props(default = 1)] default_page: usize,
+    #[props(default = "520px".to_string())] height: String,
+    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
+) -> Element {
+    let base = attributes!(div {
+        class: Styles::dx_pdf_viewer,
+    });
+    let merged = merge_attributes(vec![base, attributes]);
+
+    rsx! {
+        PdfViewerPrimitive::Root {
+            src,
+            total_pages,
+            default_page,
+            attributes: merged,
+            PdfViewerToolbar { title: title.clone() }
+            div { class: Styles::dx_pdf_body, style: "height: {height};",
+                PdfViewerSidebar {}
+                PdfViewerPrimitive::Viewport {
+                    class: Styles::dx_pdf_frame,
+                    title,
+                }
+            }
+        }
+    }
+}
+
+#[component]
+fn PdfViewerToolbar(title: String) -> Element {
+    let ctx = use_pdf_viewer();
+    let page = (ctx.page)();
+    let total = (ctx.total_pages)();
+    let zoom = ctx.zoom_percent();
+
+    rsx! {
+        div { class: Styles::dx_pdf_toolbar, "data-slot": "pdf-toolbar",
+            div { class: Styles::dx_pdf_group,
+                PdfViewerPrimitive::SidebarToggle {
+                    class: Styles::dx_pdf_btn,
+                    onpointerdown: move |_| play_sound(SoundEvent::Tick),
+                    PanelLeft { size: 15 }
+                }
+                span { class: Styles::dx_pdf_title, "{title}" }
+            }
+            div { class: Styles::dx_pdf_group,
+                PdfViewerPrimitive::PrevPageTrigger {
+                    class: Styles::dx_pdf_btn,
+                    onpointerdown: move |_| play_sound(SoundEvent::Tick),
+                    ChevronLeft { size: 15 }
+                }
+                span { class: Styles::dx_pdf_meta, "{page} / {total}" }
+                PdfViewerPrimitive::NextPageTrigger {
+                    class: Styles::dx_pdf_btn,
+                    onpointerdown: move |_| play_sound(SoundEvent::Tick),
+                    ChevronRight { size: 15 }
+                }
+            }
+            div { class: Styles::dx_pdf_group,
+                PdfViewerPrimitive::ZoomOutTrigger {
+                    class: Styles::dx_pdf_btn,
+                    onpointerdown: move |_| play_sound(SoundEvent::Detent),
+                    ZoomOut { size: 15 }
+                }
+                span { class: Styles::dx_pdf_meta, "{zoom}%" }
+                PdfViewerPrimitive::ZoomInTrigger {
+                    class: Styles::dx_pdf_btn,
+                    onpointerdown: move |_| play_sound(SoundEvent::Detent),
+                    ZoomIn { size: 15 }
+                }
+                PdfViewerPrimitive::RotateTrigger {
+                    class: Styles::dx_pdf_btn,
+                    onpointerdown: move |_| play_sound(SoundEvent::Tick),
+                    RotateCw { size: 15 }
+                }
+            }
+        }
+    }
+}
+
+#[component]
+fn PdfViewerSidebar() -> Element {
+    let mut ctx = use_pdf_viewer();
+    if !(ctx.sidebar_open)() {
+        return rsx! {};
+    }
+    let active = (ctx.page)();
+    let total = (ctx.total_pages)().min(50);
+
+    rsx! {
+        aside { class: Styles::dx_pdf_sidebar, aria_label: "Pages",
+            for p in 1..=total {
+                button {
+                    r#type: "button",
+                    class: Styles::dx_pdf_thumb,
+                    "data-active": if p == active { "true" } else { "false" },
+                    onpointerdown: move |_| {
+                        play_sound(SoundEvent::Tick);
+                        ctx.go_to_page(p);
+                    },
+                    "Page {p}"
+                }
+            }
+        }
+    }
+}
