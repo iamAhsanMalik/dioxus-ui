@@ -1,0 +1,265 @@
+.dx-qr-code {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+}
+
+.dx-qr-code[data-variant="card"] {
+  padding: 1rem;
+  border: 1px solid var(--light, var(--primary-color-6)) var(--dark, var(--primary-color-7));
+  background-color: var(--light, var(--primary-color)) var(--dark, var(--primary-color-3));
+  box-shadow: 0 6px 20px rgb(0 0 0 / 12%);
+}
+
+.dx-qr-code[data-variant="bordered"] {
+  padding: 0.75rem;
+  border: 1px solid var(--light, var(--primary-color-6)) var(--dark, var(--primary-color-7));
+}
+
+.dx-qr-code[data-variant="minimal"] {
+  padding: 0;
+}
+
+.dx-qr-stage {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.dx-qr-frame {
+  display: block;
+  border-radius: 0.5rem;
+}
+
+.dx-qr-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: inline-flex;
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem 0.45rem;
+  border: 2px solid #ffffff;
+  border-radius: 0.5rem;
+  background-color: #ffffff;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 18%);
+  color: #0f172a;
+  font-size: 0.75rem;
+  font-weight: 700;
+  transform: translate(-50%, -50%);
+}
+
+.dx-qr-caption {
+  margin-top: 0.35rem;
+  color: var(--secondary-color-4);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.dx-qr-code[data-status="expired"] .dx-qr-frame,
+.dx-qr-code[data-status="loading"] .dx-qr-frame {
+  filter: blur(4px);
+  opacity: 0.45;
+}
+
+.dx-qr-status-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.5rem;
+  background: rgb(15 23 42 / 72%);
+  backdrop-filter: blur(2px);
+  color: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.dx-qr-status-overlay [data-qr-refresh] {
+  padding: 0.35rem 0.75rem;
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 0.375rem;
+  background: #ffffff;
+  color: #0f172a;
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.dx-qr-timer {
+  margin-top: 0.35rem;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.75rem;
+  color: var(--secondary-color-4);
+}
+
+.dx-qr-timer[data-expired="true"] {
+  color: var(--primary-error-color, #ef4444);
+  font-weight: 600;
+}
+
+.dx-qr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 0.35rem;
+}
+
+.dx-qr-code[data-status="locked"] .dx-qr-frame,
+.dx-qr-code[data-status="locked"] .dx-qr-barcode {
+  filter: blur(6px);
+  opacity: 0.35;
+}
+
+.dx-qr-status-overlay [data-qr-lock-form] {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.dx-qr-status-overlay [data-qr-passcode-input] {
+  width: 7rem;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 0.375rem;
+  background: rgb(15 23 42 / 75%);
+  color: #ffffff;
+  font-size: 0.75rem;
+  outline: none;
+}
+
+.dx-qr-status-overlay [data-qr-unlock] {
+  padding: 0.3rem 0.65rem;
+  border: none;
+  border-radius: 0.375rem;
+  background: #ffffff;
+  color: #0f172a;
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.dx-qr-timer[data-timer-style="floating-badge"] {
+  position: absolute;
+  top: -0.9rem;
+  right: -0.9rem;
+  z-index: 10;
+  display: flex;
+  width: 3.1rem;
+  height: 3.1rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0;
+  border-radius: var(--dx-qr-timer-radius, 9999px);
+  background: #ffffff;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 16%);
+  color: #0f172a;
+  line-height: 1;
+}
+
+.dx-qr-timer[data-timer-style="floating-badge"] [data-qr-timer-num] {
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.dx-qr-timer[data-timer-style="floating-badge"] [data-qr-timer-unit] {
+  margin-top: 0.1rem;
+  font-size: 0.625rem;
+  opacity: 0.72;
+}
+
+.dx-qr-timer[data-timer-style="ring"] {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.dx-qr-timer[data-timer-style="ring"] [data-qr-timer-num] {
+  position: absolute;
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.dx-qr-barcode {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding-top: 0.6rem;
+  margin-top: 0.45rem;
+  border-top: 1px dashed var(--light, var(--primary-color-6)) var(--dark, var(--primary-color-7));
+}
+
+.dx-qr-barcode [data-qr-barcode-value] {
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  color: var(--secondary-color-4);
+}
+
+.dx-qr-secret-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--light, var(--primary-color-6)) var(--dark, var(--primary-color-7));
+  border-radius: 0.375rem;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.75rem;
+}
+
+.dx-qr-secret-key [data-qr-secret-toggle] {
+  border: none;
+  background: transparent;
+  color: var(--secondary-color-3);
+  cursor: pointer;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.dx-qr-timer[data-timer-style="ring"] [data-qr-timer-ring] {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dx-qr-timer[data-timer-style="ring"] [data-qr-timer-label] {
+  font-size: 0.75rem;
+  color: var(--secondary-color-4);
+}
+
+/* Touch-friendly ergonomics (44px coarse pointer targets) */
+.dx-qr-status-overlay [data-qr-refresh],
+.dx-qr-status-overlay [data-qr-unlock],
+.dx-qr-secret-key [data-qr-secret-toggle],
+.dx-qr-actions button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (pointer: coarse) {
+  .dx-qr-status-overlay [data-qr-refresh],
+  .dx-qr-status-overlay [data-qr-unlock],
+  .dx-qr-status-overlay [data-qr-passcode-input],
+  .dx-qr-secret-key [data-qr-secret-toggle],
+  .dx-qr-actions button {
+    min-height: 2.75rem;
+    padding-right: 0.875rem;
+    padding-left: 0.875rem;
+  }
+}

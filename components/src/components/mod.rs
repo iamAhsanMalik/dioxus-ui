@@ -50,6 +50,7 @@ pub mod otp_input;
 pub mod pagination;
 pub mod popover;
 pub mod progress;
+pub mod qr_code;
 pub mod questionnaire;
 pub mod radio_group;
 pub mod rating;

@@ -694,3 +694,15 @@ pub mod SearchField {
     pub use crate::components::search_field::SearchFieldSpinner as Spinner;
     pub use crate::components::search_field::*;
 }
+
+#[allow(non_snake_case)]
+pub mod QrCode {
+    pub use crate::components::qr_code::QrCode as Root;
+    pub use crate::components::qr_code::QrCodeActions as Actions;
+    pub use crate::components::qr_code::QrCodeCaption as Caption;
+    pub use crate::components::qr_code::QrCodeFrame as Frame;
+    pub use crate::components::qr_code::QrCodeOverlay as Overlay;
+    pub use crate::components::qr_code::QrCodeStatusOverlay as StatusOverlay;
+    pub use crate::components::qr_code::QrCodeTimer as Timer;
+    pub use crate::components::qr_code::*;
+}

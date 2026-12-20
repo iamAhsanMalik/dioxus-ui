@@ -148,6 +148,9 @@ pub mod Popover;
 #[path = "progress.rs"]
 #[allow(non_snake_case)]
 pub mod Progress;
+#[path = "qr_code.rs"]
+#[allow(non_snake_case)]
+pub mod QrCode;
 #[path = "questionnaire.rs"]
 #[allow(non_snake_case)]
 pub mod Questionnaire;
