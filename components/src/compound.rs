@@ -175,6 +175,12 @@ pub mod ContextMenu {
 }
 
 #[allow(non_snake_case)]
+pub mod DataGrid {
+    pub use crate::components::data_grid::DataGrid as Root;
+    pub use crate::components::data_grid::*;
+}
+
+#[allow(non_snake_case)]
 pub mod DatePicker {
     pub use crate::components::date_picker::DatePicker as Root;
     pub use crate::components::date_picker::DateRangePicker as Range;

@@ -197,7 +197,7 @@ examples!(
     combobox[controlled, disabled, dynamic],
     command,
     context_menu,
-    data_grid,
+    data_grid[virtualized, column_controls, remote_server],
     date_picker[internationalized, range, multi_month, unavailable_dates],
     description_list,
     dialog,
