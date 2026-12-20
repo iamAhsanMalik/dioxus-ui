@@ -658,6 +658,17 @@ pub mod Tooltip {
 }
 
 #[allow(non_snake_case)]
+pub mod WorldMap {
+    pub use crate::components::world_map::WorldMap as Root;
+    pub use crate::components::world_map::WorldMapCanvas as Canvas;
+    pub use crate::components::world_map::WorldMapHeader as Header;
+    pub use crate::components::world_map::WorldMapLegend as Legend;
+    pub use crate::components::world_map::WorldMapTitle as Title;
+    pub use crate::components::world_map::WorldMapTooltip as Tooltip;
+    pub use crate::components::world_map::*;
+}
+
+#[allow(non_snake_case)]
 pub mod TreeView {
     pub use crate::components::tree_view::TreeView as Root;
     pub use crate::components::tree_view::TreeViewContent as Content;

@@ -139,7 +139,7 @@ pub fn AccentPicker() -> Element {
 #[component]
 pub fn CatalogCardThumb(name: &'static str) -> Element {
     let kind = match name {
-        "chart" => "chart",
+        "chart" | "world_map" => "chart",
         "data_grid" | "virtual_list" | "drag_and_drop_list" | "list" => "table",
         "calendar" | "date_picker" | "time_field" => "calendar",
         "bubble" | "message" | "message_scroller" => "chat",
