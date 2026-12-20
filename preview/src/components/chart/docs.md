@@ -1,31 +1,35 @@
-High-speed headless charting component supporting **Line**, **Bar**, **StackedBar**, **Area**, **Pie/Donut**, **Scatter**, **Sparkline**, and **Candlestick** visualizations.
+Chart is a pure-Rust Dioxus data visualization suite supporting 8 chart types (`Line`, `Area`, `Bar`, `StackedBar`, `Pie` / Donut, `Scatter`, `Sparkline`, and `Candlestick`), dual SVG + HTML5 Canvas rendering (`ChartRenderer::Auto`), interactive series legend toggling, hover tooltips, and built-in LTTB downsampling.
 
-- **Hybrid rendering**: `ChartRenderer::Svg` (default, full SSR + DOM/ARIA), `ChartRenderer::Canvas` (HiDPI HTML5 `<canvas>` via typed `web_sys`, zero `document::eval`), and `ChartRenderer::Auto` (switches automatically above `canvas_threshold`).
-- **Large dataset support**: Optional `max_points` enables pure-Rust LTTB downsampling preserving visual peaks and valleys.
-- **Interactive polish**: Smooth cubic Bezier curves (`smooth: true`), nice axis ticks, hover crosshair guide, and clickable legend series toggling.
-
-> Built on the headless `dioxus_primitives::Chart` primitive with zero `document::eval` overhead. Style it directly with Tailwind v4 utilities or the bundled theme tokens.
+> Built on the headless `dioxus_primitives::Chart` primitive with zero `document::eval` overhead. Works across Web (WASM), Desktop, and Blitz (via automatic SVG fallback).
 
 ## Import
 
-Install via the CLI (`dx components add chart`) and import the component parts:
+Install via the CLI (`dx components add chart`) and import the compound namespace:
 
 ```rust
 use dioxus::prelude::*;
 use dioxus_components::Chart;
-use dioxus_components::chart::{ChartKind, ChartRenderer};
+use dioxus_components::chart::{CandlePoint, ChartKind, ChartPoint, ChartRenderer, ChartSeries};
 ```
 
 ## Component Structure
 
 ```rust
-rsx! {
-    Chart::Root {
-        Chart::Header { /* ... */ }
-        Chart::Title { /* ... */ }
-        Chart::Canvas { /* ... */ }
-        Chart::Legend { /* ... */ }
+Chart::Root {
+    kind: ChartKind::Area,
+    renderer: ChartRenderer::Auto,
+    canvas_threshold: 1_500,
+    max_points: Some(200),
+    smooth: true,
+    width: 680.0,
+    height: 300.0,
+    series,
+    Chart::Header {
+        Chart::Title { "Annual Revenue vs. Expenses" }
     }
+    Chart::Canvas {}
+    Chart::Legend {}
+    Chart::Tooltip {}
 }
 ```
 
@@ -33,12 +37,12 @@ rsx! {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Chart::Root` | `ChartPrimitive::RootProps` | `Chart::Root` sub-component. |
-| `Chart::Header` | `ChartPrimitive::HeaderProps` | `Chart::Header` sub-component. |
-| `Chart::Title` | `ChartPrimitive::TitleProps` | `Chart::Title` sub-component. |
-| `Chart::Canvas` | `ChartPrimitive::CanvasProps` | `Chart::Canvas` sub-component. |
-| `Chart::Legend` | `ChartPrimitive::LegendProps` | `Chart::Legend` sub-component. |
-| `Chart::Tooltip` | `ChartPrimitive::TooltipProps` | `Chart::Tooltip` sub-component. |
+| `Chart::Root` | `Chart::RootProps` | Top-level chart state container providing scale, series visibility, and hover context. |
+| `Chart::Header` | `Chart::HeaderProps` | Header bar aligning chart title and summary metrics. |
+| `Chart::Title` | `Chart::TitleProps` | Semantic `<figcaption>` title for the chart figure. |
+| `Chart::Canvas` | `Chart::CanvasProps` | Renders the SVG or HTML5 `<canvas>` plot area. |
+| `Chart::Legend` | `Chart::LegendProps` | Interactive legend chips that toggle individual series visibility. |
+| `Chart::Tooltip` | `Chart::TooltipProps` | Pointer-tracked tooltip displaying active datum values. |
 
 ## Props & API Reference
 
@@ -46,60 +50,44 @@ rsx! {
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `kind` | `ReadSignal<ChartKind>` | `default` | Visualization type (`Line`, `Bar`, `StackedBar`, `Area`, `Pie`, `Scatter`, `Sparkline`, `Candlestick`). |
-| `renderer` | `ReadSignal<ChartRenderer>` | `default` | Rendering backend (`Svg`, `Canvas`, or `Auto`). |
-| `canvas_threshold` | `usize` | `1_500` | Point threshold above which `ChartRenderer::Auto` switches to `<canvas>`. |
-| `max_points` | `Option<usize>` | `default` | Optional LTTB downsampling cap per series (`>= 3`). |
-| `smooth` | `bool` | `false` | Use smooth cubic Bezier curves for `Line`, `Area`, and `Sparkline`. |
-| `show_grid` | `bool` | `true` | Show horizontal gridlines on Cartesian charts. |
-| `show_axes` | `bool` | `true` | Show Y and X axis tick labels on Cartesian charts. |
-| `inner_radius` | `f64` | `0.0` | Donut inner radius ratio (`0.0..=0.85`) for `ChartKind::Pie`. |
-| `series` | `ReadSignal<Vec<ChartSeries>>` | `default` | Data series for Line, Bar, StackedBar, Area, Pie, Scatter, and Sparkline charts. |
-| `candles` | `ReadSignal<Vec<CandlePoint>>` | `default` | OHLC candle points for `ChartKind::Candlestick`. |
-| `width` | `f64` | `600.0` | Chart viewport width in logical pixels. Defaults to `600.0`. |
-| `height` | `f64` | `260.0` | Chart viewport height in logical pixels. Defaults to `260.0`. |
-| `aria_label` | `String` | `"Data chart"` | Accessible label for the chart figure. |
-
-### `Chart::Canvas`
-
-| Prop | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `aria_label` | `String` | `"Chart plot"` | Accessible label for the `<svg>` or `<canvas>` graphic. |
+| `kind` | `ReadSignal<ChartKind>` | `ChartKind::Line` | Visualization type (`Line`, `Bar`, `StackedBar`, `Area`, `Pie`, `Scatter`, `Sparkline`, `Candlestick`). |
+| `renderer` | `ReadSignal<ChartRenderer>` | `ChartRenderer::Svg` | Rendering backend (`Svg`, `Canvas`, or `Auto`). |
+| `canvas_threshold` | `usize` | `1_500` | Point count threshold above which `ChartRenderer::Auto` switches to `<canvas>`. |
+| `max_points` | `Option<usize>` | `None` | Optional Largest-Triangle-Three-Buckets (LTTB) downsampling cap per series (`>= 3`). |
+| `smooth` | `bool` | `false` | Smooth cubic Bezier interpolation for `Line`, `Area`, and `Sparkline`. |
+| `show_grid` | `bool` | `true` | Render horizontal gridlines on Cartesian charts. |
+| `show_axes` | `bool` | `true` | Render X and Y axis tick labels on Cartesian charts. |
+| `inner_radius` | `f64` | `0.0` | Inner cutout ratio (`0.0..=0.85`) for `ChartKind::Pie` (0.0 = Pie, 0.62 = Donut). |
+| `series` | `ReadSignal<Vec<ChartSeries>>` | `vec![]` | Series data for Line, Area, Bar, StackedBar, Pie, Scatter, and Sparkline. |
+| `candles` | `ReadSignal<Vec<CandlePoint>>` | `vec![]` | OHLC bar data for `ChartKind::Candlestick`. |
+| `width` | `f64` | `600.0` | Logical chart width in pixels. |
+| `height` | `f64` | `260.0` | Logical chart height in pixels. |
 
 ### Variants & Enums
 
 | Enum | Values |
 | :--- | :--- |
-| `ChartKind` | `Line`, `Bar`, `StackedBar`, `Area`, `Pie`, `Scatter`, `Sparkline`, `Candlestick` |
+| `ChartKind` | `Line`, `Area`, `Bar`, `StackedBar`, `Pie`, `Scatter`, `Sparkline`, `Candlestick` |
 | `ChartRenderer` | `Svg`, `Canvas`, `Auto` |
+
+## Included Examples
+
+- **Main (`Interactive Playground`)**: Live switcher across Area, Line, Bar, Stacked Bar, Donut, Candlestick, and Scatter with SVG/Canvas toggle and legend series toggling.
+- **Large Dataset (`5,000-Point Telemetry`)**: Demonstrates `ChartRenderer::Auto` (`canvas_threshold: 1_500`) and interactive LTTB downsampling (`Raw` / `180` / `60` points).
+- **Sparklines & KPI (`Executive Metric Grid`)**: Four compact KPI cards embedding minimal `ChartKind::Sparkline` charts with `show_grid: false` and `show_axes: false`.
+- **Donut & Pie (`Proportional Breakdown`)**: Interactive `inner_radius` presets (`Pie 0.0`, `Donut 0.62`, `Ring 0.78`) and multi-dataset switching.
+- **Financial OHLC (`Candlestick Terminal`)**: `ChartKind::Candlestick` with `10D` / `20D` / `30D` session windows and live Open/High/Low/Close header metrics.
 
 ## Styling & Data Attributes
 
-Every interactive state is exposed through semantic `data-*` attributes so you can style transitions and states with Tailwind v4 (`data-[state=open]:...`) or custom CSS:
-
 | Attribute | Description |
 | :--- | :--- |
-| `data-active` | Present on the active navigation link, step, or item. |
-| `data-bullish` | State or structural hook `data-bullish` applied by the primitive. |
-| `data-chart-bar` | State or structural hook `data-chart-bar` applied by the primitive. |
-| `data-chart-candle` | State or structural hook `data-chart-candle` applied by the primitive. |
-| `data-chart-canvas` | State or structural hook `data-chart-canvas` applied by the primitive. |
-| `data-chart-crosshair` | State or structural hook `data-chart-crosshair` applied by the primitive. |
-| `data-chart-donut-label` | State or structural hook `data-chart-donut-label` applied by the primitive. |
-| `data-chart-donut-value` | State or structural hook `data-chart-donut-value` applied by the primitive. |
-| `data-chart-header` | State or structural hook `data-chart-header` applied by the primitive. |
-| `data-chart-legend` | State or structural hook `data-chart-legend` applied by the primitive. |
-| `data-chart-legend-item` | State or structural hook `data-chart-legend-item` applied by the primitive. |
-| `data-chart-point` | State or structural hook `data-chart-point` applied by the primitive. |
-| `data-chart-root` | State or structural hook `data-chart-root` applied by the primitive. |
-| `data-chart-series` | State or structural hook `data-chart-series` applied by the primitive. |
+| `data-chart-canvas` | Applied to the rendered `<svg>` or `<canvas>` plot element. |
+| `data-kind` | Active chart kind (`line`, `area`, `bar`, `stacked-bar`, `pie`, `scatter`, `sparkline`, `candlestick`). |
+| `data-renderer` | Active backend (`svg` or `canvas`). |
+| `data-chart-legend-item` | Series name on each interactive legend toggle button. |
 
 ## Accessibility & Keyboard
 
-- **ARIA Roles:** `role="img"`, `role="list"`, `role="listitem"`, `role="status"`
-- **ARIA Attributes:** `aria-hidden`, `aria-label`, `aria-live`, `aria-pressed`
-
-## Usage Patterns
-
-- **Tailwind v4 Composition:** Wrap or style any part with `class: "rounded-xl border border-border bg-surface text-foreground"` to stay automatically synced with light/dark mode and accent themes.
-- **Headless Mode:** If you want full styling control without bundled CSS, import directly from `dioxus_primitives::Chart`.
+- Semantic `<figure>` + `<figcaption>` structure via `Chart::Root` and `Chart::Title`.
+- Legend controls are keyboard-focusable `<button>` elements with `aria-pressed` state.

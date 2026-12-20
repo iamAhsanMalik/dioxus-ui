@@ -190,7 +190,7 @@ examples!(
     calendar[simple, internationalized, range, multi_month, unavailable_dates],
     card,
     carousel,
-    chart,
+    chart[large_dataset, sparklines_and_kpi, donut_and_pie, financial_ohlc],
     checkbox,
     collapsible,
     color_picker,

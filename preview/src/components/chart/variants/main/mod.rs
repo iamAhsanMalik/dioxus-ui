@@ -170,7 +170,7 @@ pub fn Demo() -> Element {
                 candles,
                 Chart::Header {
                     Chart::Title { "{title}" }
-                    span { class: "font-mono text-xs font-semibold tabular-nums text-emerald-500",
+                    span { class: "font-mono text-xs font-semibold tabular-nums text-[var(--secondary-success-color)]",
                         "{subtitle}"
                     }
                 }
