@@ -1,4 +1,4 @@
-use dioxus_components::select::*;
+use dioxus_components::Select;
 use dioxus::prelude::*;
 use strum::IntoEnumIterator;
 
@@ -27,18 +27,18 @@ impl Topping {
 pub fn Demo() -> Element {
     let toppings = Topping::iter().enumerate().map(|(i, t)| {
         rsx! {
-            SelectOption::<Topping> { index: i, value: t, text_value: "{t}",
+            Select::Option::<Topping> { index: i, value: t, text_value: "{t}",
                 "{t.emoji()} {t}"
             }
         }
     });
 
     rsx! {
-        SelectMulti::<Topping> {
+        Select::Multi::<Topping> {
             default_values: vec![Topping::Pepperoni, Topping::Mushroom],
             width: "16rem",
-            SelectGroup {
-                SelectGroupLabel { "Toppings" }
+            Select::Group {
+                Select::GroupLabel { "Toppings" }
                 {toppings}
             }
         }

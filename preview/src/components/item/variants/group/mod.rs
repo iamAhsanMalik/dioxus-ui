@@ -1,4 +1,4 @@
-use dioxus_components::item::*;
+use dioxus_components::Item;
 use crate::components::avatar::{ImageAvatar, AvatarImageSize};
 use crate::components::button::{Button, ButtonVariant};
 use dioxus::prelude::*;
@@ -31,10 +31,10 @@ pub fn Demo() -> Element {
             width: "100%",
             max_width: "28rem",
 
-            ItemGroup {
+            Item::Group {
                 for (i , (username , email , avatar)) in PEOPLE.iter().enumerate() {
-                    Item {
-                        ItemMedia {
+                    Item::Root {
+                        Item::Media {
                             ImageAvatar {
                                 size: AvatarImageSize::Small,
                                 src: "{avatar}",
@@ -42,11 +42,11 @@ pub fn Demo() -> Element {
                                 "{&username[..1].to_uppercase()}"
                             }
                         }
-                        ItemContent {
-                            ItemTitle { "{username}" }
-                            ItemDescription { "{email}" }
+                        Item::Content {
+                            Item::Title { "{username}" }
+                            Item::Description { "{email}" }
                         }
-                        ItemActions {
+                        Item::Actions {
                             Button {
                                 variant: ButtonVariant::Ghost,
                                 aria_label: "Add {username}",
@@ -55,7 +55,7 @@ pub fn Demo() -> Element {
                         }
                     }
                     if i + 1 < PEOPLE.len() {
-                        ItemSeparator {}
+                        Item::Separator {}
                     }
                 }
             }

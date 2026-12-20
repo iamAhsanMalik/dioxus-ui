@@ -1,4 +1,4 @@
-use dioxus_components::combobox::*;
+use dioxus_components::Combobox;
 use dioxus::prelude::*;
 
 #[component]
@@ -22,19 +22,19 @@ pub fn Demo() -> Element {
                     "Toggle SolidStart"
                 }
             }
-            Combobox::<String> {
+            Combobox::Root::<String> {
                 placeholder: "Select framework...",
                 aria_label: "Dynamic framework",
                 list_aria_label: "Dynamic frameworks",
-                ComboboxEmpty { "No framework found." }
-                ComboboxOption::<String> {
+                Combobox::Empty { "No framework found." }
+                Combobox::Option::<String> {
                     index: 0usize,
                     value: "next".to_string(),
                     text_value: "Next.js",
                     "Next.js"
                 }
                 if show_svelte() {
-                    ComboboxOption::<String> {
+                    Combobox::Option::<String> {
                         index: 1usize,
                         value: "svelte".to_string(),
                         text_value: "SvelteKit",
@@ -42,14 +42,14 @@ pub fn Demo() -> Element {
                     }
                 }
                 if show_solid() {
-                    ComboboxOption::<String> {
+                    Combobox::Option::<String> {
                         index: 2usize,
                         value: "solid".to_string(),
                         text_value: "SolidStart",
                         "SolidStart"
                     }
                 }
-                ComboboxOption::<String> {
+                Combobox::Option::<String> {
                     index: 3usize,
                     value: "dioxus".to_string(),
                     text_value: "Dioxus",

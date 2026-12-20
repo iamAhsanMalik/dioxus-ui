@@ -31,7 +31,7 @@ pub fn Demo() -> Element {
                 Button { variant: ButtonVariant::Outline, onclick: open_sheet(SheetSide::Left), "Left" }
             }
             if saved() {
-                span { class: "text-xs font-medium text-emerald-500", "Profile changes saved." }
+                span { class: "text-xs font-medium text-[var(--secondary-success-color)]", "Profile changes saved." }
             }
         }
         Sheet::Root { open: open(), on_open_change: move |v| open.set(v), "data-side": side().as_str(),

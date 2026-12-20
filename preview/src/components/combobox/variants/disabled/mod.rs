@@ -1,4 +1,4 @@
-use dioxus_components::combobox::*;
+use dioxus_components::Combobox;
 use dioxus::prelude::*;
 
 #[component]
@@ -12,13 +12,13 @@ pub fn Demo() -> Element {
 
     rsx! {
         div { style: "display: grid; gap: 1rem; max-width: 20rem;",
-            Combobox::<String> {
+            Combobox::Root::<String> {
                 placeholder: "Select framework...",
                 aria_label: "Framework with disabled option",
                 list_aria_label: "Frameworks with disabled option",
-                ComboboxEmpty { "No framework found." }
+                Combobox::Empty { "No framework found." }
                 for (i , (value , label , disabled)) in frameworks.iter().enumerate() {
-                    ComboboxOption::<String> {
+                    Combobox::Option::<String> {
                         index: i,
                         value: value.to_string(),
                         text_value: label.to_string(),
@@ -27,12 +27,12 @@ pub fn Demo() -> Element {
                     }
                 }
             }
-            Combobox::<String> {
+            Combobox::Root::<String> {
                 disabled: true,
                 placeholder: "Disabled combobox",
                 aria_label: "Disabled combobox",
                 list_aria_label: "Disabled list",
-                ComboboxOption::<String> {
+                Combobox::Option::<String> {
                     index: 0usize,
                     value: "disabled".to_string(),
                     text_value: "Disabled option",

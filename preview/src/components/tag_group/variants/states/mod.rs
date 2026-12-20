@@ -1,6 +1,7 @@
 use dioxus::prelude::*;
 
-use dioxus_components::tag_group::*;
+use dioxus_components::TagGroup;
+use dioxus_components::tag_group::RemoveButton;
 
 #[component]
 pub fn Demo() -> Element {
@@ -11,42 +12,42 @@ pub fn Demo() -> Element {
 
     rsx! {
         div {
-            TagGroup {
+            TagGroup::Root {
                 "data-testid": "tag-group-disabled",
                 disabled: true,
-                TagGroupLabel { "Group disabled" }
-                TagList {
-                    TagGroupEmpty { "No tags" }
-                    Tag { index: 0usize, value: "locked", "locked" RemoveButton {} }
-                    Tag { index: 1usize, value: "archived", "archived" RemoveButton {} }
+                TagGroup::Label { "Group disabled" }
+                TagGroup::List {
+                    TagGroup::Empty { "No tags" }
+                    TagGroup::Item { index: 0usize, value: "locked", "locked" RemoveButton {} }
+                    TagGroup::Item { index: 1usize, value: "archived", "archived" RemoveButton {} }
                 }
             }
 
-            TagGroup {
+            TagGroup::Root {
                 "data-testid": "tag-group-nonselectable",
                 value: Some(nonselectable_value.into()),
                 on_value_change: move |value| nonselectable_value.set(value),
                 selectable: false,
-                TagGroupLabel { "Non-selectable removable" }
-                TagList {
-                    TagGroupEmpty { "No tags" }
-                    Tag { index: 0usize, value: "alpha", "alpha" RemoveButton {} }
-                    Tag { index: 1usize, value: "beta", "beta" RemoveButton {} }
-                    Tag { index: 2usize, value: "gamma", "gamma" RemoveButton {} }
+                TagGroup::Label { "Non-selectable removable" }
+                TagGroup::List {
+                    TagGroup::Empty { "No tags" }
+                    TagGroup::Item { index: 0usize, value: "alpha", "alpha" RemoveButton {} }
+                    TagGroup::Item { index: 1usize, value: "beta", "beta" RemoveButton {} }
+                    TagGroup::Item { index: 2usize, value: "gamma", "gamma" RemoveButton {} }
                 }
             }
 
-            TagGroupMulti {
+            TagGroup::Multi {
                 "data-testid": "tag-group-mixed-removable",
                 values: mixed_values_signal,
                 on_values_change: move |values| mixed_values.set(values),
-                TagGroupLabel { "Mixed removable" }
-                TagList {
-                    TagGroupEmpty { "No tags" }
-                    Tag { index: 0usize, value: "bug", "bug" RemoveButton {} }
-                    Tag { index: 1usize, value: "core", "core" RemoveButton {} }
-                    Tag { index: 2usize, value: "desktop", "desktop" }
-                    Tag { index: 3usize, value: "feature", disabled: true, "feature" RemoveButton {} }
+                TagGroup::Label { "Mixed removable" }
+                TagGroup::List {
+                    TagGroup::Empty { "No tags" }
+                    TagGroup::Item { index: 0usize, value: "bug", "bug" RemoveButton {} }
+                    TagGroup::Item { index: 1usize, value: "core", "core" RemoveButton {} }
+                    TagGroup::Item { index: 2usize, value: "desktop", "desktop" }
+                    TagGroup::Item { index: 3usize, value: "feature", disabled: true, "feature" RemoveButton {} }
                 }
             }
         }

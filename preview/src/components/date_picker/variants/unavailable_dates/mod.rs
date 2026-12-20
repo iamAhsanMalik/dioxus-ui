@@ -1,4 +1,4 @@
-use dioxus_components::date_picker::*;
+use dioxus_components::DatePicker;
 use dioxus::prelude::*;
 
 use dioxus_primitives::Calendar::DateRange;
@@ -19,7 +19,7 @@ pub fn Demo() -> Element {
 
     rsx! {
         div {
-            DateRangePicker {
+            DatePicker::Range {
                 selected_range: selected_range(),
                 on_range_change: move |range| {
                     tracing::info!("Selected range: {:?}", range);
