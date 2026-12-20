@@ -104,6 +104,9 @@ pub fn Legend(props: LegendProps) -> Element {
     use_effect(move || {
         ctx.has_legend.set(true);
     });
+    use_drop(move || {
+        ctx.has_legend.set(false);
+    });
 
     rsx! {
         legend {

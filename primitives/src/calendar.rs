@@ -607,6 +607,9 @@ pub fn Root(props: RootProps) -> Element {
             aria_label: "Calendar",
             "data-disabled": (props.disabled)(),
             onkeydown: move |e| {
+                if (props.disabled)() {
+                    return;
+                }
                 let Some(focused_date) = (base_ctx.focused_date)() else {
                     return;
                 };
@@ -869,6 +872,9 @@ pub fn Range(props: RangeProps) -> Element {
             aria_label: "Calendar",
             "data-disabled": (props.disabled)(),
             onkeydown: move |e| {
+                if (props.disabled)() {
+                    return;
+                }
                 let Some(mut focused_date) = (base_ctx.focused_date)() else {
                     return;
                 };
@@ -2365,7 +2371,7 @@ fn SingleCalendarDay(props: DayProps) -> Element {
     let is_focused = move || {
         base_ctx
             .focused_date()
-            .is_some_and(|d| d == date && d.month() == view_date.month())
+            .is_some_and(|d| d == date && d.month() == view_date.month() && d.year() == view_date.year())
     };
     let is_today = date == base_ctx.today;
     let is_unavailable = base_ctx.is_unavailable(date);
@@ -2394,11 +2400,11 @@ fn SingleCalendarDay(props: DayProps) -> Element {
     };
 
     let focusable_date = (base_ctx.focused_date)()
-        .filter(|d| d.month() == view_date.month())
+        .filter(|d| d.month() == view_date.month() && d.year() == view_date.year())
         .or_else(|| {
             ctx.selected_date
                 .cloned()
-                .filter(|d| d.month() == view_date.month())
+                .filter(|d| d.month() == view_date.month() && d.year() == view_date.year())
         })
         .unwrap_or(view_date);
 
@@ -2455,7 +2461,7 @@ fn RangeDay(props: DayProps) -> Element {
     let is_focused = move || {
         base_ctx
             .focused_date()
-            .is_some_and(|d| d == date && d.month() == view_date.month())
+            .is_some_and(|d| d == date && d.month() == view_date.month() && d.year() == view_date.year())
     };
     let is_today = date == base_ctx.today;
     let is_unavailable = base_ctx.is_unavailable(date);
@@ -2496,11 +2502,11 @@ fn RangeDay(props: DayProps) -> Element {
     };
 
     let focusable_date = (base_ctx.focused_date)()
-        .filter(|d| d.month() == view_date.month())
+        .filter(|d| d.month() == view_date.month() && d.year() == view_date.year())
         .or_else(|| {
             ctx.anchor_date
                 .cloned()
-                .filter(|d| d.month() == view_date.month())
+                .filter(|d| d.month() == view_date.month() && d.year() == view_date.year())
         })
         .unwrap_or(view_date);
 

@@ -21,6 +21,27 @@ pub fn format_media_time(seconds: f64) -> String {
 }
 
 /// Chapter marker along the video timeline.
+/// Allowlist sanitizer for video/track/poster URLs.
+pub fn sanitize_media_url(url: &str) -> Option<String> {
+    let trimmed = url.trim();
+    if trimmed.is_empty()
+        || trimmed.chars().any(|c| c.is_control())
+        || trimmed.starts_with("//")
+        || trimmed.starts_with("/\\")
+    {
+        return None;
+    }
+    let lower = trimmed.to_ascii_lowercase();
+    let allowed = lower.starts_with("https://")
+        || lower.starts_with("http://")
+        || lower.starts_with("blob:")
+        || trimmed.starts_with('/')
+        || trimmed.starts_with("./")
+        || trimmed.starts_with("../");
+    allowed.then(|| trimmed.to_string())
+}
+
+/// A named chapter marker on the video timeline.
 #[derive(Debug, Clone, PartialEq)]
 pub struct VideoChapter {
     /// Display title of the chapter.
@@ -338,7 +359,12 @@ pub fn Root(props: RootProps) -> Element {
             "data-fullscreen": if (ctx.fullscreen)() { "true" } else { "false" },
             "data-pip": if (ctx.pip)() { "true" } else { "false" },
             onkeydown: move |evt: KeyboardEvent| {
-                if !shortcuts || is_form_control_focused() {
+                if !shortcuts
+                    || is_form_control_focused()
+                    || evt.modifiers().ctrl()
+                    || evt.modifiers().meta()
+                    || evt.modifiers().alt()
+                {
                     return;
                 }
                 match evt.key() {
@@ -448,7 +474,7 @@ else if(!{fs}&&document.fullscreenElement===el&&document.exitFullscreen){{const 
     rsx! {
         video {
             id: "{video_id}",
-            src: (ctx.src)(),
+            src: sanitize_media_url(&(ctx.src)()).unwrap_or_default(),
             poster: (ctx.poster)(),
             r#loop: (ctx.loop_media)(),
             muted: (ctx.muted)(),
@@ -487,7 +513,7 @@ else if(!{fs}&&document.fullscreenElement===el&&document.exitFullscreen){{const 
             for track in props.subtitles {
                 track {
                     kind: "subtitles",
-                    src: track.src,
+                    src: sanitize_media_url(&track.src).unwrap_or_default(),
                     srclang: track.srclang,
                     label: track.label,
                     default: track.default,

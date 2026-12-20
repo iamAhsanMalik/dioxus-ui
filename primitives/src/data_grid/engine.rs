@@ -479,7 +479,7 @@ impl AggValue {
             Self::Number(f) => {
                 if !f.is_finite() {
                     "—".to_string()
-                } else if (f - f.round()).abs() < 1e-9 {
+                } else if (f - f.round()).abs() < 1e-9 && f.abs() <= (i64::MAX as f64) {
                     format!("{}", f.round() as i64)
                 } else {
                     format!("{f:.2}")

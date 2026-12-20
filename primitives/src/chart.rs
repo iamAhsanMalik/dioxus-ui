@@ -554,13 +554,13 @@ pub fn Root(props: RootProps) -> Element {
         smooth: props.smooth,
         show_grid: props.show_grid,
         show_axes: props.show_axes,
-        inner_radius: props.inner_radius.clamp(0.0, 0.85),
+        inner_radius: if props.inner_radius.is_finite() { props.inner_radius.clamp(0.0, 0.85) } else { 0.0 },
         series: props.series,
         candles: props.candles,
         active,
         hidden_series,
-        width: props.width.max(100.0),
-        height: props.height.max(40.0),
+        width: if props.width.is_finite() { props.width.clamp(100.0, 8192.0) } else { 640.0 },
+        height: if props.height.is_finite() { props.height.clamp(40.0, 8192.0) } else { 320.0 },
     });
 
     let kind = (props.kind)();

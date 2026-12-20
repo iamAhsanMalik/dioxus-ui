@@ -323,7 +323,6 @@ pub fn Input(props: InputProps) -> Element {
                                 return;
                             }
                         }
-                        e.prevent_default();
                         let q = (ctx.value)();
                         ctx.on_submit.call(q);
                         ctx.set_open.call(false);

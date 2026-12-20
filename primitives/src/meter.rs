@@ -71,6 +71,9 @@ fn compute_optimum_state(
     high: Option<f64>,
     optimum: Option<f64>,
 ) -> Option<&'static str> {
+    if !min.is_finite() || !max.is_finite() || max <= min || !value.is_finite() {
+        return None;
+    }
     let opt = optimum.filter(|v| v.is_finite())?;
     let lo = low.filter(|v| v.is_finite()).unwrap_or(min).clamp(min, max);
     let hi = high.filter(|v| v.is_finite()).unwrap_or(max).clamp(lo, max);

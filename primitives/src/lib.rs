@@ -355,7 +355,7 @@ fn use_global_escape_listener(mut on_escape: impl FnMut() + Clone + 'static) {
     let scope_id = current_scope_id();
     let stack = use_hook(move || {
         let stack: EscapeListenerStack = try_consume_context()
-            .unwrap_or_else(|| provide_context(EscapeListenerStack(Default::default())));
+            .unwrap_or_else(|| dioxus_vdom::provide_root_context(EscapeListenerStack(Default::default())));
         stack.0.borrow_mut().push(scope_id);
         stack
     });

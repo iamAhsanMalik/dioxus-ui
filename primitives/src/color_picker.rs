@@ -24,7 +24,9 @@ fn color_hex(color: Color) -> String {
 }
 
 fn area_value_from_hsv(hsv: Hsv<encoding::Srgb, f64>) -> ClientPoint {
-    ClientPoint::new(hsv.saturation, hsv.value) * COLOR_AREA_RANGE
+    let s = if hsv.saturation.is_finite() { hsv.saturation } else { 0.0 };
+    let v = if hsv.value.is_finite() { hsv.value } else { 0.0 };
+    ClientPoint::new(s, v) * COLOR_AREA_RANGE
 }
 
 fn set_area_value(ctx: ColorPickerContext, value: ClientPoint) {
@@ -40,7 +42,13 @@ fn snap_area_value(value: ClientPoint, step: f64) -> ClientPoint {
 }
 
 fn clamp_area_value(value: ClientPoint, step: f64) -> ClientPoint {
-    let clamped = value.map(|v| v.clamp(COLOR_AREA_MIN, COLOR_AREA_MAX));
+    let clamped = value.map(|v| {
+        if v.is_finite() {
+            v.clamp(COLOR_AREA_MIN, COLOR_AREA_MAX)
+        } else {
+            COLOR_AREA_MIN
+        }
+    });
     snap_area_value(clamped, step)
 }
 
@@ -58,6 +66,7 @@ fn area_percent(value: ClientPoint) -> PixelsSize {
 pub struct ColorPickerContext {
     color: ReadSignal<Hsv<encoding::Srgb, f64>>,
     on_color_change: Callback<Hsv<encoding::Srgb, f64>>,
+    disabled: ReadSignal<bool>,
 }
 
 impl ColorPickerContext {
@@ -66,13 +75,24 @@ impl ColorPickerContext {
         (self.color)()
     }
 
+    /// Whether the color picker is disabled.
+    pub fn is_disabled(&self) -> bool {
+        (self.disabled)()
+    }
+
     /// Replace the entire HSV color.
     pub fn set_color(&self, c: Hsv<encoding::Srgb, f64>) {
+        if (self.disabled)() {
+            return;
+        }
         self.on_color_change.call(c);
     }
 
     /// Set hue, keeping saturation and value.
     pub fn set_hue(&self, h: f64) {
+        if (self.disabled)() || !h.is_finite() {
+            return;
+        }
         let current = (self.color)();
         self.on_color_change.call(Hsv::<encoding::Srgb, f64>::new(
             RgbHue::new(h),
@@ -83,6 +103,9 @@ impl ColorPickerContext {
 
     /// Set saturation and value as a pair, keeping hue.
     pub fn set_sv(&self, s: f64, v: f64) {
+        if (self.disabled)() || !s.is_finite() || !v.is_finite() {
+            return;
+        }
         let current = (self.color)();
         self.on_color_change
             .call(Hsv::<encoding::Srgb, f64>::new(current.hue, s, v));
@@ -156,6 +179,7 @@ pub fn Root(props: RootProps) -> Element {
     use_context_provider(|| ColorPickerContext {
         color: props.color,
         on_color_change: props.on_color_change,
+        disabled: props.disabled,
     });
 
     rsx! {

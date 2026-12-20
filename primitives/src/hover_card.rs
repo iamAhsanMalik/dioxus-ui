@@ -220,6 +220,10 @@ pub struct PopupProps {
     #[props(default = true)]
     pub force_mount: bool,
 
+    /// Whether pressing Escape closes the hover card. Defaults to `true`.
+    #[props(default = true)]
+    pub close_on_escape: bool,
+
     /// Additional attributes for the hover card content
     #[props(extends = GlobalAttributes)]
     pub attributes: Vec<Attribute>,
@@ -299,7 +303,7 @@ pub fn Popup(props: PopupProps) -> Element {
     };
 
     rsx! {
-        if is_open {
+        if is_open && props.close_on_escape {
             HoverCardEscapeGuard { on_escape: move |_| set_open.call(false) }
         }
         if animated.render() {

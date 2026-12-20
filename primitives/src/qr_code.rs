@@ -118,9 +118,35 @@ impl QrTimerStyle {
 pub struct QrPayload;
 
 impl QrPayload {
+    fn escape_wifi(s: &str) -> String {
+        let mut out = String::with_capacity(s.len());
+        for ch in s.chars() {
+            if matches!(ch, '\\' | ';' | ',' | ':' | '"') {
+                out.push('\\');
+            }
+            out.push(ch);
+        }
+        out
+    }
+
+    fn percent_encode(s: &str) -> String {
+        let mut out = String::with_capacity(s.len());
+        for b in s.bytes() {
+            if b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.' | b'~') {
+                out.push(b as char);
+            } else {
+                out.push_str(&format!("%{b:02X}"));
+            }
+        }
+        out
+    }
+
     /// Builds a standard Wi-Fi network QR payload (`WIFI:T:WPA;S:...;P:...;;`).
     pub fn wifi(ssid: &str, password: &str, security: &str) -> String {
-        format!("WIFI:T:{security};S:{ssid};P:{password};;")
+        let sec = Self::escape_wifi(security);
+        let s = Self::escape_wifi(ssid);
+        let p = Self::escape_wifi(password);
+        format!("WIFI:T:{sec};S:{s};P:{p};;")
     }
 
     /// Builds a compact vCard 3.0 contact QR payload.
@@ -130,12 +156,12 @@ impl QrPayload {
 
     /// Builds a `mailto:` QR payload.
     pub fn mailto(email: &str, subject: &str) -> String {
-        format!("mailto:{email}?subject={subject}")
+        format!("mailto:{email}?subject={}", Self::percent_encode(subject))
     }
 
     /// Builds a standard 2FA TOTP authenticator URI (`otpauth://totp/...`).
     pub fn totp(issuer: &str, account: &str, secret: &str) -> String {
-        format!("otpauth://totp/{issuer}:{account}?secret={secret}&issuer={issuer}")
+        format!("otpauth://totp/{}:{}?secret={}&issuer={}", Self::percent_encode(issuer), Self::percent_encode(account), Self::percent_encode(secret), Self::percent_encode(issuer))
     }
 
     /// Builds a structured payment QR/barcode payload (e.g. Pay/Receive wallet token).
@@ -699,7 +725,7 @@ pub struct FrameProps {
 pub fn Frame(props: FrameProps) -> Element {
     let ctx = use_context::<QrCtx>();
     let matrix = (ctx.matrix)();
-    let qz = (ctx.quiet_zone)() as usize;
+    let qz = ((ctx.quiet_zone)() as usize).min(16);
     let total = matrix.size + qz * 2;
     let px = (ctx.size_px)();
     let shape = (ctx.shape)();

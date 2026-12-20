@@ -74,6 +74,10 @@ pub struct RootProps {
     #[props(default = ReadSignal::new(Signal::new(true)))]
     pub modal: ReadSignal<bool>,
 
+    /// Whether pressing Escape closes the drawer. Defaults to `true`.
+    #[props(default = true)]
+    pub close_on_escape: bool,
+
     /// Additional HTML attributes applied to the root wrapper.
     #[props(extends = GlobalAttributes)]
     pub attributes: Vec<Attribute>,
@@ -136,7 +140,7 @@ pub fn Root(props: RootProps) -> Element {
     let is_open = open();
 
     rsx! {
-        if is_open {
+        if is_open && props.close_on_escape {
             DrawerEscapeGuard { on_escape: move |_| set_open.call(false) }
         }
         div {

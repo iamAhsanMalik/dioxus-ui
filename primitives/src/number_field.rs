@@ -236,7 +236,7 @@ pub fn Input(props: InputProps) -> Element {
             let trimmed = raw.trim();
             if trimmed.is_empty() {
                 ctx.set_value.call(None);
-            } else if let Ok(parsed) = trimmed.parse::<f64>() {
+            } else if let Ok(parsed) = trimmed.replace('\u{2212}', "-").replace(',', "").parse::<f64>() {
                 if parsed.is_finite() {
                     ctx.set_value.call(Some(ctx.clamp(parsed)));
                 }
@@ -272,7 +272,7 @@ pub fn Input(props: InputProps) -> Element {
                     ctx.set_value.call(None);
                 } else if matches!(trimmed, "-" | "." | "-." | "+") || trimmed.ends_with('.') {
                     // Preserve intermediate numeric typing before clamping on blur/Enter.
-                } else if let Ok(parsed) = trimmed.parse::<f64>() {
+                } else if let Ok(parsed) = trimmed.replace('\u{2212}', "-").replace(',', "").parse::<f64>() {
                     if parsed.is_finite() {
                         ctx.set_value.call(Some(parsed));
                     }
@@ -282,6 +282,9 @@ pub fn Input(props: InputProps) -> Element {
                 commit_draft();
             },
             onkeydown: move |evt: KeyboardEvent| {
+                if (ctx.disabled)() || (ctx.read_only)() {
+                    return;
+                }
                 let step = safe_positive_step((ctx.step)(), 1.0);
                 let large_step = safe_positive_step((ctx.large_step)(), step * 10.0);
                 let shift = evt.modifiers().shift();

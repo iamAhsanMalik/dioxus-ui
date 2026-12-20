@@ -19,6 +19,7 @@ pub struct RootProps {
     pub attributes: Vec<Attribute>,
 
     /// The children of the separator component.
+    #[props(default)]
     pub children: Element,
 }
 

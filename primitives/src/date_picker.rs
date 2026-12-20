@@ -718,7 +718,11 @@ fn DateSegment<T: Clone + Copy + Integer + FromStr + Display + 'static>(
         }
     };
 
+    let base_ctx = use_context::<BaseDatePickerContext>();
     let handle_keydown = move |event: Event<KeyboardData>| {
+        if (base_ctx.disabled)() || (base_ctx.read_only)() {
+            return;
+        }
         let key = event.key();
         match key {
             Key::Character(actual_char) => {
@@ -934,7 +938,16 @@ pub fn MonthSegment(props: MonthSegmentProps) -> Element {
             index: ctx.start_index + 1usize,
             value: ctx.month_value,
             default: today.month() as u8,
-            on_value_change: move |value: Option<u8>| ctx.month_value.set(value),
+            on_value_change: move |value: Option<u8>| {
+                ctx.month_value.set(value);
+                if let (Some(m), Some(d)) = (value.and_then(|m| time::Month::try_from(m).ok()), (ctx.day_value)()) {
+                    let y = (ctx.year_value)().unwrap_or_else(|| today.year());
+                    let max_d = m.length(y);
+                    if d > max_d {
+                        ctx.day_value.set(Some(max_d));
+                    }
+                }
+            },
             min: min_month as u8,
             max: max_month as u8,
             max_length: 2,

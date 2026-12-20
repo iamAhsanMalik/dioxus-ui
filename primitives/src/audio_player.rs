@@ -198,6 +198,10 @@ impl AudioPlayerContext {
 
     /// Toggle play/pause.
     pub fn toggle_play(&mut self) {
+        if self.tracks.read().is_empty() {
+            self.playing.set(false);
+            return;
+        }
         self.playing.toggle();
     }
 
@@ -421,7 +425,7 @@ if({is_playing}){{if(el.paused){{const p=el.play();if(p&&p.catch)p.catch(functio
             ..props.attributes,
             audio {
                 id: "{el_id}",
-                src: "{current_src}",
+                src: crate::VideoPlayer::sanitize_media_url(&current_src).unwrap_or_default(),
                 hidden: true,
                 preload: "metadata",
                 "data-slot": "audio-element",

@@ -106,6 +106,18 @@ pub struct RootProps {
     #[props(default = "One-time verification code".to_string())]
     pub aria_label: String,
 
+    /// Optional form field name submitted with the hidden input.
+    #[props(default)]
+    pub name: ReadSignal<Option<String>>,
+
+    /// Whether the OTP input is required for native form validation.
+    #[props(default)]
+    pub required: ReadSignal<bool>,
+
+    /// Whether the OTP input is read-only.
+    #[props(default)]
+    pub read_only: ReadSignal<bool>,
+
     /// Additional HTML attributes applied to the outer container.
     #[props(extends = GlobalAttributes)]
     pub attributes: Vec<Attribute>,
@@ -161,6 +173,7 @@ pub fn Root(props: RootProps) -> Element {
 
     let current = value();
     let is_disabled = (props.disabled)();
+    let is_read_only = (props.read_only)();
     let is_invalid = (props.invalid)();
     let is_complete = current.chars().count() >= length;
 
@@ -178,7 +191,9 @@ pub fn Root(props: RootProps) -> Element {
                 inputmode: props.pattern.inputmode(),
                 pattern: props.pattern.html_pattern(),
                 autocomplete: "one-time-code",
-                maxlength: "{length}",
+                name: (props.name)(),
+                required: (props.required)(),
+                readonly: is_read_only,
                 aria_label: "{props.aria_label}",
                 aria_invalid: is_invalid.then_some("true"),
                 value: "{current}",
@@ -193,7 +208,7 @@ pub fn Root(props: RootProps) -> Element {
                     focused.set(false);
                 },
                 oninput: move |evt| {
-                    if is_disabled {
+                    if is_disabled || is_read_only {
                         return;
                     }
                     let next = sanitize_otp(&evt.value(), props.pattern, length);
@@ -205,7 +220,7 @@ pub fn Root(props: RootProps) -> Element {
                     }
                 },
                 onkeydown: move |evt| {
-                    if is_disabled {
+                    if is_disabled || is_read_only {
                         return;
                     }
                     match evt.key() {

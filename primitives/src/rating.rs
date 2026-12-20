@@ -18,7 +18,10 @@ struct RatingContext {
 
 /// Clamp and snap a rating value to the nearest `step` within `0.0..=max`.
 pub(crate) fn clamp_rating(value: f64, max: usize, step: f64) -> f64 {
-    let step = if step > 0.0 { step } else { 1.0 };
+    if !value.is_finite() {
+        return 0.0;
+    }
+    let step = if step.is_finite() && step > 0.0 { step } else { 1.0 };
     let max_f = max as f64;
     let clamped = value.clamp(0.0, max_f);
     ((clamped / step).round() * step).clamp(0.0, max_f)

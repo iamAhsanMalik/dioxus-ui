@@ -207,6 +207,10 @@ pub struct PopupProps {
     #[props(default = true)]
     pub close_on_escape: bool,
 
+    /// Whether clicking outside the dialog closes it. Defaults to `true`.
+    #[props(default = true)]
+    pub close_on_outside_click: bool,
+
     /// Additional attributes applied to the dialog popup element.
     #[props(extends = GlobalAttributes)]
     pub attributes: Vec<Attribute>,
@@ -227,6 +231,7 @@ pub fn Popup(props: PopupProps) -> Element {
                 id: props.id,
                 class: props.class,
                 close_on_escape: props.close_on_escape,
+                close_on_outside_click: props.close_on_outside_click,
                 onmounted: move |evt: MountedEvent| animated.onmounted(evt.data()),
                 attributes: props.attributes,
                 {props.children}
@@ -240,6 +245,7 @@ fn PopupInner(
     id: ReadSignal<Option<String>>,
     class: Option<String>,
     close_on_escape: bool,
+    close_on_outside_click: bool,
     onmounted: EventHandler<MountedEvent>,
     attributes: Vec<Attribute>,
     children: Element,
@@ -258,7 +264,11 @@ fn PopupInner(
     let gen_id = use_unique_id();
     let resolved_id = use_id_or(gen_id, id);
 
-    use_outside_dismiss(resolved_id, move || set_open.call(false));
+    use_outside_dismiss(resolved_id, move || {
+        if close_on_outside_click {
+            set_open.call(false);
+        }
+    });
 
     let trap_active = use_memo(move || open() && is_modal());
     use_focus_trap(resolved_id, trap_active);

@@ -76,18 +76,21 @@ pub struct PdfViewerContext {
 /// Sanitize a PDF source URL (blocks `javascript:`, `data:`, `vbscript:`, and protocol-relative `//`).
 pub fn sanitize_pdf_url(url: &str) -> Option<String> {
     let trimmed = url.trim();
-    if trimmed.is_empty() {
-        return None;
-    }
-    let lower = trimmed.to_ascii_lowercase();
-    if lower.starts_with("javascript:")
-        || lower.starts_with("data:")
-        || lower.starts_with("vbscript:")
+    if trimmed.is_empty()
+        || trimmed.chars().any(|c| c.is_control())
         || trimmed.starts_with("//")
+        || trimmed.starts_with("/\\")
     {
         return None;
     }
-    Some(trimmed.to_string())
+    let lower = trimmed.to_ascii_lowercase();
+    let allowed = lower.starts_with("https://")
+        || lower.starts_with("http://")
+        || lower.starts_with("blob:")
+        || trimmed.starts_with('/')
+        || trimmed.starts_with("./")
+        || trimmed.starts_with("../");
+    allowed.then(|| trimmed.to_string())
 }
 
 fn sanitize_zoom(z: f32) -> f32 {

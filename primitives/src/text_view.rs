@@ -245,6 +245,11 @@ pub fn CodeBlock(props: CodeBlockProps) -> Element {
     };
 
     let mut copied = use_signal(|| false);
+    let mut last_code = use_signal(|| props.code.clone());
+    if *last_code.peek() != props.code {
+        last_code.set(props.code.clone());
+        copied.set(false);
+    }
     let is_copied = copied();
     let copy_label = if is_copied { "Copied" } else { "Copy" };
     let copy_aria = if is_copied {

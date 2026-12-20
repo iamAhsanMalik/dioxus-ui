@@ -419,6 +419,7 @@ pub fn Trigger(props: TriggerProps) -> Element {
                     ctx.set_open_menu.call(None);
                 }
             },
+            r#type: "button",
             role: "menuitem",
             tabindex: if is_focused() { "0" } else { "-1" },
             ..props.attributes,

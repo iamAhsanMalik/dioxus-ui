@@ -150,6 +150,14 @@ pub struct PopupProps {
     #[props(default = ContentAlign::Center)]
     pub align: ContentAlign,
 
+    /// Whether pressing Escape closes the popover. Defaults to `true`.
+    #[props(default = true)]
+    pub close_on_escape: bool,
+
+    /// Whether clicking outside the popover closes it. Defaults to `true`.
+    #[props(default = true)]
+    pub close_on_outside_click: bool,
+
     /// Additional attributes to apply to the content element.
     #[props(extends = GlobalAttributes)]
     pub attributes: Vec<Attribute>,
@@ -231,6 +239,8 @@ pub fn Popup(props: PopupProps) -> Element {
                 class: props.class,
                 side: props.side,
                 align: props.align,
+                close_on_escape: props.close_on_escape,
+                close_on_outside_click: props.close_on_outside_click,
                 onmounted: move |evt: MountedEvent| animated.onmounted(evt.data()),
                 attributes: props.attributes,
                 children: props.children
@@ -247,6 +257,8 @@ fn PopupRendered(
     class: Option<String>,
     side: ContentSide,
     align: ContentAlign,
+    #[props(default = true)] close_on_escape: bool,
+    #[props(default = true)] close_on_outside_click: bool,
     #[props(default)] onmounted: EventHandler<MountedEvent>,
     attributes: Vec<Attribute>,
     children: Element,
@@ -256,8 +268,16 @@ fn PopupRendered(
     let is_open = open();
     let set_open = ctx.set_open;
 
-    use_global_escape_listener(move || set_open.call(false));
-    use_outside_dismiss(ctx.root_id, move || set_open.call(false));
+    use_global_escape_listener(move || {
+        if close_on_escape {
+            set_open.call(false);
+        }
+    });
+    use_outside_dismiss(ctx.root_id, move || {
+        if close_on_outside_click {
+            set_open.call(false);
+        }
+    });
 
     rsx! {
         if crate::dom::needs_rsx_outside_dismiss_backdrop() && is_open {

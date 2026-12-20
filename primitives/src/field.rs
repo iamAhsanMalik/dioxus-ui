@@ -6,6 +6,7 @@ use dioxus_core::prelude::*;
 #[derive(Clone, Copy)]
 struct FieldCtx {
     control_id: Memo<String>,
+    name: ReadSignal<Option<String>>,
     description_id: Memo<String>,
     error_id: Memo<String>,
     has_description: Signal<bool>,
@@ -80,6 +81,7 @@ pub fn Root(props: RootProps) -> Element {
 
     use_context_provider(|| FieldCtx {
         control_id,
+        name: props.name,
         description_id,
         error_id,
         has_description,
@@ -203,6 +205,7 @@ pub fn Control(props: ControlProps) -> Element {
     rsx! {
         input {
             id: (ctx.control_id)(),
+            name: (ctx.name)(),
             r#type: props.r#type,
             value: current_value(),
             placeholder: props.placeholder,

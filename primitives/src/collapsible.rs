@@ -179,6 +179,7 @@ pub fn Panel(props: PanelProps) -> Element {
     rsx! {
         div {
             id: id,
+            hidden: !open(),
             "data-open": open,
             "data-disabled": ctx.disabled,
             onmounted: move |evt| animated.onmounted(evt.data()),

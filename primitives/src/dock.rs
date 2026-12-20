@@ -259,13 +259,15 @@ pub struct RootProps {
 /// ```
 #[component]
 pub fn Root(props: RootProps) -> Element {
-    let initial = props
-        .storage_key
-        .as_deref()
-        .and_then(load_layout_storage)
-        .unwrap_or_else(|| props.default_layout.clone());
-    let state = use_signal(move || initial);
+    let mut state = use_signal(move || props.default_layout.clone());
     let storage_key = use_signal(move || props.storage_key.clone());
+    use_effect(move || {
+        if let Some(key) = storage_key.read().as_deref() {
+            if let Some(saved) = load_layout_storage(key) {
+                state.set(saved);
+            }
+        }
+    });
 
     let ctx = use_context_provider(move || DockContext {
         state,

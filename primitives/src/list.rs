@@ -280,6 +280,12 @@ pub fn Item(props: ItemProps) -> Element {
     let val_key = props.value.clone();
     let disabled = props.disabled;
 
+    let val_drop = props.value.clone();
+    let mut item_refs_drop = ctx.item_refs;
+    use_drop(move || {
+        item_refs_drop.write().retain(|e| e.value != val_drop);
+    });
+
     rsx! {
         div {
             role: "option",

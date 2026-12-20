@@ -138,7 +138,11 @@ pub fn slugify_heading(text: &str) -> String {
 /// Sanitize a Markdown link or image URL (blocks `javascript:`, `data:`, `vbscript:`, and protocol-relative `//`).
 pub fn is_safe_markdown_url(url: &str) -> bool {
     let trimmed = url.trim();
-    if trimmed.starts_with("//") {
+    if trimmed.is_empty()
+        || trimmed.chars().any(|c| c.is_control())
+        || trimmed.starts_with("//")
+        || trimmed.starts_with("/\\")
+    {
         return false;
     }
     let lower = trimmed.to_ascii_lowercase();

@@ -424,7 +424,12 @@ pub fn Indicator(props: IndicatorProps) -> Element {
             aria_label: "{dot_label}",
             "data-carousel-indicator": "",
             "data-active": data_flag(is_active),
-            onclick: move |_| ctx.set_index.call(props.index),
+            onclick: move |_| {
+                let count = (ctx.count)();
+                if count > 0 {
+                    ctx.set_index.call(props.index.min(count - 1));
+                }
+            },
             ..props.attributes,
         }
     }
