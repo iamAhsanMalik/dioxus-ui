@@ -72,3 +72,16 @@
   font-size: 0.875rem;
   text-align: center;
 }
+
+@media (pointer: coarse) {
+  .dx-list-item {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+
+  .dx-list-search {
+    min-height: 44px;
+    font-size: 16px;
+  }
+}

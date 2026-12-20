@@ -72,3 +72,20 @@
   font-weight: 500;
   pointer-events: none;
 }
+
+@media (width <= 40rem) {
+  .dx-world-map-tooltip {
+    position: static;
+    align-self: flex-start;
+    margin-top: 0.25rem;
+    max-width: 100%;
+  }
+}
+
+@media (pointer: coarse) {
+  .dx-world-map button,
+  .dx-world-map [role="button"] {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

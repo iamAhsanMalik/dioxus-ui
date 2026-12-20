@@ -749,7 +749,9 @@ fn DateSegment<T: Clone + Copy + Integer + FromStr + Display + 'static>(
             }
             Key::Named(NamedKey::Delete) => {
                 let mut text = text_value();
-                text.remove(0);
+                if !text.is_empty() {
+                    text.remove(0);
+                }
                 set_value(text);
             }
             Key::Named(NamedKey::ArrowLeft) => {
@@ -793,7 +795,6 @@ fn DateSegment<T: Clone + Copy + Integer + FromStr + Display + 'static>(
 
     let span_id = use_unique_id();
     let id = use_memo(move || format!("span-{span_id}"));
-    let label_id = format!("{id}-label");
 
     rsx! {
         span {
@@ -802,7 +803,6 @@ fn DateSegment<T: Clone + Copy + Integer + FromStr + Display + 'static>(
             aria_valuemin: props.min.to_string(),
             aria_valuemax: props.max.to_string(),
             aria_valuenow: now_value.to_string(),
-            aria_labelledby: "{label_id}",
             inputmode: "numeric",
             contenteditable: !(ctx.read_only)(),
             spellcheck: false,
@@ -887,7 +887,19 @@ pub fn YearSegment(props: YearSegmentProps) -> Element {
             index: ctx.start_index,
             value: ctx.year_value,
             default: today.year(),
-            on_value_change: move |value: Option<i32>| ctx.year_value.set(value),
+            on_value_change: move |value: Option<i32>| {
+                if let (Some(year), Some(month), Some(day)) =
+                    (value, (ctx.month_value)(), (ctx.day_value)())
+                {
+                    if let Ok(m) = Month::try_from(month) {
+                        let max_day = m.length(year);
+                        if day > max_day {
+                            ctx.day_value.set(Some(max_day));
+                        }
+                    }
+                }
+                ctx.year_value.set(value);
+            },
             min: min_year,
             max: max_year,
             max_length: 4,

@@ -253,28 +253,34 @@ pub fn lttb_downsample(points: &[ChartPoint], threshold: usize) -> Vec<ChartPoin
     let mut a = 0usize;
 
     for i in 0..(threshold - 2) {
-        let range_start = (((i + 1) as f64) * bucket_size).floor() as usize + 1;
+        let range_start = ((((i + 1) as f64) * bucket_size).floor() as usize + 1).min(len);
         let range_end = ((((i + 2) as f64) * bucket_size).floor() as usize + 1).min(len);
         let avg_count = range_end.saturating_sub(range_start).max(1) as f64;
         let mut avg_x = 0.0;
         let mut avg_y = 0.0;
         for (j, pt) in points[range_start..range_end].iter().enumerate() {
+            let v = if pt.value.is_finite() { pt.value } else { 0.0 };
             avg_x += (range_start + j) as f64;
-            avg_y += pt.value;
+            avg_y += v;
         }
         avg_x /= avg_count;
         avg_y /= avg_count;
 
-        let bucket_start = ((i as f64) * bucket_size).floor() as usize + 1;
-        let bucket_end = (((i + 1) as f64) * bucket_size).floor() as usize + 1;
+        let bucket_start = (((i as f64) * bucket_size).floor() as usize + 1).min(len);
+        let bucket_end = ((((i + 1) as f64) * bucket_size).floor() as usize + 1).min(len);
         let ax = a as f64;
-        let ay = points[a].value;
+        let ay = if points[a].value.is_finite() {
+            points[a].value
+        } else {
+            0.0
+        };
 
         let mut max_area = -1.0;
-        let mut next_a = bucket_start;
+        let mut next_a = bucket_start.min(len.saturating_sub(1));
         for (offset, pt) in points[bucket_start..bucket_end].iter().enumerate() {
+            let by = if pt.value.is_finite() { pt.value } else { 0.0 };
             let bx = (bucket_start + offset) as f64;
-            let area = ((ax - avg_x) * (pt.value - ay) - (ax - bx) * (avg_y - ay)).abs() * 0.5;
+            let area = ((ax - avg_x) * (by - ay) - (ax - bx) * (avg_y - ay)).abs() * 0.5;
             if area > max_area {
                 max_area = area;
                 next_a = bucket_start + offset;
@@ -290,21 +296,26 @@ pub fn lttb_downsample(points: &[ChartPoint], threshold: usize) -> Vec<ChartPoin
 
 /// Builds a smooth cubic Bezier SVG path `d` attribute (or straight segments if `smooth == false`).
 pub fn line_path(coords: &[(f64, f64)], smooth: bool) -> String {
-    let Some(&(x0, y0)) = coords.first() else {
+    let finite: Vec<(f64, f64)> = coords
+        .iter()
+        .copied()
+        .filter(|(x, y)| x.is_finite() && y.is_finite())
+        .collect();
+    let Some(&(x0, y0)) = finite.first() else {
         return String::new();
     };
     let mut d = format!("M {x0:.1} {y0:.1}");
-    if !smooth || coords.len() < 3 {
-        for &(x, y) in &coords[1..] {
+    if !smooth || finite.len() < 3 {
+        for &(x, y) in &finite[1..] {
             d.push_str(&format!(" L {x:.1} {y:.1}"));
         }
         return d;
     }
-    for i in 0..(coords.len() - 1) {
-        let p0 = coords[i.saturating_sub(1)];
-        let p1 = coords[i];
-        let p2 = coords[i + 1];
-        let p3 = coords[(i + 2).min(coords.len() - 1)];
+    for i in 0..(finite.len() - 1) {
+        let p0 = finite[i.saturating_sub(1)];
+        let p1 = finite[i];
+        let p2 = finite[i + 1];
+        let p3 = finite[(i + 2).min(finite.len() - 1)];
         let c1x = p1.0 + (p2.0 - p0.0) / 6.0;
         let c1y = p1.1 + (p2.1 - p0.1) / 6.0;
         let c2x = p2.0 - (p3.0 - p1.0) / 6.0;
@@ -319,15 +330,31 @@ pub fn line_path(coords: &[(f64, f64)], smooth: bool) -> String {
 
 /// Builds an SVG `<path>` `d` attribute for a pie slice centered at `(cx, cy)`.
 pub fn pie_arc_path(cx: f64, cy: f64, radius: f64, start_rad: f64, end_rad: f64) -> String {
+    if !cx.is_finite()
+        || !cy.is_finite()
+        || !radius.is_finite()
+        || radius <= 0.0
+        || !start_rad.is_finite()
+        || !end_rad.is_finite()
+    {
+        return String::new();
+    }
+    let sweep = end_rad - start_rad;
+    if sweep >= std::f64::consts::TAU - 1e-6 {
+        let mid_rad = start_rad + std::f64::consts::PI;
+        let x1 = cx + radius * start_rad.cos();
+        let y1 = cy + radius * start_rad.sin();
+        let xm = cx + radius * mid_rad.cos();
+        let ym = cy + radius * mid_rad.sin();
+        return format!(
+            "M {x1:.2} {y1:.2} A {radius:.2} {radius:.2} 0 1 1 {xm:.2} {ym:.2} A {radius:.2} {radius:.2} 0 1 1 {x1:.2} {y1:.2} Z"
+        );
+    }
     let x1 = cx + radius * start_rad.cos();
     let y1 = cy + radius * start_rad.sin();
     let x2 = cx + radius * end_rad.cos();
     let y2 = cy + radius * end_rad.sin();
-    let large_arc = if (end_rad - start_rad) > std::f64::consts::PI {
-        1
-    } else {
-        0
-    };
+    let large_arc = if sweep > std::f64::consts::PI { 1 } else { 0 };
     format!("M {cx:.2} {cy:.2} L {x1:.2} {y1:.2} A {radius:.2} {radius:.2} 0 {large_arc} 1 {x2:.2} {y2:.2} Z")
 }
 
@@ -340,8 +367,33 @@ pub fn donut_arc_path(
     start_rad: f64,
     end_rad: f64,
 ) -> String {
+    if !cx.is_finite()
+        || !cy.is_finite()
+        || !outer_r.is_finite()
+        || outer_r <= 0.0
+        || !inner_r.is_finite()
+        || !start_rad.is_finite()
+        || !end_rad.is_finite()
+    {
+        return String::new();
+    }
     if inner_r <= 0.5 {
         return pie_arc_path(cx, cy, outer_r, start_rad, end_rad);
+    }
+    let sweep = end_rad - start_rad;
+    if sweep >= std::f64::consts::TAU - 1e-6 {
+        let mid_rad = start_rad + std::f64::consts::PI;
+        let ox1 = cx + outer_r * start_rad.cos();
+        let oy1 = cy + outer_r * start_rad.sin();
+        let oxm = cx + outer_r * mid_rad.cos();
+        let oym = cy + outer_r * mid_rad.sin();
+        let ix1 = cx + inner_r * start_rad.cos();
+        let iy1 = cy + inner_r * start_rad.sin();
+        let ixm = cx + inner_r * mid_rad.cos();
+        let iym = cy + inner_r * mid_rad.sin();
+        return format!(
+            "M {ox1:.2} {oy1:.2} A {outer_r:.2} {outer_r:.2} 0 1 1 {oxm:.2} {oym:.2} A {outer_r:.2} {outer_r:.2} 0 1 1 {ox1:.2} {oy1:.2} Z M {ix1:.2} {iy1:.2} A {inner_r:.2} {inner_r:.2} 0 1 0 {ixm:.2} {iym:.2} A {inner_r:.2} {inner_r:.2} 0 1 0 {ix1:.2} {iy1:.2} Z"
+        );
     }
     let ox1 = cx + outer_r * start_rad.cos();
     let oy1 = cy + outer_r * start_rad.sin();
@@ -351,11 +403,7 @@ pub fn donut_arc_path(
     let iy2 = cy + inner_r * end_rad.sin();
     let ix1 = cx + inner_r * start_rad.cos();
     let iy1 = cy + inner_r * start_rad.sin();
-    let large_arc = if (end_rad - start_rad) > std::f64::consts::PI {
-        1
-    } else {
-        0
-    };
+    let large_arc = if sweep > std::f64::consts::PI { 1 } else { 0 };
     format!(
         "M {ox1:.2} {oy1:.2} A {outer_r:.2} {outer_r:.2} 0 {large_arc} 1 {ox2:.2} {oy2:.2} L {ix2:.2} {iy2:.2} A {inner_r:.2} {inner_r:.2} 0 {large_arc} 0 {ix1:.2} {iy1:.2} Z"
     )
@@ -626,21 +674,32 @@ fn compute_bounds_for_kind(
             for pi in 0..max_len {
                 let sum: f64 = visible
                     .iter()
-                    .filter_map(|(_, s)| s.points.get(pi).map(|p| p.value.max(0.0)))
+                    .filter_map(|(_, s)| {
+                        s.points
+                            .get(pi)
+                            .filter(|p| p.value.is_finite())
+                            .map(|p| p.value.max(0.0))
+                    })
                     .sum();
                 all_vals.push(sum);
             }
         }
         ChartKind::Candlestick => {
             for c in candles {
-                all_vals.push(c.low);
-                all_vals.push(c.high);
+                if c.low.is_finite() {
+                    all_vals.push(c.low);
+                }
+                if c.high.is_finite() {
+                    all_vals.push(c.high);
+                }
             }
         }
         _ => {
             for (_, s) in visible {
                 for p in &s.points {
-                    all_vals.push(p.value);
+                    if p.value.is_finite() {
+                        all_vals.push(p.value);
+                    }
                 }
             }
         }
@@ -725,8 +784,13 @@ fn resolve_canvas_datum(
         }
         ChartKind::Pie => {
             let (_, first) = visible.first()?;
-            let total: f64 = first.points.iter().map(|p| p.value.max(0.0)).sum();
-            if total <= f64::EPSILON {
+            let total: f64 = first
+                .points
+                .iter()
+                .filter(|p| p.value.is_finite())
+                .map(|p| p.value.max(0.0))
+                .sum();
+            if !total.is_finite() || total <= f64::EPSILON {
                 return None;
             }
             let cx = width / 2.0;
@@ -745,6 +809,9 @@ fn resolve_canvas_datum(
             }
             let mut acc = 0.0;
             for p in &first.points {
+                if !p.value.is_finite() {
+                    continue;
+                }
                 let sweep = (p.value.max(0.0) / total) * std::f64::consts::TAU;
                 if theta >= acc && theta <= acc + sweep {
                     return Some(ActiveDatum {
@@ -1136,11 +1203,26 @@ fn draw_canvas_2d(
             let outer_r = (plot_w.min(plot_h) / 2.0 - 4.0).max(20.0);
             let inner_r = outer_r * inner_radius.clamp(0.0, 0.85);
             if let Some((_, first)) = visible.first() {
-                let total: f64 = first.points.iter().map(|p| p.value.max(0.0)).sum();
+                let total: f64 = first
+                    .points
+                    .iter()
+                    .filter(|p| p.value.is_finite())
+                    .map(|p| p.value.max(0.0))
+                    .sum();
                 let denom = total.max(f64::EPSILON);
                 let mut angle = -std::f64::consts::FRAC_PI_2;
                 for (pi, p) in first.points.iter().enumerate() {
-                    let sweep = (p.value.max(0.0) / denom) * std::f64::consts::TAU;
+                    if !p.value.is_finite() {
+                        continue;
+                    }
+                    let val = p.value.max(0.0);
+                    if val <= 0.0 {
+                        continue;
+                    }
+                    let sweep = (val / denom) * std::f64::consts::TAU;
+                    if !sweep.is_finite() || sweep <= 0.0 {
+                        continue;
+                    }
                     let color = DEFAULT_PALETTE[pi % DEFAULT_PALETTE.len()];
                     ctx.begin_path();
                     let _ = ctx.arc(cx, cy, outer_r, angle, angle + sweep);
@@ -1527,9 +1609,11 @@ pub fn Canvas(props: CanvasProps) -> Element {
                                 .points
                                 .iter()
                                 .enumerate()
+                                .filter(|(_, p)| p.value.is_finite())
                                 .map(|(i, p)| {
                                     (pad_l + (i as f64 / denom) * plot_w, map_y(p.value))
                                 })
+                                .filter(|(x, y)| x.is_finite() && y.is_finite())
                                 .collect();
                             let d_line = line_path(&coords, ctx.smooth);
                             let area_d = if kind == ChartKind::Area && coords.len() >= 2 {
@@ -1562,53 +1646,60 @@ pub fn Canvas(props: CanvasProps) -> Element {
                                     }
                                     if !is_spark {
                                         for (pi, p) in s.points.iter().enumerate() {
-                                            {
-                                                let (cx, cy) = coords[pi];
-                                                let sn = s_name.clone();
-                                                let lb = p.label.clone();
-                                                let vs = format!("{:.2}", p.value);
-                                                let sn_h = sn.clone();
-                                                let lb_h = lb.clone();
-                                                let vs_h = vs.clone();
-                                                let is_active = active_datum.as_ref().is_some_and(|d| {
-                                                    d.series == s_name && d.label == p.label
-                                                });
-                                                rsx! {
-                                                    g { key: "pt-{orig_idx}-{pi}",
-                                                        if is_active {
-                                                            circle {
-                                                                cx: "{cx:.1}",
-                                                                cy: "{cy:.1}",
-                                                                r: "8",
-                                                                fill: "{color}",
-                                                                fill_opacity: "0.22",
+                                            if p.value.is_finite() {
+                                                {
+                                                    let cx = pad_l + (pi as f64 / denom) * plot_w;
+                                                    let cy = map_y(p.value);
+                                                    let sn = s_name.clone();
+                                                    let lb = p.label.clone();
+                                                    let vs = format!("{:.2}", p.value);
+                                                    let sn_h = sn.clone();
+                                                    let lb_h = lb.clone();
+                                                    let vs_h = vs.clone();
+                                                    let is_active = active_datum.as_ref().is_some_and(|d| {
+                                                        d.series == s_name && d.label == p.label
+                                                    });
+                                                    if cx.is_finite() && cy.is_finite() {
+                                                        rsx! {
+                                                            g { key: "pt-{orig_idx}-{pi}",
+                                                                if is_active {
+                                                                    circle {
+                                                                        cx: "{cx:.1}",
+                                                                        cy: "{cy:.1}",
+                                                                        r: "8",
+                                                                        fill: "{color}",
+                                                                        fill_opacity: "0.22",
+                                                                    }
+                                                                }
+                                                                circle {
+                                                                    cx: "{cx:.1}",
+                                                                    cy: "{cy:.1}",
+                                                                    r: if is_active { "4.5" } else { "3.25" },
+                                                                    fill: "{color}",
+                                                                    stroke: if is_active { "#ffffff" } else { "none" },
+                                                                    stroke_width: if is_active { "1.75" } else { "0" },
+                                                                    "data-chart-point": "{lb}",
+                                                                    onmouseenter: move |_| {
+                                                                        ctx.active.set(Some(ActiveDatum {
+                                                                            series: sn_h.clone(),
+                                                                            label: lb_h.clone(),
+                                                                            value: vs_h.clone(),
+                                                                            crosshair_x: Some(cx),
+                                                                        }));
+                                                                    },
+                                                                    onclick: move |_| {
+                                                                        ctx.active.set(Some(ActiveDatum {
+                                                                            series: sn.clone(),
+                                                                            label: lb.clone(),
+                                                                            value: vs.clone(),
+                                                                            crosshair_x: Some(cx),
+                                                                        }));
+                                                                    },
+                                                                }
                                                             }
                                                         }
-                                                        circle {
-                                                            cx: "{cx:.1}",
-                                                            cy: "{cy:.1}",
-                                                            r: if is_active { "4.5" } else { "3.25" },
-                                                            fill: "{color}",
-                                                            stroke: if is_active { "#ffffff" } else { "none" },
-                                                            stroke_width: if is_active { "1.75" } else { "0" },
-                                                            "data-chart-point": "{lb}",
-                                                            onmouseenter: move |_| {
-                                                                ctx.active.set(Some(ActiveDatum {
-                                                                    series: sn_h.clone(),
-                                                                    label: lb_h.clone(),
-                                                                    value: vs_h.clone(),
-                                                                    crosshair_x: Some(cx),
-                                                                }));
-                                                            },
-                                                            onclick: move |_| {
-                                                                ctx.active.set(Some(ActiveDatum {
-                                                                    series: sn.clone(),
-                                                                    label: lb.clone(),
-                                                                    value: vs.clone(),
-                                                                    crosshair_x: Some(cx),
-                                                                }));
-                                                            },
-                                                        }
+                                                    } else {
+                                                        rsx! {}
                                                     }
                                                 }
                                             }
@@ -1633,40 +1724,46 @@ pub fn Canvas(props: CanvasProps) -> Element {
                                     key: "scatter-{orig_idx}",
                                     "data-chart-series": "{s.name}",
                                     for (pi, p) in s.points.iter().enumerate() {
-                                        {
-                                            let cx = pad_l + (pi as f64 / denom) * plot_w;
-                                            let cy = map_y(p.value);
-                                            let sn = s_name.clone();
-                                            let lb = p.label.clone();
-                                            let vs = format!("{:.2}", p.value);
-                                            let sn_h = sn.clone();
-                                            let lb_h = lb.clone();
-                                            let vs_h = vs.clone();
-                                            rsx! {
-                                                circle {
-                                                    key: "sc-{orig_idx}-{pi}",
-                                                    cx: "{cx:.1}",
-                                                    cy: "{cy:.1}",
-                                                    r: "4.5",
-                                                    fill: "{color}",
-                                                    fill_opacity: "0.85",
-                                                    "data-chart-point": "{lb}",
-                                                    onmouseenter: move |_| {
-                                                        ctx.active.set(Some(ActiveDatum {
-                                                            series: sn_h.clone(),
-                                                            label: lb_h.clone(),
-                                                            value: vs_h.clone(),
-                                                            crosshair_x: Some(cx),
-                                                        }));
-                                                    },
-                                                    onclick: move |_| {
-                                                        ctx.active.set(Some(ActiveDatum {
-                                                            series: sn.clone(),
-                                                            label: lb.clone(),
-                                                            value: vs.clone(),
-                                                            crosshair_x: Some(cx),
-                                                        }));
-                                                    },
+                                        if p.value.is_finite() {
+                                            {
+                                                let cx = pad_l + (pi as f64 / denom) * plot_w;
+                                                let cy = map_y(p.value);
+                                                let sn = s_name.clone();
+                                                let lb = p.label.clone();
+                                                let vs = format!("{:.2}", p.value);
+                                                let sn_h = sn.clone();
+                                                let lb_h = lb.clone();
+                                                let vs_h = vs.clone();
+                                                if cx.is_finite() && cy.is_finite() {
+                                                    rsx! {
+                                                        circle {
+                                                            key: "sc-{orig_idx}-{pi}",
+                                                            cx: "{cx:.1}",
+                                                            cy: "{cy:.1}",
+                                                            r: "4.5",
+                                                            fill: "{color}",
+                                                            fill_opacity: "0.85",
+                                                            "data-chart-point": "{lb}",
+                                                            onmouseenter: move |_| {
+                                                                ctx.active.set(Some(ActiveDatum {
+                                                                    series: sn_h.clone(),
+                                                                    label: lb_h.clone(),
+                                                                    value: vs_h.clone(),
+                                                                    crosshair_x: Some(cx),
+                                                                }));
+                                                            },
+                                                            onclick: move |_| {
+                                                                ctx.active.set(Some(ActiveDatum {
+                                                                    series: sn.clone(),
+                                                                    label: lb.clone(),
+                                                                    value: vs.clone(),
+                                                                    crosshair_x: Some(cx),
+                                                                }));
+                                                            },
+                                                        }
+                                                    }
+                                                } else {
+                                                    rsx! {}
                                                 }
                                             }
                                         }
@@ -1836,43 +1933,82 @@ pub fn Canvas(props: CanvasProps) -> Element {
                     let inner_r = outer_r * ctx.inner_radius;
                     let mut angle = -std::f64::consts::FRAC_PI_2;
                     let first = visible.first().map(|(_, s)| s.points.clone()).unwrap_or_default();
-                    let total: f64 = first.iter().map(|p| p.value.max(0.0)).sum();
+                    let total: f64 = first
+                        .iter()
+                        .filter(|p| p.value.is_finite())
+                        .map(|p| p.value.max(0.0))
+                        .sum();
                     let denom = total.max(f64::EPSILON);
                     rsx! {
                         for (pi, p) in first.iter().enumerate() {
-                            {
-                                let sweep = (p.value.max(0.0) / denom) * std::f64::consts::TAU;
-                                let d = donut_arc_path(cx, cy, outer_r, inner_r, angle, angle + sweep);
-                                angle += sweep;
-                                let color = DEFAULT_PALETTE[pi % DEFAULT_PALETTE.len()];
-                                let lb = p.label.clone();
-                                let vs = format!("{:.1}", p.value);
-                                let lb_h = lb.clone();
-                                let vs_h = vs.clone();
-                                rsx! {
-                                    path {
-                                        key: "slice-{pi}",
-                                        d: "{d}",
-                                        fill: "{color}",
-                                        stroke: "var(--primary-color-1, #ffffff)",
-                                        stroke_width: "1.5",
-                                        "data-chart-slice": "{lb}",
-                                        onmouseenter: move |_| {
-                                            ctx.active.set(Some(ActiveDatum {
-                                                series: "Pie".to_string(),
-                                                label: lb_h.clone(),
-                                                value: vs_h.clone(),
-                                                crosshair_x: None,
-                                            }));
-                                        },
-                                        onclick: move |_| {
-                                            ctx.active.set(Some(ActiveDatum {
-                                                series: "Pie".to_string(),
-                                                label: lb.clone(),
-                                                value: vs.clone(),
-                                                crosshair_x: None,
-                                            }));
-                                        },
+                            if p.value.is_finite() && p.value > 0.0 {
+                                {
+                                    let sweep = (p.value.max(0.0) / denom) * std::f64::consts::TAU;
+                                    let is_full = sweep >= std::f64::consts::TAU - 1e-6;
+                                    let d = donut_arc_path(cx, cy, outer_r, inner_r, angle, angle + sweep);
+                                    angle += sweep;
+                                    let color = DEFAULT_PALETTE[pi % DEFAULT_PALETTE.len()];
+                                    let lb = p.label.clone();
+                                    let vs = format!("{:.1}", p.value);
+                                    let lb_h = lb.clone();
+                                    let vs_h = vs.clone();
+                                    if is_full && inner_r <= 0.5 {
+                                        rsx! {
+                                            circle {
+                                                key: "slice-{pi}",
+                                                cx: "{cx:.2}",
+                                                cy: "{cy:.2}",
+                                                r: "{outer_r:.2}",
+                                                fill: "{color}",
+                                                stroke: "var(--primary-color-1, #ffffff)",
+                                                stroke_width: "1.5",
+                                                "data-chart-slice": "{lb}",
+                                                onmouseenter: move |_| {
+                                                    ctx.active.set(Some(ActiveDatum {
+                                                        series: "Pie".to_string(),
+                                                        label: lb_h.clone(),
+                                                        value: vs_h.clone(),
+                                                        crosshair_x: None,
+                                                    }));
+                                                },
+                                                onclick: move |_| {
+                                                    ctx.active.set(Some(ActiveDatum {
+                                                        series: "Pie".to_string(),
+                                                        label: lb.clone(),
+                                                        value: vs.clone(),
+                                                        crosshair_x: None,
+                                                    }));
+                                                },
+                                            }
+                                        }
+                                    } else {
+                                        rsx! {
+                                            path {
+                                                key: "slice-{pi}",
+                                                d: "{d}",
+                                                fill: "{color}",
+                                                fill_rule: if is_full && inner_r > 0.5 { "evenodd" } else { "nonzero" },
+                                                stroke: "var(--primary-color-1, #ffffff)",
+                                                stroke_width: "1.5",
+                                                "data-chart-slice": "{lb}",
+                                                onmouseenter: move |_| {
+                                                    ctx.active.set(Some(ActiveDatum {
+                                                        series: "Pie".to_string(),
+                                                        label: lb_h.clone(),
+                                                        value: vs_h.clone(),
+                                                        crosshair_x: None,
+                                                    }));
+                                                },
+                                                onclick: move |_| {
+                                                    ctx.active.set(Some(ActiveDatum {
+                                                        series: "Pie".to_string(),
+                                                        label: lb.clone(),
+                                                        value: vs.clone(),
+                                                        crosshair_x: None,
+                                                    }));
+                                                },
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -2023,26 +2159,28 @@ pub fn Legend(props: LegendProps) -> Element {
                     let name_toggle = s.name.clone();
                     let swatch_style = format!("background: {color};");
                     rsx! {
-                        button {
+                        div {
                             key: "legend-{idx}",
-                            r#type: "button",
                             role: "listitem",
-                            aria_pressed: (!is_hidden).to_string(),
-                            "data-chart-legend-item": "{s.name}",
-                            "data-hidden": is_hidden.to_string(),
-                            onclick: move |_| {
-                                let mut set = (ctx.hidden_series)();
-                                if !set.remove(&name_toggle) {
-                                    set.insert(name_toggle.clone());
+                            button {
+                                r#type: "button",
+                                aria_pressed: (!is_hidden).to_string(),
+                                "data-chart-legend-item": "{s.name}",
+                                "data-hidden": is_hidden.to_string(),
+                                onclick: move |_| {
+                                    let mut set = (ctx.hidden_series)();
+                                    if !set.remove(&name_toggle) {
+                                        set.insert(name_toggle.clone());
+                                    }
+                                    ctx.hidden_series.set(set);
+                                },
+                                span {
+                                    aria_hidden: "true",
+                                    "data-chart-swatch": "",
+                                    style: "{swatch_style}",
                                 }
-                                ctx.hidden_series.set(set);
-                            },
-                            span {
-                                aria_hidden: "true",
-                                "data-chart-swatch": "",
-                                style: "{swatch_style}",
+                                span { "{s.name}" }
                             }
-                            span { "{s.name}" }
                         }
                     }
                 }

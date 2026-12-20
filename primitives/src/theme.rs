@@ -170,14 +170,21 @@ pub struct ProviderProps {
 /// ```
 #[component]
 pub fn Provider(props: ProviderProps) -> Element {
-    let initial = props
-        .persist_key
-        .and_then(read_persisted_mode)
-        .unwrap_or(props.default_mode);
-    let (mode, set_mode) = use_controlled(props.mode, initial, props.on_mode_change);
+    let (mode, set_mode) = use_controlled(props.mode, props.default_mode, props.on_mode_change);
     let persist_key = props.persist_key;
+    let mut hydrated = use_signal(|| false);
 
     use_effect(move || {
+        if !*hydrated.peek() {
+            hydrated.set(true);
+            if (props.mode)().is_none() {
+                if let Some(persisted) = persist_key.and_then(read_persisted_mode) {
+                    set_mode.call(persisted);
+                    sync_dom_and_storage(persisted, persist_key, (props.sync_document)());
+                    return;
+                }
+            }
+        }
         sync_dom_and_storage(mode(), persist_key, (props.sync_document)());
     });
 
@@ -223,10 +230,12 @@ pub fn Toggle(props: ToggleProps) -> Element {
     let current = (ctx.mode)();
     let has_children = props.children != VNode::empty();
 
+    let aria_label = format!("Toggle color theme (current: {})", current.as_str());
+
     rsx! {
         button {
             r#type: "button",
-            aria_label: "Toggle color theme",
+            aria_label: "{aria_label}",
             "data-theme-toggle": "",
             "data-theme-mode": current.as_str(),
             onclick: move |_| {

@@ -41,6 +41,15 @@ struct QuestionnaireContext {
     answers: Memo<QuestionnaireAnswers>,
     set_answers: Callback<QuestionnaireAnswers>,
     on_submit: Callback<QuestionnaireAnswers>,
+    active_question: Signal<Option<(String, bool)>>,
+}
+
+fn is_current_step_invalid(ctx: &QuestionnaireContext) -> bool {
+    if let Some((qid, true)) = ctx.active_question.read().as_ref() {
+        (ctx.answers)().get(qid).is_none_or(|vals| vals.is_empty())
+    } else {
+        false
+    }
 }
 
 #[derive(Clone)]
@@ -137,6 +146,7 @@ pub fn Root(props: RootProps) -> Element {
         props.default_answers.clone(),
         props.on_answers_change,
     );
+    let active_question = use_signal(|| None::<(String, bool)>);
 
     use_context_provider(|| QuestionnaireContext {
         step,
@@ -145,7 +155,10 @@ pub fn Root(props: RootProps) -> Element {
         answers,
         set_answers,
         on_submit: props.on_submit,
+        active_question,
     });
+
+    let total_steps = (props.total_steps)().max(1);
 
     rsx! {
         div {
@@ -153,7 +166,7 @@ pub fn Root(props: RootProps) -> Element {
             aria_label: "{props.aria_label}",
             "data-questionnaire-root": "",
             "data-step": "{step()}",
-            "data-total-steps": "{(props.total_steps)()}",
+            "data-total-steps": "{total_steps}",
             ..props.attributes,
             {props.children}
         }
@@ -271,6 +284,10 @@ pub struct StepProps {
     #[props(default)]
     pub multi_select: bool,
 
+    /// Require at least one selected option before advancing via [`Next`] or [`Submit`].
+    #[props(default)]
+    pub required: bool,
+
     /// Additional HTML attributes applied to the step panel.
     #[props(extends = GlobalAttributes)]
     pub attributes: Vec<Attribute>,
@@ -282,13 +299,21 @@ pub struct StepProps {
 /// Conditional step panel rendered only when `index` matches the active step.
 #[component]
 pub fn Step(props: StepProps) -> Element {
-    let ctx: QuestionnaireContext = use_context();
+    let mut ctx: QuestionnaireContext = use_context();
     let is_active = (ctx.step)() == props.index;
     if !is_active {
         return rsx! {};
     }
 
     let option_refs = use_signal(Vec::new);
+    let qid_for_meta = props.question_id.clone();
+    let required = props.required;
+    let step_index = props.index;
+    use_effect(move || {
+        if (ctx.step)() == step_index {
+            ctx.active_question.set(Some((qid_for_meta.clone(), required)));
+        }
+    });
 
     use_context_provider(|| StepContext {
         question_id: props.question_id.clone(),
@@ -299,9 +324,11 @@ pub fn Step(props: StepProps) -> Element {
     rsx! {
         div {
             role: if props.multi_select { "group" } else { "radiogroup" },
+            aria_required: props.required.then_some("true"),
             "data-questionnaire-step": "",
             "data-index": "{props.index}",
             "data-question-id": "{props.question_id}",
+            "data-required": data_flag(props.required),
             ..props.attributes,
             {props.children}
         }
@@ -369,8 +396,15 @@ pub fn Option(props: OptionProps) -> Element {
     let qid_key = step_ctx.question_id.clone();
     let val = props.value.clone();
     let val_mount = props.value.clone();
+    let val_drop = props.value.clone();
     let val_key = props.value.clone();
     let multi = step_ctx.multi_select;
+    let mut refs_drop = step_ctx.option_refs;
+    use_drop(move || {
+        if let Ok(mut refs) = refs_drop.try_write() {
+            refs.retain(|(v, _, _)| v != &val_drop);
+        }
+    });
 
     rsx! {
         button {
@@ -535,14 +569,19 @@ pub fn Next(props: NextProps) -> Element {
     if current + 1 >= total {
         return rsx! {};
     }
+    let disabled = is_current_step_invalid(&ctx);
     let has_custom = props.children != VNode::empty();
 
     rsx! {
         button {
             r#type: "button",
+            disabled,
             "data-questionnaire-next": "",
+            "data-disabled": data_flag(disabled),
             onclick: move |_| {
-                ctx.set_step.call(current + 1);
+                if !disabled {
+                    ctx.set_step.call(current + 1);
+                }
             },
             ..props.attributes,
             if has_custom {
@@ -579,7 +618,7 @@ pub fn Submit(props: SubmitProps) -> Element {
     if current + 1 < total {
         return rsx! {};
     }
-    let disabled = (props.disabled)();
+    let disabled = (props.disabled)() || is_current_step_invalid(&ctx);
     let has_custom = props.children != VNode::empty();
 
     rsx! {

@@ -60,3 +60,13 @@
   background: var(--primary-color-4);
   color: var(--secondary-color-1);
 }
+
+@media (pointer: coarse) {
+  .dx-message-action {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+  }
+}

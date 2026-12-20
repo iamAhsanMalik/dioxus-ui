@@ -480,9 +480,12 @@ pub fn virtual_window(
         return (0, 0, 0.0, 0.0);
     }
     let first = (scroll_top.max(0.0) / rh).floor() as usize;
-    let visible = (viewport_height.max(rh) / rh).ceil() as usize + 1;
+    let visible = ((viewport_height.max(rh) / rh).ceil() as usize).saturating_add(1);
     let start = first.saturating_sub(overscan).min(total_rows);
-    let end = (first + visible + overscan).min(total_rows);
+    let end = first
+        .saturating_add(visible)
+        .saturating_add(overscan)
+        .min(total_rows);
     let top_px = start as f64 * rh;
     let bottom_px = (total_rows.saturating_sub(end)) as f64 * rh;
     (start, end, top_px, bottom_px)
@@ -705,14 +708,19 @@ pub fn Root<T: Clone + PartialEq + 'static>(props: RootProps<T>) -> Element {
         handler.call(q);
     });
 
-    // Unconditional layout persistence effect.
+    // Unconditional layout persistence effect (skip initial mount to avoid overwriting persisted layout).
     let persist_key = props.persist_key;
+    let mut layout_initialized = use_signal(|| false);
     use_effect(move || {
         let Some(pkey) = persist_key else {
             return;
         };
         let snap =
             GridLayout::from_maps(&hidden_cols.read(), &pinned_cols.read(), &col_widths.read());
+        if !*layout_initialized.peek() {
+            layout_initialized.set(true);
+            return;
+        }
         save_layout(pkey, &snap);
     });
 
@@ -995,7 +1003,7 @@ pub fn Table(props: TableProps) -> Element {
             id: "{dom_id}",
             role: "grid",
             "data-slot": "data-grid-table",
-            "aria-rowcount": "{total}",
+            "aria-rowcount": "{total.saturating_add(1)}",
             "aria-colcount": "{col_count}",
             "aria-multiselectable": if selectable { "true" },
             onkeydown: move |e: KeyboardEvent| {
@@ -1120,6 +1128,7 @@ pub fn HeaderCell(props: HeaderCellProps) -> Element {
             role: "columnheader",
             scope: "col",
             style: "{width_style}",
+            tabindex: if props.sortable { "0" },
             "data-slot": "data-grid-header-cell",
             "data-sortable": data_flag(props.sortable),
             "data-pinned": data_flag(is_pinned),
@@ -1136,6 +1145,22 @@ pub fn HeaderCell(props: HeaderCellProps) -> Element {
                             ctx.toggle_multi_sort(key);
                         } else {
                             ctx.toggle_sort(key);
+                        }
+                    }
+                }
+            },
+            onkeydown: move |e: KeyboardEvent| {
+                if props.sortable {
+                    if let Some(key) = props.column_key {
+                        let is_activate = matches!(e.key(), Key::Named(NamedKey::Enter))
+                            || matches!(e.key(), Key::Character(ref ch) if ch == " ");
+                        if is_activate {
+                            e.prevent_default();
+                            if e.modifiers().shift() {
+                                ctx.toggle_multi_sort(key);
+                            } else {
+                                ctx.toggle_sort(key);
+                            }
                         }
                     }
                 }
@@ -1730,7 +1755,7 @@ mod tests {
         let html = dioxus_ssr::render_element(rsx! { App {} });
         assert!(html.contains(r#"role="grid""#));
         assert!(html.contains(r#"aria-multiselectable="true""#));
-        assert!(html.contains(r#"aria-rowcount="2""#));
+        assert!(html.contains(r#"aria-rowcount="3""#));
         assert!(html.contains(r#"aria-colcount="3""#));
         assert!(html.contains(r#"aria-rowindex="2""#));
         assert!(html.contains(r#"aria-sort="none""#));

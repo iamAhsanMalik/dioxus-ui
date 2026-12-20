@@ -25,8 +25,9 @@
   transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.dx-carousel[data-variant="cards"] .dx-carousel-track {
-  gap: 0.75rem;
+.dx-carousel[data-variant="cards"] .dx-carousel-slide {
+  box-sizing: border-box;
+  padding-inline: 0.375rem;
 }
 
 .dx-carousel-slide {

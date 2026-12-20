@@ -176,3 +176,9 @@ a.dx-item:hover {
   gap: 0.5rem;
 }
 
+@media (pointer: coarse) {
+  .dx-item {
+    min-height: 44px;
+  }
+}
+

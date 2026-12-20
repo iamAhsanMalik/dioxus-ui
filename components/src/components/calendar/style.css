@@ -282,3 +282,18 @@
         background-color 0.2s ease,
         color 0.2s ease;
 }
+
+@media (pointer: coarse) {
+    .dx-calendar-grid-cell,
+    .dx-calendar-nav-prev,
+    .dx-calendar-nav-next {
+        min-width: 44px;
+        min-height: 44px;
+    }
+}
+
+@media (width <= 40rem) {
+    .dx-calendar {
+        flex-direction: column;
+    }
+}

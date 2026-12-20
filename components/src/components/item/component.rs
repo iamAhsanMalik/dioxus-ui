@@ -147,9 +147,17 @@ pub fn Item(
                         f.call(event);
                     }
                 },
-                onkeydown: move |event| {
+                onkeydown: move |event: KeyboardEvent| {
                     if disabled {
                         return;
+                    }
+                    let is_activate = matches!(event.key(), Key::Named(NamedKey::Enter))
+                        || matches!(event.key(), Key::Character(ref s) if s == " ");
+                    if is_activate && interactive {
+                        event.prevent_default();
+                        if let Some(cb) = &onclick {
+                            cb.call(crate::synthetic_mouse_event());
+                        }
                     }
                     if let Some(f) = &onkeydown {
                         f.call(event);

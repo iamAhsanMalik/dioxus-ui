@@ -84,3 +84,17 @@
   border-color: var(--focused-border-color);
   box-shadow: 0 0 0 2px var(--dx-accent-soft);
 }
+
+@media (pointer: coarse) {
+  .dx-editor-gutter [data-editor-fold],
+  .dx-editor-toolbar button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+@media (width <= 40rem) {
+  .dx-editor-input {
+    font-size: max(16px, 1rem);
+  }
+}

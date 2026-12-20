@@ -14,7 +14,8 @@ pub fn is_at_bottom(
     scroll_height: f64,
     threshold: f64,
 ) -> bool {
-    (scroll_height - (scroll_top + client_height)) <= threshold.max(0.0)
+    let clamped_top = scroll_top.max(0.0);
+    (scroll_height - (clamped_top + client_height)) <= threshold.max(0.0)
 }
 
 #[cfg(all(feature = "web", target_arch = "wasm32"))]
@@ -73,6 +74,11 @@ pub struct RootProps {
     #[props(default)]
     pub item_count: ReadSignal<usize>,
 
+    /// Reactive streaming tick counter; when it changes while `auto_follow` and pinned
+    /// are active (e.g. during token-by-token AI streaming), the viewport re-scrolls to the bottom.
+    #[props(default)]
+    pub stream_tick: ReadSignal<usize>,
+
     /// Distance in pixels from the bottom edge considered pinned.
     #[props(default = DEFAULT_FOLLOW_THRESHOLD_PX)]
     pub follow_threshold: f64,
@@ -123,6 +129,7 @@ pub fn Root(props: RootProps) -> Element {
 
     use_effect(move || {
         let _count = (props.item_count)();
+        let _tick = (props.stream_tick)();
         if (props.auto_follow)() && pinned() {
             let id = viewport_id();
             scroll_viewport_to_bottom(&id);
@@ -252,7 +259,9 @@ pub fn JumpToBottom(props: JumpToBottomProps) -> Element {
     }
 
     let has_custom = props.children != VNode::empty();
-    let label = if unread > 0 {
+    let label = if unread == 1 {
+        "1 new message".to_string()
+    } else if unread > 1 {
         format!("{unread} new messages")
     } else {
         "Jump to latest".to_string()
@@ -291,5 +300,8 @@ mod tests {
         assert!(is_at_bottom(700.0, 300.0, 1000.0, 32.0));
         assert!(is_at_bottom(680.0, 300.0, 1000.0, 32.0));
         assert!(!is_at_bottom(600.0, 300.0, 1000.0, 32.0));
+        // iOS negative overscroll bounce is clamped to 0.0
+        assert!(is_at_bottom(-50.0, 300.0, 300.0, 32.0));
+        assert!(!is_at_bottom(-50.0, 300.0, 600.0, 32.0));
     }
 }

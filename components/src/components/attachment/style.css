@@ -7,6 +7,7 @@
 .dx-attachment-item {
   display: flex;
   min-width: 12rem;
+  flex-wrap: wrap;
   align-items: center;
   padding: 0.5rem 0.625rem;
   border: 1px solid var(--primary-color-6);
@@ -67,4 +68,14 @@
 .dx-attachment-remove:hover {
   background: var(--primary-color-4);
   color: var(--secondary-color-1);
+}
+
+@media (pointer: coarse) {
+  .dx-attachment-remove {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+  }
 }

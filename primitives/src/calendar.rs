@@ -159,30 +159,28 @@ fn replace_month(date: Date, month: Month) -> Date {
 
 /// Move forward n months from the given date, handling year transitions
 fn nth_month_next(date: Date, n: u8) -> Option<Date> {
-    match n {
-        0 => Some(date),
-        n => {
-            let month = date.month();
-            let nth_month = month.nth_next(n);
-            let year = date.year() + if month > nth_month { 1 } else { 0 };
-            let max_day = nth_month.length(year);
-            Date::from_calendar_date(year, nth_month, date.day().min(max_day)).ok()
-        }
+    if n == 0 {
+        return Some(date);
     }
+    let total_months = date.year() * 12 + (date.month() as i32 - 1) + n as i32;
+    let year = total_months.div_euclid(12);
+    let month_num = (total_months.rem_euclid(12) + 1) as u8;
+    let month = Month::try_from(month_num).ok()?;
+    let max_day = month.length(year);
+    Date::from_calendar_date(year, month, date.day().min(max_day)).ok()
 }
 
 /// Move backward n months from the given date, handling year transitions
 fn nth_month_previous(date: Date, n: u8) -> Option<Date> {
-    match n {
-        0 => Some(date),
-        n => {
-            let month = date.month();
-            let nth_month = month.nth_prev(n);
-            let year = date.year() - if month < nth_month { 1 } else { 0 };
-            let max_day = nth_month.length(year);
-            Date::from_calendar_date(year, nth_month, date.day().min(max_day)).ok()
-        }
+    if n == 0 {
+        return Some(date);
     }
+    let total_months = date.year() * 12 + (date.month() as i32 - 1) - n as i32;
+    let year = total_months.div_euclid(12);
+    let month_num = (total_months.rem_euclid(12) + 1) as u8;
+    let month = Month::try_from(month_num).ok()?;
+    let max_day = month.length(year);
+    Date::from_calendar_date(year, month, date.day().min(max_day)).ok()
 }
 
 /// Root date range
@@ -1229,8 +1227,9 @@ pub fn PreviousMonthButton(props: PreviousMonthButtonProps) -> Element {
     let navigate_disabled = use_memo(move || {
         // Get the current view date from context
         let view_date = view_ctx.offset_view_date();
-        ctx.available_range()
-            .is_some_and(|range| range.start.month() == view_date.month())
+        ctx.available_range().is_some_and(|range| {
+            (range.start.year(), range.start.month()) == (view_date.year(), view_date.month())
+        })
     });
 
     // Handle navigation to previous month
@@ -1331,8 +1330,9 @@ pub fn NextMonthButton(props: NextMonthButtonProps) -> Element {
     let navigate_disabled = use_memo(move || {
         // Get the current view date from context
         let view_date = view_ctx.offset_view_date();
-        ctx.available_range()
-            .is_some_and(|range| range.end.month() == view_date.month())
+        ctx.available_range().is_some_and(|range| {
+            (range.end.year(), range.end.month()) == (view_date.year(), view_date.month())
+        })
     });
 
     // Handle navigation to next month
@@ -2128,10 +2128,15 @@ pub fn SelectYearSelect(props: SelectYearSelectProps) -> Element {
         select {
             aria_label: "Year",
             onchange: move |e| {
-                let mut view_date = view_ctx.offset_view_date();
+                let view_date = view_ctx.offset_view_date();
                 let year = e.value().parse().unwrap_or(view_date.year());
-                view_date = view_date.replace_year(year).unwrap_or(view_date);
-                view_ctx.set_offset_view_date(view_date);
+                let max_day = view_date.month().length(year);
+                let clamped_day = view_date.day().min(max_day);
+                if let Ok(next_date) =
+                    Date::from_calendar_date(year, view_date.month(), clamped_day)
+                {
+                    view_ctx.set_offset_view_date(next_date);
+                }
             },
             ..props.attributes,
             for year in years() {
@@ -2300,14 +2305,14 @@ pub fn Day(props: DayProps) -> Element {
 fn relative_calendar_month(
     date: Date,
     base_ctx: &BaseCalendarContext,
-    current_month: Month,
+    view_date: Date,
 ) -> RelativeMonth {
     if date < base_ctx.enabled_date_range.start {
         RelativeMonth::Last
     } else if date > base_ctx.enabled_date_range.end {
         RelativeMonth::Next
     } else {
-        match date.month().cmp(&current_month) {
+        match (date.year(), date.month()).cmp(&(view_date.year(), view_date.month())) {
             std::cmp::Ordering::Less => RelativeMonth::Last,
             std::cmp::Ordering::Equal => RelativeMonth::Current,
             std::cmp::Ordering::Greater => RelativeMonth::Next,
@@ -2355,7 +2360,7 @@ fn SingleCalendarDay(props: DayProps) -> Element {
     let day = date.day();
     let content = children.unwrap_or_else(|| rsx! { {day.to_string()} });
     let view_date = view_ctx.offset_view_date();
-    let month = relative_calendar_month(date, &base_ctx, view_date.month());
+    let month = relative_calendar_month(date, &base_ctx, view_date);
     let in_current_month = month.current_month();
     let is_focused = move || {
         base_ctx
@@ -2405,6 +2410,10 @@ fn SingleCalendarDay(props: DayProps) -> Element {
             } else {
                 "-1"
             },
+            disabled: is_disabled(),
+            aria_disabled: is_disabled().then_some("true"),
+            aria_selected: is_selected(),
+            aria_current: is_today.then_some("date"),
             aria_label: aria_label(&date),
             "data-today": if is_today { true },
             "data-selected": is_selected(),
@@ -2441,7 +2450,7 @@ fn RangeDay(props: DayProps) -> Element {
     let content = children.unwrap_or_else(|| rsx! { {day.to_string()} });
     let view_ctx: CalendarViewContext = use_context();
     let view_date = view_ctx.offset_view_date();
-    let month = relative_calendar_month(date, &base_ctx, view_date.month());
+    let month = relative_calendar_month(date, &base_ctx, view_date);
     let in_current_month = month.current_month();
     let is_focused = move || {
         base_ctx
@@ -2503,6 +2512,10 @@ fn RangeDay(props: DayProps) -> Element {
             } else {
                 "-1"
             },
+            disabled: is_disabled(),
+            aria_disabled: is_disabled().then_some("true"),
+            aria_selected: is_selected(),
+            aria_current: is_today.then_some("date"),
             aria_label: aria_label(&date),
             "data-disabled": is_disabled(),
             "data-today": if is_today { true },

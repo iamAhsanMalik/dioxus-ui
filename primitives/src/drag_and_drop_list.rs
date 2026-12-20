@@ -1,6 +1,6 @@
 //! Defines the [`Root`] component and its sub-components.
 use crate::collection::{collection_item, use_collection_provider, use_item, CollectionState};
-use crate::dom;
+use crate::{dom, use_unique_id};
 use dioxus_core::prelude::*;
 use dioxus_html::input_data::MouseButton;
 use dioxus_vdom::spawn;
@@ -192,6 +192,8 @@ pub struct DragAndDropContext {
     focus: CollectionState,
     announcement: Signal<String>,
     item_refs: Signal<HashMap<usize, Rc<MountedData>>>,
+    instructions_id: Signal<String>,
+    on_reorder: Option<EventHandler<(usize, usize)>>,
 }
 
 impl DragAndDropContext {
@@ -260,10 +262,23 @@ impl DragAndDropContext {
             return;
         };
         let mut list = (self.list_items)();
+        if from >= list.len() || to > list.len() {
+            self.drag.set(DragState::Idle);
+            return;
+        }
         let item = list.remove(from);
-        list.insert(to, item);
+        let insert_idx = to.min(list.len());
+        list.insert(insert_idx, item);
         self.list_items.set(list);
-        self.drag.set(DragState::Dropped { from, to });
+        self.drag.set(DragState::Dropped {
+            from,
+            to: insert_idx,
+        });
+        if from != insert_idx {
+            if let Some(cb) = &self.on_reorder {
+                cb.call((from, insert_idx));
+            }
+        }
     }
 
     /// Remove the item at the given index from the list.
@@ -272,6 +287,7 @@ impl DragAndDropContext {
         if index < list.len() {
             list.remove(index);
             let new_len = list.len();
+            self.item_refs.write().retain(|&idx, _| idx < new_len);
             let focus_target = new_len.checked_sub(1).map(|last| index.min(last));
             let focus_id =
                 focus_target.and_then(|index| list.get(index).map(|item| item.key.clone()));
@@ -318,8 +334,11 @@ impl DragAndDropContext {
         let DragState::Dragging { from, to, .. } = (self.drag)() else {
             return;
         };
-        let current = to.unwrap_or(index);
         let len = (self.list_items)().len();
+        if len == 0 {
+            return;
+        }
+        let current = to.unwrap_or(index).min(len - 1);
         let new_to = current.checked_sub(1).unwrap_or(len - 1);
         self.drag.set(DragState::Dragging {
             from,
@@ -332,8 +351,11 @@ impl DragAndDropContext {
         let DragState::Dragging { from, to, .. } = (self.drag)() else {
             return;
         };
-        let current = to.unwrap_or(index);
         let len = (self.list_items)().len();
+        if len == 0 {
+            return;
+        }
+        let current = to.unwrap_or(index).min(len - 1);
         let new_to = (current + 1) % len;
         self.drag.set(DragState::Dragging {
             from,
@@ -380,6 +402,10 @@ pub struct RootProps {
     /// Accessible label for the list
     #[props(default)]
     pub aria_label: Option<String>,
+
+    /// Optional callback invoked with `(from, to)` when an item is reordered.
+    #[props(default)]
+    pub on_reorder: Option<EventHandler<(usize, usize)>>,
 
     /// Additional attributes to apply to the list element.
     #[props(extends = GlobalAttributes)]
@@ -459,6 +485,7 @@ pub fn Root(props: RootProps) -> Element {
     let announcement = use_signal(String::new);
     let focus = use_collection_provider(ReadSignal::new(Signal::new(true)));
     let item_refs = use_signal(HashMap::new);
+    let instructions_id = use_unique_id();
 
     use_context_provider(move || DragAndDropContext {
         drag,
@@ -466,6 +493,8 @@ pub fn Root(props: RootProps) -> Element {
         focus,
         announcement,
         item_refs,
+        instructions_id,
+        on_reorder: props.on_reorder,
     });
 
     let label = props
@@ -542,7 +571,7 @@ pub fn Items(props: ItemsProps) -> Element {
         ul {
             aria_label: "{props.aria_label}",
             aria_roledescription: "sortable list",
-            aria_describedby: "dnd-instructions",
+            aria_describedby: "{ctx.instructions_id}",
             ondragover: move |event: Event<DragData>| {
                 // Drops can happen in the visual gaps between items. The
                 // nearest item still owns target calculation, but the list
@@ -563,9 +592,10 @@ pub fn Items(props: ItemsProps) -> Element {
 /// Screen-reader instructions for keyboard sorting.
 #[component]
 pub fn Instructions(props: InstructionsProps) -> Element {
+    let ctx: DragAndDropContext = use_context();
     rsx! {
         div {
-            id: "dnd-instructions",
+            id: "{ctx.instructions_id}",
             style: "position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);",
             ..props.attributes,
             "Press Enter to start reordering. Use Arrow keys to change position. Press Enter to confirm or Escape to cancel."

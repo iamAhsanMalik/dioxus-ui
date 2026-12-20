@@ -131,3 +131,10 @@
 .dx-chart-tooltip [data-chart-tooltip-value] {
   font-weight: 600;
 }
+
+@media (pointer: coarse) {
+  .dx-chart-legend [data-chart-legend-item] {
+    min-height: 44px;
+    padding-inline: 0.875rem;
+  }
+}

@@ -59,3 +59,13 @@
   font-size: 0.8125rem;
   overflow-x: auto;
 }
+
+@media (pointer: coarse) {
+  .dx-text-view [data-text-view-copy] {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+  }
+}
