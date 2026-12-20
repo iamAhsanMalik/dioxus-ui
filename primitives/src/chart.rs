@@ -1262,7 +1262,12 @@ pub fn Canvas(props: CanvasProps) -> Element {
         } else {
             0
         };
-    let use_canvas = renderer.should_use_canvas(total_points, ctx.canvas_threshold);
+    // HTML5 Canvas 2D drawing is only backed by `web_sys` on `wasm32`.
+    // On Blitz Native and Desktop targets, automatically fall back to crisp SVG
+    // rendering so `ChartRenderer::Canvas` and `ChartRenderer::Auto` never render
+    // a blank `<canvas>`.
+    let use_canvas = cfg!(target_arch = "wasm32")
+        && renderer.should_use_canvas(total_points, ctx.canvas_threshold);
 
     let w = ctx.width;
     let h = ctx.height;
@@ -2143,5 +2148,36 @@ mod tests {
         assert!(line_path(&coords, true).contains(" C "));
         assert!(!line_path(&coords, false).contains(" C "));
         assert_eq!(nearest_point_index(100.0, 0.0, 100.0, 5), Some(4));
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn non_wasm_canvas_renderer_falls_back_to_svg() {
+        #[component]
+        fn Demo() -> Element {
+            let series = vec![ChartSeries::new(
+                "Revenue",
+                vec![ChartPoint::new("Jan", 10.0), ChartPoint::new("Feb", 25.0)],
+            )];
+            rsx! {
+                Root {
+                    kind: ChartKind::Line,
+                    renderer: ChartRenderer::Canvas,
+                    series,
+                    Canvas {}
+                }
+            }
+        }
+        let mut vdom = VirtualDom::new(Demo);
+        vdom.rebuild_in_place();
+        let html = dioxus_ssr::render(&vdom);
+        assert!(
+            html.contains(r#"data-renderer="svg""#),
+            "expected SVG auto-fallback on non-wasm, got: {html}"
+        );
+        assert!(
+            !html.contains("<canvas"),
+            "expected no blank <canvas> on non-wasm, got: {html}"
+        );
     }
 }

@@ -468,7 +468,6 @@ fn CopyMarkdownButton(markdown: &'static str) -> Element {
             class: "dx-copy-md-btn",
             r#type: "button",
             title: "Copy component Markdown docs for LLMs",
-            aria_label: "Copy Markdown docs",
             "data-copied": copied,
             "data-copy-text": "{markdown}",
             "onclick": "navigator.clipboard.writeText(this.dataset.copyText);",

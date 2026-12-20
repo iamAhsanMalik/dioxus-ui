@@ -417,6 +417,7 @@ fn CalendarGrid(
                         for date in week.iter().copied() {
                             CalendarGridCell {
                                 key: "{date}",
+                                date: Some(date),
                                 CalendarDay { date }
                             }
                         }
@@ -498,6 +499,7 @@ fn CalendarGridWeek(props: Calendar::GridWeekProps) -> Element {
 fn CalendarGridCell(props: Calendar::GridCellProps) -> Element {
     rsx! {
         Calendar::GridCell {
+            date: props.date,
             attributes: props.attributes,
             {props.children}
         }

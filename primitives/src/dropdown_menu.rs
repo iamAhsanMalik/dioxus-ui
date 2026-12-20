@@ -326,7 +326,7 @@ pub struct PopupProps {
 /// - `data-state`: Indicates the current state of the dropdown menu. values are `open` or `closed`.
 #[component]
 pub fn Popup(props: PopupProps) -> Element {
-    let ctx: DropdownMenuContext = use_context();
+    let mut ctx: DropdownMenuContext = use_context();
 
     let unique_id = use_unique_id();
     let id = use_id_or(unique_id, props.id);
@@ -350,6 +350,18 @@ pub fn Popup(props: PopupProps) -> Element {
                 },
                 ..props.attributes,
                 {props.children}
+            }
+            if crate::dom::needs_rsx_outside_dismiss_backdrop() && (ctx.open)() {
+                div {
+                    role: "presentation",
+                    aria_hidden: "true",
+                    "data-dx-dismiss-backdrop": "true",
+                    style: "position: fixed; inset: 0; background: transparent; z-index: 40;",
+                    onclick: move |_| {
+                        ctx.focus.clear_focus();
+                        ctx.set_open.call(false);
+                    },
+                }
             }
         }
     }

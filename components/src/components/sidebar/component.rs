@@ -94,6 +94,7 @@ impl SidebarCollapsible {
 pub struct SidebarCtx {
     pub state: Memo<SidebarState>,
     pub side: Signal<SidebarSide>,
+    pub variant: Signal<SidebarVariant>,
     pub is_mobile: Signal<bool>,
     // From use_controlled:
     open: Memo<bool>,
@@ -145,6 +146,7 @@ pub fn SidebarProvider(
 ) -> Element {
     let mut is_mobile = use_signal(|| false);
     let side = use_signal(|| SidebarSide::Left);
+    let variant = use_signal(|| SidebarVariant::Sidebar);
     let open_mobile = use_signal(|| false);
 
     let (open, set_open) = use_controlled(open, default_open, on_open_change);
@@ -160,6 +162,7 @@ pub fn SidebarProvider(
     let ctx = SidebarCtx {
         state,
         side,
+        variant,
         is_mobile,
         open,
         set_open,
@@ -180,6 +183,8 @@ pub fn SidebarProvider(
         class: Styles::dx_sidebar_wrapper,
         "data-slot": "sidebar-wrapper",
         "data-mobile": if is_mobile() { "true" } else { "false" },
+        "data-side": side().as_str(),
+        "data-variant": variant().as_str(),
         style: sidebar_style,
     });
     let merged = merge_attributes(vec![base, attributes]);
@@ -212,6 +217,10 @@ pub fn Sidebar(
     let mut ctx_side = ctx.side;
     if *ctx_side.peek() != side {
         ctx_side.set(side);
+    }
+    let mut ctx_variant = ctx.variant;
+    if *ctx_variant.peek() != variant {
+        ctx_variant.set(variant);
     }
 
     let is_mobile = ctx.is_mobile;

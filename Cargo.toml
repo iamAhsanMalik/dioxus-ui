@@ -13,6 +13,7 @@ dioxus = "=0.8.0-alpha.4"
 dioxus-code = { version = "=0.2.0-alpha.4", default-features = false }
 dioxus-config-macro = "=0.8.0-alpha.4"
 dioxus-core = "=0.8.0-alpha.4"
+dioxus-document = "=0.8.0-alpha.4"
 dioxus-fullstack-core = "=0.8.0-alpha.4"
 dioxus-i18n = "=0.7.0-alpha.1"
 dioxus-icons = "=0.2.0-alpha.4"

@@ -130,11 +130,7 @@
 }
 
 .dx-button[data-style="primary"]:not(:disabled):hover {
-  background-color: color-mix(
-    in oklab,
-    var(--secondary-color-2) 90%,
-    transparent
-  );
+  background-color: var(--dx-secondary-2-90);
 }
 
 .dx-button[data-style="secondary"] {
@@ -143,7 +139,7 @@
 }
 
 .dx-button[data-style="secondary"]:not(:disabled):hover {
-  background-color: color-mix(in oklab, var(--primary-color-5) 80%, transparent);
+  background-color: var(--dx-primary-5-80);
 }
 
 .dx-button[data-style="ghost"] {
@@ -153,7 +149,7 @@
 
 .dx-button[data-style="ghost"]:not(:disabled):hover {
   background-color: var(--light, var(--primary-color-5))
-    var(--dark, color-mix(in oklab, var(--primary-color-5) 50%, transparent));
+    var(--dark, var(--dx-primary-5-50));
   color: var(--secondary-color-1);
 }
 
@@ -161,35 +157,31 @@
   border: 1px solid var(--light, var(--primary-color-6))
     var(--dark, var(--primary-color-7));
   background-color: var(--light, var(--primary-color))
-    var(--dark, color-mix(in oklab, var(--primary-color-7) 30%, transparent));
+    var(--dark, var(--dx-primary-7-30));
   box-shadow: 0 1px 2px 0 rgb(0 0 0 / 5%);
   color: var(--secondary-color-4);
 }
 
 .dx-button[data-style="outline"]:not(:disabled):hover {
   background-color: var(--light, var(--primary-color-5))
-    var(--dark, color-mix(in oklab, var(--primary-color-7) 50%, transparent));
+    var(--dark, var(--dx-primary-7-50));
   color: var(--secondary-color-1);
 }
 
 .dx-button[data-style="destructive"] {
   background-color: var(--light, var(--primary-error-color))
-    var(--dark, color-mix(in oklab, var(--primary-error-color) 60%, transparent));
+    var(--dark, var(--dx-error-60));
   color: var(--contrast-error-color);
 }
 
 .dx-button[data-style="destructive"]:not(:disabled):hover {
-  background-color: color-mix(
-    in oklab,
-    var(--primary-error-color) 90%,
-    transparent
-  );
+  background-color: var(--dx-error-90);
 }
 
 .dx-button[data-style="destructive"]:focus-visible {
   box-shadow: 0 0 0 3px
-    var(--light, color-mix(in oklab, var(--primary-error-color) 20%, transparent))
-    var(--dark, color-mix(in oklab, var(--primary-error-color) 40%, transparent));
+    var(--light, var(--dx-error-20))
+    var(--dark, var(--dx-error-40));
 }
 
 .dx-button[data-style="link"] {
@@ -206,7 +198,7 @@
 .dx-button:focus-visible {
   border-color: var(--focused-border-color);
   box-shadow: 0 0 0 3px
-    color-mix(in oklab, var(--focused-border-color) 50%, transparent);
+    var(--dx-focus-ring);
 }
 
 .dx-button[aria-invalid="true"] {
@@ -215,6 +207,6 @@
 
 .dx-button[aria-invalid="true"]:focus-visible {
   box-shadow: 0 0 0 3px
-    var(--light, color-mix(in oklab, var(--primary-error-color) 20%, transparent))
-    var(--dark, color-mix(in oklab, var(--primary-error-color) 40%, transparent));
+    var(--light, var(--dx-error-20))
+    var(--dark, var(--dx-error-40));
 }

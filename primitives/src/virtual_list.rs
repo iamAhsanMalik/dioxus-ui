@@ -115,7 +115,10 @@ pub fn Root(props: RootProps) -> Element {
         )
     });
 
-    // Subscribe to scroll events via JS bridge
+    // Native container handle for non-DOM targets (e.g. Blitz Native)
+    let mut container_ref: Signal<Option<std::rc::Rc<MountedData>>> = use_signal(|| None);
+
+    // Subscribe to scroll events via JS bridge (Web / Desktop / Mobile WebView)
     let mut scroll_end_task: Signal<Option<Task>> = use_signal(|| None);
 
     use_effect_with_cleanup(move || {
@@ -212,6 +215,30 @@ pub fn Root(props: RootProps) -> Element {
             id: container_id,
             role: "list",
             tabindex: "0",
+            onmounted: move |event| {
+                container_ref.set(Some(event.data()));
+            },
+            onresize: move |event: Event<ResizeData>| {
+                let rect = event.data().get_content_box_size().unwrap_or_default();
+                let viewport = rect.height.max(0.0).round() as u32;
+                if viewport > 0 && *state.viewport_size().peek() != viewport {
+                    set_viewport_size(&state, viewport);
+                }
+            },
+            onscroll: move |_| {
+                if !dom::needs_rsx_outside_dismiss_backdrop() {
+                    return;
+                }
+                if let Some(md) = container_ref() {
+                    spawn(async move {
+                        if let Ok(offset) = md.get_scroll_offset().await {
+                            let scroll_y = offset.y.max(0.0).round() as u32;
+                            let m = measurements.peek();
+                            let _ = set_scroll_offset(&state, &m, scroll_y, false);
+                        }
+                    });
+                }
+            },
             ..attributes,
 
             div {

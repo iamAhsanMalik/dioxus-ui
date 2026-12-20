@@ -9,6 +9,7 @@
     var(--light, var(--primary-color-6));
   opacity: 0;
   pointer-events: none;
+  transform-origin: top left;
   will-change: transform, opacity;
 }
 

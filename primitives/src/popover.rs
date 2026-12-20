@@ -257,6 +257,15 @@ fn PopupRendered(
     use_outside_dismiss(ctx.root_id, move || set_open.call(false));
 
     rsx! {
+        if crate::dom::needs_rsx_outside_dismiss_backdrop() && is_open {
+            div {
+                role: "presentation",
+                aria_hidden: "true",
+                "data-dx-dismiss-backdrop": "true",
+                style: "position: fixed; inset: 0; background: transparent; z-index: 40;",
+                onclick: move |_| set_open.call(false),
+            }
+        }
         div {
             id,
             role: "dialog",
