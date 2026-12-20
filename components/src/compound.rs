@@ -27,7 +27,10 @@ pub mod AlertDialog {
     pub use crate::components::alert_dialog::AlertDialogAction as Action;
     pub use crate::components::alert_dialog::AlertDialogActions as Actions;
     pub use crate::components::alert_dialog::AlertDialogCancel as Cancel;
+    pub use crate::components::alert_dialog::AlertDialogConfirmInput as ConfirmInput;
     pub use crate::components::alert_dialog::AlertDialogDescription as Description;
+    pub use crate::components::alert_dialog::AlertDialogFooter as Footer;
+    pub use crate::components::alert_dialog::AlertDialogHeader as Header;
     pub use crate::components::alert_dialog::AlertDialogTitle as Title;
     pub use crate::components::alert_dialog::*;
 }
@@ -199,7 +202,11 @@ pub mod DescriptionList {
 #[allow(non_snake_case)]
 pub mod Dialog {
     pub use crate::components::dialog::Dialog as Root;
+    pub use crate::components::dialog::DialogBody as Body;
+    pub use crate::components::dialog::DialogClose as Close;
     pub use crate::components::dialog::DialogDescription as Description;
+    pub use crate::components::dialog::DialogFooter as Footer;
+    pub use crate::components::dialog::DialogHeader as Header;
     pub use crate::components::dialog::DialogTitle as Title;
     pub use crate::components::dialog::*;
 }
@@ -242,10 +249,13 @@ pub mod DragAndDropList {
 pub mod Drawer {
     pub use crate::components::drawer::Drawer as Root;
     pub use crate::components::drawer::DrawerBackdrop as Backdrop;
+    pub use crate::components::drawer::DrawerBody as Body;
     pub use crate::components::drawer::DrawerClose as Close;
     pub use crate::components::drawer::DrawerContent as Content;
     pub use crate::components::drawer::DrawerDescription as Description;
+    pub use crate::components::drawer::DrawerFooter as Footer;
     pub use crate::components::drawer::DrawerHandle as Handle;
+    pub use crate::components::drawer::DrawerHeader as Header;
     pub use crate::components::drawer::DrawerTitle as Title;
     pub use crate::components::drawer::DrawerTrigger as Trigger;
     pub use crate::components::drawer::*;
@@ -456,7 +466,11 @@ pub mod Pagination {
 
 #[allow(non_snake_case)]
 pub mod Popover {
+    pub use crate::components::popover::PopoverBody as Body;
+    pub use crate::components::popover::PopoverClose as Close;
     pub use crate::components::popover::PopoverContent as Content;
+    pub use crate::components::popover::PopoverFooter as Footer;
+    pub use crate::components::popover::PopoverHeader as Header;
     pub use crate::components::popover::PopoverRoot as Root;
     pub use crate::components::popover::PopoverTrigger as Trigger;
     pub use crate::components::popover::*;

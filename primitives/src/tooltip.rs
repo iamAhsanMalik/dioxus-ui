@@ -112,6 +112,10 @@ pub struct TriggerProps {
     #[props(default)]
     pub r#as: Option<Callback<Vec<Attribute>, Element>>,
 
+    /// Allow tapping/clicking the trigger to toggle tooltip visibility (useful on touch devices).
+    #[props(default)]
+    pub toggle_on_tap: bool,
+
     /// Additional attributes for the trigger element
     #[props(extends = GlobalAttributes)]
     pub attributes: Vec<Attribute>,
@@ -187,15 +191,24 @@ pub fn Trigger(props: TriggerProps) -> Element {
         }
     };
 
+    let toggle_on_tap = props.toggle_on_tap;
+    let handle_click = move |_: Event<MouseData>| {
+        if toggle_on_tap && !(ctx.disabled)() {
+            ctx.set_open.call(!(ctx.open)());
+        }
+    };
+
     let base = attributes!(div {
         id: props.id.clone(),
         tabindex: "0",
+        "data-toggle-on-tap": if toggle_on_tap { "true" } else { "false" },
         "aria-describedby": (ctx.open)().then(|| ctx.tooltip_id.cloned()),
         onmouseenter: handle_mouse_enter,
         onmouseleave: handle_mouse_leave,
         onfocus: handle_focus,
         onblur: handle_blur,
         onkeydown: handle_keydown,
+        onclick: handle_click,
     });
     let merged = merge_attributes(vec![base, props.attributes]);
 
@@ -299,5 +312,29 @@ pub fn Popup(props: PopupProps) -> Element {
                 {props.children}
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tooltip_trigger_supports_toggle_on_tap_via_ssr() {
+        #[component]
+        fn Demo() -> Element {
+            rsx! {
+                Root { default_open: true,
+                    Trigger { toggle_on_tap: true, "Info" }
+                    Popup { "Helpful tip" }
+                }
+            }
+        }
+
+        let mut dom = VirtualDom::new(Demo);
+        dom.rebuild_in_place();
+        let html = dioxus_ssr::render(&dom);
+        assert!(html.contains(r#"data-toggle-on-tap="true""#));
+        assert!(html.contains("Helpful tip"));
     }
 }

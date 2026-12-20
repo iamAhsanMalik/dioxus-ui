@@ -1,9 +1,83 @@
 use dioxus::prelude::*;
-use dioxus_primitives::Popover;
-use dioxus_primitives::{dioxus_attributes::attributes, merge_attributes};
+use dioxus_icons::lucide::X;
+use dioxus_primitives::{
+    dioxus_attributes::attributes, merge_attributes, ContentAlign, ContentSide, Popover,
+};
 
 #[css_module("/src/components/popover/style.css")]
 pub struct Styles;
+
+/// Visual surface variant for [`PopoverContent()`].
+#[derive(Clone, Copy, PartialEq, Eq, Default)]
+pub enum PopoverVariant {
+    /// Standard bordered surface (default).
+    #[default]
+    Default,
+    /// Deeper shadow elevation.
+    Elevated,
+    /// Frosted translucent glass surface.
+    Glass,
+}
+
+impl PopoverVariant {
+    fn as_str(self) -> &'static str {
+        match self {
+            PopoverVariant::Default => "default",
+            PopoverVariant::Elevated => "elevated",
+            PopoverVariant::Glass => "glass",
+        }
+    }
+}
+
+/// Width preset for [`PopoverContent()`].
+#[derive(Clone, Copy, PartialEq, Eq, Default)]
+pub enum PopoverSize {
+    /// Fits content with sensible min/max bounds (default).
+    #[default]
+    Auto,
+    /// Compact popover (`14rem`).
+    Sm,
+    /// Medium popover (`20rem`).
+    Md,
+    /// Wide popover (`26rem`).
+    Lg,
+}
+
+impl PopoverSize {
+    fn as_str(self) -> &'static str {
+        match self {
+            PopoverSize::Auto => "auto",
+            PopoverSize::Sm => "sm",
+            PopoverSize::Md => "md",
+            PopoverSize::Lg => "lg",
+        }
+    }
+}
+
+/// Alignment preset for [`PopoverFooter()`].
+#[derive(Clone, Copy, PartialEq, Eq, Default)]
+pub enum PopoverFooterAlign {
+    /// Right-aligned actions (default).
+    #[default]
+    End,
+    /// Left-aligned actions.
+    Start,
+    /// Space-between (e.g. Reset on left, Apply on right).
+    Between,
+    /// Equal-width stretched buttons across the full footer width.
+    Stretch,
+}
+
+impl PopoverFooterAlign {
+    fn as_str(self) -> &'static str {
+        match self {
+            PopoverFooterAlign::End => "end",
+            PopoverFooterAlign::Start => "start",
+            PopoverFooterAlign::Between => "between",
+            PopoverFooterAlign::Stretch => "stretch",
+        }
+    }
+}
 
 #[component]
 pub fn PopoverRoot(props: Popover::RootProps) -> Element {
@@ -37,13 +111,68 @@ pub fn PopoverTrigger(props: Popover::TriggerProps) -> Element {
     }
 }
 
+/// Props for [`PopoverContent()`].
+#[derive(Props, Clone, PartialEq)]
+pub struct PopoverContentProps {
+    /// Optional DOM id.
+    #[props(default)]
+    pub id: ReadSignal<Option<String>>,
+
+    /// Optional extra CSS class.
+    #[props(default)]
+    pub class: Option<String>,
+
+    /// Placement side relative to trigger.
+    #[props(default = ContentSide::Bottom)]
+    pub side: ContentSide,
+
+    /// Alignment relative to trigger.
+    #[props(default = ContentAlign::Center)]
+    pub align: ContentAlign,
+
+    /// Surface style (`Default`, `Elevated`, `Glass`).
+    #[props(default)]
+    pub variant: PopoverVariant,
+
+    /// Width preset (`Auto`, `Sm`, `Md`, `Lg`).
+    #[props(default)]
+    pub size: PopoverSize,
+
+    /// Render a directional pointer arrow toward the trigger.
+    #[props(default)]
+    pub arrow: bool,
+
+    /// Show a frosted loading spinner overlay over the popover content (great for async Popconfirm / filters).
+    #[props(default)]
+    pub loading: bool,
+
+    /// Optional status text displayed beneath the loading spinner.
+    #[props(default)]
+    pub loading_text: Option<String>,
+
+    /// Additional HTML attributes.
+    #[props(extends = GlobalAttributes)]
+    pub attributes: Vec<Attribute>,
+
+    /// Popover content children.
+    pub children: Element,
+}
+
 #[component]
-pub fn PopoverContent(props: Popover::PopupProps) -> Element {
+pub fn PopoverContent(props: PopoverContentProps) -> Element {
     let class = if let Some(class) = props.class {
         format!("{} {}", Styles::dx_popover_content, class)
     } else {
         Styles::dx_popover_content.to_string()
     };
+
+    let base = attributes!(div {
+        "data-variant": props.variant.as_str(),
+        "data-size": props.size.as_str(),
+        "data-arrow": if props.arrow { "true" } else { "false" },
+        "data-loading": if props.loading { "true" } else { "false" },
+    });
+    let merged = merge_attributes(vec![base, props.attributes]);
 
     rsx! {
         Popover::Popup {
@@ -51,8 +180,94 @@ pub fn PopoverContent(props: Popover::PopupProps) -> Element {
             id: props.id,
             side: props.side,
             align: props.align,
-            attributes: props.attributes,
+            attributes: merged,
             {props.children}
+            if props.loading {
+                div {
+                    class: Styles::dx_popover_loading_overlay,
+                    role: "status",
+                    aria_live: "polite",
+                    aria_busy: "true",
+                    span { class: Styles::dx_popover_spinner, aria_hidden: "true" }
+                    if let Some(text) = props.loading_text {
+                        span { class: Styles::dx_popover_loading_text, "{text}" }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Header slot inside [`PopoverContent()`].
+#[component]
+pub fn PopoverHeader(
+    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
+    children: Element,
+) -> Element {
+    let base = attributes!(div {
+        class: Styles::dx_popover_header,
+    });
+    let merged = merge_attributes(vec![base, attributes]);
+    rsx! { div { ..merged, {children} } }
+}
+
+/// Scrollable body slot inside [`PopoverContent()`].
+#[component]
+pub fn PopoverBody(
+    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
+    children: Element,
+) -> Element {
+    let base = attributes!(div {
+        class: Styles::dx_popover_body,
+    });
+    let merged = merge_attributes(vec![base, attributes]);
+    rsx! { div { ..merged, {children} } }
+}
+
+/// Footer actions slot inside [`PopoverContent()`] with alignment options.
+#[component]
+pub fn PopoverFooter(
+    #[props(default)] align: PopoverFooterAlign,
+    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
+    children: Element,
+) -> Element {
+    let base = attributes!(div {
+        class: Styles::dx_popover_footer,
+        "data-align": align.as_str(),
+    });
+    let merged = merge_attributes(vec![base, attributes]);
+    rsx! { div { ..merged, {children} } }
+}
+
+/// Close button slot inside [`PopoverContent()`].
+#[component]
+pub fn PopoverClose(
+    #[props(default)] on_click: Option<EventHandler<MouseEvent>>,
+    #[props(extends = GlobalAttributes)]
+    #[props(extends = button)]
+    attributes: Vec<Attribute>,
+    #[props(default)] children: Element,
+) -> Element {
+    let base = attributes!(button {
+        class: Styles::dx_popover_close,
+    });
+    let merged = merge_attributes(vec![base, attributes]);
+    let has_children = children != VNode::empty();
+
+    rsx! {
+        button {
+            r#type: "button",
+            onclick: move |evt| {
+                if let Some(cb) = &on_click {
+                    cb.call(evt);
+                }
+            },
+            ..merged,
+            if has_children {
+                {children}
+            } else {
+                X { size: "0.95rem" }
+            }
         }
     }
 }
