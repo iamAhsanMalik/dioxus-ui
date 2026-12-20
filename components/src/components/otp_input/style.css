@@ -1,42 +1,154 @@
+.dx-otp-wrapper {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.dx-otp-field-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
 .dx-otp-root {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
+  --dx-otp-slot-size: 2.75rem;
+  --dx-otp-font-size: 1.125rem;
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.dx-otp-root[data-size="sm"] {
+  --dx-otp-slot-size: 2.25rem;
+  --dx-otp-font-size: 0.95rem;
+}
+
+.dx-otp-root[data-size="lg"] {
+  --dx-otp-slot-size: 3.25rem;
+  --dx-otp-font-size: 1.35rem;
+}
+
+.dx-otp-root[data-invalid="true"] {
+  animation: dx-otp-shake 280ms ease-in-out;
+}
+
+@keyframes dx-otp-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
 }
 
 .dx-otp-group {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.dx-otp-root[data-variant="connected"] .dx-otp-group {
+  gap: 0;
 }
 
 .dx-otp-slot {
-    display: inline-flex;
-    width: 2.5rem;
-    height: 2.75rem;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid var(--primary-color-6);
-    border-radius: 0.375rem;
-    background: var(--primary-color-2);
-    color: var(--secondary-color-1);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 1.125rem;
-    font-weight: 600;
-    transition: border-color 150ms ease, box-shadow 150ms ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--dx-otp-slot-size);
+  height: var(--dx-otp-slot-size);
+  border: 1.5px solid var(--primary-color-6);
+  border-radius: 0.55rem;
+  background: var(--light, var(--primary-color)) var(--dark, var(--primary-color-3));
+  color: var(--secondary-color-1);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--dx-otp-font-size);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
 }
 
-.dx-otp-slot[data-active] {
-    border-color: var(--focused-border-color);
-    box-shadow: 0 0 0 2px var(--focused-border-color);
+.dx-otp-root[data-variant="connected"] .dx-otp-slot {
+  border-radius: 0;
+  margin-left: -1.5px;
 }
 
-.dx-otp-slot[data-disabled] {
-    opacity: 0.5;
+.dx-otp-root[data-variant="connected"] .dx-otp-slot:first-child {
+  margin-left: 0;
+  border-top-left-radius: 0.55rem;
+  border-bottom-left-radius: 0.55rem;
+}
+
+.dx-otp-root[data-variant="connected"] .dx-otp-slot:last-child {
+  border-top-right-radius: 0.55rem;
+  border-bottom-right-radius: 0.55rem;
+}
+
+.dx-otp-root[data-variant="underline"] .dx-otp-slot {
+  border-top: none;
+  border-right: none;
+  border-left: none;
+  border-bottom-width: 2px;
+  border-radius: 0;
+  background: transparent;
+}
+
+.dx-otp-root[data-variant="pill"] .dx-otp-slot {
+  border-radius: 9999px;
+}
+
+.dx-otp-slot[data-active="true"] {
+  z-index: 1;
+  border-color: var(--focused-border-color);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--focused-border-color) 28%, transparent);
+}
+
+.dx-otp-root[data-invalid="true"] .dx-otp-slot {
+  border-color: var(--primary-error-color);
+}
+
+.dx-otp-root[data-success="true"] .dx-otp-slot {
+  border-color: var(--primary-success-color);
+}
+
+.dx-otp-root[data-loading="true"] .dx-otp-slot {
+  opacity: 0.65;
 }
 
 .dx-otp-separator {
-    color: var(--secondary-color-5);
-    font-weight: 600;
-    user-select: none;
+  color: var(--secondary-color-5);
+  font-weight: 700;
+  user-select: none;
+}
+
+.dx-otp-spinner {
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 2px solid var(--primary-color-6);
+  border-top-color: var(--focused-border-color);
+  border-radius: 9999px;
+  animation: dx-otp-spin 0.7s linear infinite;
+}
+
+@keyframes dx-otp-spin {
+  to { transform: rotate(360deg); }
+}
+
+.dx-otp-error {
+  margin: 0;
+  color: var(--primary-error-color);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.dx-otp-helper {
+  margin: 0;
+  color: var(--secondary-color-5);
+  font-size: 0.8125rem;
+}
+
+@media (pointer: coarse) {
+  .dx-otp-slot {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
 }
