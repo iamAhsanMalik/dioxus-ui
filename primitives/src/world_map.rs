@@ -851,6 +851,7 @@ fn draw_world_map_canvas(ctx: &WorldMapContext) {
     let routes = (ctx.routes)();
     let values = (ctx.country_values)();
     let selected = (ctx.selected_country)();
+    let hovered = (ctx.hovered_country)();
     let max_val = values
         .values()
         .copied()
@@ -902,7 +903,7 @@ fn draw_world_map_canvas(ctx: &WorldMapContext) {
             let mut prev: Option<(f64, f64)> = None;
             for &(lon, lat) in pts {
                 if let Some((x, y)) = project_point(lon, lat, projection, camera, w, h) {
-                    if prev.map_or(true, |(px, py)| (x - px).hypot(y - py) > jump_limit) {
+                    if prev.is_none_or(|(px, py)| (x - px).hypot(y - py) > jump_limit) {
                         c2d.move_to(x, y);
                     } else {
                         c2d.line_to(x, y);
@@ -959,7 +960,7 @@ fn draw_world_map_canvas(ctx: &WorldMapContext) {
                 if let Some((x, y)) =
                     project_point(lon as f64, lat as f64, projection, camera, w, h)
                 {
-                    if prev.map_or(true, |(px, py)| (x - px).hypot(y - py) > jump_limit) {
+                    if prev.is_none_or(|(px, py)| (x - px).hypot(y - py) > jump_limit) {
                         c2d.move_to(x, y);
                     } else {
                         c2d.line_to(x, y);
@@ -1026,7 +1027,7 @@ fn draw_world_map_canvas(ctx: &WorldMapContext) {
         let mut prev: Option<(f64, f64)> = None;
         for &(lon, lat) in &pts {
             if let Some((x, y)) = project_point(lon, lat, projection, camera, w, h) {
-                if prev.map_or(true, |(px, py)| (x - px).hypot(y - py) > jump_limit) {
+                if prev.is_none_or(|(px, py)| (x - px).hypot(y - py) > jump_limit) {
                     c2d.move_to(x, y);
                 } else {
                     c2d.line_to(x, y);
