@@ -2,6 +2,10 @@
 use crate::collection::{collection_item, use_collection_provider, use_item, CollectionState};
 use crate::dom;
 use dioxus_core::prelude::*;
+use dioxus_html::input_data::MouseButton;
+use dioxus_vdom::spawn;
+use std::collections::HashMap;
+use std::rc::Rc;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum DropPosition {
@@ -43,6 +47,32 @@ mod key_tests {
         assert_eq!(sortable_item_key(&rsx! { div {} }, 2), "2");
         assert_eq!(sortable_item_key(&rsx! {}, 3), "3");
     }
+
+    #[test]
+    fn pointer_drop_target_resolves_upper_lower_and_out_of_bounds() {
+        let rects = vec![(0, 100.0, 40.0), (1, 146.0, 40.0), (2, 192.0, 40.0)];
+        assert_eq!(
+            resolve_pointer_drop_target(50.0, &rects),
+            Some((0, DropPosition::Before))
+        );
+        assert_eq!(
+            resolve_pointer_drop_target(110.0, &rects),
+            Some((0, DropPosition::Before))
+        );
+        assert_eq!(
+            resolve_pointer_drop_target(130.0, &rects),
+            Some((0, DropPosition::After))
+        );
+        assert_eq!(
+            resolve_pointer_drop_target(160.0, &rects),
+            Some((1, DropPosition::Before))
+        );
+        assert_eq!(
+            resolve_pointer_drop_target(260.0, &rects),
+            Some((2, DropPosition::After))
+        );
+        assert_eq!(resolve_pointer_drop_target(120.0, &[]), None);
+    }
 }
 
 #[derive(Clone, PartialEq)]
@@ -77,6 +107,52 @@ fn resolve_drop_index(from: usize, hovered: usize, position: DropPosition) -> us
 /// Resolves whether the final insertion index is before or after the source item.
 fn resolve_drop_position(from: usize, to: usize) -> DropPosition {
     to.cmp(&from).into()
+}
+
+/// Minimum vertical pointer travel (in CSS pixels) before a pointer-down
+/// transitions into an active drag operation.
+const POINTER_DRAG_THRESHOLD_PX: f64 = 5.0;
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct PointerDragState {
+    pointer_id: i32,
+    start_y: f64,
+    activated: bool,
+}
+
+/// Resolves the hovered item index and drop half from `(index, top_y, height)`
+/// client rects for pointer-capture dragging.
+fn resolve_pointer_drop_target(
+    cursor_y: f64,
+    rects: &[(usize, f64, f64)],
+) -> Option<(usize, DropPosition)> {
+    if rects.is_empty() {
+        return None;
+    }
+    let mut ordered: Vec<(usize, f64, f64)> = rects.to_vec();
+    ordered.sort_by_key(|(idx, _, _)| *idx);
+
+    for &(idx, top, height) in &ordered {
+        let bottom = top + height;
+        if cursor_y >= top && cursor_y <= bottom {
+            let mid = top + height / 2.0;
+            let pos = if cursor_y < mid {
+                DropPosition::Before
+            } else {
+                DropPosition::After
+            };
+            return Some((idx, pos));
+        }
+    }
+
+    if let Some(&(first_idx, first_top, _)) = ordered.first() {
+        if cursor_y < first_top {
+            return Some((first_idx, DropPosition::Before));
+        }
+    }
+    ordered
+        .last()
+        .map(|&(last_idx, _, _)| (last_idx, DropPosition::After))
 }
 
 /// Context provided by [`Item`] to its children.
@@ -115,6 +191,7 @@ pub struct DragAndDropContext {
     list_items: Signal<Vec<SortableListItem>>,
     focus: CollectionState,
     announcement: Signal<String>,
+    item_refs: Signal<HashMap<usize, Rc<MountedData>>>,
 }
 
 impl DragAndDropContext {
@@ -381,12 +458,14 @@ pub fn Root(props: RootProps) -> Element {
     });
     let announcement = use_signal(String::new);
     let focus = use_collection_provider(ReadSignal::new(Signal::new(true)));
+    let item_refs = use_signal(HashMap::new);
 
     use_context_provider(move || DragAndDropContext {
         drag,
         list_items,
         focus,
         announcement,
+        item_refs,
     });
 
     let label = props
@@ -596,7 +675,8 @@ pub fn Item(props: ItemProps) -> Element {
     let item_key = props.item_key.clone();
     let item = use_item(collection_item(ctx.focus, index_signal).key(move || item_key.clone()));
     let mut collection_onmounted = item.onmounted();
-    let mut item_ref: Signal<Option<std::rc::Rc<MountedData>>> = use_signal(|| None);
+    let mut item_ref: Signal<Option<Rc<MountedData>>> = use_signal(|| None);
+    let mut pointer_drag: Signal<Option<PointerDragState>> = use_signal(|| None);
 
     let onkeydown = move |event: Event<KeyboardData>| {
         let key = event.key();
@@ -682,8 +762,112 @@ pub fn Item(props: ItemProps) -> Element {
             },
             "data-focus-visible": if ctx.is_focused(index) { "true" },
             onmounted: move |event| {
-                item_ref.set(Some(event.data()));
+                let data = event.data();
+                item_ref.set(Some(data.clone()));
+                ctx.item_refs.write().insert(index, data);
                 collection_onmounted(event);
+            },
+            onpointerdown: move |event: Event<PointerData>| {
+                if !event.is_primary() {
+                    return;
+                }
+                let ptype = event.pointer_type();
+                // On Web (wasm32), mouse uses native HTML5 DnD (preserving
+                // browser drag previews and existing synthetic DragEvent tests),
+                // while touch/pen use pointer capture. On Blitz Native & Desktop,
+                // pointer capture handles all primary pointers.
+                if cfg!(target_arch = "wasm32") && ptype == "mouse" {
+                    return;
+                }
+                if ptype == "mouse" && event.trigger_button() != Some(MouseButton::Primary) {
+                    return;
+                }
+                let pointer_id = event.pointer_id();
+                pointer_drag.set(Some(PointerDragState {
+                    pointer_id,
+                    start_y: event.client_coordinates().y,
+                    activated: false,
+                }));
+                if let Some(md) = item_ref() {
+                    spawn(async move {
+                        let _ = md.set_pointer_capture(pointer_id).await;
+                    });
+                }
+            },
+            onpointermove: move |event: Event<PointerData>| {
+                let Some(mut state) = pointer_drag() else {
+                    return;
+                };
+                if state.pointer_id != event.pointer_id() {
+                    return;
+                }
+                let cursor_y = event.client_coordinates().y;
+                if !state.activated {
+                    if (cursor_y - state.start_y).abs() < POINTER_DRAG_THRESHOLD_PX {
+                        return;
+                    }
+                    state.activated = true;
+                    pointer_drag.set(Some(state));
+                    ctx.start_drag(index);
+                }
+
+                let snapshot: Vec<(usize, Rc<MountedData>)> = ctx
+                    .item_refs
+                    .peek()
+                    .iter()
+                    .map(|(&idx, md)| (idx, md.clone()))
+                    .collect();
+                let mut drag_ctx = ctx;
+                spawn(async move {
+                    let mut rects = Vec::with_capacity(snapshot.len());
+                    for (idx, md) in snapshot {
+                        if let Ok(rect) = md.get_client_rect().await {
+                            rects.push((idx, rect.origin.y, rect.size.height));
+                        }
+                    }
+                    if let Some((target_idx, position)) =
+                        resolve_pointer_drop_target(cursor_y, &rects)
+                    {
+                        drag_ctx.drag_over(target_idx, position);
+                    }
+                });
+            },
+            onpointerup: move |event: Event<PointerData>| {
+                let Some(state) = pointer_drag() else {
+                    return;
+                };
+                if state.pointer_id != event.pointer_id() {
+                    return;
+                }
+                pointer_drag.set(None);
+                let pointer_id = state.pointer_id;
+                if let Some(md) = item_ref() {
+                    spawn(async move {
+                        let _ = md.release_pointer_capture(pointer_id).await;
+                    });
+                }
+                if state.activated {
+                    ctx.drop();
+                    ctx.end_drag();
+                }
+            },
+            onpointercancel: move |event: Event<PointerData>| {
+                let Some(state) = pointer_drag() else {
+                    return;
+                };
+                if state.pointer_id != event.pointer_id() {
+                    return;
+                }
+                pointer_drag.set(None);
+                let pointer_id = state.pointer_id;
+                if let Some(md) = item_ref() {
+                    spawn(async move {
+                        let _ = md.release_pointer_capture(pointer_id).await;
+                    });
+                }
+                if state.activated {
+                    ctx.cancel_drag();
+                }
             },
             onfocus: move |_| {
                 if !ctx.is_dragging() {

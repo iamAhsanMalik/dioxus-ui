@@ -149,6 +149,10 @@ pub struct BackdropProps {
     /// Optional ID for the backdrop element.
     pub id: ReadSignal<Option<String>>,
 
+    /// Whether clicking the backdrop closes the dialog. Defaults to `true`.
+    #[props(default = true)]
+    pub close_on_click: bool,
+
     /// Additional attributes applied to the backdrop element.
     #[props(extends = GlobalAttributes)]
     pub attributes: Vec<Attribute>,
@@ -176,6 +180,11 @@ pub fn Backdrop(props: BackdropProps) -> Element {
                 "data-state": if is_open { "open" } else { "closed" },
                 "data-open": data_flag(is_open),
                 "data-closed": data_flag(!is_open),
+                onclick: move |_| {
+                    if props.close_on_click && is_open {
+                        ctx.set_open.call(false);
+                    }
+                },
                 onmounted: move |evt| animated.onmounted(evt.data()),
                 ..props.attributes,
                 {props.children}

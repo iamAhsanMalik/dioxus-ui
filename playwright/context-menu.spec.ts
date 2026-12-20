@@ -18,6 +18,11 @@ test('pointer navigation', async ({ page }) => {
 test('menu lands at the tap coordinates on touch long-press', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 1080 });
   await page.goto('http://127.0.0.1:8080/component/?name=context_menu&', { timeout: 20 * 60 * 1000 });
+
+  const trigger = page.getByRole('button', { name: 'right click here' });
+  const contextMenu = page.getByRole('menu');
+  await expect(trigger).toBeVisible();
+
   // Push the trigger down so the tap point isn't at viewport (0, 0) — any
   // misalignment will then have a non-zero direction to detect.
   await page.evaluate(() => {
@@ -26,8 +31,6 @@ test('menu lands at the tap coordinates on touch long-press', async ({ page }) =
     (main as HTMLElement).style.paddingLeft = '120px';
   });
 
-  const trigger = page.getByRole('button', { name: 'right click here' });
-  const contextMenu = page.getByRole('menu');
   const box = await trigger.boundingBox();
   if (!box) throw new Error('trigger has no bounding box');
   const tapX = box.x + box.width / 2;
@@ -49,13 +52,13 @@ test('menu lands at the tap coordinates on touch long-press', async ({ page }) =
   }, { x: tapX, y: tapY, pointerId });
 
   await expect(contextMenu).toHaveAttribute('data-state', 'open');
-  const menuBox = await contextMenu.boundingBox();
-  if (!menuBox) throw new Error('menu has no bounding box');
-  // The menu's top-left should be at the tap coords (give or take a px for
-  // sub-pixel rounding). If it's off by tens of pixels, a viewport coord
-  // system is mismatched somewhere.
-  expect(Math.abs(menuBox.x - tapX)).toBeLessThan(2);
-  expect(Math.abs(menuBox.y - tapY)).toBeLessThan(2);
+  // The menu's top-left should settle at the tap coords (give or take a px for
+  // sub-pixel rounding) once the 150ms open transform animation completes.
+  await expect.poll(async () => {
+    const menuBox = await contextMenu.boundingBox();
+    if (!menuBox) return Number.POSITIVE_INFINITY;
+    return Math.max(Math.abs(menuBox.x - tapX), Math.abs(menuBox.y - tapY));
+  }).toBeLessThan(2);
 });
 
 

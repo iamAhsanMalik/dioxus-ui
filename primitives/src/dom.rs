@@ -873,6 +873,15 @@ mod imp {
         (0.0, 0.0)
     }
 
+    pub(crate) fn clamp_fixed_position_to_viewport(
+        _element_id: &str,
+        _x: i32,
+        _y: i32,
+        _margin: i32,
+    ) -> Option<(i32, i32)> {
+        None
+    }
+
     const DRAG_DROP_JS: &str = r#"
         (async () => {
             const { cleanupId } = await dioxus.recv();
@@ -1077,6 +1086,17 @@ mod imp {
 }
 
 pub(crate) use imp::*;
+
+/// Returns `true` when document-level DOM outside-click listeners are unavailable
+/// (e.g. Blitz Native / pure-Rust targets without `wasm32`, `desktop`, or `mobile`),
+/// signaling overlay primitives to render a pure-Dioxus RSX dismiss backdrop.
+pub(crate) const fn needs_rsx_outside_dismiss_backdrop() -> bool {
+    !cfg!(any(
+        target_arch = "wasm32",
+        feature = "desktop",
+        feature = "mobile"
+    ))
+}
 
 #[cfg(test)]
 mod tests {

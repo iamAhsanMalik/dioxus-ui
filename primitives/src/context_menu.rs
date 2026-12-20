@@ -479,6 +479,18 @@ pub fn Popup(props: PopupProps) -> Element {
 
     rsx! {
         if animated.render() {
+            if dom::needs_rsx_outside_dismiss_backdrop() && open() {
+                div {
+                    role: "presentation",
+                    aria_hidden: "true",
+                    "data-dx-dismiss-backdrop": "true",
+                    style: "position: fixed; inset: 0; background: transparent; z-index: 40;",
+                    onclick: move |_| {
+                        ctx.focus.clear_focus();
+                        ctx.set_open.call(false);
+                    },
+                }
+            }
             div {
                 id,
                 role: "menu",

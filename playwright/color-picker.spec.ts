@@ -165,6 +165,9 @@ test('clicking the color area updates saturation and value', async ({ page }) =>
 });
 
 test('dragging the color area updates saturation and value', async ({ page }) => {
+  // Ensure the popover color area + 10px drag target below it stays within the
+  // viewport bounds (Firefox resets mouse.move coordinates outside the viewport).
+  await page.setViewportSize({ width: 1280, height: 1080 });
   await openPicker(page);
 
   const area = page.locator('[role="group"]').filter({ has: page.getByLabel('Color area') }).last();

@@ -142,10 +142,14 @@ test("keeps filtered options during keyboard close animation", async ({ page }) 
 
     await page.keyboard.press("Enter");
 
-    const closingContent = page.locator("[role='listbox'][data-state='closed']");
-    await expect(closingContent).toBeVisible();
-    await expect(closingContent.getByRole("option", { name: "SvelteKit" })).toBeVisible();
-    await expect(closingContent.getByRole("option")).toHaveCount(1);
+    const closingOptions = await page.waitForFunction(() => {
+        const list = document.querySelector("[role='listbox'][data-state='closed']");
+        if (!list) return null;
+        return Array.from(list.querySelectorAll("[role='option']")).map((el) =>
+            (el.textContent ?? "").trim()
+        );
+    });
+    expect(await closingOptions.jsonValue()).toEqual(["SvelteKit"]);
     await expect(content(page)).toHaveCount(0);
 });
 
