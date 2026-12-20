@@ -727,3 +727,42 @@ pub mod QrCode {
     pub use crate::components::qr_code::QrCodeTimer as Timer;
     pub use crate::components::qr_code::*;
 }
+
+#[allow(non_snake_case)]
+pub mod AudioPlayer {
+    pub use crate::components::audio_player::AudioPlayer as Root;
+    pub use crate::components::audio_player::*;
+}
+
+#[allow(non_snake_case)]
+pub mod Markdown {
+    pub use crate::components::markdown::Markdown as Root;
+    pub use crate::components::markdown::*;
+}
+
+#[allow(non_snake_case)]
+pub mod PdfViewer {
+    pub use crate::components::pdf_viewer::PdfViewer as Root;
+    pub use crate::components::pdf_viewer::*;
+}
+
+#[allow(non_snake_case)]
+pub mod Sound {
+    pub use crate::components::sound::SoundProfilePicker as ProfilePicker;
+    pub use crate::components::sound::SoundProvider as Provider;
+    pub use crate::components::sound::SoundRegion as Region;
+    pub use crate::components::sound::SoundToggle as Toggle;
+    pub use crate::components::sound::*;
+}
+
+#[allow(non_snake_case)]
+pub mod VideoPlayer {
+    pub use crate::components::video_player::VideoPlayer as Root;
+    pub use crate::components::video_player::*;
+}
+
+#[allow(non_snake_case)]
+pub mod VirtualList {
+    pub use crate::components::virtual_list::VirtualList as Root;
+    pub use crate::components::virtual_list::*;
+}
