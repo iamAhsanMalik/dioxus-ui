@@ -208,7 +208,7 @@ examples!(
     editor,
     field,
     fieldset,
-    form,
+    form[auth, settings, multi_step],
     hover_card,
     image,
     input,
