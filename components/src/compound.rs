@@ -442,10 +442,15 @@ pub mod Pagination {
     pub use crate::components::pagination::Pagination as Root;
     pub use crate::components::pagination::PaginationContent as Content;
     pub use crate::components::pagination::PaginationEllipsis as Ellipsis;
+    pub use crate::components::pagination::PaginationFirst as First;
     pub use crate::components::pagination::PaginationItem as Item;
+    pub use crate::components::pagination::PaginationJumpTo as JumpTo;
+    pub use crate::components::pagination::PaginationLast as Last;
     pub use crate::components::pagination::PaginationLink as Link;
     pub use crate::components::pagination::PaginationNext as Next;
+    pub use crate::components::pagination::PaginationPageSize as PageSize;
     pub use crate::components::pagination::PaginationPrevious as Previous;
+    pub use crate::components::pagination::PaginationSummary as Summary;
     pub use crate::components::pagination::*;
 }
 
@@ -591,7 +596,9 @@ pub mod Stepper {
 
 #[allow(non_snake_case)]
 pub mod Tabs {
+    pub use crate::components::tabs::TabActions as Actions;
     pub use crate::components::tabs::TabContent as Content;
+    pub use crate::components::tabs::TabGroup as Group;
     pub use crate::components::tabs::TabList as List;
     pub use crate::components::tabs::TabTrigger as Trigger;
     pub use crate::components::tabs::Tabs as Root;

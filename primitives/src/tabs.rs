@@ -218,6 +218,14 @@ pub struct TabProps {
     #[props(default)]
     pub disabled: ReadSignal<bool>,
 
+    /// Whether the tab trigger supports closing (e.g. via Delete key or close button).
+    #[props(default)]
+    pub closable: bool,
+
+    /// Optional callback fired with the tab `value` when a closable tab is closed.
+    #[props(default)]
+    pub on_close: Option<Callback<String>>,
+
     /// The ID of the tab trigger element.
     pub id: Option<String>,
     /// The class of the tab trigger element.
@@ -285,6 +293,7 @@ pub fn Tab(props: TabProps) -> Element {
     let mut ctx: TabsContext = use_context();
 
     let value = props.value.clone();
+    let close_value = props.value.clone();
     let selected = use_memo(move || (ctx.value)() == value);
 
     let disabled = move || (ctx.disabled)() || (props.disabled)();
@@ -328,6 +337,7 @@ pub fn Tab(props: TabProps) -> Element {
             aria_controls: (ctx.tab_content_ids)().get((props.index)()).cloned(),
             "data-state": if selected() { "active" } else { "inactive" },
             "data-disabled": disabled(),
+            "data-closable": if props.closable { "true" } else { "false" },
             disabled: disabled(),
 
             onmounted,
@@ -351,6 +361,11 @@ pub fn Tab(props: TabProps) -> Element {
                     Key::Named(NamedKey::ArrowRight) if horizontal => ctx.focus.focus_next(),
                     Key::Named(NamedKey::Home) => ctx.focus.focus_first(),
                     Key::Named(NamedKey::End) => ctx.focus.focus_last(),
+                    Key::Named(NamedKey::Delete) if props.closable => {
+                        if let Some(on_close) = &props.on_close {
+                            on_close.call(close_value.clone());
+                        }
+                    }
                     _ => prevent_default = false,
                 };
                 if prevent_default {
@@ -378,6 +393,10 @@ pub struct PanelProps {
 
     /// The index of the tab content. This is used to define the focus order for keyboard navigation.
     pub index: ReadSignal<usize>,
+
+    /// When `true`, keeps the panel's children mounted in the DOM (hidden) while inactive to preserve internal state.
+    #[props(default)]
+    pub keep_mounted: bool,
 
     /// Additional attributes to apply to the tab content element.
     #[props(extends = GlobalAttributes)]
@@ -468,9 +487,40 @@ pub fn Panel(props: PanelProps) -> Element {
             hidden: !selected(),
             ..props.attributes,
 
-            if selected() {
+            if selected() || props.keep_mounted {
                 {props.children}
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tabs_keep_mounted_and_closable_render_via_ssr() {
+        #[component]
+        fn Demo() -> Element {
+            rsx! {
+                Root {
+                    default_value: "a".to_string(),
+                    horizontal: true,
+                    List {
+                        Tab { value: "a".to_string(), index: 0usize, closable: true, "Tab A" }
+                        Tab { value: "b".to_string(), index: 1usize, "Tab B" }
+                    }
+                    Panel { value: "a".to_string(), index: 0usize, "Panel A" }
+                    Panel { value: "b".to_string(), index: 1usize, keep_mounted: true, "Preserved B" }
+                }
+            }
+        }
+
+        let mut dom = VirtualDom::new(Demo);
+        dom.rebuild_in_place();
+        let html = dioxus_ssr::render(&dom);
+        assert!(html.contains(r#"data-closable="true""#));
+        assert!(html.contains("Panel A"));
+        assert!(html.contains("Preserved B"));
     }
 }
