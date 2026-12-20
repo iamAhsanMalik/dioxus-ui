@@ -171,6 +171,7 @@ pub fn NumberField(props: NumberFieldProps) -> Element {
             large_step: props.large_step,
             disabled: props.disabled,
             read_only: props.read_only,
+            invalid: props.invalid,
             attributes: merged,
             {props.children}
         }

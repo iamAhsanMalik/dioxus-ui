@@ -140,6 +140,9 @@ pub fn Title(props: TitleProps) -> Element {
     use_effect(move || {
         ctx.has_title.set(true);
     });
+    use_drop(move || {
+        ctx.has_title.set(false);
+    });
 
     rsx! {
         div {
@@ -167,6 +170,9 @@ pub fn Description(props: DescriptionProps) -> Element {
     let mut ctx: AlertContext = use_context();
     use_effect(move || {
         ctx.has_description.set(true);
+    });
+    use_drop(move || {
+        ctx.has_description.set(false);
     });
 
     rsx! {

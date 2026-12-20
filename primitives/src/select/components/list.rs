@@ -141,6 +141,7 @@ pub fn Popup(props: PopupProps) -> Element {
         }
     };
 
+    let mut popup_interacting = use_signal(|| false);
     let listbox = use_listbox_container(props.id, ctx.selectable);
     let render = listbox.render;
 
@@ -161,8 +162,17 @@ pub fn Popup(props: PopupProps) -> Element {
                     listbox.onmounted(data);
                 },
                 onkeydown,
+                onpointerdown: move |_| {
+                    popup_interacting.set(true);
+                },
+                onpointerup: move |_| {
+                    popup_interacting.set(false);
+                },
+                onpointerleave: move |_| {
+                    popup_interacting.set(false);
+                },
                 onblur: move |_| {
-                    if focused() {
+                    if focused() && !popup_interacting() {
                         ctx.set_open(false);
                     }
                 },

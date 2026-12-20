@@ -256,7 +256,7 @@ pub fn PaginationLink(props: PaginationLinkProps) -> Element {
             "data-kind": data_kind,
             aria_current: aria_current,
             aria_disabled: if disabled { Some("true") } else { None },
-            tabindex: if disabled { Some("-1") } else { None },
+            tabindex: if disabled { "-1" } else { "0" },
             onclick: move |event| {
                 if disabled {
                     event.prevent_default();
@@ -264,6 +264,13 @@ pub fn PaginationLink(props: PaginationLinkProps) -> Element {
                 }
                 if let Some(f) = &props.onclick {
                     f.call(event);
+                }
+            },
+            onkeydown: move |event: KeyboardEvent| {
+                let is_activate = matches!(event.key(), Key::Named(NamedKey::Enter))
+                    || matches!(event.key(), Key::Character(ref s) if s == " ");
+                if is_activate {
+                    event.prevent_default();
                 }
             },
             onmousedown: move |event| {
@@ -425,18 +432,24 @@ pub fn PaginationSummary(
     #[props(default)] label: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
+    let safe_total_pages = total_pages.max(1);
+    let clamped_page = current_page.clamp(1, safe_total_pages);
     let text = if let Some(custom) = label {
         custom
     } else if let (Some(total), Some(size)) = (total_items, page_size) {
         if total == 0 || size == 0 {
             "0 items".to_string()
         } else {
-            let start = (current_page.saturating_sub(1)) * size + 1;
+            let max_page = total.div_ceil(size).max(1);
+            let page = current_page.clamp(1, max_page);
+            let start = (page - 1) * size + 1;
             let end = (start + size - 1).min(total);
             format!("Showing {start}–{end} of {total}")
         }
+    } else if total_pages == 0 {
+        "0 pages".to_string()
     } else {
-        format!("Page {current_page} of {total_pages}")
+        format!("Page {clamped_page} of {safe_total_pages}")
     };
 
     rsx! {
@@ -526,6 +539,15 @@ pub fn PaginationJumpTo(
                         submit_jump();
                     }
                 },
+            }
+            button {
+                r#type: "button",
+                class: Styles::dx_pagination_link,
+                "data-slot": "pagination-jump-submit",
+                disabled: total_pages == 0,
+                aria_label: "Go to entered page",
+                onclick: move |_| submit_jump(),
+                "Go"
             }
         }
     }

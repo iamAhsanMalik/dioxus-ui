@@ -203,6 +203,10 @@ pub struct PopupProps {
     #[props(default)]
     pub class: Option<String>,
 
+    /// Whether pressing Escape closes the dialog. Defaults to `true`.
+    #[props(default = true)]
+    pub close_on_escape: bool,
+
     /// Additional attributes applied to the dialog popup element.
     #[props(extends = GlobalAttributes)]
     pub attributes: Vec<Attribute>,
@@ -222,6 +226,7 @@ pub fn Popup(props: PopupProps) -> Element {
             PopupInner {
                 id: props.id,
                 class: props.class,
+                close_on_escape: props.close_on_escape,
                 onmounted: move |evt: MountedEvent| animated.onmounted(evt.data()),
                 attributes: props.attributes,
                 {props.children}
@@ -234,6 +239,7 @@ pub fn Popup(props: PopupProps) -> Element {
 fn PopupInner(
     id: ReadSignal<Option<String>>,
     class: Option<String>,
+    close_on_escape: bool,
     onmounted: EventHandler<MountedEvent>,
     attributes: Vec<Attribute>,
     children: Element,
@@ -243,7 +249,11 @@ fn PopupInner(
     let is_modal = ctx.is_modal;
     let set_open = ctx.set_open;
 
-    use_global_escape_listener(move || set_open.call(false));
+    use_global_escape_listener(move || {
+        if close_on_escape {
+            set_open.call(false);
+        }
+    });
 
     let gen_id = use_unique_id();
     let resolved_id = use_id_or(gen_id, id);
@@ -266,6 +276,7 @@ fn PopupInner(
             "data-open": data_flag(is_open),
             "data-closed": data_flag(!is_open),
             class: class.unwrap_or_else(|| "dx-dialog".to_string()),
+            onclick: move |evt| evt.stop_propagation(),
             onmounted,
             ..attributes,
             {children}

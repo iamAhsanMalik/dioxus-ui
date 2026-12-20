@@ -159,6 +159,16 @@ pub fn Card(
         .as_ref()
         .map(|c| format!("--dx-card-accent-color: {c};"));
 
+    let card_role = if href.is_some() {
+        None
+    } else if selectable {
+        Some("checkbox")
+    } else if interactive {
+        Some("button")
+    } else {
+        None
+    };
+
     let base = attributes!(div {
         class: Styles::dx_card,
         "data-slot": "card",
@@ -173,9 +183,10 @@ pub fn Card(
         "data-collapsed": if collapsible && collapsed() { "true" } else { "false" },
         "data-disabled": if disabled { "true" } else { "false" },
         "data-loading": if loading { "true" } else { "false" },
-        aria_selected: if selectable { Some(if selected { "true" } else { "false" }) } else { None },
+        role: card_role,
+        aria_checked: if selectable { Some(if selected { "true" } else { "false" }) } else { None },
         aria_disabled: if disabled { Some("true") } else { None },
-        tabindex: if selectable && !disabled { Some("0") } else { None },
+        tabindex: if (selectable || (interactive && href.is_none())) && !disabled { Some("0") } else { None },
         style: accent_style,
     });
     let merged = merge_attributes(vec![base, attributes]);
@@ -194,24 +205,30 @@ pub fn Card(
     rsx! {
         div {
             onclick: move |_| {
-                if selectable && !disabled {
-                    play_sound(if !selected { SoundEvent::ToggleOn } else { SoundEvent::ToggleOff });
-                    if let Some(cb) = &on_select {
-                        cb.call(!selected);
+                if !disabled {
+                    if selectable {
+                        play_sound(if !selected { SoundEvent::ToggleOn } else { SoundEvent::ToggleOff });
+                        if let Some(cb) = &on_select {
+                            cb.call(!selected);
+                        }
+                    } else if interactive {
+                        play_sound(SoundEvent::Tick);
                     }
                 }
             },
             onkeydown: move |evt: KeyboardEvent| {
-                if selectable && !disabled {
-                    let is_activate = match evt.key() {
-                        Key::Character(ref s) if s == " " || s == "Enter" => true,
-                        k if format!("{k:?}") == "Enter" => true,
-                        _ => false,
-                    };
+                if !disabled && (selectable || interactive) {
+                    let is_activate = matches!(evt.key(), Key::Named(NamedKey::Enter))
+                        || matches!(evt.key(), Key::Character(ref s) if s == " ");
                     if is_activate {
                         evt.prevent_default();
-                        if let Some(cb) = &on_select {
-                            cb.call(!selected);
+                        if selectable {
+                            play_sound(if !selected { SoundEvent::ToggleOn } else { SoundEvent::ToggleOff });
+                            if let Some(cb) = &on_select {
+                                cb.call(!selected);
+                            }
+                        } else {
+                            play_sound(SoundEvent::Tick);
                         }
                     }
                 }

@@ -217,7 +217,14 @@ pub struct QrMatrix {
 impl QrMatrix {
     /// Returns whether the module at `(x, y)` is dark.
     pub fn get(&self, x: usize, y: usize) -> bool {
-        self.modules[y * self.size + x]
+        if x >= self.size || y >= self.size {
+            return false;
+        }
+        y.checked_mul(self.size)
+            .and_then(|row| row.checked_add(x))
+            .and_then(|idx| self.modules.get(idx))
+            .copied()
+            .unwrap_or(false)
     }
 }
 
@@ -990,12 +997,22 @@ pub struct BarcodeProps {
 /// Pure-Rust ISO/IEC 15417 Code 128-B 1D SVG barcode companion slot for POS/payment & receive cards.
 #[component]
 pub fn Barcode(props: BarcodeProps) -> Element {
-    let ctx = use_context::<QrCtx>();
-    let raw = props.value.map(|s| s()).unwrap_or_else(|| (ctx.value)());
+    let ctx = try_use_context::<QrCtx>();
+    let raw = props
+        .value
+        .map(|s| s())
+        .or_else(|| ctx.as_ref().map(|c| (c.value)()))
+        .unwrap_or_default();
     let (total_w, bars) = encode_code128_bars(&raw);
-    let fg = (ctx.fg_color)();
-    let bg = (ctx.bg_color)();
-    let h = props.height;
+    let fg = ctx
+        .as_ref()
+        .map(|c| (c.fg_color)())
+        .unwrap_or_else(|| "currentColor".to_string());
+    let bg = ctx
+        .as_ref()
+        .map(|c| (c.bg_color)())
+        .unwrap_or_else(|| "transparent".to_string());
+    let h = props.height.max(1);
 
     rsx! {
         div {

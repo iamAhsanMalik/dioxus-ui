@@ -3,7 +3,7 @@ use dioxus_icons::lucide::{ChevronLeft, ChevronRight, PanelLeft, RotateCw, ZoomI
 use dioxus_primitives::{
     dioxus_attributes::attributes,
     merge_attributes,
-    PdfViewer::{self as PdfViewerPrimitive, use_pdf_viewer},
+    PdfViewer::{self as PdfViewerPrimitive, sanitize_pdf_url, use_pdf_viewer},
     Sound::{play_sound, SoundEvent},
 };
 
@@ -12,7 +12,11 @@ pub use dioxus_primitives::PdfViewer::{PdfFitMode, PdfViewMode, PdfViewerContext
 #[css_module("/src/components/pdf_viewer/style.css")]
 pub struct Styles;
 
-/// Styled responsive PDF Viewer with page navigation, zoom, rotation, and thumbnail sidebar.
+fn trigger_print() {
+    PdfViewerPrimitive::print_document();
+}
+
+/// Styled responsive PDF Viewer with page navigation, zoom, rotation, print/download, and thumbnail sidebar.
 #[component]
 pub fn PdfViewer(
     src: String,
@@ -47,10 +51,11 @@ pub fn PdfViewer(
 
 #[component]
 fn PdfViewerToolbar(title: String) -> Element {
-    let ctx = use_pdf_viewer();
+    let mut ctx = use_pdf_viewer();
     let page = (ctx.page)();
     let total = (ctx.total_pages)();
     let zoom = ctx.zoom_percent();
+    let safe_download_url = sanitize_pdf_url(&(ctx.src)());
 
     rsx! {
         div { class: Styles::dx_pdf_toolbar, "data-slot": "pdf-toolbar",
@@ -68,7 +73,23 @@ fn PdfViewerToolbar(title: String) -> Element {
                     onpointerdown: move |_| play_sound(SoundEvent::Tick),
                     ChevronLeft { size: 15 }
                 }
-                span { class: Styles::dx_pdf_meta, "{page} / {total}" }
+                input {
+                    r#type: "number",
+                    class: Styles::dx_pdf_page_input,
+                    min: if total == 0 { "0" } else { "1" },
+                    max: "{total}",
+                    value: "{page}",
+                    disabled: total == 0,
+                    aria_label: "Jump to page",
+                    "data-slot": "pdf-page-jump",
+                    onchange: move |evt| {
+                        if let Ok(target) = evt.value().trim().parse::<usize>() {
+                            play_sound(SoundEvent::Tick);
+                            ctx.go_to_page(target);
+                        }
+                    },
+                }
+                span { class: Styles::dx_pdf_meta, "/ {total}" }
                 PdfViewerPrimitive::NextPageTrigger {
                     class: Styles::dx_pdf_btn,
                     onpointerdown: move |_| play_sound(SoundEvent::Tick),
@@ -92,6 +113,27 @@ fn PdfViewerToolbar(title: String) -> Element {
                     onpointerdown: move |_| play_sound(SoundEvent::Tick),
                     RotateCw { size: 15 }
                 }
+                button {
+                    r#type: "button",
+                    class: Styles::dx_pdf_btn,
+                    aria_label: "Print PDF",
+                    "data-slot": "pdf-print",
+                    onclick: move |_| {
+                        play_sound(SoundEvent::Tick);
+                        trigger_print();
+                    },
+                    "Print"
+                }
+                if let Some(download_href) = safe_download_url {
+                    a {
+                        class: Styles::dx_pdf_btn,
+                        href: "{download_href}",
+                        download: "{title}",
+                        aria_label: "Download PDF",
+                        "data-slot": "pdf-download",
+                        "Save"
+                    }
+                }
             }
         }
     }
@@ -105,6 +147,9 @@ fn PdfViewerSidebar() -> Element {
     }
     let active = (ctx.page)();
     let total = (ctx.total_pages)().min(50);
+    if total == 0 {
+        return rsx! {};
+    }
 
     rsx! {
         aside { class: Styles::dx_pdf_sidebar, aria_label: "Pages",
@@ -113,7 +158,7 @@ fn PdfViewerSidebar() -> Element {
                     r#type: "button",
                     class: Styles::dx_pdf_thumb,
                     "data-active": if p == active { "true" } else { "false" },
-                    onpointerdown: move |_| {
+                    onclick: move |_| {
                         play_sound(SoundEvent::Tick);
                         ctx.go_to_page(p);
                     },

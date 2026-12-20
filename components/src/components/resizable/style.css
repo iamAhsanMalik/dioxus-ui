@@ -18,11 +18,13 @@
 }
 
 .dx-resizable-handle {
+    position: relative;
     display: flex;
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
     background: var(--primary-color-6);
+    touch-action: none;
     transition: background 150ms ease;
 }
 
@@ -40,4 +42,28 @@
 .dx-resizable-handle:focus-visible {
     background: var(--focused-border-color);
     outline: none;
+}
+
+@media (pointer: coarse) {
+    .dx-resizable-handle::after {
+        content: "";
+        position: absolute;
+        z-index: 1;
+    }
+
+    .dx-resizable-group[data-orientation="horizontal"] > .dx-resizable-handle::after {
+        top: 0;
+        bottom: 0;
+        left: 50%;
+        width: 44px;
+        transform: translateX(-50%);
+    }
+
+    .dx-resizable-group[data-orientation="vertical"] > .dx-resizable-handle::after {
+        left: 0;
+        right: 0;
+        top: 50%;
+        height: 44px;
+        transform: translateY(-50%);
+    }
 }

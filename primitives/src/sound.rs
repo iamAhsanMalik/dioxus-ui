@@ -98,6 +98,40 @@ impl Default for SoundTuner {
     }
 }
 
+impl SoundTuner {
+    /// Clamp synthesis parameters to finite, Web Audio-safe ranges so `NaN`/`Inf`
+    /// or non-positive values never break oscillator/gain ramps.
+    pub fn sanitized(self) -> Self {
+        Self {
+            pitch_mult: if self.pitch_mult.is_finite() {
+                self.pitch_mult.clamp(0.25, 4.0)
+            } else {
+                1.0
+            },
+            noise_mult: if self.noise_mult.is_finite() {
+                self.noise_mult.clamp(0.0, 2.0)
+            } else {
+                1.0
+            },
+            decay_mult: if self.decay_mult.is_finite() {
+                self.decay_mult.clamp(0.05, 4.0)
+            } else {
+                1.0
+            },
+            waveform: self.waveform,
+        }
+    }
+}
+
+/// Clamp volume to a finite `0.0..=1.0` value.
+fn sanitize_volume(volume: f32) -> f32 {
+    if volume.is_finite() {
+        volume.clamp(0.0, 1.0)
+    } else {
+        0.0
+    }
+}
+
 /// Sonic character preset managed by [`Provider`].
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub enum SoundProfile {
@@ -144,7 +178,7 @@ impl SoundProfile {
                 decay_mult: 0.85,
                 waveform: SoundWaveform::Triangle,
             },
-            Self::Custom(tuner) => tuner,
+            Self::Custom(tuner) => tuner.sanitized(),
         }
     }
 
@@ -184,11 +218,11 @@ impl SoundContext {
         let next = !(self.enabled)();
         self.set_enabled.call(next);
         if next {
-            let tuner = (self.profile)().tuner();
+            let tuner = (self.profile)().tuner().sanitized();
             dispatch_web_audio(
                 SoundEvent::ToggleOn,
                 tuner,
-                (self.volume)().clamp(0.0, 1.0),
+                sanitize_volume((self.volume)()),
                 (self.respect_reduced_motion)(),
             );
         }
@@ -199,13 +233,13 @@ impl SoundContext {
         if event == SoundEvent::Silent || !(self.enabled)() {
             return;
         }
-        let vol = (self.volume)().clamp(0.0, 1.0);
+        let vol = sanitize_volume((self.volume)());
         if vol <= 0.001 {
             return;
         }
         dispatch_web_audio(
             event,
-            (self.profile)().tuner(),
+            (self.profile)().tuner().sanitized(),
             vol,
             (self.respect_reduced_motion)(),
         );
@@ -216,11 +250,16 @@ impl SoundContext {
         if event == SoundEvent::Silent || !(self.enabled)() {
             return;
         }
-        let vol = (self.volume)().clamp(0.0, 1.0);
+        let vol = sanitize_volume((self.volume)());
         if vol <= 0.001 {
             return;
         }
-        dispatch_web_audio(event, tuner, vol, (self.respect_reduced_motion)());
+        dispatch_web_audio(
+            event,
+            tuner.sanitized(),
+            vol,
+            (self.respect_reduced_motion)(),
+        );
     }
 }
 
@@ -246,6 +285,10 @@ pub fn play_sound(event: SoundEvent) {
 pub const WEB_AUDIO_SYNTH_SCRIPT: &str = r#"(function(){
 if (window.__dxTactileSound) return window.__dxTactileSound;
 let ctx = null, noiseBuf = null, lastDetent = 0;
+const lastPlayed = Object.create(null);
+function safeNum(v, fallback, min, max) {
+  return Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback;
+}
 function ensure() {
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -262,25 +305,37 @@ function ensure() {
   return ctx;
 }
 window.__dxTactileSound = {
+  haptic: false,
   play: function(kind, pitch, noise, wave, decay, volume, respectReducedMotion) {
-    if (kind === 'silent' || volume <= 0.001) return;
+    if (kind === 'silent') return;
     if (respectReducedMotion && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const now = (window.performance && performance.now) ? performance.now() : Date.now();
+    if (now - (lastPlayed[kind] || 0) < 20) return;
+    lastPlayed[kind] = now;
     if (kind === 'detent') {
-      const now = performance.now();
       if (now - lastDetent < 28) return;
       lastDetent = now;
     }
+    const vol = safeNum(volume, 0, 0, 1);
+    const isCoarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    if (window.__dxTactileSound.haptic && (vol <= 0.001 || isCoarse) && navigator && typeof navigator.vibrate === 'function') {
+      try { navigator.vibrate(8); } catch (_) {}
+    }
+    if (vol <= 0.001) return;
+    const p = safeNum(pitch, 1, 0.25, 4.0);
+    const n = safeNum(noise, 1, 0.0, 2.0);
+    const d = safeNum(decay, 1, 0.05, 4.0);
     const c = ensure();
     if (!c) return;
     const t = c.currentTime;
     const master = c.createGain();
-    master.gain.value = Math.min(1, Math.max(0, volume)) * 0.14;
+    master.gain.value = vol * 0.14;
     master.connect(c.destination);
     if (kind === 'success') {
       [1046.5, 1318.5].forEach(function(freq, idx) {
         const osc = c.createOscillator(), g = c.createGain();
         const start = t + idx * 0.055;
-        const dur = (idx === 0 ? 0.085 : 0.14) * decay;
+        const dur = Math.max(0.01, (idx === 0 ? 0.085 : 0.14) * d);
         osc.type = 'sine';
         osc.frequency.setValueAtTime(freq, start);
         g.gain.setValueAtTime(0.001, start);
@@ -295,7 +350,7 @@ window.__dxTactileSound = {
       [[175, 115, 0], [145, 95, 0.075]].forEach(function(pair) {
         const osc = c.createOscillator(), g = c.createGain();
         const start = t + pair[2];
-        const dur = 0.065 * decay;
+        const dur = Math.max(0.01, 0.065 * d);
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(pair[0], start);
         osc.frequency.exponentialRampToValueAtTime(pair[1], start + dur);
@@ -314,22 +369,23 @@ window.__dxTactileSound = {
     if (kind === 'toggleOff') { f0 = 620; f1 = 290; dur = 0.03; nFreq = 1800; nDur = 0.008; nGain = 0.18; }
     if (kind === 'pop')       { f0 = 290; f1 = 680; dur = 0.042; nGain = 0; }
     if (kind === 'detent')    { f0 = 1150; f1 = 520; dur = 0.008; nFreq = 3400; nDur = 0.005; nGain = 0.14; amp = 0.35; }
-    osc.frequency.setValueAtTime(f0 * pitch, t);
-    osc.frequency.exponentialRampToValueAtTime(Math.max(40, f1 * pitch), t + dur * decay);
+    const totalDur = Math.max(0.005, dur * d);
+    osc.frequency.setValueAtTime(Math.max(40, f0 * p), t);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(40, f1 * p), t + totalDur);
     g.gain.setValueAtTime(0.001, t);
     g.gain.linearRampToValueAtTime(amp, t + 0.0015);
-    g.gain.exponentialRampToValueAtTime(0.001, t + dur * decay);
+    g.gain.exponentialRampToValueAtTime(0.001, t + totalDur);
     osc.connect(g); g.connect(master);
-    osc.start(t); osc.stop(t + dur * decay + 0.01);
-    if (nGain > 0 && noise > 0 && noiseBuf) {
+    osc.start(t); osc.stop(t + totalDur + 0.01);
+    if (nGain > 0 && n > 0 && noiseBuf) {
       const src = c.createBufferSource();
       src.buffer = noiseBuf;
       const bp = c.createBiquadFilter();
       bp.type = 'bandpass';
-      bp.frequency.value = nFreq * pitch;
+      bp.frequency.value = Math.max(40, nFreq * p);
       bp.Q.value = 1.8;
       const ng = c.createGain();
-      ng.gain.setValueAtTime(nGain * noise, t);
+      ng.gain.setValueAtTime(Math.max(0.001, nGain * n), t);
       ng.gain.exponentialRampToValueAtTime(0.001, t + nDur);
       src.connect(bp); bp.connect(ng); ng.connect(master);
       src.start(t); src.stop(t + nDur + 0.005);
@@ -339,15 +395,24 @@ window.__dxTactileSound = {
 return window.__dxTactileSound;
 })();"#;
 
-#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
-fn dispatch_web_audio(
+#[cfg(all(
+    not(all(target_arch = "wasm32", target_os = "unknown")),
+    any(feature = "desktop", feature = "mobile")
+))]
+static SYNTH_BOOTSTRAPPED: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(false);
+
+#[cfg(any(target_arch = "wasm32", feature = "desktop", feature = "mobile"))]
+fn format_play_call(
     event: SoundEvent,
     tuner: SoundTuner,
     volume: f32,
     respect_reduced_motion: bool,
-) {
-    let script = format!(
-        "const eng = {WEB_AUDIO_SYNTH_SCRIPT}; if (eng) eng.play({:?}, {}, {}, {:?}, {}, {}, {});",
+) -> String {
+    let tuner = tuner.sanitized();
+    let volume = sanitize_volume(volume);
+    format!(
+        "window.__dxTactileSound && window.__dxTactileSound.play({:?}, {}, {}, {:?}, {}, {}, {});",
         event.as_str(),
         tuner.pitch_mult,
         tuner.noise_mult,
@@ -355,7 +420,56 @@ fn dispatch_web_audio(
         tuner.decay_mult,
         volume,
         respect_reduced_motion
+    )
+}
+
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
+fn set_haptic_flag(enabled: bool) {
+    let script = format!(
+        "if (!window.__dxTactileSound) {{ {WEB_AUDIO_SYNTH_SCRIPT}; }} if (window.__dxTactileSound) window.__dxTactileSound.haptic = {enabled};"
     );
+    if let Ok(func) = js_sys::Function::new_no_args(&script).call0(&wasm_bindgen::JsValue::NULL) {
+        let _ = func;
+    }
+}
+
+#[cfg(all(
+    not(all(target_arch = "wasm32", target_os = "unknown")),
+    any(feature = "desktop", feature = "mobile")
+))]
+fn set_haptic_flag(enabled: bool) {
+    let script = if !SYNTH_BOOTSTRAPPED.swap(true, std::sync::atomic::Ordering::Relaxed) {
+        format!(
+            "{WEB_AUDIO_SYNTH_SCRIPT}; if (window.__dxTactileSound) window.__dxTactileSound.haptic = {enabled};"
+        )
+    } else {
+        format!("if (window.__dxTactileSound) window.__dxTactileSound.haptic = {enabled};")
+    };
+    let _ = dioxus_document::eval(&script);
+}
+
+#[cfg(all(
+    not(all(target_arch = "wasm32", target_os = "unknown")),
+    not(any(feature = "desktop", feature = "mobile"))
+))]
+fn set_haptic_flag(_enabled: bool) {}
+
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
+fn dispatch_web_audio(
+    event: SoundEvent,
+    tuner: SoundTuner,
+    volume: f32,
+    respect_reduced_motion: bool,
+) {
+    let call = format_play_call(event, tuner, volume, respect_reduced_motion);
+    let already_cached = web_sys::window()
+        .and_then(|win| js_sys::Reflect::has(&win, &wasm_bindgen::JsValue::from_str("__dxTactileSound")).ok())
+        .unwrap_or(false);
+    let script = if already_cached {
+        call
+    } else {
+        format!("{WEB_AUDIO_SYNTH_SCRIPT}; {call}")
+    };
     if let Ok(func) = js_sys::Function::new_no_args(&script).call0(&wasm_bindgen::JsValue::NULL) {
         let _ = func;
     }
@@ -371,16 +485,12 @@ fn dispatch_web_audio(
     volume: f32,
     respect_reduced_motion: bool,
 ) {
-    let script = format!(
-        "const eng = {WEB_AUDIO_SYNTH_SCRIPT}; if (eng) eng.play({:?}, {}, {}, {:?}, {}, {}, {});",
-        event.as_str(),
-        tuner.pitch_mult,
-        tuner.noise_mult,
-        tuner.waveform.as_str(),
-        tuner.decay_mult,
-        volume,
-        respect_reduced_motion
-    );
+    let call = format_play_call(event, tuner, volume, respect_reduced_motion);
+    let script = if !SYNTH_BOOTSTRAPPED.swap(true, std::sync::atomic::Ordering::Relaxed) {
+        format!("{WEB_AUDIO_SYNTH_SCRIPT}; {call}")
+    } else {
+        call
+    };
     let _ = dioxus_document::eval(&script);
 }
 
@@ -397,14 +507,23 @@ fn dispatch_web_audio(
 }
 
 #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
-fn read_persisted_bool(key: &str) -> Option<bool> {
-    let raw = web_sys::window()?
+fn read_persisted(key: &str) -> Option<String> {
+    web_sys::window()?
         .local_storage()
         .ok()
         .flatten()?
         .get_item(key)
         .ok()
-        .flatten()?;
+        .flatten()
+}
+
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
+fn read_persisted(_key: &str) -> Option<String> {
+    None
+}
+
+fn read_persisted_bool(key: &str) -> Option<bool> {
+    let raw = read_persisted(key)?;
     match raw.trim() {
         "true" => Some(true),
         "false" => Some(false),
@@ -412,9 +531,18 @@ fn read_persisted_bool(key: &str) -> Option<bool> {
     }
 }
 
-#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
-fn read_persisted_bool(_key: &str) -> Option<bool> {
-    None
+fn read_persisted_profile(key: &str) -> Option<SoundProfile> {
+    let raw = read_persisted(&format!("{key}:profile"))?;
+    SoundProfile::parse(&raw)
+}
+
+fn read_persisted_volume(key: &str) -> Option<f32> {
+    let raw = read_persisted(&format!("{key}:volume"))?;
+    raw.trim()
+        .parse::<f32>()
+        .ok()
+        .filter(|v| v.is_finite())
+        .map(sanitize_volume)
 }
 
 #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
@@ -466,7 +594,11 @@ pub struct ProviderProps {
     #[props(default = true)]
     pub respect_reduced_motion: ReadSignal<bool>,
 
-    /// Optional `localStorage` key prefix to persist enabled state across sessions.
+    /// Optional `navigator.vibrate(8)` haptic fallback when muted or on coarse pointers (default `false`).
+    #[props(default = false)]
+    pub haptic_fallback: bool,
+
+    /// Optional `localStorage` key prefix to persist enabled state, profile, and volume across sessions.
     #[props(default)]
     pub persist_key: Option<String>,
 
@@ -482,26 +614,47 @@ pub fn Provider(props: ProviderProps) -> Element {
         .as_deref()
         .and_then(read_persisted_bool)
         .unwrap_or(props.default_enabled);
+    let initial_profile = props
+        .persist_key
+        .as_deref()
+        .and_then(read_persisted_profile)
+        .unwrap_or(props.default_profile);
+    let initial_volume = props
+        .persist_key
+        .as_deref()
+        .and_then(read_persisted_volume)
+        .unwrap_or_else(|| sanitize_volume(props.default_volume));
 
     let (enabled, set_enabled) =
         use_controlled(props.enabled, initial_enabled, props.on_enabled_change);
     let (profile, set_profile) = use_controlled(
         props.profile,
-        props.default_profile,
+        initial_profile,
         props.on_profile_change,
     );
     let (volume, set_volume) = use_controlled(
         props.volume,
-        props.default_volume.clamp(0.0, 1.0),
+        initial_volume,
         props.on_volume_change,
     );
     let respect_reduced_motion = use_memo(move || (props.respect_reduced_motion)());
+    let haptic_fallback = props.haptic_fallback;
+
+    use_effect(move || {
+        set_haptic_flag(haptic_fallback);
+    });
 
     let persist_key = props.persist_key.clone();
     use_effect(move || {
         let on = enabled();
+        let prof = profile();
+        let vol = sanitize_volume(volume());
         if let Some(ref key) = persist_key {
             write_persisted(key, if on { "true" } else { "false" });
+            if !matches!(prof, SoundProfile::Custom(_)) {
+                write_persisted(&format!("{key}:profile"), prof.as_str());
+            }
+            write_persisted(&format!("{key}:volume"), &format!("{vol:.3}"));
         }
     });
 
@@ -562,10 +715,11 @@ pub fn Region(props: RegionProps) -> Element {
             .unwrap_or_default()
     });
     let volume = use_memo(move || {
-        volume_sig()
-            .or_else(|| parent.map(|p| (p.volume)()))
-            .unwrap_or(0.75)
-            .clamp(0.0, 1.0)
+        sanitize_volume(
+            volume_sig()
+                .or_else(|| parent.map(|p| (p.volume)()))
+                .unwrap_or(0.75),
+        )
     });
     let respect_reduced_motion =
         use_memo(move || parent.map(|p| (p.respect_reduced_motion)()).unwrap_or(true));
@@ -607,7 +761,7 @@ pub fn Toggle(props: ToggleProps) -> Element {
             aria_pressed: if is_on { "true" } else { "false" },
             "data-sound-enabled": if is_on { "true" } else { "false" },
             "data-sound-profile": (sound.profile)().as_str(),
-            onpointerdown: move |_| sound.toggle(),
+            onclick: move |_| sound.toggle(),
             ..props.attributes,
             {props.children}
         }
@@ -626,6 +780,23 @@ mod tests {
         assert_eq!(SoundProfile::parse("unknown"), None);
         assert_eq!(SoundProfile::Soft.tuner().waveform, SoundWaveform::Sine);
         assert_eq!(SoundProfile::Crisp.tuner().waveform, SoundWaveform::Triangle);
+    }
+
+    #[test]
+    fn sound_tuner_and_volume_sanitize_non_finite_values() {
+        let bad = SoundTuner {
+            pitch_mult: f32::NAN,
+            noise_mult: f32::INFINITY,
+            decay_mult: -1.0,
+            waveform: SoundWaveform::Sine,
+        }
+        .sanitized();
+        assert_eq!(bad.pitch_mult, 1.0);
+        assert_eq!(bad.noise_mult, 1.0);
+        assert_eq!(bad.decay_mult, 0.05);
+        assert_eq!(sanitize_volume(f32::NAN), 0.0);
+        assert_eq!(sanitize_volume(2.5), 1.0);
+        assert_eq!(sanitize_volume(-0.2), 0.0);
     }
 
     #[test]

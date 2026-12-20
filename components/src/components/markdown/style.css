@@ -5,6 +5,7 @@
   color: var(--secondary-color-1);
   font-size: 0.94rem;
   line-height: 1.65;
+  overflow-wrap: anywhere;
 }
 
 .dx-markdown[data-size="sm"] { font-size: 0.85rem; }
@@ -12,7 +13,10 @@
 
 .dx-markdown h1,
 .dx-markdown h2,
-.dx-markdown h3 {
+.dx-markdown h3,
+.dx-markdown h4,
+.dx-markdown h5,
+.dx-markdown h6 {
   margin: 0.4rem 0 0;
   font-weight: 700;
   line-height: 1.25;
@@ -21,7 +25,54 @@
 .dx-markdown h1 { font-size: 1.55em; }
 .dx-markdown h2 { font-size: 1.25em; }
 .dx-markdown h3 { font-size: 1.08em; }
+.dx-markdown h4 { font-size: 1em; }
+.dx-markdown h5 { font-size: 0.92em; color: var(--secondary-color-5); }
+.dx-markdown h6 { font-size: 0.85em; color: var(--secondary-color-5); text-transform: uppercase; letter-spacing: 0.03em; }
 .dx-markdown p { margin: 0; }
+
+.dx-markdown a {
+  color: var(--focused-border-color);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.dx-markdown a:hover {
+  opacity: 0.85;
+}
+
+.dx-markdown del {
+  color: var(--secondary-color-5);
+  text-decoration: line-through;
+}
+
+.dx-markdown hr {
+  width: 100%;
+  margin: 0.4rem 0;
+  border: 0;
+  border-top: 1px solid var(--primary-color-6);
+}
+
+.dx-markdown blockquote {
+  margin: 0;
+  padding: 0.4rem 0.9rem;
+  border-left: 3px solid var(--primary-color-6);
+  color: var(--secondary-color-5);
+}
+
+.dx-markdown ul,
+.dx-markdown ol {
+  margin: 0;
+  padding-left: 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.dx-markdown img[data-slot="markdown-image"] {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.55rem;
+}
 
 .dx-markdown code {
   padding: 0.12rem 0.35rem;
@@ -31,9 +82,33 @@
   font-size: 0.88em;
 }
 
+.dx-markdown div[data-slot="markdown-code-container"] {
+  position: relative;
+}
+
+.dx-markdown button[data-slot="markdown-copy-btn"] {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid var(--primary-color-6);
+  border-radius: 0.4rem;
+  background: var(--primary-color-3);
+  color: var(--secondary-color-1);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.dx-markdown button[data-slot="markdown-copy-btn"][data-copied="true"] {
+  border-color: var(--primary-success-color);
+  color: var(--primary-success-color);
+}
+
 .dx-markdown pre[data-slot="markdown-code-block"] {
   margin: 0;
-  padding: 0.85rem 1rem;
+  padding: 0.85rem 4rem 0.85rem 1rem;
   overflow-x: auto;
   border: 1px solid var(--primary-color-6);
   border-radius: 0.65rem;
@@ -78,4 +153,11 @@
   border-radius: 0.65rem;
   background: var(--primary-color-2);
   font-size: 0.84rem;
+}
+
+@media (pointer: coarse) {
+  .dx-markdown button[data-slot="markdown-copy-btn"] {
+    min-width: 44px;
+    min-height: 44px;
+  }
 }

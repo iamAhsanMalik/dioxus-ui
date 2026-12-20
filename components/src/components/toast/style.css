@@ -231,3 +231,17 @@
     max-width: 100%;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .dx-toast,
+  .dx-toast-progress [data-toast-progress-fill] {
+    transition-duration: 1ms;
+  }
+
+  .dx-toast-spinner,
+  .dx-toast-progress [data-toast-progress-indeterminate],
+  .dx-toast-progress [data-toast-progress-countdown] {
+    animation-duration: 1ms;
+    animation-iteration-count: 1;
+  }
+}

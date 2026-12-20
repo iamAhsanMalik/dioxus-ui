@@ -40,6 +40,8 @@
   display: flex;
   width: 100%;
   max-width: calc(100% - 2rem);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
   box-sizing: border-box;
   flex-direction: column;
   padding: 1.5rem;
@@ -333,5 +335,20 @@
 
   .dx-alert-dialog-confirm-input {
     font-size: max(16px, 1rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dx-alert-dialog-confirm-input,
+  .dx-alert-dialog-cancel,
+  .dx-alert-dialog-action {
+    transition-duration: 1ms;
+  }
+
+  .dx-alert-dialog-backdrop[data-state="open"],
+  .dx-alert-dialog-backdrop[data-state="closed"],
+  .dx-alert-dialog-spinner {
+    animation-duration: 1ms;
+    animation-iteration-count: 1;
   }
 }

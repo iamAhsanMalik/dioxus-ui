@@ -264,7 +264,7 @@ pub(crate) fn data_flag(active: bool) -> Option<&'static str> {
 }
 
 /// Generate a runtime-unique id.
-fn use_unique_id() -> Signal<String> {
+pub fn use_unique_id() -> Signal<String> {
     static NEXT_ID: AtomicUsize = AtomicUsize::new(0);
 
     let initial_value = use_hook(|| {
@@ -1365,7 +1365,7 @@ mod tests {
 
         let html = dioxus_ssr::render_element(rsx! { App {} });
         assert!(html.contains(r#"role="log""#));
-        assert!(html.contains("1 new messages"));
+        assert!(html.contains("1 new message"));
         assert!(html.contains(r#"data-role="assistant""#));
         assert!(html.contains(r#"data-streaming"#));
         assert!(html.contains("dioxus.dev"));

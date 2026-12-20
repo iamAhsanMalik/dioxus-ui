@@ -1,5 +1,5 @@
 use dioxus::prelude::*;
-use dioxus_icons::lucide::{Pause, Play, Repeat, Shuffle, SkipBack, SkipForward};
+use dioxus_icons::lucide::{Pause, Play, Repeat, Shuffle, SkipBack, SkipForward, Volume2, VolumeX};
 use dioxus_primitives::{
     dioxus_attributes::attributes,
     merge_attributes,
@@ -63,6 +63,7 @@ fn AudioPlayerBody(
 ) -> Element {
     let mut ctx = use_audio_player();
     let playing = (ctx.playing)();
+    let muted = (ctx.muted)();
     let active_idx = (ctx.active_index)();
     let track = ctx.current_track();
     let list = (ctx.tracks)();
@@ -80,6 +81,9 @@ fn AudioPlayerBody(
                 }
             }
             span { class: Styles::dx_audio_time, "{ctx.formatted_time()}" }
+        }
+        if variant != AudioPlayerVariant::MiniBar {
+            AudioPlayerPrimitive::SeekBar { class: Styles::dx_audio_seek }
         }
         div { class: Styles::dx_audio_transport,
             AudioPlayerPrimitive::ShuffleTrigger {
@@ -112,6 +116,14 @@ fn AudioPlayerBody(
                     span { class: Styles::dx_audio_repeat_one, "1" }
                 }
             }
+            AudioPlayerPrimitive::MuteTrigger {
+                class: Styles::dx_audio_btn,
+                onpointerdown: move |_| play_sound(SoundEvent::Tick),
+                if muted { VolumeX { size: 15 } } else { Volume2 { size: 15 } }
+            }
+            if variant != AudioPlayerVariant::MiniBar {
+                AudioPlayerPrimitive::VolumeSlider { class: Styles::dx_audio_vol }
+            }
             if show_eq && variant != AudioPlayerVariant::MiniBar {
                 span { class: Styles::dx_audio_eq_badge, "EQ: {eq.label()}" }
             }
@@ -120,14 +132,18 @@ fn AudioPlayerBody(
             ul { class: Styles::dx_audio_playlist, "data-slot": "audio-playlist",
                 for (idx, item) in list.into_iter().enumerate() {
                     li {
-                        class: Styles::dx_audio_track,
-                        "data-active": if idx == active_idx { "true" } else { "false" },
-                        onpointerdown: move |_| {
-                            play_sound(SoundEvent::Tick);
-                            ctx.select_track(idx);
-                        },
-                        span { class: Styles::dx_audio_track_title, "{item.title}" }
-                        span { class: Styles::dx_audio_track_artist, "{item.artist}" }
+                        button {
+                            r#type: "button",
+                            class: Styles::dx_audio_track,
+                            "data-active": if idx == active_idx { "true" } else { "false" },
+                            aria_pressed: if idx == active_idx { "true" } else { "false" },
+                            onclick: move |_| {
+                                play_sound(SoundEvent::Tick);
+                                ctx.select_track(idx);
+                            },
+                            span { class: Styles::dx_audio_track_title, "{item.title}" }
+                            span { class: Styles::dx_audio_track_artist, "{item.artist}" }
+                        }
                     }
                 }
             }

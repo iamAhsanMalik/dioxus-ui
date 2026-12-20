@@ -137,6 +137,7 @@ pub fn Item<T: PartialEq + Clone + 'static>(props: ItemProps<T>) -> Element {
                 aria_label: props.aria_label.clone(),
                 aria_roledescription: props.aria_roledescription.clone(),
                 "data-disabled": (option.disabled)(),
+                "data-highlighted": (option.focused)(),
 
                 onpointerdown: move |event| {
                     pointer_select_start(&event, (option.disabled)(), option.down_pos);
@@ -152,7 +153,6 @@ pub fn Item<T: PartialEq + Clone + 'static>(props: ItemProps<T>) -> Element {
                 onblur: move |_| {
                     if (option.focused)() {
                         ctx.selectable.collection.clear_focus();
-                        ctx.set_open(false);
                     }
                 },
 

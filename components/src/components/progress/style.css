@@ -129,3 +129,16 @@
 @keyframes dx-progress-spin {
   to { transform: rotate(360deg); }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .dx-progress[data-state="indeterminate"] .dx-progress-indicator,
+  .dx-progress[data-striped="true"][data-animated="true"] .dx-progress-indicator,
+  .dx-progress-circular[data-state="indeterminate"] svg {
+    animation: none;
+  }
+
+  .dx-progress-buffer,
+  .dx-progress-indicator {
+    transition: none;
+  }
+}

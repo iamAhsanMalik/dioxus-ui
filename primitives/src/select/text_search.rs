@@ -80,7 +80,10 @@ fn levenshtein_distance(
 
     for i in 1..=typeahead.len() {
         for j in 1..=value.len() {
-            let cost = if typeahead[i - 1] == value[j - 1] {
+            let cost = if typeahead[i - 1]
+                .to_lowercase()
+                .eq(value[j - 1].to_lowercase())
+            {
                 0.0
             } else {
                 substitution_cost(typeahead[i - 1], value[j - 1])
@@ -102,6 +105,10 @@ fn levenshtein_distance(
     let result = dp[typeahead.len()][value.len()];
 
     let max_possible = dp[typeahead.len()][0].max(dp[0][value.len()]);
+
+    if max_possible == 0.0 {
+        return 0.0;
+    }
 
     // Normalize the result to a range of 0.0 to 1.0
     result / max_possible

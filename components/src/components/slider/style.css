@@ -40,9 +40,9 @@
 }
 
 .dx-slider-thumb {
-  touch-action: none;
-  -webkit-tap-highlight-color: transparent;
     all: unset;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
     position: absolute;
     top: 50%;
     display: block;
@@ -172,5 +172,12 @@
     position: absolute;
     inset: -10px;
     border-radius: 9999px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dx-slider-thumb,
+  .dx-slider-tooltip {
+    transition: none;
   }
 }

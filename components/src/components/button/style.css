@@ -222,7 +222,8 @@
   border-radius: 9999px;
 }
 
-.dx-button[data-loading="true"] {
+.dx-button[data-loading="true"],
+.dx-button[data-loading="true"]:disabled {
   cursor: progress;
   opacity: 0.82;
 }

@@ -373,6 +373,7 @@ pub fn AlertDialogAction(props: AlertDialogActionProps) -> Element {
 
     rsx! {
         AlertDialog::Action {
+            prevent_auto_close: props.loading,
             on_click: if is_disabled { None } else { props.on_click },
             attributes: merged,
             if props.loading {

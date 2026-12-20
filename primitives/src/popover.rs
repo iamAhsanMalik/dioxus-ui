@@ -14,6 +14,7 @@ struct PopoverCtx {
     set_open: Callback<bool>,
     is_modal: ReadSignal<bool>,
     labelledby: Signal<String>,
+    title_id: Signal<String>,
     describedby: Signal<String>,
     root_id: Memo<String>,
 }
@@ -100,6 +101,7 @@ pub struct RootProps {
 #[component]
 pub fn Root(props: RootProps) -> Element {
     let labelledby = use_unique_id();
+    let title_id = use_unique_id();
     let describedby = use_unique_id();
     let gen_root_id = use_unique_id();
     let root_id = use_id_or(gen_root_id, props.id);
@@ -111,6 +113,7 @@ pub fn Root(props: RootProps) -> Element {
         set_open,
         is_modal: props.is_modal,
         labelledby,
+        title_id,
         describedby,
         root_id,
     });
@@ -262,7 +265,7 @@ fn PopupRendered(
                 role: "presentation",
                 aria_hidden: "true",
                 "data-dx-dismiss-backdrop": "true",
-                style: "position: fixed; inset: 0; background: transparent; z-index: 40;",
+                style: "position: fixed; inset: 0; background: transparent; z-index: 1490;",
                 onclick: move |_| set_open.call(false),
             }
         }
@@ -270,7 +273,7 @@ fn PopupRendered(
             id,
             role: "dialog",
             aria_modal: (ctx.is_modal)().then_some("true"),
-            aria_labelledby: ctx.labelledby,
+            aria_labelledby: ctx.title_id,
             aria_describedby: ctx.describedby,
             aria_hidden: (!is_open).then_some("true"),
             class: class.unwrap_or_else(|| "dx-popover-content".to_string()),
@@ -401,7 +404,7 @@ pub struct TitleProps {
 #[component]
 pub fn Title(props: TitleProps) -> Element {
     let ctx: PopoverCtx = use_context();
-    let id = use_id_or(ctx.labelledby, props.id);
+    let id = use_id_or(ctx.title_id, props.id);
 
     rsx! {
         h2 {

@@ -91,9 +91,9 @@
   font-size: 1rem;
 }
 
-.dx-accordion[data-icon-position="left"] .dx-accordion-trigger,
-.dx-accordion-trigger[data-trigger-icon-position="left"] {
-  flex-direction: row-reverse;
+.dx-accordion[data-icon-position="left"] .dx-accordion-expand-icon,
+.dx-accordion-trigger[data-trigger-icon-position="left"] .dx-accordion-expand-icon {
+  order: -1;
 }
 
 .dx-accordion[data-icon-position="none"] .dx-accordion-expand-icon {

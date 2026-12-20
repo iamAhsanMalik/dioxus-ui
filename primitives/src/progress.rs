@@ -32,21 +32,30 @@ pub struct RootProps {
 pub fn Root(props: RootProps) -> Element {
     let percentage = use_memo(move || {
         props.value.cloned().map(|v| {
-            let max = (props.max)().max(f64::EPSILON);
-            ((v / max) * 100.0).clamp(0.0, 100.0)
+            let max = (props.max)();
+            if !max.is_finite() || max <= 0.0 || !v.is_finite() {
+                0.0
+            } else {
+                ((v / max) * 100.0).clamp(0.0, 100.0)
+            }
         })
     });
 
     let buffered_pct = use_memo(move || {
         props.buffered.cloned().map(|b| {
-            let max = (props.max)().max(f64::EPSILON);
-            ((b / max) * 100.0).clamp(0.0, 100.0)
+            let max = (props.max)();
+            if !max.is_finite() || max <= 0.0 || !b.is_finite() {
+                0.0
+            } else {
+                ((b / max) * 100.0).clamp(0.0, 100.0)
+            }
         })
     });
 
-    let state = use_memo(move || match percentage() {
-        Some(_) => "loading",
-        None => "indeterminate",
+    let state = use_memo(move || match (props.value.cloned(), (props.max)()) {
+        (Some(v), max) if max.is_finite() && max > 0.0 && v >= max => "complete",
+        (Some(_), _) => "loading",
+        (None, _) => "indeterminate",
     });
 
     let inline_style = use_memo(move || {
@@ -145,8 +154,16 @@ pub struct CircularProps {
 #[component]
 pub fn Circular(props: CircularProps) -> Element {
     let val = (props.value)();
-    let max = (props.max)().max(f64::EPSILON);
-    let pct = val.map(|v| ((v / max) * 100.0).clamp(0.0, 100.0));
+    let raw_max = (props.max)();
+    let max_valid = raw_max.is_finite() && raw_max > 0.0;
+    let pct = val.map(|v| {
+        if !max_valid || !v.is_finite() {
+            0.0
+        } else {
+            ((v / raw_max) * 100.0).clamp(0.0, 100.0)
+        }
+    });
+    let max = if max_valid { raw_max } else { 0.0 };
     let sz = props.size.max(16) as f64;
     let sw = props.stroke_width.clamp(1.0, sz / 3.0);
     let r = (sz - sw) / 2.0;
@@ -156,10 +173,10 @@ pub fn Circular(props: CircularProps) -> Element {
         Some(p) => circ * (1.0 - p / 100.0),
         None => circ * 0.72,
     };
-    let state = if pct.is_some() {
-        "loading"
-    } else {
-        "indeterminate"
+    let state = match val {
+        Some(v) if max_valid && v >= raw_max => "complete",
+        Some(_) => "loading",
+        None => "indeterminate",
     };
 
     rsx! {

@@ -205,9 +205,20 @@
 }
 
 .dx-tooltip-content[data-state="closed"] {
-  display: none;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .dx-tooltip-content[data-state="open"] {
   display: inline-flex;
+  opacity: 1;
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dx-tooltip-content {
+    animation-duration: 1ms;
+    transition-duration: 1ms;
+  }
 }

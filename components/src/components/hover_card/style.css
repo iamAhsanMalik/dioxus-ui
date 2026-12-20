@@ -114,5 +114,33 @@
 }
 
 .dx-hover-card-content[data-state="closed"] {
-  display: none;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.dx-hover-card-content[data-state="open"] {
+  opacity: 1;
+  visibility: visible;
+}
+
+@media (width <= 40rem) {
+  .dx-hover-card-content {
+    min-width: 0;
+    max-width: calc(100vw - max(2rem, env(safe-area-inset-left) + env(safe-area-inset-right)));
+  }
+}
+
+@media (pointer: coarse) {
+  .dx-hover-card-trigger {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dx-hover-card-content {
+    animation-duration: 1ms;
+    transition-duration: 1ms;
+  }
 }

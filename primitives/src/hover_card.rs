@@ -273,23 +273,17 @@ pub struct PopupProps {
 #[component]
 pub fn Popup(props: PopupProps) -> Element {
     let ctx: HoverCardCtx = use_context();
-    let open = ctx.open;
     let set_open = ctx.set_open;
 
-    use_global_escape_listener(move || {
-        if open() {
-            set_open.call(false);
-        }
-    });
+    // Call hooks unconditionally before any early return to preserve hook order.
+    let id = use_id_or(ctx.content_id, props.id);
+    let animated = use_animated_open(ctx.open);
 
     // Only render if the hover card is open or force_mount is true
     let is_open = (ctx.open)();
     if !is_open && !props.force_mount {
         return rsx!({});
     }
-
-    // Use use_id_or to handle the ID
-    let id = use_id_or(ctx.content_id, props.id);
 
     // Handle mouse events to keep the hover card open when hovered
     let handle_mouse_enter = move |_: Event<MouseData>| {
@@ -304,9 +298,10 @@ pub fn Popup(props: PopupProps) -> Element {
         }
     };
 
-    let animated = use_animated_open(ctx.open);
-
     rsx! {
+        if is_open {
+            HoverCardEscapeGuard { on_escape: move |_| set_open.call(false) }
+        }
         if animated.render() {
             div {
                 id,
@@ -325,4 +320,10 @@ pub fn Popup(props: PopupProps) -> Element {
             }
         }
     }
+}
+
+#[component]
+fn HoverCardEscapeGuard(on_escape: Callback<()>) -> Element {
+    use_global_escape_listener(move || on_escape.call(()));
+    rsx! {}
 }

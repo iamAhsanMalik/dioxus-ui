@@ -276,6 +276,15 @@
   align-items: center;
 }
 
+@media (pointer: coarse) {
+  .dx-avatar-wrap[data-interactive="true"],
+  .dx-avatar-profile[data-interactive="true"],
+  .dx-avatar-overflow[data-interactive="true"] {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dx-avatar-status[data-pulse="true"]::after {
     animation: none;

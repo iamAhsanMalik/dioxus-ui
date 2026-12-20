@@ -151,6 +151,7 @@
   .dx-stepper:not([data-orientation="vertical"]) {
     overflow-x: auto;
     overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
   }
@@ -161,5 +162,6 @@
 
   .dx-stepper-item {
     flex: 0 0 auto;
+    scroll-snap-align: start;
   }
 }

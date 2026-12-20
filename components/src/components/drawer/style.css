@@ -167,7 +167,9 @@
     left: 0;
     max-height: 65dvh;
     border-radius: 1rem 1rem 0 0;
+    padding-right: max(1.25rem, env(safe-area-inset-right));
     padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+    padding-left: max(1.25rem, env(safe-area-inset-left));
 }
 
 .dx-drawer[data-size="sm"] .dx-drawer-content[data-side="bottom"],
@@ -193,6 +195,9 @@
     left: 0;
     max-height: 65dvh;
     border-radius: 0 0 1rem 1rem;
+    padding-top: max(1.25rem, env(safe-area-inset-top));
+    padding-right: max(1.25rem, env(safe-area-inset-right));
+    padding-left: max(1.25rem, env(safe-area-inset-left));
 }
 
 .dx-drawer-content[data-side="top"][data-state="open"] {
@@ -208,6 +213,9 @@
     right: 0;
     bottom: 0;
     width: min(24rem, 92vw);
+    padding-top: max(1.25rem, env(safe-area-inset-top));
+    padding-right: max(1.25rem, env(safe-area-inset-right));
+    padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
 }
 
 .dx-drawer-content[data-side="left"] {
@@ -215,6 +223,9 @@
     bottom: 0;
     left: 0;
     width: min(24rem, 92vw);
+    padding-top: max(1.25rem, env(safe-area-inset-top));
+    padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+    padding-left: max(1.25rem, env(safe-area-inset-left));
 }
 
 .dx-drawer[data-size="sm"] .dx-drawer-content[data-side="left"],

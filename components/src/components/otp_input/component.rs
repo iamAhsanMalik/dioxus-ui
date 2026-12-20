@@ -156,6 +156,7 @@ pub fn OtpInput(props: OtpInputProps) -> Element {
                     pattern: props.pattern,
                     masked: props.masked,
                     disabled: is_disabled,
+                    invalid: props.invalid,
                     aria_label: props.aria_label,
                     attributes: merged,
                     {props.children}

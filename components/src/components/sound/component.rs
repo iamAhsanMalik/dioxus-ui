@@ -50,6 +50,7 @@ pub fn SoundProvider(props: SoundProviderProps) -> Element {
             default_volume: props.default_volume,
             on_volume_change: props.on_volume_change,
             respect_reduced_motion: props.respect_reduced_motion,
+            haptic_fallback: props.haptic_fallback,
             persist_key: props.persist_key,
             {props.children}
         }
@@ -141,7 +142,7 @@ pub fn SoundProfilePicker(
                     class: Styles::dx_sound_picker_btn,
                     "data-active": if !is_on { "true" } else { "false" },
                     aria_pressed: if !is_on { "true" } else { "false" },
-                    onpointerdown: move |_| {
+                    onclick: move |_| {
                         sound.set_enabled.call(false);
                     },
                     VolumeX { size: 13 }
@@ -153,7 +154,7 @@ pub fn SoundProfilePicker(
                 class: Styles::dx_sound_picker_btn,
                 "data-active": if is_on && active_profile == SoundProfile::Mechanical { "true" } else { "false" },
                 aria_pressed: if is_on && active_profile == SoundProfile::Mechanical { "true" } else { "false" },
-                onpointerdown: move |_| select_profile(SoundProfile::Mechanical),
+                onclick: move |_| select_profile(SoundProfile::Mechanical),
                 Volume2 { size: 13 }
                 span { "Mechanical" }
             }
@@ -162,7 +163,7 @@ pub fn SoundProfilePicker(
                 class: Styles::dx_sound_picker_btn,
                 "data-active": if is_on && active_profile == SoundProfile::Soft { "true" } else { "false" },
                 aria_pressed: if is_on && active_profile == SoundProfile::Soft { "true" } else { "false" },
-                onpointerdown: move |_| select_profile(SoundProfile::Soft),
+                onclick: move |_| select_profile(SoundProfile::Soft),
                 span { "Soft" }
             }
             button {
@@ -170,7 +171,7 @@ pub fn SoundProfilePicker(
                 class: Styles::dx_sound_picker_btn,
                 "data-active": if is_on && active_profile == SoundProfile::Crisp { "true" } else { "false" },
                 aria_pressed: if is_on && active_profile == SoundProfile::Crisp { "true" } else { "false" },
-                onpointerdown: move |_| select_profile(SoundProfile::Crisp),
+                onclick: move |_| select_profile(SoundProfile::Crisp),
                 span { "Crisp" }
             }
         }

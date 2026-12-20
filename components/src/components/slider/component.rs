@@ -62,7 +62,8 @@ pub fn Slider(
     let span = (max_v - min_v).abs().max(f64::EPSILON);
     let buf_pct = buffered().map(|b| (((b - min_v) / span) * 100.0).clamp(0.0, 100.0));
     let is_horiz = horizontal;
-    let current_text = format!("{:.0}", value().unwrap_or(default_value));
+    let mut live_value = use_signal(|| default_value);
+    let current_text = format!("{:.0}", value().unwrap_or(live_value()));
 
     rsx! {
         SliderPrimitive::Root {
@@ -76,7 +77,10 @@ pub fn Slider(
             disabled,
             horizontal,
             inverted,
-            on_value_change,
+            on_value_change: move |v| {
+                live_value.set(v);
+                on_value_change.call(v);
+            },
             label,
             attributes,
             SliderPrimitive::Track { class: Styles::dx_slider_track,

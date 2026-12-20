@@ -51,13 +51,14 @@ struct StepperContext {
     active_step: Memo<usize>,
     set_active_step: Callback<usize>,
     linear: ReadSignal<bool>,
+    max_visited_step: Signal<usize>,
 }
 
 #[derive(Clone, Copy)]
 struct StepItemContext {
     index: usize,
-    state: StepState,
-    disabled: bool,
+    state: Memo<StepState>,
+    disabled: ReadSignal<bool>,
 }
 
 /// Props for [`Root`].
@@ -132,10 +133,23 @@ pub fn Root(props: RootProps) -> Element {
     let (active_step, set_active_step) =
         use_controlled(props.active_step, props.default_step, props.on_step_change);
 
+    let initial_max = props
+        .default_step
+        .max(props.active_step.peek().unwrap_or(0));
+    let mut max_visited_step = use_signal(move || initial_max);
+
+    use_effect(move || {
+        let current = active_step();
+        if current > *max_visited_step.peek() {
+            max_visited_step.set(current);
+        }
+    });
+
     use_context_provider(|| StepperContext {
         active_step,
         set_active_step,
         linear: props.linear,
+        max_visited_step,
     });
 
     rsx! {
@@ -171,28 +185,38 @@ pub struct ItemProps {
 #[component]
 pub fn Item(props: ItemProps) -> Element {
     let ctx: StepperContext = use_context();
-    let active = (ctx.active_step)();
-    let state = if props.index < active {
-        StepState::Completed
-    } else if props.index == active {
-        StepState::Active
-    } else {
-        StepState::Upcoming
-    };
+    let index = props.index;
+    let state = use_memo(move || {
+        let active = (ctx.active_step)();
+        if index < active {
+            StepState::Completed
+        } else if index == active {
+            StepState::Active
+        } else {
+            StepState::Upcoming
+        }
+    });
+
+    let mut disabled_sig = use_signal(|| props.disabled);
+    if *disabled_sig.peek() != props.disabled {
+        disabled_sig.set(props.disabled);
+    }
 
     use_context_provider(|| StepItemContext {
-        index: props.index,
+        index,
         state,
-        disabled: props.disabled,
+        disabled: disabled_sig.into(),
     });
+
+    let current_state = state();
 
     rsx! {
         li {
-            aria_current: if state == StepState::Active { Some("step") } else { None },
+            aria_current: if current_state == StepState::Active { Some("step") } else { None },
             "data-stepper-item": "",
-            "data-state": state.as_str(),
-            "data-completed": data_flag(state == StepState::Completed),
-            "data-active": data_flag(state == StepState::Active),
+            "data-state": current_state.as_str(),
+            "data-completed": data_flag(current_state == StepState::Completed),
+            "data-active": data_flag(current_state == StepState::Active),
             "data-disabled": data_flag(props.disabled),
             ..props.attributes,
             {props.children}
@@ -217,15 +241,17 @@ pub fn Trigger(props: TriggerProps) -> Element {
     let ctx: StepperContext = use_context();
     let item: StepItemContext = use_context();
     let active = (ctx.active_step)();
-    let blocked_by_linear = (ctx.linear)() && item.index > active + 1;
-    let is_disabled = item.disabled || blocked_by_linear;
+    let max_visited = (ctx.max_visited_step)();
+    let blocked_by_linear = (ctx.linear)() && item.index > max_visited.max(active) + 1;
+    let is_disabled = (item.disabled)() || blocked_by_linear;
+    let state = (item.state)();
 
     rsx! {
         button {
             r#type: "button",
             disabled: is_disabled,
             "data-stepper-trigger": "",
-            "data-state": item.state.as_str(),
+            "data-state": state.as_str(),
             onclick: move |_| {
                 if !is_disabled {
                     ctx.set_active_step.call(item.index);
@@ -255,16 +281,17 @@ pub fn Indicator(props: IndicatorProps) -> Element {
     let item: StepItemContext = use_context();
     let has_children = props.children != VNode::empty();
     let number = item.index + 1;
+    let state = (item.state)();
 
     rsx! {
         span {
             aria_hidden: "true",
             "data-stepper-indicator": "",
-            "data-state": item.state.as_str(),
+            "data-state": state.as_str(),
             ..props.attributes,
             if has_children {
                 {props.children}
-            } else if item.state == StepState::Completed {
+            } else if state == StepState::Completed {
                 "✓"
             } else {
                 "{number}"
@@ -330,11 +357,16 @@ pub struct SeparatorProps {
 /// Visual connector line between adjacent [`Item`] steps.
 #[component]
 pub fn Separator(props: SeparatorProps) -> Element {
+    let state = try_consume_context::<StepItemContext>()
+        .map(|item| (item.state)())
+        .unwrap_or(StepState::Upcoming);
+
     rsx! {
         li {
             role: "presentation",
             aria_hidden: "true",
             "data-stepper-separator": "",
+            "data-state": state.as_str(),
             ..props.attributes,
         }
     }

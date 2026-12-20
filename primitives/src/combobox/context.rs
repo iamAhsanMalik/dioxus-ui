@@ -15,6 +15,7 @@ pub(super) struct ComboboxContext {
     pub query: Memo<String>,
     pub set_query: Callback<String>,
     pub filter: Callback<(String, String), bool>,
+    pub popup_interacting: Signal<bool>,
 }
 
 impl ComboboxContext {

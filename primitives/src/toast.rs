@@ -516,19 +516,22 @@ pub fn Root(props: RootProps) -> Element {
         on_close: props.on_close,
     });
 
-    if !props.permanent && props.duration.is_some() {
-        let duration = props.duration.unwrap();
-        let toast_id = props.id;
-        let remove_toast = ctx.remove_toast;
-
-        let timeout = use_timeout(duration, move |()| {
-            remove_toast.call(toast_id);
-        });
-
-        use_effect(move || {
+    let should_auto_dismiss = !props.permanent && props.duration.is_some();
+    let timeout_duration = props.duration.unwrap_or(Duration::ZERO);
+    let mut active_auto_dismiss = use_signal(|| should_auto_dismiss);
+    let toast_num_id = props.id;
+    let remove_toast = ctx.remove_toast;
+    let timeout = use_timeout(timeout_duration, move |()| {
+        if active_auto_dismiss() {
+            remove_toast.call(toast_num_id);
+        }
+    });
+    use_effect(use_reactive!(|(should_auto_dismiss, timeout_duration)| {
+        active_auto_dismiss.set(should_auto_dismiss);
+        if should_auto_dismiss && !timeout_duration.is_zero() {
             timeout.action(());
-        });
-    }
+        }
+    }));
 
     let children = props.children.unwrap_or_else(|| {
         rsx! {

@@ -1,4 +1,5 @@
 use dioxus::prelude::*;
+use dioxus_primitives::Sound::{play_sound, SoundEvent};
 use dioxus_primitives::{dioxus_attributes::attributes, merge_attributes, RadioGroup};
 
 #[css_module("/src/components/radio_group/style.css")]
@@ -95,6 +96,10 @@ pub struct RadioGroupProps {
     #[props(default)]
     pub invalid: bool,
 
+    /// Suppress tactile sound feedback for this radio group.
+    #[props(default = false)]
+    pub sound_disabled: bool,
+
     /// Additional HTML attributes.
     #[props(extends = GlobalAttributes)]
     pub attributes: Vec<Attribute>,
@@ -118,7 +123,16 @@ pub fn RadioGroup(props: RadioGroupProps) -> Element {
         RadioGroup::Root {
             value: props.value,
             default_value: props.default_value,
-            on_value_change: props.on_value_change,
+            on_value_change: {
+                let cb = props.on_value_change;
+                let muted = props.sound_disabled;
+                Callback::new(move |next: String| {
+                    if !muted {
+                        play_sound(SoundEvent::Tick);
+                    }
+                    cb.call(next);
+                })
+            },
             disabled: props.disabled,
             required: props.required,
             name: props.name,

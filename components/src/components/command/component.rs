@@ -64,7 +64,7 @@ pub fn CommandDialog(props: CommandDialogProps) -> Element {
             tabindex: -1,
             onclick: move |_| props.on_open_change.call(false),
             onkeydown: move |evt| {
-                if evt.key().to_string() == "Escape" {
+                if evt.key() == Key::Named(NamedKey::Escape) {
                     props.on_open_change.call(false);
                 }
             },

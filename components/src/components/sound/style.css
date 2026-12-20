@@ -75,6 +75,7 @@
 @media (pointer: coarse) {
   .dx-sound-toggle,
   .dx-sound-picker-btn {
+    min-width: 2.75rem;
     min-height: 44px;
   }
 }

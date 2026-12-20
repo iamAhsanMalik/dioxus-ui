@@ -110,10 +110,19 @@ pub fn Root(props: RootProps) -> Element {
         trigger_id,
     });
 
+    let mut had_focus = use_signal(|| false);
     use_effect(move || {
         let focused = focus.any_focused();
-        if *ctx.open.peek() != focused {
-            (ctx.set_open)(focused);
+        if focused {
+            had_focus.set(true);
+            if !*ctx.open.peek() {
+                (ctx.set_open)(true);
+            }
+        } else if had_focus() {
+            had_focus.set(false);
+            if *ctx.open.peek() {
+                (ctx.set_open)(false);
+            }
         }
     });
 
@@ -124,8 +133,11 @@ pub fn Root(props: RootProps) -> Element {
         }
         match event.key() {
             Key::Named(NamedKey::Enter) => {
-                let new_open = !(ctx.open)();
-                ctx.set_open.call(new_open);
+                if !(ctx.open)() {
+                    ctx.set_open.call(true);
+                } else {
+                    return;
+                }
             }
             Key::Named(NamedKey::Escape) => ctx.set_open.call(false),
             Key::Named(NamedKey::ArrowDown) => {
@@ -447,6 +459,7 @@ pub fn Item<T: Clone + PartialEq + 'static>(props: ItemProps<T>) -> Element {
         div {
             role: "menuitem",
             "data-disabled": disabled(),
+            "data-highlighted": focused(),
             tabindex: if focused() { "0" } else { "-1" },
 
             onclick: move |e: Event<MouseData>| {

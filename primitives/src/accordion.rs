@@ -295,10 +295,15 @@ pub fn Item(props: ItemProps) -> Element {
         }
     });
 
-    // Handle calling `on_change` callback.
+    // Handle calling `on_change` callback (skip initial mount).
+    let mut is_first_render = use_signal(|| true);
     use_effect(move || {
         let open = ctx.is_open(item.id);
-        props.on_change.call(open)
+        if *is_first_render.peek() {
+            is_first_render.set(false);
+            return;
+        }
+        props.on_change.call(open);
     });
 
     rsx! {
@@ -441,13 +446,15 @@ pub fn Trigger(props: TriggerProps) -> Element {
     let disabled = move || ctx.is_disabled() || item.is_disabled();
     // The trigger is the focusable element, so it registers this accordion item.
     let id_signal = use_signal(|| item.id);
-    let onmounted = use_item(collection_item(ctx.focus, id_signal).disabled(disabled)).onmounted();
+    let focus_item = use_item(collection_item(ctx.focus, id_signal).disabled(disabled));
+    let onmounted = focus_item.onmounted();
+    let tab_index = focus_item.tabindex;
 
     rsx! {
         button {
             id: trigger_id,
             disabled: disabled(),
-            tabindex: "0",
+            tabindex: tab_index,
             type: "button",
 
             aria_controls: item.aria_id(),

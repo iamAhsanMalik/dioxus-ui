@@ -253,16 +253,16 @@ pub fn PopoverClose(
     });
     let merged = merge_attributes(vec![base, attributes]);
     let has_children = children != VNode::empty();
+    let onclick = Callback::new(move |evt: MouseEvent| {
+        if let Some(cb) = &on_click {
+            cb.call(evt);
+        }
+    });
 
     rsx! {
-        button {
-            r#type: "button",
-            onclick: move |evt| {
-                if let Some(cb) = &on_click {
-                    cb.call(evt);
-                }
-            },
-            ..merged,
+        Popover::Close {
+            onclick,
+            attributes: merged,
             if has_children {
                 {children}
             } else {

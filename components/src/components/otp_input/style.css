@@ -20,6 +20,10 @@
   gap: 0.5rem;
 }
 
+.dx-otp-root input {
+  font-size: max(16px, 1rem);
+}
+
 .dx-otp-root[data-size="sm"] {
   --dx-otp-slot-size: 2.25rem;
   --dx-otp-font-size: 0.95rem;

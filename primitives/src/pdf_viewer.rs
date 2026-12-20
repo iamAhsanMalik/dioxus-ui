@@ -73,34 +73,89 @@ pub struct PdfViewerContext {
     pub search_query: Signal<String>,
 }
 
+/// Sanitize a PDF source URL (blocks `javascript:`, `data:`, `vbscript:`, and protocol-relative `//`).
+pub fn sanitize_pdf_url(url: &str) -> Option<String> {
+    let trimmed = url.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+    let lower = trimmed.to_ascii_lowercase();
+    if lower.starts_with("javascript:")
+        || lower.starts_with("data:")
+        || lower.starts_with("vbscript:")
+        || trimmed.starts_with("//")
+    {
+        return None;
+    }
+    Some(trimmed.to_string())
+}
+
+fn sanitize_zoom(z: f32) -> f32 {
+    if z.is_finite() {
+        z.clamp(0.5, 3.0)
+    } else {
+        1.0
+    }
+}
+
+/// Invoke the host print dialog on Web WASM, Desktop, or Mobile WebView.
+pub fn print_document() {
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
+    {
+        if let Ok(func) =
+            js_sys::Function::new_no_args("if (window.print) window.print();")
+                .call0(&wasm_bindgen::JsValue::NULL)
+        {
+            let _ = func;
+        }
+    }
+    #[cfg(all(
+        not(all(target_arch = "wasm32", target_os = "unknown")),
+        any(feature = "desktop", feature = "mobile")
+    ))]
+    {
+        let _ = dioxus_document::eval("if (window.print) window.print();");
+    }
+}
+
 impl PdfViewerContext {
-    /// Navigate to a 1-indexed page clamped to `1..=total_pages`.
+    /// Navigate to a 1-indexed page clamped to `1..=total_pages` (or `0` when `total_pages == 0`).
     pub fn go_to_page(&mut self, target: usize) {
-        let max_p = (self.total_pages)().max(1);
+        let max_p = (self.total_pages)();
+        if max_p == 0 {
+            self.page.set(0);
+            return;
+        }
         self.page.set(target.clamp(1, max_p));
     }
 
     /// Advance to the next page.
     pub fn next_page(&mut self) {
+        if (self.total_pages)() == 0 {
+            return;
+        }
         let cur = (self.page)();
         self.go_to_page(cur.saturating_add(1));
     }
 
     /// Go to the previous page.
     pub fn prev_page(&mut self) {
+        if (self.total_pages)() == 0 {
+            return;
+        }
         let cur = (self.page)();
         self.go_to_page(cur.saturating_sub(1).max(1));
     }
 
     /// Increase zoom by 25% up to 300%.
     pub fn zoom_in(&mut self) {
-        let next = ((self.zoom)() + 0.25).min(3.0);
+        let next = sanitize_zoom(sanitize_zoom((self.zoom)()) + 0.25);
         self.zoom.set(next);
     }
 
     /// Decrease zoom by 25% down to 50%.
     pub fn zoom_out(&mut self) {
-        let next = ((self.zoom)() - 0.25).max(0.5);
+        let next = sanitize_zoom(sanitize_zoom((self.zoom)()) - 0.25);
         self.zoom.set(next);
     }
 
@@ -122,7 +177,7 @@ impl PdfViewerContext {
 
     /// Zoom percentage as an integer (e.g. `125`).
     pub fn zoom_percent(&self) -> u16 {
-        ((self.zoom)() * 100.0).round() as u16
+        (sanitize_zoom((self.zoom)()) * 100.0).round() as u16
     }
 }
 
@@ -161,11 +216,16 @@ pub struct RootProps {
 /// Root headless PDF viewer container providing [`PdfViewerContext`].
 #[component]
 pub fn Root(props: RootProps) -> Element {
-    let total = props.total_pages.max(1);
+    let total = props.total_pages;
+    let initial_page = if total == 0 {
+        0
+    } else {
+        props.default_page.clamp(1, total)
+    };
     let src = use_signal(|| props.src.clone());
-    let page = use_signal(|| props.default_page.clamp(1, total));
+    let page = use_signal(|| initial_page);
     let total_pages = use_signal(|| total);
-    let zoom = use_signal(|| props.default_zoom.clamp(0.5, 3.0));
+    let zoom = use_signal(|| sanitize_zoom(props.default_zoom));
     let fit_mode = use_signal(|| PdfFitMode::FitWidth);
     let rotation = use_signal(|| 0u16);
     let view_mode = use_signal(|| PdfViewMode::Continuous);
@@ -212,7 +272,7 @@ pub struct TriggerProps {
 #[component]
 pub fn PrevPageTrigger(props: TriggerProps) -> Element {
     let mut ctx = use_pdf_viewer();
-    let disabled = (ctx.page)() <= 1;
+    let disabled = (ctx.total_pages)() == 0 || (ctx.page)() <= 1;
     rsx! {
         button {
             r#type: "button",
@@ -230,7 +290,8 @@ pub fn PrevPageTrigger(props: TriggerProps) -> Element {
 #[component]
 pub fn NextPageTrigger(props: TriggerProps) -> Element {
     let mut ctx = use_pdf_viewer();
-    let disabled = (ctx.page)() >= (ctx.total_pages)();
+    let total = (ctx.total_pages)();
+    let disabled = total == 0 || (ctx.page)() >= total;
     rsx! {
         button {
             r#type: "button",
@@ -325,20 +386,36 @@ pub struct ViewportProps {
 #[component]
 pub fn Viewport(props: ViewportProps) -> Element {
     let ctx = use_pdf_viewer();
-    let url = format!(
-        "{}#page={}&zoom={}",
-        (ctx.src)(),
-        (ctx.page)(),
-        ctx.zoom_percent()
-    );
     let rot = (ctx.rotation)();
+    let fit_mode = (ctx.fit_mode)().as_str();
+    let view_mode = (ctx.view_mode)().as_str();
+    let Some(clean_src) = sanitize_pdf_url(&(ctx.src)()) else {
+        return rsx! {
+            div {
+                role: "alert",
+                "data-slot": "pdf-viewport-error",
+                "Invalid PDF source URL"
+            }
+        };
+    };
+    let base = clean_src.split('#').next().unwrap_or(&clean_src);
+    let page = (ctx.page)().max(1);
+    let url = format!("{base}#page={page}&zoom={}", ctx.zoom_percent());
+    let transform_style = if rot != 0 {
+        format!("transform: rotate({rot}deg); transform-origin: center center;")
+    } else {
+        String::new()
+    };
 
     rsx! {
         iframe {
             src: url,
             title: props.title,
+            style: if !transform_style.is_empty() { Some(transform_style) } else { None },
             "data-slot": "pdf-viewport",
             "data-rotation": "{rot}",
+            "data-fit-mode": fit_mode,
+            "data-view-mode": view_mode,
             ..props.attributes,
         }
     }
@@ -349,11 +426,25 @@ mod tests {
     use super::*;
 
     #[test]
+    fn pdf_sanitize_url_and_zoom_work() {
+        assert!(sanitize_pdf_url("javascript:alert(1)").is_none());
+        assert!(sanitize_pdf_url("data:text/html,<script>").is_none());
+        assert!(sanitize_pdf_url("vbscript:msgbox(1)").is_none());
+        assert!(sanitize_pdf_url("//evil.example/doc.pdf").is_none());
+        assert_eq!(
+            sanitize_pdf_url("https://example.com/a.pdf#old"),
+            Some("https://example.com/a.pdf#old".to_string())
+        );
+        assert_eq!(sanitize_zoom(f32::NAN), 1.0);
+        assert_eq!(sanitize_zoom(5.0), 3.0);
+    }
+
+    #[test]
     fn pdf_viewer_primitives_render_via_ssr() {
         let mut dom = VirtualDom::new(|| {
             rsx! {
                 Root {
-                    src: "https://example.com/spec.pdf".to_string(),
+                    src: "https://example.com/spec.pdf#page=1".to_string(),
                     total_pages: 12,
                     default_page: 2,
                     PrevPageTrigger { "Prev" }
@@ -370,5 +461,6 @@ mod tests {
         let html = dioxus_ssr::render(&dom);
         assert!(html.contains(r#"data-slot="pdf-viewer""#));
         assert!(html.contains("https://example.com/spec.pdf#page=2"));
+        assert!(!html.contains("#page=1#page=2"));
     }
 }

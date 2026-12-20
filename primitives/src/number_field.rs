@@ -15,6 +15,15 @@ struct NumberFieldCtx {
     large_step: ReadSignal<f64>,
     disabled: ReadSignal<bool>,
     read_only: ReadSignal<bool>,
+    invalid: ReadSignal<bool>,
+}
+
+fn safe_positive_step(raw: f64, fallback: f64) -> f64 {
+    if raw.is_finite() && raw > 0.0 {
+        raw
+    } else {
+        fallback
+    }
 }
 
 impl NumberFieldCtx {
@@ -30,7 +39,7 @@ impl NumberFieldCtx {
     }
 
     fn step_by(&self, delta: f64) {
-        if (self.disabled)() || (self.read_only)() {
+        if (self.disabled)() || (self.read_only)() || !delta.is_finite() || delta == 0.0 {
             return;
         }
         let base = (self.value)().unwrap_or_else(|| (self.min)().unwrap_or(0.0));
@@ -102,6 +111,10 @@ pub struct RootProps {
     #[props(default)]
     pub read_only: ReadSignal<bool>,
 
+    /// Whether the number field is invalid (`aria-invalid="true"`).
+    #[props(default)]
+    pub invalid: ReadSignal<bool>,
+
     /// Additional attributes applied to the root element.
     #[props(extends = GlobalAttributes)]
     pub attributes: Vec<Attribute>,
@@ -149,16 +162,19 @@ pub fn Root(props: RootProps) -> Element {
         large_step: props.large_step,
         disabled: props.disabled,
         read_only: props.read_only,
+        invalid: props.invalid,
     });
 
     let disabled = (props.disabled)();
     let read_only = (props.read_only)();
+    let invalid = (props.invalid)();
 
     rsx! {
         div {
             "data-number-field": "true",
             "data-disabled": data_flag(disabled),
             "data-readonly": data_flag(read_only),
+            "data-invalid": data_flag(invalid),
             ..props.attributes,
             {props.children}
         }
@@ -210,8 +226,24 @@ pub fn Input(props: InputProps) -> Element {
     let ctx: NumberFieldCtx = use_context();
     let disabled = (ctx.disabled)();
     let read_only = (ctx.read_only)();
+    let invalid = (ctx.invalid)();
     let current = (ctx.value)();
-    let display_val = current.map(format_number).unwrap_or_default();
+    let mut draft = use_signal(|| None::<String>);
+    let display_val = draft().unwrap_or_else(|| current.map(format_number).unwrap_or_default());
+
+    let mut commit_draft = move || {
+        if let Some(raw) = draft() {
+            let trimmed = raw.trim();
+            if trimmed.is_empty() {
+                ctx.set_value.call(None);
+            } else if let Ok(parsed) = trimmed.parse::<f64>() {
+                if parsed.is_finite() {
+                    ctx.set_value.call(Some(ctx.clamp(parsed)));
+                }
+            }
+            draft.set(None);
+        }
+    };
 
     rsx! {
         input {
@@ -223,51 +255,71 @@ pub fn Input(props: InputProps) -> Element {
             placeholder: props.placeholder,
             disabled,
             readonly: read_only,
-            aria_valuenow: current.map(|v| v.to_string()),
-            aria_valuemin: (ctx.min)().map(|v| v.to_string()),
-            aria_valuemax: (ctx.max)().map(|v| v.to_string()),
+            aria_valuenow: current.map(format_number),
+            aria_valuemin: (ctx.min)().map(format_number),
+            aria_valuemax: (ctx.max)().map(format_number),
             aria_disabled: disabled.then_some("true"),
             aria_readonly: read_only.then_some("true"),
+            aria_invalid: invalid.then_some("true"),
             "data-disabled": data_flag(disabled),
             "data-readonly": data_flag(read_only),
+            "data-invalid": data_flag(invalid),
             oninput: move |evt| {
                 let raw = evt.value();
                 let trimmed = raw.trim();
+                draft.set(Some(raw.clone()));
                 if trimmed.is_empty() {
                     ctx.set_value.call(None);
+                } else if matches!(trimmed, "-" | "." | "-." | "+") || trimmed.ends_with('.') {
+                    // Preserve intermediate numeric typing before clamping on blur/Enter.
                 } else if let Ok(parsed) = trimmed.parse::<f64>() {
                     if parsed.is_finite() {
-                        ctx.set_value.call(Some(ctx.clamp(parsed)));
+                        ctx.set_value.call(Some(parsed));
                     }
                 }
             },
+            onblur: move |_| {
+                commit_draft();
+            },
             onkeydown: move |evt: KeyboardEvent| {
+                let step = safe_positive_step((ctx.step)(), 1.0);
+                let large_step = safe_positive_step((ctx.large_step)(), step * 10.0);
+                let shift = evt.modifiers().shift();
                 match evt.key() {
+                    Key::Named(NamedKey::Enter) => {
+                        commit_draft();
+                    }
                     Key::Named(NamedKey::ArrowUp) => {
                         evt.prevent_default();
-                        ctx.step_by((ctx.step)());
+                        draft.set(None);
+                        ctx.step_by(if shift { step * 10.0 } else { step });
                     }
                     Key::Named(NamedKey::ArrowDown) => {
                         evt.prevent_default();
-                        ctx.step_by(-(ctx.step)());
+                        draft.set(None);
+                        ctx.step_by(if shift { -step * 10.0 } else { -step });
                     }
                     Key::Named(NamedKey::PageUp) => {
                         evt.prevent_default();
-                        ctx.step_by((ctx.large_step)());
+                        draft.set(None);
+                        ctx.step_by(large_step);
                     }
                     Key::Named(NamedKey::PageDown) => {
                         evt.prevent_default();
-                        ctx.step_by(-(ctx.large_step)());
+                        draft.set(None);
+                        ctx.step_by(-large_step);
                     }
                     Key::Named(NamedKey::Home) => {
                         if let Some(min) = (ctx.min)() {
                             evt.prevent_default();
+                            draft.set(None);
                             ctx.set_value.call(Some(min));
                         }
                     }
                     Key::Named(NamedKey::End) => {
                         if let Some(max) = (ctx.max)() {
                             evt.prevent_default();
+                            draft.set(None);
                             ctx.set_value.call(Some(max));
                         }
                     }
@@ -303,7 +355,7 @@ pub fn Increment(props: IncrementProps) -> Element {
             aria_label: "Increase",
             disabled: !enabled,
             "data-disabled": data_flag(!enabled),
-            onclick: move |_| ctx.step_by((ctx.step)()),
+            onclick: move |_| ctx.step_by(safe_positive_step((ctx.step)(), 1.0)),
             ..props.attributes,
             {props.children}
         }
@@ -334,7 +386,7 @@ pub fn Decrement(props: DecrementProps) -> Element {
             aria_label: "Decrease",
             disabled: !enabled,
             "data-disabled": data_flag(!enabled),
-            onclick: move |_| ctx.step_by(-(ctx.step)()),
+            onclick: move |_| ctx.step_by(-safe_positive_step((ctx.step)(), 1.0)),
             ..props.attributes,
             {props.children}
         }
@@ -342,9 +394,18 @@ pub fn Decrement(props: DecrementProps) -> Element {
 }
 
 fn format_number(v: f64) -> String {
+    if !v.is_finite() {
+        return String::new();
+    }
     if v.fract() == 0.0 && v.abs() < 1e15 {
-        format!("{}", v as i64)
+        return format!("{}", v as i64);
+    }
+    // Strip IEEE-754 representation drift (e.g. 0.1 + 0.2 = 0.30000000000000004).
+    let rounded = format!("{v:.10}");
+    let trimmed = rounded.trim_end_matches('0').trim_end_matches('.');
+    if trimmed == "-0" || trimmed.is_empty() {
+        "0".to_string()
     } else {
-        v.to_string()
+        trimmed.to_string()
     }
 }

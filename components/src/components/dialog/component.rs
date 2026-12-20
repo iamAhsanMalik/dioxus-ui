@@ -209,7 +209,6 @@ pub fn Dialog(props: DialogProps) -> Element {
     let max_aria = props
         .maximize_label
         .unwrap_or_else(|| "Toggle full screen".to_string());
-    let on_open_change = props.on_open_change;
     let on_maximized_change = props.on_maximized_change;
 
     rsx! {
@@ -266,12 +265,12 @@ pub fn Dialog(props: DialogProps) -> Element {
                                 }
                             }
                             if props.show_close_button {
-                                button {
-                                    r#type: "button",
-                                    class: Styles::dx_dialog_icon_btn,
-                                    aria_label: close_aria,
+                                Dialog::Close {
                                     disabled: props.loading,
-                                    onclick: move |_| on_open_change.call(false),
+                                    attributes: attributes!(button {
+                                        class: Styles::dx_dialog_icon_btn,
+                                        aria_label: close_aria,
+                                    }),
                                     X { size: "1.125rem" }
                                 }
                             }
@@ -359,16 +358,16 @@ pub fn DialogClose(
     });
     let merged = merge_attributes(vec![base, attributes]);
     let has_children = children != VNode::empty();
+    let onclick = Callback::new(move |evt: MouseEvent| {
+        if let Some(cb) = &on_click {
+            cb.call(evt);
+        }
+    });
 
     rsx! {
-        button {
-            r#type: "button",
-            onclick: move |evt| {
-                if let Some(cb) = &on_click {
-                    cb.call(evt);
-                }
-            },
-            ..merged,
+        Dialog::Close {
+            onclick,
+            attributes: merged,
             if has_children {
                 {children}
             } else {

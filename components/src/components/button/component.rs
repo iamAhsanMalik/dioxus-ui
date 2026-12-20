@@ -131,8 +131,11 @@ pub fn Button(
                     }
                 }
             },
-            onpointerdown: move |_| {
-                if !loading() && !sound_disabled {
+            onpointerdown: move |event| {
+                let is_secondary = event
+                    .trigger_button()
+                    .is_some_and(|b| b != dioxus::html::input_data::MouseButton::Primary);
+                if !loading() && !sound_disabled && !is_secondary {
                     play_sound(sound.unwrap_or(SoundEvent::Tick));
                 }
             },
@@ -204,6 +207,7 @@ pub fn SplitButton(
     #[props(default)] variant: ButtonVariant,
     #[props(default)] size: ButtonSize,
     #[props(default)] loading: ReadSignal<bool>,
+    #[props(default = false)] sound_disabled: bool,
     #[props(default = false)] expanded: bool,
     #[props(default = "More options".to_string())] trigger_aria_label: String,
     #[props(default)] on_action: Callback<MouseEvent>,
@@ -228,12 +232,15 @@ pub fn SplitButton(
                 variant,
                 size,
                 loading,
+                sound_disabled,
                 onclick: move |e| on_action.call(e),
                 {children}
             }
             Button {
                 variant,
                 size,
+                loading,
+                sound_disabled,
                 aria_label: "{trigger_aria_label}",
                 aria_haspopup: "menu",
                 aria_expanded: if expanded { "true" } else { "false" },

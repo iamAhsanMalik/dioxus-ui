@@ -128,13 +128,13 @@ pub fn Root(props: RootProps) -> Element {
         }
     });
 
-    if let Some(key) = props.shortcut_key {
-        use_global_shortcut(key, true, move || {
-            if !(props.disabled)() {
-                set_open.call(true);
-            }
-        });
-    }
+    let shortcut_key = props.shortcut_key.unwrap_or("");
+    let has_shortcut = props.shortcut_key.is_some();
+    use_global_shortcut(shortcut_key, true, move || {
+        if has_shortcut && !(props.disabled)() {
+            set_open.call(true);
+        }
+    });
 
     use_context_provider(|| SearchFieldCtx {
         root_id,
@@ -323,6 +323,7 @@ pub fn Input(props: InputProps) -> Element {
                                 return;
                             }
                         }
+                        e.prevent_default();
                         let q = (ctx.value)();
                         ctx.on_submit.call(q);
                         ctx.set_open.call(false);
@@ -510,6 +511,7 @@ pub fn Option(props: OptionProps) -> Element {
         || kw_lower.contains(&query);
 
     let val_for_reg = props.value.clone();
+    let val_for_drop = props.value.clone();
     use_effect(move || {
         let mut regs = ctx.registered_values.write();
         if visible {
@@ -519,6 +521,9 @@ pub fn Option(props: OptionProps) -> Element {
         } else {
             regs.retain(|v| v != &val_for_reg);
         }
+    });
+    use_drop(move || {
+        ctx.registered_values.write().retain(|v| v != &val_for_drop);
     });
 
     if !visible {
@@ -714,6 +719,7 @@ pub fn ScopeCombobox(props: ScopeComboboxProps) -> Element {
     let ctx = use_context::<SearchFieldCtx>();
     let mut scope_open = use_signal(|| false);
     let mut filter_q = use_signal(String::new);
+    let mut active_idx = use_signal(|| None::<usize>);
     let current =
         (ctx.scope)().unwrap_or_else(|| props.scopes.first().cloned().unwrap_or_default());
     let disabled = (ctx.disabled)();
@@ -724,6 +730,8 @@ pub fn ScopeCombobox(props: ScopeComboboxProps) -> Element {
         .filter(|s| !props.searchable || q.is_empty() || s.to_lowercase().contains(&q))
         .cloned()
         .collect();
+    let filtered_for_key = filtered.clone();
+    let filtered_for_input = filtered.clone();
 
     rsx! {
         div {
@@ -731,6 +739,51 @@ pub fn ScopeCombobox(props: ScopeComboboxProps) -> Element {
             "data-filter-position": props.position.as_str(),
             "data-scope-style": props.style.as_str(),
             "data-state": if scope_open() { "open" } else { "closed" },
+            onkeydown: move |e: KeyboardEvent| {
+                let len = filtered_for_key.len();
+                match e.key() {
+                    Key::Named(NamedKey::Escape) if scope_open() => {
+                        e.prevent_default();
+                        scope_open.set(false);
+                        active_idx.set(None);
+                    }
+                    Key::Named(NamedKey::ArrowDown) => {
+                        e.prevent_default();
+                        if !scope_open() {
+                            scope_open.set(true);
+                        }
+                        if len > 0 {
+                            let next = match active_idx() {
+                                Some(i) => (i + 1) % len,
+                                None => 0,
+                            };
+                            active_idx.set(Some(next));
+                        }
+                    }
+                    Key::Named(NamedKey::ArrowUp) if scope_open() => {
+                        e.prevent_default();
+                        if len > 0 {
+                            let next = match active_idx() {
+                                Some(0) | None => len - 1,
+                                Some(i) => i - 1,
+                            };
+                            active_idx.set(Some(next));
+                        }
+                    }
+                    Key::Named(NamedKey::Enter) if scope_open() => {
+                        if let Some(i) = active_idx() {
+                            if let Some(pick) = filtered_for_key.get(i).cloned() {
+                                e.prevent_default();
+                                ctx.set_scope.call(Some(pick));
+                                filter_q.set(String::new());
+                                active_idx.set(None);
+                                scope_open.set(false);
+                            }
+                        }
+                    }
+                    _ => {}
+                }
+            },
             ..props.attributes,
             button {
                 r#type: "button",
@@ -740,7 +793,13 @@ pub fn ScopeCombobox(props: ScopeComboboxProps) -> Element {
                 aria_expanded: if scope_open() { "true" } else { "false" },
                 disabled,
                 "data-search-scope-trigger": "true",
-                onclick: move |_| scope_open.set(!scope_open()),
+                onclick: move |_| {
+                    let next = !scope_open();
+                    scope_open.set(next);
+                    if !next {
+                        active_idx.set(None);
+                    }
+                },
                 if let Some(icon) = props.leading_icon {
                     span { aria_hidden: "true", "data-search-scope-icon": "true", {icon} }
                 }
@@ -756,13 +815,31 @@ pub fn ScopeCombobox(props: ScopeComboboxProps) -> Element {
                             r#type: "search",
                             placeholder: "{props.search_placeholder}",
                             value: "{filter_q}",
-                            oninput: move |e: FormEvent| filter_q.set(e.value()),
+                            oninput: move |e: FormEvent| {
+                                filter_q.set(e.value());
+                                active_idx.set(None);
+                            },
+                            onkeydown: move |e: KeyboardEvent| {
+                                if e.key() == Key::Named(NamedKey::Enter) {
+                                    if let Some(pick) = active_idx()
+                                        .and_then(|i| filtered_for_input.get(i).cloned())
+                                        .or_else(|| filtered_for_input.first().cloned())
+                                    {
+                                        e.prevent_default();
+                                        ctx.set_scope.call(Some(pick));
+                                        filter_q.set(String::new());
+                                        active_idx.set(None);
+                                        scope_open.set(false);
+                                    }
+                                }
+                            },
                             "data-search-scope-input": "true",
                         }
                     }
-                    for item in filtered {
+                    for (idx, item) in filtered.into_iter().enumerate() {
                         {
                             let is_sel = item == current;
+                            let is_hl = active_idx() == Some(idx);
                             let pick = item.clone();
                             rsx! {
                                 button {
@@ -771,10 +848,12 @@ pub fn ScopeCombobox(props: ScopeComboboxProps) -> Element {
                                     role: "option",
                                     aria_selected: if is_sel { "true" } else { "false" },
                                     "data-selected": data_flag(is_sel),
+                                    "data-highlighted": data_flag(is_hl),
                                     "data-search-scope-option": "true",
                                     onclick: move |_| {
                                         ctx.set_scope.call(Some(pick.clone()));
                                         filter_q.set(String::new());
+                                        active_idx.set(None);
                                         scope_open.set(false);
                                     },
                                     "{item}"

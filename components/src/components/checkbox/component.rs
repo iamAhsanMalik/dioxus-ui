@@ -134,12 +134,16 @@ pub fn Checkbox(props: CheckboxProps) -> Element {
         CheckboxSize::Lg => "1.125rem",
     };
 
+    let is_indeterminate = props.indeterminate
+        || matches!((props.checked)(), Some(CheckboxState::Indeterminate))
+        || ((props.checked)().is_none() && props.default_checked == CheckboxState::Indeterminate);
+
     let base = attributes!(button {
         class: Styles::dx_checkbox,
         "data-size": props.size.as_str(),
         "data-variant": props.variant.as_str(),
         "data-invalid": if props.invalid { "true" } else { "false" },
-        "data-indeterminate": if props.indeterminate { "true" } else { "false" },
+        "data-indeterminate": if is_indeterminate { "true" } else { "false" },
         aria_invalid: if props.invalid { Some("true") } else { None },
     });
     let merged = merge_attributes(vec![base, props.attributes]);
@@ -171,7 +175,7 @@ pub fn Checkbox(props: CheckboxProps) -> Element {
             },
             attributes: merged,
             Checkbox::Indicator { class: Styles::dx_checkbox_indicator,
-                if props.indeterminate {
+                if is_indeterminate {
                     Minus { size: icon_size }
                 } else {
                     Check { size: icon_size }

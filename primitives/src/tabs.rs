@@ -1,5 +1,7 @@
 //! Defines the [`Root`] component and its sub-components.
 
+use std::collections::HashMap;
+
 use crate::{
     collection::{collection_item, use_collection_provider, use_item, CollectionState},
     use_controlled, use_id_or, use_unique_id,
@@ -19,9 +21,9 @@ struct TabsContext {
     // Orientation
     horizontal: ReadSignal<bool>,
 
-    // ARIA attributes
-    tab_content_ids: Signal<Vec<String>>,
-    tab_trigger_ids: Signal<Vec<String>>,
+    // ARIA attributes keyed by tab value
+    tab_content_ids: Signal<HashMap<String, String>>,
+    tab_trigger_ids: Signal<HashMap<String, String>>,
 }
 
 /// The props for the [`Root`] component.
@@ -120,8 +122,8 @@ pub fn Root(props: RootProps) -> Element {
         focus,
 
         horizontal: props.horizontal,
-        tab_content_ids: Signal::new(Vec::new()),
-        tab_trigger_ids: Signal::new(Vec::new()),
+        tab_content_ids: Signal::new(HashMap::new()),
+        tab_trigger_ids: Signal::new(HashMap::new()),
     });
 
     rsx! {
@@ -307,22 +309,26 @@ pub fn Tab(props: TabProps) -> Element {
     let uuid = use_unique_id();
     let tab_id = props.id.clone().unwrap_or_else(|| uuid.cloned());
     let tab_id_for_effect = tab_id.clone();
+    let value_for_effect = props.value.clone();
+    let value_for_drop = props.value.clone();
+    let value_for_controls = props.value.clone();
 
     use_effect(move || {
-        let index = (props.index)();
         let needs_update = ctx
             .tab_trigger_ids
             .peek()
-            .get(index)
+            .get(&value_for_effect)
             .map(|existing| existing != &tab_id_for_effect)
             .unwrap_or(true);
         if needs_update {
-            let mut ids = ctx.tab_trigger_ids.write();
-            while ids.len() <= index {
-                ids.push(String::new());
-            }
-            ids[index] = tab_id_for_effect.clone();
+            ctx.tab_trigger_ids
+                .write()
+                .insert(value_for_effect.clone(), tab_id_for_effect.clone());
         }
+    });
+
+    use_drop(move || {
+        ctx.tab_trigger_ids.write().remove(&value_for_drop);
     });
 
     rsx! {
@@ -334,7 +340,7 @@ pub fn Tab(props: TabProps) -> Element {
             type: "button",
 
             aria_selected: selected,
-            aria_controls: (ctx.tab_content_ids)().get((props.index)()).cloned(),
+            aria_controls: (ctx.tab_content_ids)().get(&value_for_controls).cloned(),
             "data-state": if selected() { "active" } else { "inactive" },
             "data-disabled": disabled(),
             "data-closable": if props.closable { "true" } else { "false" },
@@ -457,21 +463,27 @@ pub struct PanelProps {
 #[component]
 pub fn Panel(props: PanelProps) -> Element {
     let mut ctx: TabsContext = use_context();
-    let selected = use_memo(move || (ctx.value)() == props.value);
+    let value_for_memo = props.value.clone();
+    let selected = use_memo(move || (ctx.value)() == value_for_memo);
     let uuid = use_unique_id();
     let id = use_id_or(uuid, props.id);
 
+    let value_for_effect = props.value.clone();
+    let value_for_drop = props.value.clone();
+    let value_for_label = props.value.clone();
+
     use_effect(move || {
-        let mut tab_ids = ctx.tab_content_ids.write();
-        let index = (props.index)();
-        while tab_ids.len() <= index {
-            tab_ids.push(String::new());
-        }
-        tab_ids[index] = id();
+        ctx.tab_content_ids
+            .write()
+            .insert(value_for_effect.clone(), id());
+    });
+
+    use_drop(move || {
+        ctx.tab_content_ids.write().remove(&value_for_drop);
     });
 
     let labelledby = (ctx.tab_trigger_ids)()
-        .get((props.index)())
+        .get(&value_for_label)
         .filter(|s| !s.is_empty())
         .cloned();
 

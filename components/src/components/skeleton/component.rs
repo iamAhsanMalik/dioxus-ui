@@ -76,10 +76,17 @@ pub fn Skeleton(
 pub fn SkeletonText(
     #[props(default = 3usize)] lines: usize,
     #[props(default)] animation: SkeletonAnimation,
+    #[props(extends=GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
     let count = lines.max(1);
+    let base = attributes!(div {
+        class: Styles::dx_skeleton_text_stack,
+        "aria-hidden": "true",
+    });
+    let merged = merge_attributes(vec![base, attributes]);
+
     rsx! {
-        div { class: Styles::dx_skeleton_text_stack, aria_hidden: "true",
+        div { ..merged,
             for idx in 0..count {
                 Skeleton {
                     key: "{idx}",
@@ -97,9 +104,16 @@ pub fn SkeletonCard(
     #[props(default = true)] show_media: bool,
     #[props(default = true)] show_avatar: bool,
     #[props(default)] animation: SkeletonAnimation,
+    #[props(extends=GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
+    let base = attributes!(div {
+        class: Styles::dx_skeleton_card,
+        "aria-hidden": "true",
+    });
+    let merged = merge_attributes(vec![base, attributes]);
+
     rsx! {
-        div { class: Styles::dx_skeleton_card, aria_hidden: "true",
+        div { ..merged,
             if show_media {
                 Skeleton {
                     variant: SkeletonVariant::Rounded,

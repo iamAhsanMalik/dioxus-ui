@@ -267,6 +267,17 @@ pub fn SelectMulti<T: Clone + PartialEq + 'static>(props: StyledSelectMultiProps
     let merged = merge_attributes(vec![base, props.attributes]);
     let has_error = props.invalid && props.error_message.is_some();
 
+    let mut has_uncontrolled_value = use_signal(|| !props.default_values.is_empty());
+    let has_value = match props.values.read().as_ref() {
+        Some(v) => !v.is_empty(),
+        None => has_uncontrolled_value(),
+    };
+    let user_on_values_change = props.on_values_change;
+    let on_values_change = Callback::new(move |next: Vec<T>| {
+        has_uncontrolled_value.set(!next.is_empty());
+        user_on_values_change.call(next);
+    });
+
     rsx! {
         div {
             class: Styles::dx_select_field,
@@ -274,7 +285,7 @@ pub fn SelectMulti<T: Clone + PartialEq + 'static>(props: StyledSelectMultiProps
             Select::Multi {
                 values: props.values,
                 default_values: props.default_values,
-                on_values_change: props.on_values_change,
+                on_values_change,
                 disabled: props.disabled,
                 open: props.open,
                 default_open: props.default_open,
@@ -283,40 +294,44 @@ pub fn SelectMulti<T: Clone + PartialEq + 'static>(props: StyledSelectMultiProps
                 roving_loop: props.roving_loop,
                 typeahead_timeout: props.typeahead_timeout,
                 attributes: merged,
-                Select::Trigger {
-                    class: Styles::dx_select_trigger,
-                    "aria-invalid": if props.invalid { Some("true") } else { None },
-                    if let Some(custom) = props.trigger_content {
-                        span { class: Styles::dx_select_value_wrap, {custom} }
-                    } else {
-                        if let Some(icon) = props.leading_icon.clone() {
-                            span { class: Styles::dx_select_leading_icon, aria_hidden: "true", {icon} }
+                div {
+                    style: "display: flex; align-items: center; width: 100%;",
+                    Select::Trigger {
+                        class: Styles::dx_select_trigger,
+                        "aria-invalid": if props.invalid { Some("true") } else { None },
+                        if let Some(custom) = props.trigger_content {
+                            span { class: Styles::dx_select_value_wrap, {custom} }
+                        } else {
+                            if let Some(icon) = props.leading_icon.clone() {
+                                span { class: Styles::dx_select_leading_icon, aria_hidden: "true", {icon} }
+                            }
+                            span { class: Styles::dx_select_value_wrap,
+                                Select::Value {}
+                                if let Some(ph) = props.placeholder.clone() {
+                                    span { class: Styles::dx_select_placeholder, aria_hidden: "true", {ph} }
+                                }
+                            }
                         }
-                        span { class: Styles::dx_select_value_wrap,
-                            Select::Value {}
-                            if let Some(ph) = props.placeholder.clone() {
-                                span { class: Styles::dx_select_placeholder, aria_hidden: "true", {ph} }
+                        if props.loading {
+                            span { class: Styles::dx_select_spinner, aria_hidden: "true" }
+                        } else {
+                            ChevronDown {
+                                class: format!("{} dx-select-expand-icon", Styles::dx_select_expand_icon),
+                                size: "16px",
                             }
                         }
                     }
-                    if props.clearable {
+                    if props.clearable && has_value {
                         button {
                             r#type: "button",
                             class: Styles::dx_select_clear,
                             aria_label: "Clear selection",
                             onclick: move |evt| {
                                 evt.stop_propagation();
+                                has_uncontrolled_value.set(false);
                                 props.on_clear.call(());
                             },
                             X { size: "14px" }
-                        }
-                    }
-                    if props.loading {
-                        span { class: Styles::dx_select_spinner, aria_hidden: "true" }
-                    } else {
-                        ChevronDown {
-                            class: format!("{} dx-select-expand-icon", Styles::dx_select_expand_icon),
-                            size: "16px",
                         }
                     }
                 }
@@ -372,6 +387,7 @@ pub fn SelectGroupLabel(props: Select::GroupLabelProps) -> Element {
 
 #[derive(Props, Clone, PartialEq)]
 pub struct StyledSelectOptionProps<T: Clone + PartialEq + 'static = String> {
+    #[props(into)]
     pub value: T,
     #[props(default)]
     pub text_value: ReadSignal<Option<String>>,
@@ -466,6 +482,11 @@ pub fn SelectSearchInput(props: SelectSearchInputProps) -> Element {
                 value: props.value,
                 placeholder: props.placeholder,
                 oninput: move |evt| props.on_input.call(evt.value()),
+                onkeydown: move |evt: KeyboardEvent| {
+                    if evt.key() != Key::Named(NamedKey::Escape) {
+                        evt.stop_propagation();
+                    }
+                },
             }
         }
     }

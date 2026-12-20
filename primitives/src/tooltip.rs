@@ -157,6 +157,8 @@ pub struct TriggerProps {
 pub fn Trigger(props: TriggerProps) -> Element {
     let ctx: TooltipCtx = use_context();
 
+    let mut opened_by_focus = use_signal(|| false);
+
     // Handle mouse events
     let handle_mouse_enter = move |_: Event<MouseData>| {
         if !(ctx.disabled)() {
@@ -173,12 +175,16 @@ pub fn Trigger(props: TriggerProps) -> Element {
     // Handle focus events
     let handle_focus = move |_: Event<FocusData>| {
         if !(ctx.disabled)() {
+            if !(ctx.open)() {
+                opened_by_focus.set(true);
+            }
             ctx.set_open.call(true);
         }
     };
 
     let handle_blur = move |_: Event<FocusData>| {
         if !(ctx.disabled)() {
+            opened_by_focus.set(false);
             ctx.set_open.call(false);
         }
     };
@@ -187,6 +193,7 @@ pub fn Trigger(props: TriggerProps) -> Element {
     let handle_keydown = move |event: Event<KeyboardData>| {
         if event.key() == Key::Named(NamedKey::Escape) && (ctx.open)() {
             event.prevent_default();
+            opened_by_focus.set(false);
             ctx.set_open.call(false);
         }
     };
@@ -194,7 +201,11 @@ pub fn Trigger(props: TriggerProps) -> Element {
     let toggle_on_tap = props.toggle_on_tap;
     let handle_click = move |_: Event<MouseData>| {
         if toggle_on_tap && !(ctx.disabled)() {
-            ctx.set_open.call(!(ctx.open)());
+            if opened_by_focus() {
+                opened_by_focus.set(false);
+            } else {
+                ctx.set_open.call(!(ctx.open)());
+            }
         }
     };
 
@@ -307,6 +318,16 @@ pub fn Popup(props: PopupProps) -> Element {
                 "data-state": if ctx.open.cloned() { "open" } else { "closed" },
                 "data-side": props.side.as_str(),
                 "data-align": props.align.as_str(),
+                onmouseenter: move |_| {
+                    if !(ctx.disabled)() {
+                        ctx.set_open.call(true);
+                    }
+                },
+                onmouseleave: move |_| {
+                    if !(ctx.disabled)() {
+                        ctx.set_open.call(false);
+                    }
+                },
                 onmounted: move |evt| animated.onmounted(evt.data()),
                 ..props.attributes,
                 {props.children}

@@ -92,8 +92,13 @@ pub fn Progress(props: ProgressProps) -> Element {
     });
     let merged = merge_attributes(vec![base, props.attributes]);
     let pct_text = (props.value)().map(|v| {
-        let max = (props.max)().max(f64::EPSILON);
-        format!("{}%", ((v / max) * 100.0).clamp(0.0, 100.0).round() as u32)
+        let max = (props.max)();
+        let pct = if !max.is_finite() || max <= 0.0 || !v.is_finite() {
+            0
+        } else {
+            ((v / max) * 100.0).clamp(0.0, 100.0).round() as u32
+        };
+        format!("{pct}%")
     });
 
     if props.show_value {
@@ -154,8 +159,12 @@ pub fn CircularProgress(
     let center = children.or_else(|| {
         if show_value {
             value().map(|v| {
-                let m = max().max(f64::EPSILON);
-                let pct = ((v / m) * 100.0).clamp(0.0, 100.0).round() as u32;
+                let m = max();
+                let pct = if !m.is_finite() || m <= 0.0 || !v.is_finite() {
+                    0
+                } else {
+                    ((v / m) * 100.0).clamp(0.0, 100.0).round() as u32
+                };
                 rsx! { "{pct}%" }
             })
         } else {

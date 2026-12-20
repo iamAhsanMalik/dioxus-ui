@@ -99,13 +99,22 @@ pub enum InlineSpan {
     Strong(String),
     /// Italic text (`*...*`).
     Emphasis(String),
+    /// Strikethrough text (`~~...~~`).
+    Strikethrough(String),
     /// Inline code (`` `...` ``).
     Code(String),
+    /// Safe image (`![alt](src)`).
+    Image {
+        /// Alternative text.
+        alt: String,
+        /// Sanitized image URL.
+        src: String,
+    },
     /// Safe hyperlink (`[label](href)`).
     Link {
         /// Link label text.
         label: String,
-        /// Sanitized href (`https://`, `http://`, `/`, or `#`).
+        /// Sanitized href (`https://`, `http://`, `/`, `#`, or `mailto:`).
         href: String,
     },
 }
@@ -126,20 +135,31 @@ pub fn slugify_heading(text: &str) -> String {
     out.trim_end_matches('-').to_string()
 }
 
-/// Sanitize a Markdown link URL (blocks `javascript:` / `data:` XSS schemes).
+/// Sanitize a Markdown link or image URL (blocks `javascript:`, `data:`, `vbscript:`, and protocol-relative `//`).
 pub fn is_safe_markdown_url(url: &str) -> bool {
     let trimmed = url.trim();
-    trimmed.starts_with("https://")
-        || trimmed.starts_with("http://")
+    if trimmed.starts_with("//") {
+        return false;
+    }
+    let lower = trimmed.to_ascii_lowercase();
+    lower.starts_with("https://")
+        || lower.starts_with("http://")
         || trimmed.starts_with('/')
         || trimmed.starts_with('#')
-        || trimmed.starts_with("mailto:")
+        || lower.starts_with("mailto:")
+}
+
+fn is_external_markdown_url(url: &str) -> bool {
+    let lower = url.trim().to_ascii_lowercase();
+    lower.starts_with("https://") || lower.starts_with("http://")
 }
 
 /// Parse Markdown source into a sequence of typed [`MarkdownBlock`]s.
 pub fn parse_markdown_blocks(input: &str) -> Vec<MarkdownBlock> {
     let lines: Vec<&str> = input.lines().collect();
     let mut blocks = Vec::new();
+    let mut seen_slugs: std::collections::HashMap<String, usize> = std::collections::HashMap::new();
+    let mut heading_count: usize = 0;
     let mut i = 0;
 
     while i < lines.len() {
@@ -188,7 +208,20 @@ pub fn parse_markdown_blocks(input: &str) -> Vec<MarkdownBlock> {
             if (1..=6).contains(&hashes) {
                 if let Some(rest) = trimmed.get(hashes..).and_then(|r| r.strip_prefix(' ')) {
                     let text = rest.trim().to_string();
-                    let id = slugify_heading(&text);
+                    heading_count += 1;
+                    let raw_slug = slugify_heading(&text);
+                    let base = if raw_slug.is_empty() {
+                        format!("section-{heading_count}")
+                    } else {
+                        raw_slug
+                    };
+                    let count = seen_slugs.entry(base.clone()).or_insert(0);
+                    *count += 1;
+                    let id = if *count == 1 {
+                        base
+                    } else {
+                        format!("{base}-{count}")
+                    };
                     blocks.push(MarkdownBlock::Heading {
                         level: hashes as u8,
                         id,
@@ -297,6 +330,8 @@ pub fn parse_markdown_blocks(input: &str) -> Vec<MarkdownBlock> {
                 || t.starts_with("- ")
                 || t.starts_with("* ")
                 || t == "---"
+                || t == "***"
+                || t == "___"
             {
                 break;
             }
@@ -322,7 +357,7 @@ pub fn extract_toc(input: &str) -> Vec<TocItem> {
         .collect()
 }
 
-/// Parse inline Markdown spans (`**bold**`, `*italic*`, `` `code` ``, `[label](url)`).
+/// Parse inline Markdown spans (`**bold**`, `*italic*`, `~~strike~~`, `` `code` ``, `![alt](src)`, `[label](url)`).
 pub fn parse_inline_spans(input: &str) -> Vec<InlineSpan> {
     let mut spans = Vec::new();
     let mut rest = input;
@@ -343,6 +378,16 @@ pub fn parse_inline_spans(input: &str) -> Vec<InlineSpan> {
                 continue;
             }
         }
+        if let Some(after) = rest.strip_prefix("~~") {
+            if let Some(end) = after.find("~~") {
+                if end > 0 {
+                    flush_plain(&mut plain, &mut spans);
+                    spans.push(InlineSpan::Strikethrough(after[..end].to_string()));
+                    rest = &after[end + 2..];
+                    continue;
+                }
+            }
+        }
         if let Some(after) = rest.strip_prefix("**") {
             if let Some(end) = after.find("**") {
                 flush_plain(&mut plain, &mut spans);
@@ -358,6 +403,24 @@ pub fn parse_inline_spans(input: &str) -> Vec<InlineSpan> {
                     spans.push(InlineSpan::Emphasis(after[..end].to_string()));
                     rest = &after[end + 1..];
                     continue;
+                }
+            }
+        }
+        if let Some(after) = rest.strip_prefix("![") {
+            if let Some(mid) = after.find("](") {
+                let alt = &after[..mid];
+                let after_mid = &after[mid + 2..];
+                if let Some(end) = after_mid.find(')') {
+                    let src = &after_mid[..end];
+                    if is_safe_markdown_url(src) {
+                        flush_plain(&mut plain, &mut spans);
+                        spans.push(InlineSpan::Image {
+                            alt: alt.to_string(),
+                            src: src.to_string(),
+                        });
+                        rest = &after_mid[end + 1..];
+                        continue;
+                    }
                 }
             }
         }
@@ -391,6 +454,51 @@ pub fn parse_inline_spans(input: &str) -> Vec<InlineSpan> {
     spans
 }
 
+fn copy_code_to_clipboard(text: &str) {
+    let script = format!(
+        "if (navigator && navigator.clipboard && navigator.clipboard.writeText) {{ navigator.clipboard.writeText({text:?}).catch(function(){{}}); }}"
+    );
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
+    {
+        if let Ok(func) = js_sys::Function::new_no_args(&script).call0(&wasm_bindgen::JsValue::NULL)
+        {
+            let _ = func;
+        }
+    }
+    #[cfg(all(
+        not(all(target_arch = "wasm32", target_os = "unknown")),
+        any(feature = "desktop", feature = "mobile")
+    ))]
+    {
+        let _ = dioxus_document::eval(&script);
+    }
+    #[cfg(all(
+        not(all(target_arch = "wasm32", target_os = "unknown")),
+        not(any(feature = "desktop", feature = "mobile"))
+    ))]
+    {
+        let _ = script;
+    }
+}
+
+#[component]
+fn CopyCodeButton(code: String) -> Element {
+    let mut copied = use_signal(|| false);
+    rsx! {
+        button {
+            r#type: "button",
+            "data-slot": "markdown-copy-btn",
+            "data-copied": if copied() { "true" } else { "false" },
+            aria_label: if copied() { "Code copied" } else { "Copy code" },
+            onclick: move |_| {
+                copy_code_to_clipboard(&code);
+                copied.set(true);
+            },
+            if copied() { "Copied" } else { "Copy" }
+        }
+    }
+}
+
 fn render_inline(text: &str) -> Element {
     let spans = parse_inline_spans(text);
     rsx! {
@@ -399,10 +507,22 @@ fn render_inline(text: &str) -> Element {
                 InlineSpan::Text(t) => rsx! { "{t}" },
                 InlineSpan::Strong(t) => rsx! { strong { "{t}" } },
                 InlineSpan::Emphasis(t) => rsx! { em { "{t}" } },
+                InlineSpan::Strikethrough(t) => rsx! { del { "{t}" } },
                 InlineSpan::Code(t) => rsx! { code { "{t}" } },
-                InlineSpan::Link { label, href } => rsx! {
-                    a { href, target: "_blank", rel: "noopener noreferrer", "{label}" }
+                InlineSpan::Image { alt, src } => rsx! {
+                    img { src, alt, loading: "lazy", "data-slot": "markdown-image" }
                 },
+                InlineSpan::Link { label, href } => {
+                    if is_external_markdown_url(&href) {
+                        rsx! {
+                            a { href, target: "_blank", rel: "noopener noreferrer", "{label}" }
+                        }
+                    } else {
+                        rsx! {
+                            a { href, "{label}" }
+                        }
+                    }
+                }
             }
         }
     }
@@ -425,8 +545,18 @@ pub struct RootProps {
 #[component]
 pub fn Root(props: RootProps) -> Element {
     let blocks = parse_markdown_blocks(&props.content);
-    let toc = if props.show_toc {
-        extract_toc(&props.content)
+    let toc: Vec<TocItem> = if props.show_toc {
+        blocks
+            .iter()
+            .filter_map(|b| match b {
+                MarkdownBlock::Heading { level, id, text } => Some(TocItem {
+                    level: *level,
+                    id: id.clone(),
+                    text: text.clone(),
+                }),
+                _ => None,
+            })
+            .collect()
     } else {
         Vec::new()
     };
@@ -458,10 +588,14 @@ pub fn Root(props: RootProps) -> Element {
                     },
                     MarkdownBlock::Paragraph(text) => rsx! { p { {render_inline(&text)} } },
                     MarkdownBlock::CodeBlock { lang, code } => rsx! {
-                        pre {
-                            "data-slot": "markdown-code-block",
-                            "data-lang": lang.unwrap_or_else(|| "text".to_string()),
-                            code { "{code}" }
+                        div {
+                            "data-slot": "markdown-code-container",
+                            CopyCodeButton { code: code.clone() }
+                            pre {
+                                "data-slot": "markdown-code-block",
+                                "data-lang": lang.unwrap_or_else(|| "text".to_string()),
+                                code { "{code}" }
+                            }
                         }
                     },
                     MarkdownBlock::Blockquote(text) => rsx! {
@@ -512,10 +646,16 @@ mod tests {
 
     #[test]
     fn markdown_parser_extracts_toc_callouts_tasks_and_blocks_xss() {
-        const MD: &str = "# Hello World\n\n> [!TIP]\n> Use `dioxus-ui`!\n\n- [x] Done\n- [ ] Next\n\n[Bad](javascript:alert(1)) [Good](https://dioxuslabs.com)\n";
+        const MD: &str = "# Hello World\n\n## Hello World\n\n## Hello World\n\n## مرحبا\n\n> [!TIP]\n> Use `dioxus-ui`!\n\n- [x] Done\n- [ ] Next\n\n~~old~~ ![logo](/logo.png) [Bad](javascript:alert(1)) [Proto](//evil.com) [Anchor](#hello-world) [Good](https://dioxuslabs.com)\n\n```rust\nfn main() {}\n```\n";
         let toc = extract_toc(MD);
-        assert_eq!(toc.len(), 1);
+        assert_eq!(toc.len(), 4);
         assert_eq!(toc[0].id, "hello-world");
+        assert_eq!(toc[1].id, "hello-world-2");
+        assert_eq!(toc[2].id, "hello-world-3");
+        assert_eq!(toc[3].id, "section-4");
+
+        assert!(!is_safe_markdown_url("//evil.com"));
+        assert!(!is_safe_markdown_url("javascript:alert(1)"));
 
         let mut dom = VirtualDom::new(|| {
             rsx! { Root { content: MD.to_string(), show_toc: true } }
@@ -524,7 +664,13 @@ mod tests {
         let html = dioxus_ssr::render(&dom);
         assert!(html.contains(r#"data-callout="tip""#));
         assert!(html.contains(r#"data-slot="markdown-task-list""#));
+        assert!(html.contains(r#"data-slot="markdown-copy-btn""#));
+        assert!(html.contains(r#"<del>old</del>"#));
+        assert!(html.contains(r#"src="/logo.png""#));
         assert!(html.contains(r#"href="https://dioxuslabs.com""#));
+        assert!(html.contains(r#"target="_blank""#));
+        assert!(html.contains(r##"href="#hello-world""##));
         assert!(!html.contains(r#"href="javascript:"#));
+        assert!(!html.contains(r#"href="//evil.com""#));
     }
 }

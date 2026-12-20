@@ -8,10 +8,20 @@ pub struct Styles;
 
 /// Compute up to 2 uppercase initials from a display name (e.g. "Muhammad Ahsan" -> "MA").
 pub fn avatar_initials(name: &str) -> String {
-    let parts: Vec<&str> = name.split_whitespace().filter(|s| !s.is_empty()).collect();
+    let parts: Vec<String> = name
+        .split_whitespace()
+        .map(|s| s.trim_start_matches(|c: char| !c.is_alphanumeric()))
+        .filter(|s| !s.is_empty())
+        .map(ToOwned::to_owned)
+        .collect();
     match parts.len() {
         0 => String::new(),
-        1 => parts[0].chars().take(2).collect::<String>().to_uppercase(),
+        1 => parts[0]
+            .chars()
+            .filter(|c| c.is_alphanumeric())
+            .take(2)
+            .collect::<String>()
+            .to_uppercase(),
         _ => {
             let first = parts[0].chars().next().unwrap_or_default();
             let last = parts[parts.len() - 1].chars().next().unwrap_or_default();
@@ -231,6 +241,19 @@ pub fn Avatar(props: AvatarProps) -> Element {
             onclick: move |evt| {
                 if let Some(cb) = &on_click {
                     cb.call(evt);
+                }
+            },
+            onkeydown: move |evt: KeyboardEvent| {
+                if !is_interactive {
+                    return;
+                }
+                let is_activate = matches!(evt.key(), Key::Named(NamedKey::Enter))
+                    || matches!(evt.key(), Key::Character(ref s) if s == " ");
+                if is_activate {
+                    evt.prevent_default();
+                    if let Some(cb) = &on_click {
+                        cb.call(crate::synthetic_mouse_event());
+                    }
                 }
             },
             Avatar::Root {
@@ -483,6 +506,8 @@ pub fn AvatarProfile(
         class: Styles::dx_avatar_profile,
         "data-slot": "avatar-profile",
         "data-interactive": if is_interactive { "true" } else { "false" },
+        role: if is_interactive { Some("button") } else { None },
+        tabindex: if is_interactive { Some("0") } else { None },
     });
     let merged = merge_attributes(vec![base, attributes]);
 
@@ -491,6 +516,19 @@ pub fn AvatarProfile(
             onclick: move |evt| {
                 if let Some(cb) = &onclick {
                     cb.call(evt);
+                }
+            },
+            onkeydown: move |evt: KeyboardEvent| {
+                if !is_interactive {
+                    return;
+                }
+                let is_activate = matches!(evt.key(), Key::Named(NamedKey::Enter))
+                    || matches!(evt.key(), Key::Character(ref s) if s == " ");
+                if is_activate {
+                    evt.prevent_default();
+                    if let Some(cb) = &onclick {
+                        cb.call(crate::synthetic_mouse_event());
+                    }
                 }
             },
             ..merged,

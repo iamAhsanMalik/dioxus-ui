@@ -517,6 +517,7 @@ pub struct ComboboxScopeComboboxProps {
 pub fn ComboboxScopeCombobox(props: ComboboxScopeComboboxProps) -> Element {
     let mut open = use_signal(|| false);
     let mut query = use_signal(String::new);
+    let mut highlighted = use_signal(|| None::<usize>);
     let mut internal_scope = use_signal(|| {
         props
             .value
@@ -536,6 +537,7 @@ pub fn ComboboxScopeCombobox(props: ComboboxScopeComboboxProps) -> Element {
         .filter(|item| q_lower.is_empty() || item.to_lowercase().contains(&q_lower))
         .cloned()
         .collect();
+    let filtered_for_keys = filtered.clone();
 
     rsx! {
         div {
@@ -543,6 +545,57 @@ pub fn ComboboxScopeCombobox(props: ComboboxScopeComboboxProps) -> Element {
             "data-filter-position": props.position.as_str(),
             "data-scope-style": props.style.as_str(),
             "data-state": if open() { "open" } else { "closed" },
+            onkeydown: move |evt: KeyboardEvent| {
+                match evt.key() {
+                    Key::Named(NamedKey::Escape) if open() => {
+                        open.set(false);
+                        highlighted.set(None);
+                        evt.prevent_default();
+                        evt.stop_propagation();
+                    }
+                    Key::Named(NamedKey::ArrowDown) => {
+                        if !open() {
+                            open.set(true);
+                            highlighted.set((!filtered_for_keys.is_empty()).then_some(0));
+                        } else if !filtered_for_keys.is_empty() {
+                            let len = filtered_for_keys.len();
+                            let next = match highlighted() {
+                                Some(idx) => (idx + 1) % len,
+                                None => 0,
+                            };
+                            highlighted.set(Some(next));
+                        }
+                        evt.prevent_default();
+                        evt.stop_propagation();
+                    }
+                    Key::Named(NamedKey::ArrowUp) => {
+                        if open() && !filtered_for_keys.is_empty() {
+                            let len = filtered_for_keys.len();
+                            let prev = match highlighted() {
+                                Some(0) | None => len - 1,
+                                Some(idx) => idx - 1,
+                            };
+                            highlighted.set(Some(prev));
+                            evt.prevent_default();
+                            evt.stop_propagation();
+                        }
+                    }
+                    Key::Named(NamedKey::Enter) if open() => {
+                        if let Some(idx) = highlighted() {
+                            if let Some(val) = filtered_for_keys.get(idx).cloned() {
+                                internal_scope.set(val.clone());
+                                props.on_scope_change.call(val);
+                                open.set(false);
+                                query.set(String::new());
+                                highlighted.set(None);
+                                evt.prevent_default();
+                                evt.stop_propagation();
+                            }
+                        }
+                    }
+                    _ => {}
+                }
+            },
             button {
                 r#type: "button",
                 class: Styles::dx_combobox_scope_trigger,
@@ -551,7 +604,11 @@ pub fn ComboboxScopeCombobox(props: ComboboxScopeComboboxProps) -> Element {
                 aria_label: props.aria_label,
                 onclick: move |evt| {
                     evt.stop_propagation();
-                    open.set(!open());
+                    let next_open = !open();
+                    open.set(next_open);
+                    if !next_open {
+                        highlighted.set(None);
+                    }
                 },
                 if let Some(icon) = props.leading_icon.clone() {
                     span { class: Styles::dx_combobox_scope_icon, aria_hidden: "true", {icon} }
@@ -574,12 +631,16 @@ pub fn ComboboxScopeCombobox(props: ComboboxScopeComboboxProps) -> Element {
                             class: Styles::dx_combobox_scope_search,
                             value: "{query}",
                             placeholder: props.search_placeholder,
-                            oninput: move |evt| query.set(evt.value()),
+                            oninput: move |evt| {
+                                query.set(evt.value());
+                                highlighted.set(Some(0));
+                            },
                         }
                     }
-                    for item in filtered {
+                    for (idx, item) in filtered.into_iter().enumerate() {
                         {
                             let is_sel = item == active_scope;
+                            let is_hl = highlighted() == Some(idx);
                             let val_clone = item.clone();
                             rsx! {
                                 button {
@@ -589,11 +650,13 @@ pub fn ComboboxScopeCombobox(props: ComboboxScopeComboboxProps) -> Element {
                                     class: Styles::dx_combobox_scope_option,
                                     aria_selected: if is_sel { "true" } else { "false" },
                                     "data-selected": if is_sel { "true" } else { "false" },
+                                    "data-highlighted": if is_hl { "true" } else { "false" },
                                     onclick: move |_| {
                                         internal_scope.set(val_clone.clone());
                                         props.on_scope_change.call(val_clone.clone());
                                         open.set(false);
                                         query.set(String::new());
+                                        highlighted.set(None);
                                     },
                                     span { {item} }
                                     if is_sel {
@@ -625,22 +688,49 @@ pub fn ComboboxScopePills(props: ComboboxScopePillsProps) -> Element {
         .clone()
         .or_else(|| props.scopes.first().cloned())
         .unwrap_or_default();
+    let scopes_len = props.scopes.len();
+    let scopes_for_nav = props.scopes.clone();
 
     rsx! {
         div { class: Styles::dx_combobox_scope_pills, role: "radiogroup",
-            for scope in props.scopes {
+            for (idx, scope) in props.scopes.into_iter().enumerate() {
                 {
                     let is_active = scope == current;
                     let val = scope.clone();
+                    let scopes_nav = scopes_for_nav.clone();
                     rsx! {
                         button {
                             key: "{scope}",
                             r#type: "button",
                             role: "radio",
+                            tabindex: if is_active { "0" } else { "-1" },
                             class: Styles::dx_combobox_scope_pill_btn,
                             aria_checked: if is_active { "true" } else { "false" },
                             "data-active": if is_active { "true" } else { "false" },
                             onclick: move |_| props.on_scope_change.call(val.clone()),
+                            onkeydown: move |evt: KeyboardEvent| {
+                                if scopes_len == 0 {
+                                    return;
+                                }
+                                let target_idx = match evt.key() {
+                                    Key::Named(NamedKey::ArrowRight)
+                                    | Key::Named(NamedKey::ArrowDown) => Some((idx + 1) % scopes_len),
+                                    Key::Named(NamedKey::ArrowLeft)
+                                    | Key::Named(NamedKey::ArrowUp) => {
+                                        Some((idx + scopes_len - 1) % scopes_len)
+                                    }
+                                    Key::Named(NamedKey::Home) => Some(0),
+                                    Key::Named(NamedKey::End) => Some(scopes_len - 1),
+                                    _ => None,
+                                };
+                                if let Some(next_idx) = target_idx {
+                                    if let Some(next_scope) = scopes_nav.get(next_idx) {
+                                        props.on_scope_change.call(next_scope.clone());
+                                    }
+                                    evt.prevent_default();
+                                    evt.stop_propagation();
+                                }
+                            },
                             {scope}
                         }
                     }

@@ -101,7 +101,7 @@ fn VideoControlsBar(
                             button {
                                 r#type: "button",
                                 class: Styles::dx_video_chapter_chip,
-                                onpointerdown: move |_| {
+                                onclick: move |_| {
                                     play_sound(SoundEvent::Detent);
                                     ctx.seek(ch.start_secs);
                                 },
@@ -130,7 +130,36 @@ fn VideoControlsBar(
                 }
                 div { class: Styles::dx_video_group,
                     if !qualities.is_empty() {
-                        span { class: Styles::dx_video_badge, "{qualities[0].label}" }
+                        {
+                            let active_q = (ctx.active_quality)()
+                                .unwrap_or_else(|| qualities[0].label.clone());
+                            let q_list = qualities.clone();
+                            rsx! {
+                                select {
+                                    class: Styles::dx_video_badge,
+                                    aria_label: "Video quality",
+                                    "data-slot": "video-quality-select",
+                                    value: "{active_q}",
+                                    onchange: move |evt| {
+                                        let label = evt.value();
+                                        if let Some(q) = q_list.iter().find(|item| item.label == label) {
+                                            let cur = (ctx.current_time)();
+                                            ctx.src.set(q.src.clone());
+                                            ctx.active_quality.set(Some(q.label.clone()));
+                                            ctx.seek(cur);
+                                            play_sound(SoundEvent::Tick);
+                                        }
+                                    },
+                                    for q in qualities {
+                                        option {
+                                            value: "{q.label}",
+                                            selected: q.label == active_q,
+                                            "{q.label}"
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                     VideoPlayerPrimitive::PlaybackRateTrigger {
                         class: Styles::dx_video_btn,
@@ -142,7 +171,7 @@ fn VideoControlsBar(
                         class: Styles::dx_video_btn,
                         aria_label: "Toggle subtitles",
                         "data-active": if subs { "true" } else { "false" },
-                        onpointerdown: move |_| {
+                        onclick: move |_| {
                             play_sound(SoundEvent::Tick);
                             ctx.toggle_subtitles();
                         },

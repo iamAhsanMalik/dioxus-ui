@@ -86,6 +86,88 @@ pub struct VideoPlayerContext {
     pub active_quality: Signal<Option<String>>,
 }
 
+use std::sync::atomic::{AtomicU64, Ordering};
+
+static NEXT_VIDEO_ID: AtomicU64 = AtomicU64::new(1);
+
+fn next_video_id() -> String {
+    format!("dx-video-{}", NEXT_VIDEO_ID.fetch_add(1, Ordering::Relaxed))
+}
+
+#[derive(Clone, Copy)]
+struct VideoDomId(Signal<String>);
+
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
+fn eval_media_js(script: &str) {
+    if let Ok(func) = js_sys::Function::new_no_args(script).call0(&wasm_bindgen::JsValue::NULL) {
+        let _ = func;
+    }
+}
+
+#[cfg(all(
+    not(all(target_arch = "wasm32", target_os = "unknown")),
+    any(feature = "desktop", feature = "mobile")
+))]
+fn eval_media_js(script: &str) {
+    let _ = dioxus_document::eval(script);
+}
+
+#[cfg(all(
+    not(all(target_arch = "wasm32", target_os = "unknown")),
+    not(any(feature = "desktop", feature = "mobile"))
+))]
+fn eval_media_js(_script: &str) {}
+
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
+fn is_form_control_focused() -> bool {
+    let Some(el) = web_sys::window()
+        .and_then(|w| w.document())
+        .and_then(|d| d.active_element())
+    else {
+        return false;
+    };
+    let tag = el.tag_name();
+    matches!(
+        tag.to_ascii_uppercase().as_str(),
+        "INPUT" | "TEXTAREA" | "SELECT"
+    )
+}
+
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
+fn is_form_control_focused() -> bool {
+    false
+}
+
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
+fn read_video_metric(video_id: &str, prop: &str) -> Option<f64> {
+    let el = web_sys::window()?
+        .document()?
+        .get_element_by_id(video_id)?;
+    let val = js_sys::Reflect::get(&el, &wasm_bindgen::JsValue::from_str(prop)).ok()?;
+    val.as_f64().filter(|v| v.is_finite() && *v >= 0.0)
+}
+
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
+fn read_video_metric(_video_id: &str, _prop: &str) -> Option<f64> {
+    None
+}
+
+fn sanitize_duration(val: f64) -> f64 {
+    if val.is_finite() {
+        val.max(0.0)
+    } else {
+        0.0
+    }
+}
+
+fn sanitize_volume(val: f32) -> f32 {
+    if val.is_finite() {
+        val.clamp(0.0, 1.0)
+    } else {
+        0.0
+    }
+}
+
 impl VideoPlayerContext {
     /// Toggle play/pause state.
     pub fn toggle_play(&mut self) {
@@ -99,7 +181,10 @@ impl VideoPlayerContext {
 
     /// Seek to an absolute timestamp clamped to `0.0..=duration`.
     pub fn seek(&mut self, secs: f64) {
-        let max_d = (self.duration)().max(0.0);
+        if !secs.is_finite() {
+            return;
+        }
+        let max_d = sanitize_duration((self.duration)());
         let clamped = if max_d > 0.0 {
             secs.clamp(0.0, max_d)
         } else {
@@ -110,13 +195,19 @@ impl VideoPlayerContext {
 
     /// Seek relative to the current timestamp (e.g. `-5.0` or `+10.0`).
     pub fn seek_by(&mut self, delta: f64) {
-        let next = (self.current_time)() + delta;
-        self.seek(next);
+        if !delta.is_finite() {
+            return;
+        }
+        let cur = sanitize_duration((self.current_time)());
+        self.seek(cur + delta);
     }
 
     /// Set volume clamped to `0.0..=1.0` and automatically unmute if `> 0`.
     pub fn set_volume(&mut self, vol: f32) {
-        let clamped = vol.clamp(0.0, 1.0);
+        if !vol.is_finite() {
+            return;
+        }
+        let clamped = sanitize_volume(vol);
         self.volume.set(clamped);
         if clamped > 0.0 && (self.muted)() {
             self.muted.set(false);
@@ -200,13 +291,14 @@ pub struct RootProps {
 /// Root headless video player container providing [`VideoPlayerContext`].
 #[component]
 pub fn Root(props: RootProps) -> Element {
+    let video_id = use_signal(next_video_id);
     let src = use_signal(|| props.src.clone());
     let poster = use_signal(|| props.poster.clone());
     let playing = use_signal(|| props.default_playing);
     let current_time = use_signal(|| 0.0f64);
-    let duration = use_signal(|| props.default_duration.max(0.0));
+    let duration = use_signal(|| sanitize_duration(props.default_duration));
     let buffered = use_signal(|| 0.0f64);
-    let volume = use_signal(|| props.default_volume.clamp(0.0, 1.0));
+    let volume = use_signal(|| sanitize_volume(props.default_volume));
     let muted = use_signal(|| props.default_muted);
     let playback_rate = use_signal(|| 1.0f32);
     let loop_media = use_signal(|| props.default_loop);
@@ -215,6 +307,7 @@ pub fn Root(props: RootProps) -> Element {
     let subtitles_enabled = use_signal(|| false);
     let active_quality = use_signal(|| None::<String>);
 
+    use_context_provider(|| VideoDomId(video_id));
     let mut ctx = use_context_provider(|| VideoPlayerContext {
         src,
         poster,
@@ -245,13 +338,21 @@ pub fn Root(props: RootProps) -> Element {
             "data-fullscreen": if (ctx.fullscreen)() { "true" } else { "false" },
             "data-pip": if (ctx.pip)() { "true" } else { "false" },
             onkeydown: move |evt: KeyboardEvent| {
-                if !shortcuts {
+                if !shortcuts || is_form_control_focused() {
                     return;
                 }
                 match evt.key() {
                     Key::Character(ref c) if c == " " || c == "k" || c == "K" => {
                         evt.prevent_default();
                         ctx.toggle_play();
+                    }
+                    Key::Character(ref c) if c == "j" || c == "J" => {
+                        evt.prevent_default();
+                        ctx.seek_by(-10.0);
+                    }
+                    Key::Character(ref c) if c == "l" || c == "L" => {
+                        evt.prevent_default();
+                        ctx.seek_by(10.0);
                     }
                     Key::Character(ref c) if c == "m" || c == "M" => {
                         evt.prevent_default();
@@ -308,10 +409,45 @@ pub struct ViewportProps {
 #[component]
 pub fn Viewport(props: ViewportProps) -> Element {
     let mut ctx = use_video_player();
+    let dom_id = use_context::<VideoDomId>().0;
+    let video_id = dom_id();
     let click_to_toggle = props.click_to_toggle;
+
+    // Sync playing/volume/muted/playback_rate/current_time/fullscreen to the real <video> element.
+    use_effect(move || {
+        let id = dom_id();
+        let is_playing = (ctx.playing)();
+        let vol = sanitize_volume((ctx.volume)());
+        let is_muted = (ctx.muted)();
+        let rate = {
+            let r = (ctx.playback_rate)();
+            if r.is_finite() {
+                r.clamp(0.25, 4.0)
+            } else {
+                1.0
+            }
+        };
+        let target_time = sanitize_duration((ctx.current_time)());
+        let fs = (ctx.fullscreen)();
+        let script = format!(
+            "(function(){{const el=document.getElementById({id:?});if(!el)return;\
+if(Math.abs((el.volume||0)-{vol})>0.001)el.volume={vol};\
+if(el.muted!=={is_muted})el.muted={is_muted};\
+if(Math.abs((el.playbackRate||1)-{rate})>0.001)el.playbackRate={rate};\
+if(Number.isFinite({target_time})&&Math.abs((el.currentTime||0)-{target_time})>0.75){{try{{el.currentTime={target_time};}}catch(_){{}}}}\
+if({is_playing}){{if(el.paused){{const p=el.play();if(p&&p.catch)p.catch(function(){{}});}}}}else{{if(!el.paused)el.pause();}}\
+if({fs}&&document.fullscreenElement!==el&&el.requestFullscreen){{const fp=el.requestFullscreen();if(fp&&fp.catch)fp.catch(function(){{}});}}\
+else if(!{fs}&&document.fullscreenElement===el&&document.exitFullscreen){{const ep=document.exitFullscreen();if(ep&&ep.catch)ep.catch(function(){{}});}}}})();"
+        );
+        eval_media_js(&script);
+    });
+
+    let id_for_time = video_id.clone();
+    let id_for_meta = video_id.clone();
 
     rsx! {
         video {
+            id: "{video_id}",
             src: (ctx.src)(),
             poster: (ctx.poster)(),
             r#loop: (ctx.loop_media)(),
@@ -322,6 +458,29 @@ pub fn Viewport(props: ViewportProps) -> Element {
             onclick: move |_| {
                 if click_to_toggle {
                     ctx.toggle_play();
+                }
+            },
+            onplay: move |_| {
+                ctx.playing.set(true);
+            },
+            onpause: move |_| {
+                ctx.playing.set(false);
+            },
+            onended: move |_| {
+                if (ctx.loop_media)() {
+                    ctx.seek(0.0);
+                } else {
+                    ctx.playing.set(false);
+                }
+            },
+            ontimeupdate: move |_| {
+                if let Some(t) = read_video_metric(&id_for_time, "currentTime") {
+                    ctx.current_time.set(t);
+                }
+            },
+            onloadedmetadata: move |_| {
+                if let Some(d) = read_video_metric(&id_for_meta, "duration") {
+                    ctx.duration.set(d);
                 }
             },
             ..props.attributes,
@@ -451,8 +610,8 @@ pub struct SeekBarProps {
 #[component]
 pub fn SeekBar(props: SeekBarProps) -> Element {
     let mut ctx = use_video_player();
-    let dur = (ctx.duration)().max(1.0);
-    let cur = (ctx.current_time)();
+    let dur = sanitize_duration((ctx.duration)()).max(1.0);
+    let cur = sanitize_duration((ctx.current_time)()).min(dur);
 
     rsx! {
         input {
@@ -463,6 +622,7 @@ pub fn SeekBar(props: SeekBarProps) -> Element {
             value: "{cur}",
             aria_label: "Seek video",
             "data-slot": "video-seek-bar",
+            onkeydown: move |evt| evt.stop_propagation(),
             oninput: move |evt| {
                 if let Ok(v) = evt.value().parse::<f64>() {
                     ctx.seek(v);
@@ -488,7 +648,7 @@ pub fn VolumeSlider(props: VolumeSliderProps) -> Element {
     let pct = if (ctx.muted)() {
         0
     } else {
-        ((ctx.volume)() * 100.0).round() as i32
+        (sanitize_volume((ctx.volume)()) * 100.0).round() as i32
     };
 
     rsx! {
@@ -500,6 +660,7 @@ pub fn VolumeSlider(props: VolumeSliderProps) -> Element {
             value: "{pct}",
             aria_label: "Volume",
             "data-slot": "video-volume-slider",
+            onkeydown: move |evt| evt.stop_propagation(),
             oninput: move |evt| {
                 if let Ok(v) = evt.value().parse::<f32>() {
                     ctx.set_volume(v / 100.0);
@@ -547,6 +708,16 @@ mod tests {
     }
 
     #[test]
+    fn video_sanitize_helpers_guard_non_finite_values() {
+        assert_eq!(sanitize_duration(f64::NAN), 0.0);
+        assert_eq!(sanitize_duration(f64::INFINITY), 0.0);
+        assert_eq!(sanitize_duration(-12.0), 0.0);
+        assert_eq!(sanitize_duration(42.5), 42.5);
+        assert_eq!(sanitize_volume(f32::NAN), 0.0);
+        assert_eq!(sanitize_volume(1.8), 1.0);
+    }
+
+    #[test]
     fn video_player_primitives_render_via_ssr() {
         let mut dom = VirtualDom::new(|| {
             rsx! {
@@ -569,6 +740,7 @@ mod tests {
         let html = dioxus_ssr::render(&dom);
         assert!(html.contains(r#"data-slot="video-player""#));
         assert!(html.contains(r#"data-slot="video-viewport""#));
+        assert!(html.contains("id=\"dx-video-"));
         assert!(html.contains("00:00 / 03:05"));
     }
 }

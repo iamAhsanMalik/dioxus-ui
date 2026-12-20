@@ -10,14 +10,11 @@
   height: 20px;
   align-items: center;
   justify-content: center;
+  padding: 0 0.5rem;
   border-radius: 10px;
   box-shadow: 0 0 0 1px var(--primary-color-2);
   font-size: 12px;
-  gap: 4px
-}
-
-.dx-badge[padding="true"] {
-  padding: 0 8px;
+  gap: 4px;
 }
 
 .dx-badge[data-style="primary"] {
@@ -64,6 +61,16 @@
 .dx-badge[data-style="info"] {
   background: var(--primary-info-color, #3b82f6);
   color: #ffffff;
+}
+
+.dx-badge[data-surface="soft"][data-style="primary"] {
+  background: color-mix(in srgb, var(--secondary-color-2) 15%, transparent);
+  color: var(--secondary-color-2);
+}
+
+.dx-badge[data-surface="soft"][data-style="secondary"] {
+  background: color-mix(in srgb, var(--primary-color-5) 60%, transparent);
+  color: var(--secondary-color-1);
 }
 
 .dx-badge[data-surface="soft"][data-style="success"] {

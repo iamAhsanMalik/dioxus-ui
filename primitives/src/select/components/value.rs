@@ -8,7 +8,7 @@ use super::super::context::SelectContext;
 #[derive(Props, Clone, PartialEq)]
 pub struct ValueProps {
     /// Optional placeholder text shown when no option is selected.
-    #[props(default = ReadSignal::new(Signal::new(String::from("Select an option"))))]
+    #[props(default)]
     pub placeholder: ReadSignal<String>,
 
     /// Additional attributes for the value element
