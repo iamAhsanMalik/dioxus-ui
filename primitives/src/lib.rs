@@ -181,6 +181,9 @@ pub mod Settings;
 #[path = "slider.rs"]
 #[allow(non_snake_case)]
 pub mod Slider;
+#[path = "sound.rs"]
+#[allow(non_snake_case)]
+pub mod Sound;
 #[path = "spinner.rs"]
 #[allow(non_snake_case)]
 pub mod Spinner;

@@ -2,6 +2,7 @@ use dioxus::prelude::*;
 use dioxus_icons::lucide::ChevronDown;
 use dioxus_primitives::dioxus_attributes::attributes;
 use dioxus_primitives::merge_attributes;
+use dioxus_primitives::Sound::{play_sound, SoundEvent};
 
 #[css_module("/src/components/button/style.css")]
 pub struct Styles;
@@ -96,6 +97,8 @@ pub fn Button(
     #[props(default)] spinner_position: SpinnerPosition,
     #[props(default = false)] full_width: bool,
     #[props(default = false)] pill: bool,
+    #[props(default)] sound: Option<SoundEvent>,
+    #[props(default = false)] sound_disabled: bool,
     #[props(extends=GlobalAttributes)]
     #[props(extends=button)]
     attributes: Vec<Attribute>,
@@ -126,6 +129,11 @@ pub fn Button(
                     if let Some(f) = &onclick {
                         f.call(event);
                     }
+                }
+            },
+            onpointerdown: move |_| {
+                if !loading() && !sound_disabled {
+                    play_sound(sound.unwrap_or(SoundEvent::Tick));
                 }
             },
             onmousedown: move |event| {

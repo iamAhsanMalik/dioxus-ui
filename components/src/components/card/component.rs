@@ -1,5 +1,5 @@
 use dioxus::prelude::*;
-use dioxus_primitives::{dioxus_attributes::attributes, merge_attributes};
+use dioxus_primitives::{dioxus_attributes::attributes, merge_attributes, Sound::{play_sound, SoundEvent}};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum CardVariant {
@@ -195,6 +195,7 @@ pub fn Card(
         div {
             onclick: move |_| {
                 if selectable && !disabled {
+                    play_sound(if !selected { SoundEvent::ToggleOn } else { SoundEvent::ToggleOff });
                     if let Some(cb) = &on_select {
                         cb.call(!selected);
                     }
@@ -480,7 +481,9 @@ pub fn CardCollapseTrigger(
         button {
             onclick: move |_| {
                 if let Some(mut c) = ctx {
+                    let will_collapse = !(c.collapsed)();
                     c.collapsed.toggle();
+                    play_sound(if will_collapse { SoundEvent::ToggleOff } else { SoundEvent::ToggleOn });
                 }
             },
             ..merged,

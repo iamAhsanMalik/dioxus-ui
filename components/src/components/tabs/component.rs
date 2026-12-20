@@ -1,3 +1,4 @@
+use dioxus_primitives::Sound::{play_sound, SoundEvent};
 use dioxus::prelude::*;
 use dioxus_icons::lucide::X;
 use dioxus_primitives::Tabs;
@@ -152,7 +153,13 @@ pub fn Tabs(props: TabsProps) -> Element {
         Tabs::Root {
             value: props.value,
             default_value: props.default_value,
-            on_value_change: props.on_value_change,
+            on_value_change: {
+                let cb = props.on_value_change;
+                Callback::new(move |val: String| {
+                    play_sound(SoundEvent::Tick);
+                    cb.call(val);
+                })
+            },
             disabled: props.disabled,
             horizontal: props.horizontal,
             roving_loop: props.roving_loop,

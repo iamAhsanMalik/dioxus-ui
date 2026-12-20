@@ -1,0 +1,80 @@
+.dx-sound-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.15rem;
+  padding: 0.38rem 0.75rem;
+  border: 1px solid var(--primary-color-6);
+  border-radius: 0.55rem;
+  background: var(--primary-color-2);
+  color: var(--secondary-color-1);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.dx-sound-toggle:hover {
+  background: var(--primary-color-4);
+}
+
+.dx-sound-toggle[data-sound-enabled="true"] {
+  border-color: var(--focused-border-color);
+  background: color-mix(in srgb, var(--focused-border-color) 12%, var(--primary-color-2));
+}
+
+.dx-sound-toggle[data-size="sm"] { min-height: 1.85rem; padding: 0.25rem 0.6rem; font-size: 0.76rem; }
+.dx-sound-toggle[data-size="lg"] { min-height: 2.6rem; padding: 0.5rem 0.95rem; font-size: 0.9rem; }
+
+.dx-sound-picker {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.2rem;
+  border: 1px solid var(--primary-color-6);
+  border-radius: 0.6rem;
+  background: var(--primary-color-3);
+}
+
+.dx-sound-picker-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-height: 1.85rem;
+  padding: 0.3rem 0.65rem;
+  border: 0;
+  border-radius: 0.45rem;
+  background: transparent;
+  color: var(--secondary-color-5);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+
+.dx-sound-picker-btn:hover {
+  color: var(--secondary-color-1);
+}
+
+.dx-sound-picker-btn[data-active="true"] {
+  background: var(--light, var(--primary-color)) var(--dark, var(--primary-color-5));
+  color: var(--secondary-color-1);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 10%);
+}
+
+.dx-sound-picker[data-size="sm"] .dx-sound-picker-btn { min-height: 1.6rem; padding: 0.2rem 0.5rem; font-size: 0.72rem; }
+.dx-sound-picker[data-size="lg"] .dx-sound-picker-btn { min-height: 2.3rem; padding: 0.45rem 0.85rem; font-size: 0.86rem; }
+
+@media (pointer: coarse) {
+  .dx-sound-toggle,
+  .dx-sound-picker-btn {
+    min-height: 44px;
+  }
+}

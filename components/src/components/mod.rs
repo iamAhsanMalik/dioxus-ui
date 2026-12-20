@@ -64,6 +64,7 @@ pub mod sheet;
 pub mod sidebar;
 pub mod skeleton;
 pub mod slider;
+pub mod sound;
 pub mod spinner;
 pub mod status_bar;
 pub mod stepper;

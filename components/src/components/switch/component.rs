@@ -1,5 +1,5 @@
 use dioxus::prelude::*;
-use dioxus_primitives::{dioxus_attributes::attributes, merge_attributes, Switch};
+use dioxus_primitives::{dioxus_attributes::attributes, merge_attributes, Sound::{play_sound, SoundEvent}, Switch};
 
 #[css_module("/src/components/switch/style.css")]
 pub struct Styles;
@@ -144,6 +144,10 @@ pub struct SwitchProps {
     #[props(default)]
     pub label_position: SwitchLabelPosition,
 
+    /// Suppress tactile sound feedback for this switch.
+    #[props(default = false)]
+    pub sound_disabled: bool,
+
     /// Additional HTML attributes applied to the switch button.
     #[props(extends = GlobalAttributes)]
     pub attributes: Vec<Attribute>,
@@ -172,7 +176,16 @@ pub fn Switch(props: SwitchProps) -> Element {
             required: props.required,
             name: props.name,
             value: props.value,
-            on_checked_change: props.on_checked_change,
+            on_checked_change: {
+                let cb = props.on_checked_change;
+                let muted = props.sound_disabled;
+                Callback::new(move |next: bool| {
+                    if !muted {
+                        play_sound(if next { SoundEvent::ToggleOn } else { SoundEvent::ToggleOff });
+                    }
+                    cb.call(next);
+                })
+            },
             attributes: merged,
             if has_track_labels {
                 span { class: Styles::dx_switch_track_labels, aria_hidden: "true",

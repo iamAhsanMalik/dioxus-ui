@@ -1,3 +1,4 @@
+use dioxus_primitives::Sound::{play_sound, SoundEvent};
 use dioxus::prelude::*;
 use dioxus_icons::lucide::{Check, Minus};
 use dioxus_primitives::Checkbox;
@@ -116,6 +117,10 @@ pub struct CheckboxProps {
     #[props(default)]
     pub card: bool,
 
+    /// Suppress tactile sound feedback for this checkbox.
+    #[props(default = false)]
+    pub sound_disabled: bool,
+
     /// Additional HTML attributes applied to the checkbox button.
     #[props(extends = GlobalAttributes)]
     pub attributes: Vec<Attribute>,
@@ -154,7 +159,16 @@ pub fn Checkbox(props: CheckboxProps) -> Element {
             disabled: props.disabled,
             name: props.name,
             value: props.value,
-            on_checked_change: props.on_checked_change,
+            on_checked_change: {
+                let cb = props.on_checked_change;
+                let muted = props.sound_disabled;
+                Callback::new(move |next: CheckboxState| {
+                    if !muted {
+                        play_sound(SoundEvent::Tick);
+                    }
+                    cb.call(next);
+                })
+            },
             attributes: merged,
             Checkbox::Indicator { class: Styles::dx_checkbox_indicator,
                 if props.indeterminate {
