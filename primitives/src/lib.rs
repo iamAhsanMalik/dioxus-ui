@@ -46,10 +46,6 @@ pub mod Carousel;
 #[path = "chart.rs"]
 #[allow(non_snake_case)]
 pub mod Chart;
-mod world_map_data;
-#[path = "world_map.rs"]
-#[allow(non_snake_case)]
-pub mod WorldMap;
 #[path = "checkbox.rs"]
 #[allow(non_snake_case)]
 pub mod Checkbox;
@@ -227,6 +223,9 @@ pub mod TreeView;
 #[path = "virtual_list.rs"]
 #[allow(non_snake_case)]
 pub mod VirtualList;
+#[path = "world_map.rs"]
+#[allow(non_snake_case)]
+pub mod WorldMap;
 mod collection;
 pub(crate) mod dom;
 mod listbox;
@@ -235,6 +234,7 @@ mod portal;
 mod selectable;
 mod selection;
 pub(crate) mod r#virtual;
+mod world_map_data;
 
 /// Helper for Base UI boolean data attributes (renders empty attribute when true, omitted when false).
 #[inline]

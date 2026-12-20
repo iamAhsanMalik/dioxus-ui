@@ -501,7 +501,6 @@ pub fn DocsRightPanel(mode: RightPanelMode) -> Element {
                 let prefix = router().prefix().unwrap_or_default();
                 let llms_url = format!("{prefix}/llms.txt");
                 let llms_full_url = format!("{prefix}/llms-full.txt");
-                let skill_url = format!("{prefix}/SKILL.md");
                 let skill_cmd = "curl -fsSL https://iamahsanmalik.github.io/dioxus-ui/SKILL.md -o SKILL.md".to_string();
                 rsx! {
                     div { class: "dx-right-block",
@@ -523,10 +522,10 @@ pub fn DocsRightPanel(mode: RightPanelMode) -> Element {
                                 span { "llms-full.txt" }
                                 ArrowRight { size: "13px" }
                             }
-                            a {
-                                href: "{skill_url}",
-                                target: "_blank",
-                                rel: "noopener noreferrer",
+                            Link {
+                                to: Route::Skill {
+                                    dark_mode: Route::in_dark_mode(),
+                                },
                                 class: "dx-featured-link",
                                 span { "SKILL.md" }
                                 ArrowRight { size: "13px" }

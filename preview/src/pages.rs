@@ -210,6 +210,54 @@ fn dock_workspace_thumb() -> Element {
     }
 }
 
+fn world_map_thumb() -> Element {
+    rsx! {
+        div { class: "flex h-full w-full items-center justify-center rounded-lg border border-border bg-surface-subtle p-3",
+            svg {
+                view_box: "0 0 180 96",
+                class: "h-full w-full",
+                circle {
+                    cx: "90",
+                    cy: "48",
+                    r: "36",
+                    fill: "var(--dx-accent-soft)",
+                    stroke: "var(--dx-accent)",
+                    stroke_width: "1.4",
+                }
+                ellipse {
+                    cx: "90",
+                    cy: "48",
+                    rx: "18",
+                    ry: "36",
+                    fill: "none",
+                    stroke: "var(--dx-accent)",
+                    stroke_width: "0.9",
+                    stroke_opacity: "0.45",
+                }
+                line {
+                    x1: "54",
+                    y1: "48",
+                    x2: "126",
+                    y2: "48",
+                    stroke: "var(--dx-accent)",
+                    stroke_width: "0.9",
+                    stroke_opacity: "0.45",
+                }
+                path {
+                    d: "M 64 56 Q 90 22 118 40",
+                    fill: "none",
+                    stroke: "var(--dx-accent)",
+                    stroke_width: "2.2",
+                    stroke_dasharray: "4 3",
+                    stroke_linecap: "round",
+                }
+                circle { cx: "64", cy: "56", r: "3.5", fill: "var(--dx-accent)" }
+                circle { cx: "118", cy: "40", r: "3.5", fill: "var(--dx-accent)" }
+            }
+        }
+    }
+}
+
 const DEMO_ENTRIES: &[DemoEntry] = &[
     DemoEntry {
         tag: "Dashboard",
@@ -252,6 +300,14 @@ const DEMO_ENTRIES: &[DemoEntry] = &[
             "Multi-pane tabbed workspace with resizable panels, pane switching, and layout serialization.",
         route: || Route::component("dock"),
         thumb: dock_workspace_thumb,
+    },
+    DemoEntry {
+        tag: "Logistics & Geo",
+        title: "Global Freight & World Map",
+        description:
+            "Flat & 3D Globe shipment distance calculator with SVG/Canvas renderers, zoom country labels, and choropleth analytics.",
+        route: || Route::component("world_map"),
+        thumb: world_map_thumb,
     },
 ];
 
@@ -965,3 +1021,38 @@ pub(crate) fn ComponentBlockDemo(
 const THEME_CSS: HighlightedCode = HighlightedCode {
     source: dioxus_code::code!("/../components/assets/dx-components-theme.css"),
 };
+
+const SKILL_MD_SOURCE: &str = include_str!("../../SKILL.md");
+
+#[component]
+pub fn Skill(dark_mode: Option<bool>) -> Element {
+    let _ = dark_mode;
+    let prefix = router().prefix().unwrap_or_default();
+    let raw_skill_url = format!("{prefix}/SKILL.md");
+
+    rsx! {
+        div { class: "dx-docs-article",
+            div { class: "dx-component-header",
+                div { class: "dx-component-header-main",
+                    h1 { class: "dx-component-title", "SKILL.md" }
+                    p { class: "dx-component-lead",
+                        "Coding-agent skill instructions for building with Dioxus Ui (compound API, theming, Blitz-safe CSS, and Playwright conventions)."
+                    }
+                }
+                div { class: "dx-component-header-actions",
+                    CopyMarkdownButton { markdown: SKILL_MD_SOURCE }
+                    a {
+                        href: "{raw_skill_url}",
+                        download: "SKILL.md",
+                        class: "dx-copy-md-btn",
+                        "Download raw"
+                    }
+                }
+            }
+            pre {
+                class: "overflow-x-auto rounded-xl border border-border bg-surface-subtle p-4 font-mono text-xs leading-relaxed text-foreground whitespace-pre-wrap",
+                "{SKILL_MD_SOURCE}"
+            }
+        }
+    }
+}

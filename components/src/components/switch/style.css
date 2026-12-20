@@ -17,7 +17,7 @@
 }
 
 .dx-switch[data-state="checked"] {
-  background-color: var(--secondary-color-2);
+  background-color: var(--dx-accent, var(--secondary-color-2));
 }
 
 .dx-switch:focus-visible {
@@ -37,7 +37,7 @@
 }
 
 .dx-switch[data-state="checked"] .dx-switch-thumb {
-  background-color: var(--light, var(--primary-color)) var(--dark, var(--primary-color-3));
+  background-color: var(--dx-accent-fg, var(--primary-color));
   transform: translateX(calc(2rem - 1px - (1.15rem - 2px)));
 }
 

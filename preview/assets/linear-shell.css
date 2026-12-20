@@ -1148,13 +1148,11 @@
 }
 
 .dx-catalog-card-desc {
-  display: -webkit-box;
   overflow: hidden;
+  max-height: 2.35rem;
   margin: 0;
-  -webkit-box-orient: vertical;
   color: var(--secondary-color-5);
   font-size: 0.78rem;
-  -webkit-line-clamp: 2;
   line-height: 1.48;
 }
 

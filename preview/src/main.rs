@@ -1,6 +1,6 @@
 use crate::layout::{AppLayout, NavigationLayout};
 use crate::pages::{
-    Catalog, ComponentBlockDemo, ComponentDemo, Demos, Docs, EmailClientDashboard, Home,
+    Catalog, ComponentBlockDemo, ComponentDemo, Demos, Docs, EmailClientDashboard, Home, Skill,
 };
 use dioxus::prelude::*;
 use dioxus_code::advanced::HighlightedSource;
@@ -124,6 +124,8 @@ pub enum Route {
     },
     #[route("/docs?:dark_mode")]
     Docs { dark_mode: Option<bool> },
+    #[route("/skill?:dark_mode")]
+    Skill { dark_mode: Option<bool> },
     #[route("/catalog?:dark_mode")]
     Catalog { dark_mode: Option<bool> },
     #[route("/demos?:dark_mode")]
@@ -150,6 +152,7 @@ impl Route {
         match self {
             Route::Home { iframe, .. } => *iframe,
             Route::Docs { .. } => None,
+            Route::Skill { .. } => None,
             Route::Catalog { .. } => None,
             Route::Demos { .. } => None,
             Route::ComponentDemo { iframe, .. } => *iframe,
@@ -167,6 +170,7 @@ impl Route {
         match self {
             Route::Home { dark_mode, .. } => *dark_mode,
             Route::Docs { dark_mode, .. } => *dark_mode,
+            Route::Skill { dark_mode, .. } => *dark_mode,
             Route::Catalog { dark_mode, .. } => *dark_mode,
             Route::Demos { dark_mode, .. } => *dark_mode,
             Route::ComponentDemo { dark_mode, .. } => *dark_mode,

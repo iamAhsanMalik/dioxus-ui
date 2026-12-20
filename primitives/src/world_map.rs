@@ -260,11 +260,14 @@ pub fn country_names() -> Vec<&'static str> {
 
 /// Looks up the approximate centroid of a bundled country by name.
 pub fn country_center(name: &str) -> Option<GeoLocation> {
-    COUNTRIES.iter().find(|c| c.name == name).map(|c| GeoLocation {
-        name: c.name.to_string(),
-        lat: c.centroid_lat,
-        lon: c.centroid_lon,
-    })
+    COUNTRIES
+        .iter()
+        .find(|c| c.name == name)
+        .map(|c| GeoLocation {
+            name: c.name.to_string(),
+            lat: c.centroid_lat,
+            lon: c.centroid_lon,
+        })
 }
 
 /// Great-circle Haversine distance in kilometers (`EARTH_RADIUS_KM = 6371.0088`).
@@ -349,11 +352,7 @@ pub fn great_circle_points(a: &GeoLocation, b: &GeoLocation, steps: usize) -> Ve
     for i in 0..=steps {
         let t = i as f64 / steps as f64;
         let (x, y, z) = if omega.abs() < 1e-6 {
-            (
-                x1 + (x2 - x1) * t,
-                y1 + (y2 - y1) * t,
-                z1 + (z2 - z1) * t,
-            )
+            (x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, z1 + (z2 - z1) * t)
         } else {
             let sin_o = omega.sin();
             let s1 = ((1.0 - t) * omega).sin() / sin_o;
@@ -408,7 +407,8 @@ fn project_point(
                 return None;
             }
             let x = width * 0.5 + r * phi.cos() * dlam.sin();
-            let y = height * 0.5 - r * (phi0.cos() * phi.sin() - phi0.sin() * phi.cos() * dlam.cos());
+            let y =
+                height * 0.5 - r * (phi0.cos() * phi.sin() - phi0.sin() * phi.cos() * dlam.cos());
             Some((x, y))
         }
     }
@@ -429,7 +429,9 @@ fn build_ring_path(
     };
 
     for &(lon, lat) in ring {
-        if let Some((x, y)) = project_point(lon as f64, lat as f64, projection, camera, width, height) {
+        if let Some((x, y)) =
+            project_point(lon as f64, lat as f64, projection, camera, width, height)
+        {
             let move_cmd = match prev {
                 None => true,
                 Some((px, py)) => (x - px).hypot(y - py) > jump_limit,
@@ -496,7 +498,9 @@ fn build_graticule_path(
         for lon in (-180..=180).step_by(5) {
             pts.push((lon as f64, lat as f64));
         }
-        d.push_str(&build_polyline_path(&pts, projection, camera, width, height));
+        d.push_str(&build_polyline_path(
+            &pts, projection, camera, width, height,
+        ));
     }
     // Meridians every 30 degrees
     for lon in (-150..=180).step_by(30) {
@@ -504,7 +508,9 @@ fn build_graticule_path(
         for lat in (-85..=85).step_by(5) {
             pts.push((lon as f64, lat as f64));
         }
-        d.push_str(&build_polyline_path(&pts, projection, camera, width, height));
+        d.push_str(&build_polyline_path(
+            &pts, projection, camera, width, height,
+        ));
     }
     d
 }
@@ -714,7 +720,10 @@ pub struct CanvasProps {
 #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn resolve_css_color(el: &web_sys::Element, raw: &str, fallback: &str) -> String {
     let trimmed = raw.trim();
-    if let Some(inner) = trimmed.strip_prefix("var(").and_then(|s| s.strip_suffix(')')) {
+    if let Some(inner) = trimmed
+        .strip_prefix("var(")
+        .and_then(|s| s.strip_suffix(')'))
+    {
         let var_name = inner.split(',').next().unwrap_or(inner).trim();
         if let Some(win) = web_sys::window() {
             if let Ok(Some(style)) = win.get_computed_style(el) {
@@ -731,6 +740,84 @@ fn resolve_css_color(el: &web_sys::Element, raw: &str, fallback: &str) -> String
     trimmed.to_string()
 }
 
+/// Computes visible, non-overlapping real Natural Earth country labels for the current camera.
+/// Returns `(country_name, x, y, is_highlighted)` tuples.
+fn compute_visible_country_labels(
+    projection: WorldMapProjection,
+    camera: &MapCamera,
+    width: f64,
+    height: f64,
+    values: &HashMap<String, f64>,
+    selected: Option<&str>,
+    hovered: Option<&str>,
+) -> Vec<(&'static str, f64, f64, bool)> {
+    let show_all_zoom = camera.zoom >= 1.35;
+    let mut candidates: Vec<(i32, &'static str, f64, f64, bool)> = Vec::new();
+
+    for country in COUNTRIES {
+        let is_selected = selected == Some(country.name);
+        let is_hovered = hovered == Some(country.name);
+        let highlighted = is_selected || is_hovered;
+        if !show_all_zoom && !highlighted {
+            continue;
+        }
+        let Some((x, y)) = project_point(
+            country.centroid_lon,
+            country.centroid_lat,
+            projection,
+            *camera,
+            width,
+            height,
+        ) else {
+            continue;
+        };
+        if x < 24.0 || x > width - 24.0 || y < 16.0 || y > height - 16.0 {
+            continue;
+        }
+        let vertex_weight: i32 = country.rings.iter().map(|r| r.len() as i32).sum();
+        let priority = if highlighted {
+            100_000
+        } else if values.contains_key(country.name) {
+            50_000 + vertex_weight
+        } else {
+            vertex_weight
+        };
+        candidates.push((priority, country.name, x, y, highlighted));
+    }
+
+    candidates.sort_by_key(|a| std::cmp::Reverse(a.0));
+
+    let min_dx = if camera.zoom >= 3.0 {
+        44.0
+    } else if camera.zoom >= 2.0 {
+        56.0
+    } else {
+        72.0
+    };
+    let min_dy = if camera.zoom >= 3.0 { 13.0 } else { 16.0 };
+    let max_labels = if camera.zoom >= 3.0 {
+        70
+    } else if camera.zoom >= 2.0 {
+        42
+    } else {
+        24
+    };
+
+    let mut placed: Vec<(&'static str, f64, f64, bool)> = Vec::new();
+    for (_, name, x, y, highlighted) in candidates {
+        if placed.len() >= max_labels && !highlighted {
+            continue;
+        }
+        let overlaps = placed
+            .iter()
+            .any(|(_, px, py, _)| (x - *px).abs() < min_dx && (y - *py).abs() < min_dy);
+        if !overlaps || highlighted {
+            placed.push((name, x, y, highlighted));
+        }
+    }
+    placed
+}
+
 #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn draw_world_map_canvas(ctx: &WorldMapContext) {
     use wasm_bindgen::JsCast;
@@ -738,10 +825,18 @@ fn draw_world_map_canvas(ctx: &WorldMapContext) {
     let Some(win) = web_sys::window() else { return };
     let Some(doc) = win.document() else { return };
     let cid = (ctx.canvas_id)();
-    let Some(el) = doc.get_element_by_id(&cid) else { return };
-    let Ok(canvas) = el.clone().dyn_into::<web_sys::HtmlCanvasElement>() else { return };
-    let Ok(Some(raw_ctx)) = canvas.get_context("2d") else { return };
-    let Ok(c2d) = raw_ctx.dyn_into::<web_sys::CanvasRenderingContext2d>() else { return };
+    let Some(el) = doc.get_element_by_id(&cid) else {
+        return;
+    };
+    let Ok(canvas) = el.clone().dyn_into::<web_sys::HtmlCanvasElement>() else {
+        return;
+    };
+    let Ok(Some(raw_ctx)) = canvas.get_context("2d") else {
+        return;
+    };
+    let Ok(c2d) = raw_ctx.dyn_into::<web_sys::CanvasRenderingContext2d>() else {
+        return;
+    };
 
     let dpr = win.device_pixel_ratio().clamp(1.0, 2.0);
     let w = ctx.width;
@@ -820,11 +915,17 @@ fn draw_world_map_canvas(ctx: &WorldMapContext) {
             c2d.stroke();
         };
         for lat in [-60, -30, 0, 30, 60] {
-            let pts: Vec<(f64, f64)> = (-180..=180).step_by(6).map(|lo| (lo as f64, lat as f64)).collect();
+            let pts: Vec<(f64, f64)> = (-180..=180)
+                .step_by(6)
+                .map(|lo| (lo as f64, lat as f64))
+                .collect();
             stroke_curve(&pts);
         }
         for lon in (-150..=180).step_by(30) {
-            let pts: Vec<(f64, f64)> = (-85..=85).step_by(6).map(|la| (lon as f64, la as f64)).collect();
+            let pts: Vec<(f64, f64)> = (-85..=85)
+                .step_by(6)
+                .map(|la| (lon as f64, la as f64))
+                .collect();
             stroke_curve(&pts);
         }
         c2d.set_global_alpha(1.0);
@@ -855,7 +956,9 @@ fn draw_world_map_canvas(ctx: &WorldMapContext) {
         for ring in country.rings {
             let mut prev: Option<(f64, f64)> = None;
             for &(lon, lat) in *ring {
-                if let Some((x, y)) = project_point(lon as f64, lat as f64, projection, camera, w, h) {
+                if let Some((x, y)) =
+                    project_point(lon as f64, lat as f64, projection, camera, w, h)
+                {
                     if prev.map_or(true, |(px, py)| (x - px).hypot(y - py) > jump_limit) {
                         c2d.move_to(x, y);
                     } else {
@@ -874,6 +977,38 @@ fn draw_world_map_canvas(ctx: &WorldMapContext) {
         if ctx.show_borders {
             c2d.stroke();
         }
+    }
+
+    // Zoom-adaptive real Natural Earth country labels
+    let country_labels = compute_visible_country_labels(
+        projection,
+        &camera,
+        w,
+        h,
+        &values,
+        selected.as_deref(),
+        hovered.as_deref(),
+    );
+    if !country_labels.is_empty() {
+        c2d.set_text_align("center");
+        c2d.set_text_baseline("middle");
+        for (name, lx, ly, highlighted) in &country_labels {
+            let font = if *highlighted {
+                "600 10.5px system-ui, sans-serif"
+            } else {
+                "500 9.5px system-ui, sans-serif"
+            };
+            c2d.set_font(font);
+            c2d.set_global_alpha(if *highlighted { 0.96 } else { 0.78 });
+            c2d.set_stroke_style_str(&ocean);
+            c2d.set_line_width(2.6);
+            let _ = c2d.stroke_text(name, *lx, *ly);
+            c2d.set_fill_style_str(&label_col);
+            let _ = c2d.fill_text(name, *lx, *ly);
+        }
+        c2d.set_global_alpha(1.0);
+        c2d.set_text_align("start");
+        c2d.set_text_baseline("alphabetic");
     }
 
     // Routes + markers
@@ -904,7 +1039,10 @@ fn draw_world_map_canvas(ctx: &WorldMapContext) {
         c2d.stroke();
 
         // Draw origin & destination markers
-        for (loc, mcol) in [(&route.origin, &origin_col), (&route.destination, &dest_col)] {
+        for (loc, mcol) in [
+            (&route.origin, &origin_col),
+            (&route.destination, &dest_col),
+        ] {
             if let Some((mx, my)) = project_point(loc.lon, loc.lat, projection, camera, w, h) {
                 c2d.set_fill_style_str(mcol);
                 c2d.set_global_alpha(0.22);
@@ -1204,6 +1342,41 @@ pub fn Canvas(props: CanvasProps) -> Element {
                 }
             }
 
+            // Zoom-adaptive real Natural Earth country labels
+            {
+                let country_labels = compute_visible_country_labels(
+                    projection,
+                    &camera,
+                    w,
+                    h,
+                    &values,
+                    selected.as_deref(),
+                    hovered.as_deref(),
+                );
+                rsx! {
+                    if !country_labels.is_empty() {
+                        g { "data-world-map-labels": "", pointer_events: "none",
+                            for (name, lx, ly, highlighted) in country_labels {
+                                text {
+                                    x: "{lx:.1}",
+                                    y: "{ly:.1}",
+                                    text_anchor: "middle",
+                                    dominant_baseline: "central",
+                                    fill: "{palette.label}",
+                                    stroke: "{palette.ocean}",
+                                    stroke_width: "2.4",
+                                    paint_order: "stroke",
+                                    opacity: if highlighted { "0.96" } else { "0.78" },
+                                    font_size: if highlighted { "10.5" } else { "9.5" },
+                                    font_weight: if highlighted { "600" } else { "500" },
+                                    "{name}"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             // Great-circle routes & markers
             for route in routes.iter() {
                 {
@@ -1335,7 +1508,10 @@ mod tests {
         let kl = GeoLocation::new("Port Klang", 3.0005, 101.3928);
         let tokyo = GeoLocation::new("Tokyo", 35.6528, 139.8395);
         let deg = initial_bearing_deg(&kl, &tokyo);
-        assert!((35.0..=55.0).contains(&deg), "expected NE bearing, got {deg}");
+        assert!(
+            (35.0..=55.0).contains(&deg),
+            "expected NE bearing, got {deg}"
+        );
         assert_eq!(compass_direction(deg), "NE");
     }
 
