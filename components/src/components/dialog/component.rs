@@ -224,6 +224,8 @@ pub fn Dialog(props: DialogProps) -> Element {
                 Dialog::Popup {
                     id: props.id,
                     class: None,
+                    close_on_escape: !props.loading,
+                    close_on_outside_click: props.close_on_backdrop_click && !props.loading,
                     attributes: merged,
                     if let Some(pct) = props.progress {
                         div {

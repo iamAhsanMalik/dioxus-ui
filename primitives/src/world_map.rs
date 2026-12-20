@@ -647,8 +647,16 @@ pub fn Root(props: RootProps) -> Element {
         projection: props.projection,
         renderer: props.renderer,
         camera,
-        width: if props.width.is_finite() { props.width.clamp(100.0, 8192.0) } else { 800.0 },
-        height: if props.height.is_finite() { props.height.clamp(80.0, 8192.0) } else { 420.0 },
+        width: if props.width.is_finite() {
+            props.width.clamp(100.0, 8192.0)
+        } else {
+            800.0
+        },
+        height: if props.height.is_finite() {
+            props.height.clamp(80.0, 8192.0)
+        } else {
+            420.0
+        },
         routes: props.routes,
         country_values: props.country_values,
         selected_country: props.selected_country,
@@ -916,8 +924,7 @@ fn draw_world_map_canvas(ctx: &WorldMapContext) {
                 let dlon = normalize_lon(lon - camera.longitude);
                 if let Some((x, y)) = project_point(lon, lat, projection, camera, w, h) {
                     if prev.is_none_or(|(prev_dlon, px, py)| {
-                        (projection == WorldMapProjection::Flat
-                            && (dlon - prev_dlon).abs() > 180.0)
+                        (projection == WorldMapProjection::Flat && (dlon - prev_dlon).abs() > 180.0)
                             || (x - px).hypot(y - py) > jump_limit
                     }) {
                         c2d.move_to(x, y);
@@ -978,8 +985,7 @@ fn draw_world_map_canvas(ctx: &WorldMapContext) {
                     project_point(lon as f64, lat as f64, projection, camera, w, h)
                 {
                     if prev.is_none_or(|(prev_dlon, px, py)| {
-                        (projection == WorldMapProjection::Flat
-                            && (dlon - prev_dlon).abs() > 180.0)
+                        (projection == WorldMapProjection::Flat && (dlon - prev_dlon).abs() > 180.0)
                             || (x - px).hypot(y - py) > jump_limit
                     }) {
                         c2d.move_to(x, y);

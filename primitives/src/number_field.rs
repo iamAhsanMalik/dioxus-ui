@@ -236,7 +236,11 @@ pub fn Input(props: InputProps) -> Element {
             let trimmed = raw.trim();
             if trimmed.is_empty() {
                 ctx.set_value.call(None);
-            } else if let Ok(parsed) = trimmed.replace('\u{2212}', "-").replace(',', "").parse::<f64>() {
+            } else if let Ok(parsed) = trimmed
+                .replace('\u{2212}', "-")
+                .replace(',', "")
+                .parse::<f64>()
+            {
                 if parsed.is_finite() {
                     ctx.set_value.call(Some(ctx.clamp(parsed)));
                 }

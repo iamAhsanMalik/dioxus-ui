@@ -37,7 +37,9 @@ pub fn category_of(name: &str) -> ComponentCategory {
         "button" | "input" | "textarea" | "label" | "checkbox" | "switch" | "radio_group"
         | "toggle" | "toggle_group" | "select" | "combobox" | "slider" | "calendar"
         | "date_picker" | "color_picker" | "field" | "fieldset" | "form" | "number_field"
-        | "otp_input" | "rating" | "search_field" | "time_field" | "questionnaire" => ComponentCategory::Forms,
+        | "otp_input" | "rating" | "search_field" | "time_field" | "questionnaire" => {
+            ComponentCategory::Forms
+        }
         "navbar" | "sidebar" | "tabs" | "pagination" | "menubar" | "toolbar" | "dropdown_menu"
         | "breadcrumb" | "command" | "stepper" => ComponentCategory::Navigation,
         "dialog" | "alert_dialog" | "sheet" | "popover" | "tooltip" | "hover_card" | "drawer"
@@ -50,7 +52,8 @@ pub fn category_of(name: &str) -> ComponentCategory {
         | "virtual_list" | "scroll_area" | "tag_group" | "carousel" | "data_grid"
         | "description_list" | "image" | "kbd" | "resizable" | "status_bar" | "theme"
         | "attachment" | "bubble" | "marker" | "message" | "message_scroller" | "chart"
-        | "audio_player" | "diff" | "dock" | "editor" | "grid_layout" | "list" | "markdown" | "pdf_viewer" | "qr_code" | "settings" | "text_view" | "video_player" | "world_map" => {
+        | "audio_player" | "diff" | "dock" | "editor" | "grid_layout" | "list" | "markdown"
+        | "pdf_viewer" | "qr_code" | "settings" | "text_view" | "video_player" | "world_map" => {
             ComponentCategory::DataDisplay
         }
         _ => ComponentCategory::DataDisplay,

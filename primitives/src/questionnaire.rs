@@ -311,7 +311,8 @@ pub fn Step(props: StepProps) -> Element {
     let step_index = props.index;
     use_effect(move || {
         if (ctx.step)() == step_index {
-            ctx.active_question.set(Some((qid_for_meta.clone(), required)));
+            ctx.active_question
+                .set(Some((qid_for_meta.clone(), required)));
         }
     });
 

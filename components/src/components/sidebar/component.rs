@@ -225,13 +225,15 @@ pub fn Sidebar(
 ) -> Element {
     let ctx = use_sidebar();
     let mut ctx_side = ctx.side;
-    if *ctx_side.peek() != side {
-        ctx_side.set(side);
-    }
     let mut ctx_variant = ctx.variant;
-    if *ctx_variant.peek() != variant {
-        ctx_variant.set(variant);
-    }
+    use_effect(move || {
+        if *ctx_side.peek() != side {
+            ctx_side.set(side);
+        }
+        if *ctx_variant.peek() != variant {
+            ctx_variant.set(variant);
+        }
+    });
 
     let is_mobile = ctx.is_mobile;
     let state = ctx.state;

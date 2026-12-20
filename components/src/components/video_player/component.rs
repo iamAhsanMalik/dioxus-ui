@@ -1,17 +1,18 @@
 use dioxus::prelude::*;
-use dioxus_icons::lucide::{Maximize2, Minimize2, Pause, PictureInPicture2, Play, Captions, Volume2, VolumeX};
+use dioxus_icons::lucide::{
+    Captions, Maximize2, Minimize2, Pause, PictureInPicture2, Play, Volume2, VolumeX,
+};
 use dioxus_primitives::{
     dioxus_attributes::attributes,
     merge_attributes,
     Sound::{play_sound, SoundEvent},
     VideoPlayer::{
-        self as VideoPlayerPrimitive, use_video_player, VideoChapter, VideoQuality, VideoSubtitleTrack,
+        self as VideoPlayerPrimitive, use_video_player, VideoChapter, VideoQuality,
+        VideoSubtitleTrack,
     },
 };
 
-pub use dioxus_primitives::VideoPlayer::{
-    format_media_time, VideoPlayerContext,
-};
+pub use dioxus_primitives::VideoPlayer::{format_media_time, VideoPlayerContext};
 
 #[css_module("/src/components/video_player/style.css")]
 pub struct Styles;
@@ -80,10 +81,7 @@ pub fn VideoPlayer(
 }
 
 #[component]
-fn VideoControlsBar(
-    chapters: Vec<VideoChapter>,
-    qualities: Vec<VideoQuality>,
-) -> Element {
+fn VideoControlsBar(chapters: Vec<VideoChapter>, qualities: Vec<VideoQuality>) -> Element {
     let mut ctx = use_video_player();
     let playing = (ctx.playing)();
     let muted = (ctx.muted)();

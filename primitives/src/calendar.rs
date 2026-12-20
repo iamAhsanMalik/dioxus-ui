@@ -2369,9 +2369,9 @@ fn SingleCalendarDay(props: DayProps) -> Element {
     let month = relative_calendar_month(date, &base_ctx, view_date);
     let in_current_month = month.current_month();
     let is_focused = move || {
-        base_ctx
-            .focused_date()
-            .is_some_and(|d| d == date && d.month() == view_date.month() && d.year() == view_date.year())
+        base_ctx.focused_date().is_some_and(|d| {
+            d == date && d.month() == view_date.month() && d.year() == view_date.year()
+        })
     };
     let is_today = date == base_ctx.today;
     let is_unavailable = base_ctx.is_unavailable(date);
@@ -2459,9 +2459,9 @@ fn RangeDay(props: DayProps) -> Element {
     let month = relative_calendar_month(date, &base_ctx, view_date);
     let in_current_month = month.current_month();
     let is_focused = move || {
-        base_ctx
-            .focused_date()
-            .is_some_and(|d| d == date && d.month() == view_date.month() && d.year() == view_date.year())
+        base_ctx.focused_date().is_some_and(|d| {
+            d == date && d.month() == view_date.month() && d.year() == view_date.year()
+        })
     };
     let is_today = date == base_ctx.today;
     let is_unavailable = base_ctx.is_unavailable(date);

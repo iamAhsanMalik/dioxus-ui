@@ -414,9 +414,7 @@ pub struct StyledSelectOptionProps<T: Clone + PartialEq + 'static = String> {
 }
 
 #[component]
-pub fn SelectOption<T: Clone + PartialEq + 'static>(
-    props: StyledSelectOptionProps<T>,
-) -> Element {
+pub fn SelectOption<T: Clone + PartialEq + 'static>(props: StyledSelectOptionProps<T>) -> Element {
     let base = attributes!(div {
         class: Styles::dx_select_option
     });

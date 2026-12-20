@@ -118,12 +118,12 @@ pub mod Label;
 #[path = "list.rs"]
 #[allow(non_snake_case)]
 pub mod List;
-#[path = "marker.rs"]
-#[allow(non_snake_case)]
-pub mod Marker;
 #[path = "markdown.rs"]
 #[allow(non_snake_case)]
 pub mod Markdown;
+#[path = "marker.rs"]
+#[allow(non_snake_case)]
+pub mod Marker;
 #[path = "dropdown_menu.rs"]
 #[allow(non_snake_case)]
 pub mod Menu;
@@ -148,12 +148,12 @@ pub mod NumberField;
 #[path = "otp_input.rs"]
 #[allow(non_snake_case)]
 pub mod OtpInput;
-#[path = "popover.rs"]
-#[allow(non_snake_case)]
-pub mod Popover;
 #[path = "pdf_viewer.rs"]
 #[allow(non_snake_case)]
 pub mod PdfViewer;
+#[path = "popover.rs"]
+#[allow(non_snake_case)]
+pub mod Popover;
 #[path = "progress.rs"]
 #[allow(non_snake_case)]
 pub mod Progress;
@@ -238,12 +238,12 @@ pub mod Tooltip;
 #[path = "tree_view.rs"]
 #[allow(non_snake_case)]
 pub mod TreeView;
-#[path = "virtual_list.rs"]
-#[allow(non_snake_case)]
-pub mod VirtualList;
 #[path = "video_player.rs"]
 #[allow(non_snake_case)]
 pub mod VideoPlayer;
+#[path = "virtual_list.rs"]
+#[allow(non_snake_case)]
+pub mod VirtualList;
 #[path = "world_map.rs"]
 #[allow(non_snake_case)]
 pub mod WorldMap;
@@ -354,8 +354,9 @@ struct EscapeListenerStack(Rc<RefCell<Vec<ScopeId>>>);
 fn use_global_escape_listener(mut on_escape: impl FnMut() + Clone + 'static) {
     let scope_id = current_scope_id();
     let stack = use_hook(move || {
-        let stack: EscapeListenerStack = try_consume_context()
-            .unwrap_or_else(|| dioxus_vdom::provide_root_context(EscapeListenerStack(Default::default())));
+        let stack: EscapeListenerStack = try_consume_context().unwrap_or_else(|| {
+            dioxus_vdom::provide_root_context(EscapeListenerStack(Default::default()))
+        });
         stack.0.borrow_mut().push(scope_id);
         stack
     });

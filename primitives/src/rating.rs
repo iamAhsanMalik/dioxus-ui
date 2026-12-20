@@ -21,7 +21,11 @@ pub(crate) fn clamp_rating(value: f64, max: usize, step: f64) -> f64 {
     if !value.is_finite() {
         return 0.0;
     }
-    let step = if step.is_finite() && step > 0.0 { step } else { 1.0 };
+    let step = if step.is_finite() && step > 0.0 {
+        step
+    } else {
+        1.0
+    };
     let max_f = max as f64;
     let clamped = value.clamp(0.0, max_f);
     ((clamped / step).round() * step).clamp(0.0, max_f)
@@ -158,8 +162,8 @@ pub fn Item(props: ItemProps) -> Element {
     let is_filled = preview >= props.value;
     let is_half = !is_filled && preview + 0.5 >= props.value && preview > props.value - 1.0;
     let is_checked = (current - props.value).abs() < f64::EPSILON;
-    let is_tab_stop =
-        !is_disabled && (is_checked || (current == 0.0 && (props.value - 1.0).abs() < f64::EPSILON));
+    let is_tab_stop = !is_disabled
+        && (is_checked || (current == 0.0 && (props.value - 1.0).abs() < f64::EPSILON));
     let has_children = props.children != VNode::empty();
 
     rsx! {

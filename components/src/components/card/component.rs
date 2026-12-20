@@ -1,5 +1,9 @@
 use dioxus::prelude::*;
-use dioxus_primitives::{dioxus_attributes::attributes, merge_attributes, Sound::{play_sound, SoundEvent}};
+use dioxus_primitives::{
+    dioxus_attributes::attributes,
+    merge_attributes,
+    Sound::{play_sound, SoundEvent},
+};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum CardVariant {
@@ -250,9 +254,7 @@ pub fn CardMedia(
     #[props(extends=GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
-    let ratio_style = aspect_ratio
-        .as_ref()
-        .map(|r| format!("aspect-ratio: {r};"));
+    let ratio_style = aspect_ratio.as_ref().map(|r| format!("aspect-ratio: {r};"));
     let base = attributes!(div {
         class: Styles::dx_card_media,
         "data-slot": "card-media",
@@ -463,9 +465,7 @@ pub fn CardActions(
 }
 
 #[component]
-pub fn CardDivider(
-    #[props(extends=GlobalAttributes)] attributes: Vec<Attribute>,
-) -> Element {
+pub fn CardDivider(#[props(extends=GlobalAttributes)] attributes: Vec<Attribute>) -> Element {
     let base = attributes!(hr {
         class: Styles::dx_card_divider,
         "data-slot": "card-divider",

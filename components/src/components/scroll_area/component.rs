@@ -3,5 +3,8 @@ use dioxus_primitives::ScrollArea;
 
 #[component]
 pub fn ScrollArea(props: ScrollArea::RootProps) -> Element {
-    ScrollArea::Root(props)
+    rsx! {
+        document::Link { rel: "stylesheet", href: asset!("./style.css") }
+        ScrollArea::Root { ..props }
+    }
 }

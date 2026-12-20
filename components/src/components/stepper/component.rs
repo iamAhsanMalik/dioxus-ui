@@ -1,5 +1,5 @@
 use dioxus::prelude::*;
-use dioxus_icons::lucide::{CircleAlert, Check};
+use dioxus_icons::lucide::{Check, CircleAlert};
 use dioxus_primitives::Stepper as StepperPrimitive;
 pub use dioxus_primitives::Stepper::{StepState, StepperOrientation};
 use dioxus_primitives::{dioxus_attributes::attributes, merge_attributes};

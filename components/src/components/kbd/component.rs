@@ -46,9 +46,12 @@ pub fn KbdGroup(
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
-    let sep_style = separator
-        .as_deref()
-        .map(|s| format!("--dx-kbd-separator: \"{}\";", s.replace('"', "\\\"")));
+    let sep_style = separator.as_deref().map(|s| {
+        format!(
+            "--dx-kbd-separator: \"{}\";",
+            s.replace('\\', "\\\\").replace('"', "\\\"")
+        )
+    });
     rsx! {
         KbdPrimitive::Group {
             class: Styles::dx_kbd_group,

@@ -1,6 +1,6 @@
-use dioxus_primitives::Sound::{play_sound, SoundEvent};
 use dioxus::prelude::*;
 use dioxus_icons::lucide::X;
+use dioxus_primitives::Sound::{play_sound, SoundEvent};
 use dioxus_primitives::Tabs;
 use dioxus_primitives::{dioxus_attributes::attributes, merge_attributes};
 

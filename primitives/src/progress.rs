@@ -165,7 +165,11 @@ pub fn Circular(props: CircularProps) -> Element {
     });
     let max = if max_valid { raw_max } else { 0.0 };
     let sz = props.size.max(16) as f64;
-    let sw = if props.stroke_width.is_finite() { props.stroke_width.clamp(1.0, sz / 3.0) } else { 4.0 };
+    let sw = if props.stroke_width.is_finite() {
+        props.stroke_width.clamp(1.0, sz / 3.0)
+    } else {
+        4.0
+    };
     let r = (sz - sw) / 2.0;
     let cx = sz / 2.0;
     let circ = 2.0 * std::f64::consts::PI * r;

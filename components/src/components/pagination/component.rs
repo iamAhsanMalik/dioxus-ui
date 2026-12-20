@@ -271,6 +271,11 @@ pub fn PaginationLink(props: PaginationLinkProps) -> Element {
                     || matches!(event.key(), Key::Character(ref s) if s == " ");
                 if is_activate {
                     event.prevent_default();
+                    if !disabled {
+                        if let Some(f) = &props.onclick {
+                            f.call(crate::synthetic_mouse_event());
+                        }
+                    }
                 }
             },
             onmousedown: move |event| {

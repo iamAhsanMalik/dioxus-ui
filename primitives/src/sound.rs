@@ -402,7 +402,11 @@ return window.__dxTactileSound;
 static SYNTH_BOOTSTRAPPED: std::sync::atomic::AtomicBool =
     std::sync::atomic::AtomicBool::new(false);
 
-#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), feature = "desktop", feature = "mobile"))]
+#[cfg(any(
+    all(target_arch = "wasm32", target_os = "unknown"),
+    feature = "desktop",
+    feature = "mobile"
+))]
 fn format_play_call(
     event: SoundEvent,
     tuner: SoundTuner,
@@ -463,7 +467,9 @@ fn dispatch_web_audio(
 ) {
     let call = format_play_call(event, tuner, volume, respect_reduced_motion);
     let already_cached = web_sys::window()
-        .and_then(|win| js_sys::Reflect::has(&win, &wasm_bindgen::JsValue::from_str("__dxTactileSound")).ok())
+        .and_then(|win| {
+            js_sys::Reflect::has(&win, &wasm_bindgen::JsValue::from_str("__dxTactileSound")).ok()
+        })
         .unwrap_or(false);
     let script = if already_cached {
         call
@@ -627,16 +633,9 @@ pub fn Provider(props: ProviderProps) -> Element {
 
     let (enabled, set_enabled) =
         use_controlled(props.enabled, initial_enabled, props.on_enabled_change);
-    let (profile, set_profile) = use_controlled(
-        props.profile,
-        initial_profile,
-        props.on_profile_change,
-    );
-    let (volume, set_volume) = use_controlled(
-        props.volume,
-        initial_volume,
-        props.on_volume_change,
-    );
+    let (profile, set_profile) =
+        use_controlled(props.profile, initial_profile, props.on_profile_change);
+    let (volume, set_volume) = use_controlled(props.volume, initial_volume, props.on_volume_change);
     let respect_reduced_motion = use_memo(move || (props.respect_reduced_motion)());
     let haptic_fallback = props.haptic_fallback;
 
@@ -774,12 +773,18 @@ mod tests {
 
     #[test]
     fn sound_profile_tuner_and_parse_work() {
-        assert_eq!(SoundProfile::parse("mechanical"), Some(SoundProfile::Mechanical));
+        assert_eq!(
+            SoundProfile::parse("mechanical"),
+            Some(SoundProfile::Mechanical)
+        );
         assert_eq!(SoundProfile::parse("soft"), Some(SoundProfile::Soft));
         assert_eq!(SoundProfile::parse("crisp"), Some(SoundProfile::Crisp));
         assert_eq!(SoundProfile::parse("unknown"), None);
         assert_eq!(SoundProfile::Soft.tuner().waveform, SoundWaveform::Sine);
-        assert_eq!(SoundProfile::Crisp.tuner().waveform, SoundWaveform::Triangle);
+        assert_eq!(
+            SoundProfile::Crisp.tuner().waveform,
+            SoundWaveform::Triangle
+        );
     }
 
     #[test]

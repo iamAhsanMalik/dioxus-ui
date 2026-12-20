@@ -159,8 +159,7 @@ pub fn Root(props: RootProps) -> Element {
     } else {
         props.default_index.min(initial_count - 1)
     };
-    let (index, set_index) =
-        use_controlled(props.index, clamped_default, props.on_index_change);
+    let (index, set_index) = use_controlled(props.index, clamped_default, props.on_index_change);
     let ctx = use_context_provider(|| CarouselContext {
         index,
         set_index,

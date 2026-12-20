@@ -1,5 +1,7 @@
 use dioxus::prelude::*;
-use dioxus_primitives::{dioxus_attributes::attributes, merge_attributes, Markdown as MarkdownPrimitive};
+use dioxus_primitives::{
+    dioxus_attributes::attributes, merge_attributes, Markdown as MarkdownPrimitive,
+};
 
 pub use dioxus_primitives::Markdown::{
     extract_toc, is_safe_markdown_url, parse_inline_spans, parse_markdown_blocks, slugify_heading,

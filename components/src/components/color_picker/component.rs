@@ -367,7 +367,11 @@ fn ColorSlider(props: ColorSliderProps) -> Element {
     let ctx = use_context::<ColorPickerContext>();
     let mut current_hue = use_signal(|| {
         let h = ctx.color().hue.into_positive_degrees();
-        if h.is_finite() { h } else { 0.0 }
+        if h.is_finite() {
+            h
+        } else {
+            0.0
+        }
     });
 
     let thumb_color = use_memo(move || {

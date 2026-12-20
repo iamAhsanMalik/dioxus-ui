@@ -161,9 +161,7 @@ fn is_form_control_focused() -> bool {
 
 #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn read_video_metric(video_id: &str, prop: &str) -> Option<f64> {
-    let el = web_sys::window()?
-        .document()?
-        .get_element_by_id(video_id)?;
+    let el = web_sys::window()?.document()?.get_element_by_id(video_id)?;
     let val = js_sys::Reflect::get(&el, &wasm_bindgen::JsValue::from_str(prop)).ok()?;
     val.as_f64().filter(|v| v.is_finite() && *v >= 0.0)
 }

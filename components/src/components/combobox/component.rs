@@ -1,5 +1,7 @@
 use dioxus::prelude::*;
-use dioxus_icons::lucide::{Check, ChevronDown, ChevronsUpDown, Plus, Search, SlidersHorizontal, X};
+use dioxus_icons::lucide::{
+    Check, ChevronDown, ChevronsUpDown, Plus, Search, SlidersHorizontal, X,
+};
 use dioxus_primitives::Combobox::{self, default_combobox_filter};
 pub use dioxus_primitives::SearchField::{FilterPosition, IconPosition, ScopeStyle};
 use dioxus_primitives::{dioxus_attributes::attributes, merge_attributes};

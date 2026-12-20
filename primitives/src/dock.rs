@@ -170,8 +170,8 @@ impl DockContext {
             .find(|(p, _)| p == pane_id)
             .map(|(_, t)| t.as_str())
             .unwrap_or(default_tab);
-        let closed_is_active = current_active == tab_id
-            || next.closed_tabs.iter().any(|t| t == current_active);
+        let closed_is_active =
+            current_active == tab_id || next.closed_tabs.iter().any(|t| t == current_active);
         if closed_is_active {
             if let Some(replacement) = pane_tab_ids
                 .iter()

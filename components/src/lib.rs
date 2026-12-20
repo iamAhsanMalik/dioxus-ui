@@ -78,7 +78,6 @@ pub(crate) fn synthetic_mouse_event() -> dioxus::prelude::MouseEvent {
     dioxus::prelude::MouseEvent::new(std::rc::Rc::new(MouseData::new(KeyboardClickData)), true)
 }
 
-
 #[cfg(test)]
 mod tests {
     use std::rc::Rc;
@@ -793,4 +792,3 @@ mod tests {
         assert!(html.contains("50% complete"));
     }
 }
-

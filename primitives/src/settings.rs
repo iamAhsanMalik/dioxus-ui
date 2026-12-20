@@ -323,10 +323,8 @@ pub fn Item(props: ItemProps) -> Element {
     let title = props.title.to_lowercase();
     let description = props.description.to_lowercase();
     let q = (ctx.query)().trim().to_lowercase();
-    let matches = q.is_empty()
-        || keywords.contains(&q)
-        || title.contains(&q)
-        || description.contains(&q);
+    let matches =
+        q.is_empty() || keywords.contains(&q) || title.contains(&q) || description.contains(&q);
 
     use_effect(move || {
         let q_now = (ctx.query)().trim().to_lowercase();

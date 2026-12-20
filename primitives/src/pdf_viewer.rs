@@ -105,9 +105,8 @@ fn sanitize_zoom(z: f32) -> f32 {
 pub fn print_document() {
     #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
-        if let Ok(func) =
-            js_sys::Function::new_no_args("if (window.print) window.print();")
-                .call0(&wasm_bindgen::JsValue::NULL)
+        if let Ok(func) = js_sys::Function::new_no_args("if (window.print) window.print();")
+            .call0(&wasm_bindgen::JsValue::NULL)
         {
             let _ = func;
         }

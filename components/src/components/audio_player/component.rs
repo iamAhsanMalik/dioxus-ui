@@ -56,11 +56,7 @@ pub fn AudioPlayer(
 }
 
 #[component]
-fn AudioPlayerBody(
-    variant: AudioPlayerVariant,
-    show_playlist: bool,
-    show_eq: bool,
-) -> Element {
+fn AudioPlayerBody(variant: AudioPlayerVariant, show_playlist: bool, show_eq: bool) -> Element {
     let mut ctx = use_audio_player();
     let playing = (ctx.playing)();
     let muted = (ctx.muted)();

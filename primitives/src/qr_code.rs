@@ -161,7 +161,13 @@ impl QrPayload {
 
     /// Builds a standard 2FA TOTP authenticator URI (`otpauth://totp/...`).
     pub fn totp(issuer: &str, account: &str, secret: &str) -> String {
-        format!("otpauth://totp/{}:{}?secret={}&issuer={}", Self::percent_encode(issuer), Self::percent_encode(account), Self::percent_encode(secret), Self::percent_encode(issuer))
+        format!(
+            "otpauth://totp/{}:{}?secret={}&issuer={}",
+            Self::percent_encode(issuer),
+            Self::percent_encode(account),
+            Self::percent_encode(secret),
+            Self::percent_encode(issuer)
+        )
     }
 
     /// Builds a structured payment QR/barcode payload (e.g. Pay/Receive wallet token).

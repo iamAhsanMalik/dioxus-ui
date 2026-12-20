@@ -177,9 +177,7 @@ fn eval_audio_js(_script: &str) {}
 
 #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn read_audio_metric(audio_id: &str, prop: &str) -> Option<f64> {
-    let el = web_sys::window()?
-        .document()?
-        .get_element_by_id(audio_id)?;
+    let el = web_sys::window()?.document()?.get_element_by_id(audio_id)?;
     let val = js_sys::Reflect::get(&el, &wasm_bindgen::JsValue::from_str(prop)).ok()?;
     val.as_f64().filter(|v| v.is_finite() && *v >= 0.0)
 }

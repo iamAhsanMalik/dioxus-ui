@@ -1,8 +1,8 @@
-use dioxus_primitives::Sound::{play_sound, SoundEvent};
 use dioxus::prelude::*;
 use dioxus_icons::lucide::{Check, Minus};
 use dioxus_primitives::Checkbox;
 pub use dioxus_primitives::Checkbox::CheckboxState;
+use dioxus_primitives::Sound::{play_sound, SoundEvent};
 use dioxus_primitives::{dioxus_attributes::attributes, merge_attributes};
 
 #[css_module("/src/components/checkbox/style.css")]
@@ -134,9 +134,16 @@ pub fn Checkbox(props: CheckboxProps) -> Element {
         CheckboxSize::Lg => "1.125rem",
     };
 
-    let is_indeterminate = props.indeterminate
-        || matches!((props.checked)(), Some(CheckboxState::Indeterminate))
-        || ((props.checked)().is_none() && props.default_checked == CheckboxState::Indeterminate);
+    let effective_default = if props.indeterminate {
+        CheckboxState::Indeterminate
+    } else {
+        props.default_checked
+    };
+    let mut uncontrolled_state = use_signal(move || effective_default);
+    let is_indeterminate = match (props.checked)() {
+        Some(state) => state == CheckboxState::Indeterminate,
+        None => uncontrolled_state() == CheckboxState::Indeterminate,
+    };
 
     let base = attributes!(button {
         class: Styles::dx_checkbox,
@@ -148,12 +155,6 @@ pub fn Checkbox(props: CheckboxProps) -> Element {
     });
     let merged = merge_attributes(vec![base, props.attributes]);
     let has_text_row = props.label.is_some() || props.description.is_some();
-
-    let effective_default = if props.indeterminate {
-        CheckboxState::Indeterminate
-    } else {
-        props.default_checked
-    };
 
     let box_el = rsx! {
         Checkbox::Root {
@@ -167,6 +168,7 @@ pub fn Checkbox(props: CheckboxProps) -> Element {
                 let cb = props.on_checked_change;
                 let muted = props.sound_disabled;
                 Callback::new(move |next: CheckboxState| {
+                    uncontrolled_state.set(next);
                     if !muted {
                         play_sound(SoundEvent::Tick);
                     }

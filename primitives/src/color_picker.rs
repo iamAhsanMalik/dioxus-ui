@@ -24,8 +24,16 @@ fn color_hex(color: Color) -> String {
 }
 
 fn area_value_from_hsv(hsv: Hsv<encoding::Srgb, f64>) -> ClientPoint {
-    let s = if hsv.saturation.is_finite() { hsv.saturation } else { 0.0 };
-    let v = if hsv.value.is_finite() { hsv.value } else { 0.0 };
+    let s = if hsv.saturation.is_finite() {
+        hsv.saturation
+    } else {
+        0.0
+    };
+    let v = if hsv.value.is_finite() {
+        hsv.value
+    } else {
+        0.0
+    };
     ClientPoint::new(s, v) * COLOR_AREA_RANGE
 }
 

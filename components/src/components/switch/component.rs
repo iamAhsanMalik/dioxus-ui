@@ -1,5 +1,10 @@
 use dioxus::prelude::*;
-use dioxus_primitives::{dioxus_attributes::attributes, merge_attributes, Sound::{play_sound, SoundEvent}, Switch};
+use dioxus_primitives::{
+    dioxus_attributes::attributes,
+    merge_attributes,
+    Sound::{play_sound, SoundEvent},
+    Switch,
+};
 
 #[css_module("/src/components/switch/style.css")]
 pub struct Styles;

@@ -268,14 +268,20 @@ pub fn parse_markdown_blocks(input: &str) -> Vec<MarkdownBlock> {
         }
 
         // Task list (- [ ] / - [x])
-        if trimmed.starts_with("- [ ] ") || trimmed.starts_with("- [x] ") || trimmed.starts_with("- [X] ") {
+        if trimmed.starts_with("- [ ] ")
+            || trimmed.starts_with("- [x] ")
+            || trimmed.starts_with("- [X] ")
+        {
             let mut items = Vec::new();
             while i < lines.len() {
                 let t = lines[i].trim();
                 if let Some(rest) = t.strip_prefix("- [ ] ") {
                     items.push((false, rest.trim().to_string()));
                     i += 1;
-                } else if let Some(rest) = t.strip_prefix("- [x] ").or_else(|| t.strip_prefix("- [X] ")) {
+                } else if let Some(rest) = t
+                    .strip_prefix("- [x] ")
+                    .or_else(|| t.strip_prefix("- [X] "))
+                {
                     items.push((true, rest.trim().to_string()));
                     i += 1;
                 } else {

@@ -146,12 +146,17 @@ fn move_toolbar_focus(direction: isize) {
     let Ok(Some(toolbar)) = active.closest("[data-editor-toolbar]") else {
         return;
     };
-    let Ok(nodes) = toolbar.query_selector_all("button:not([disabled]), [tabindex]:not([tabindex=\"-1\"])") else {
+    let Ok(nodes) =
+        toolbar.query_selector_all("button:not([disabled]), [tabindex]:not([tabindex=\"-1\"])")
+    else {
         return;
     };
     let mut items = Vec::new();
     for i in 0..nodes.length() {
-        if let Some(el) = nodes.get(i).and_then(|n| n.dyn_into::<web_sys::HtmlElement>().ok()) {
+        if let Some(el) = nodes
+            .get(i)
+            .and_then(|n| n.dyn_into::<web_sys::HtmlElement>().ok())
+        {
             items.push(el);
         }
     }

@@ -32,9 +32,9 @@ pub fn avatar_initials(name: &str) -> String {
 
 /// Deterministic palette index (0..8) derived from a display name.
 pub fn avatar_color_index(name: &str) -> usize {
-    name.bytes()
-        .fold(0usize, |acc, b| acc.wrapping_mul(31).wrapping_add(b as usize))
-        % 8
+    name.bytes().fold(0usize, |acc, b| {
+        acc.wrapping_mul(31).wrapping_add(b as usize)
+    }) % 8
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Default)]

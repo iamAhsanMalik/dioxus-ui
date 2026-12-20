@@ -1,5 +1,7 @@
 use dioxus::prelude::*;
-use dioxus_primitives::{dioxus_attributes::attributes, merge_attributes, Rating as RatingPrimitive};
+use dioxus_primitives::{
+    dioxus_attributes::attributes, merge_attributes, Rating as RatingPrimitive,
+};
 
 #[css_module("/src/components/rating/style.css")]
 pub struct Styles;
