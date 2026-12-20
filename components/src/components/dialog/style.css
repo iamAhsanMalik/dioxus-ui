@@ -9,11 +9,9 @@
 }
 
 .dx-dialog-backdrop[data-blur="sm"] {
-  backdrop-filter: blur(4px);
 }
 
 .dx-dialog-backdrop[data-blur="md"] {
-  backdrop-filter: blur(10px);
 }
 
 .dx-dialog-backdrop[data-state="closed"] {
@@ -126,7 +124,7 @@
   left: 0;
   height: 3px;
   overflow: hidden;
-  background: color-mix(in srgb, var(--focused-border-color) 18%, transparent);
+  background: var(--dx-accent-soft);
 }
 
 .dx-dialog-progress-fill {
@@ -244,14 +242,13 @@
   align-items: center;
   justify-content: center;
   gap: 0.65rem;
-  background: color-mix(in srgb, var(--primary-color-2) 82%, transparent);
-  backdrop-filter: blur(3px);
+  background: var(--dx-surface-translucent);
 }
 
 .dx-dialog-spinner {
   width: 2rem;
   height: 2rem;
-  border: 3px solid color-mix(in srgb, var(--focused-border-color) 25%, transparent);
+  border: 3px solid var(--dx-focus-ring);
   border-top-color: var(--focused-border-color);
   border-radius: 9999px;
   animation: dx-dialog-spin 0.75s linear infinite;

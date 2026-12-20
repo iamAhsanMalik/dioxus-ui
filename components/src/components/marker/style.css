@@ -38,14 +38,14 @@
 
 .dx-marker[data-variant="citation"] {
   border-color: var(--focused-border-color);
-  background: color-mix(in srgb, var(--focused-border-color) 12%, transparent);
+  background: var(--dx-accent-soft);
   color: var(--focused-border-color);
   font-variant-numeric: tabular-nums;
 }
 
 .dx-marker[data-variant="highlight"] {
   border-color: var(--primary-warning-color, #f59e0b);
-  background: color-mix(in srgb, var(--primary-warning-color, #f59e0b) 20%, transparent);
+  background: var(--dx-warning-soft);
   color: var(--secondary-color-1);
 }
 

@@ -50,7 +50,7 @@ pub fn category_of(name: &str) -> ComponentCategory {
         | "virtual_list" | "scroll_area" | "tag_group" | "carousel" | "data_grid"
         | "description_list" | "image" | "kbd" | "resizable" | "status_bar" | "theme"
         | "attachment" | "bubble" | "marker" | "message" | "message_scroller" | "chart"
-        | "audio_player" | "diff" | "editor" | "markdown" | "pdf_viewer" | "qr_code" | "settings" | "text_view" | "video_player" | "world_map" => {
+        | "audio_player" | "diff" | "dock" | "editor" | "grid_layout" | "list" | "markdown" | "pdf_viewer" | "qr_code" | "settings" | "text_view" | "video_player" | "world_map" => {
             ComponentCategory::DataDisplay
         }
         _ => ComponentCategory::DataDisplay,

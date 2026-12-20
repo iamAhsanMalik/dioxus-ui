@@ -125,7 +125,7 @@
   border: 1px solid var(--primary-color-6);
   border-left: 4px solid var(--focused-border-color);
   border-radius: 0.55rem;
-  background: color-mix(in srgb, var(--focused-border-color) 8%, transparent);
+  background: var(--dx-accent-soft);
 }
 
 .dx-markdown aside[data-callout="tip"] { border-left-color: var(--primary-success-color); }

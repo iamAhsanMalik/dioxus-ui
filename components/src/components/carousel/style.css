@@ -48,8 +48,7 @@
   padding: 0;
   border: 1px solid var(--primary-color-6);
   border-radius: 9999px;
-  background: color-mix(in srgb, var(--primary-color) 88%, transparent);
-  backdrop-filter: blur(8px);
+  background: var(--dx-surface-translucent);
   color: var(--secondary-color-1);
   cursor: pointer;
   transform: translateY(-50%);

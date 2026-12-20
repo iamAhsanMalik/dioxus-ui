@@ -64,12 +64,12 @@
 }
 
 .dx-badge[data-surface="soft"][data-style="primary"] {
-  background: color-mix(in srgb, var(--secondary-color-2) 15%, transparent);
+  background: var(--dx-subtle-overlay);
   color: var(--secondary-color-2);
 }
 
 .dx-badge[data-surface="soft"][data-style="secondary"] {
-  background: color-mix(in srgb, var(--primary-color-5) 60%, transparent);
+  background: var(--dx-primary-5-50);
   color: var(--secondary-color-1);
 }
 

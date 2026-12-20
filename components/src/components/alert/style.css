@@ -24,26 +24,26 @@
 
 .dx-alert[data-variant="info"] {
   --dx-alert-accent: var(--focused-border-color);
-  --dx-alert-bg: color-mix(in srgb, var(--focused-border-color) 10%, var(--primary-color));
-  --dx-alert-border: color-mix(in srgb, var(--focused-border-color) 35%, transparent);
+  --dx-alert-bg: var(--dx-accent-soft);
+  --dx-alert-border: var(--dx-focus-ring);
 }
 
 .dx-alert[data-variant="success"] {
   --dx-alert-accent: var(--primary-success-color);
-  --dx-alert-bg: color-mix(in srgb, var(--primary-success-color) 10%, var(--primary-color));
-  --dx-alert-border: color-mix(in srgb, var(--primary-success-color) 35%, transparent);
+  --dx-alert-bg: var(--dx-success-soft);
+  --dx-alert-border: var(--dx-success-soft);
 }
 
 .dx-alert[data-variant="warning"] {
   --dx-alert-accent: var(--primary-warning-color);
-  --dx-alert-bg: color-mix(in srgb, var(--primary-warning-color) 12%, var(--primary-color));
-  --dx-alert-border: color-mix(in srgb, var(--primary-warning-color) 40%, transparent);
+  --dx-alert-bg: var(--dx-warning-soft);
+  --dx-alert-border: var(--dx-warning-soft);
 }
 
 .dx-alert[data-variant="destructive"] {
   --dx-alert-accent: var(--primary-error-color);
-  --dx-alert-bg: color-mix(in srgb, var(--primary-error-color) 10%, var(--primary-color));
-  --dx-alert-border: color-mix(in srgb, var(--primary-error-color) 35%, transparent);
+  --dx-alert-bg: var(--dx-error-soft);
+  --dx-alert-border: var(--dx-error-soft);
 }
 
 .dx-alert[data-appearance="outline"] {
@@ -128,7 +128,7 @@
 }
 
 .dx-alert-close:hover {
-  background: color-mix(in srgb, currentColor 12%, transparent);
+  background: var(--dx-subtle-overlay);
   color: var(--secondary-color-1);
 }
 

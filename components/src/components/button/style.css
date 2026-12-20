@@ -294,3 +294,10 @@
     min-width: 2.75rem;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .dx-button-spinner {
+    animation-duration: 1ms;
+    animation-iteration-count: 1;
+  }
+}

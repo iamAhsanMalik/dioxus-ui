@@ -402,7 +402,7 @@ return window.__dxTactileSound;
 static SYNTH_BOOTSTRAPPED: std::sync::atomic::AtomicBool =
     std::sync::atomic::AtomicBool::new(false);
 
-#[cfg(any(target_arch = "wasm32", feature = "desktop", feature = "mobile"))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), feature = "desktop", feature = "mobile"))]
 fn format_play_call(
     event: SoundEvent,
     tuner: SoundTuner,

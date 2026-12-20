@@ -108,7 +108,7 @@
 
 .dx-pagination[data-variant="ghost"] .dx-pagination-link[data-active="true"] {
   border-color: transparent;
-  background-color: color-mix(in srgb, var(--focused-border-color) 16%, transparent);
+  background-color: var(--dx-accent-soft);
   color: var(--focused-border-color);
 }
 

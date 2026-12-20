@@ -441,7 +441,7 @@ pub struct ProgressProps {
     pub children: Option<Element>,
 }
 
-/// The props for the [`Action`] component.
+/// The props for the [`Action()`] component.
 #[derive(Props, Clone, PartialEq)]
 pub struct ActionProps {
     /// Render the secondary action instead of the primary action when `true`.

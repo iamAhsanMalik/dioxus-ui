@@ -72,7 +72,7 @@ pub struct RootProps {
     /// Whether focusing the input automatically opens the dropdown. Defaults to `true`.
     #[props(default = true)]
     pub open_on_focus: bool,
-    /// Whether [`Option`] items automatically filter against the current query. Defaults to `true`.
+    /// Whether [`Option()`] items automatically filter against the current query. Defaults to `true`.
     #[props(default = true)]
     pub auto_filter: bool,
     /// Optional Ctrl/Cmd shortcut key (e.g. `Some("k")`) that opens the search dropdown.
@@ -411,7 +411,7 @@ pub struct DropdownProps {
     /// Additional attributes on the listbox dropdown container.
     #[props(extends = GlobalAttributes)]
     pub attributes: Vec<Attribute>,
-    /// Dropdown contents ([`Group`], [`Option`], [`Empty`]).
+    /// Dropdown contents ([`Group`], [`Option()`], [`Empty`]).
     pub children: Element,
 }
 
@@ -479,7 +479,7 @@ pub fn GroupLabel(props: GroupLabelProps) -> Element {
     }
 }
 
-/// Props for [`Option`].
+/// Props for [`Option()`].
 #[derive(Props, Clone, PartialEq)]
 pub struct OptionProps {
     /// Value emitted to `on_select` and inserted into the search input when chosen.

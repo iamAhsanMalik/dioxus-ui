@@ -118,7 +118,7 @@
 }
 
 .dx-dropdown-menu-item[data-intent="destructive"]:hover:not(:disabled) {
-  background-color: color-mix(in srgb, var(--primary-error-color) 12%, transparent);
+  background-color: var(--dx-error-soft);
 }
 
 .dx-dropdown-menu-item[data-intent="warning"] {

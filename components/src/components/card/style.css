@@ -40,7 +40,7 @@
 }
 
 .dx-card[data-variant="elevated"] {
-  border-color: color-mix(in srgb, var(--primary-color-6) 65%, transparent);
+  border-color: var(--dx-primary-7-50);
   box-shadow: 0 10px 28px rgb(0 0 0 / 10%);
 }
 
@@ -60,8 +60,7 @@
 }
 
 .dx-card[data-variant="glass"] {
-  background-color: color-mix(in srgb, var(--primary-color-3) 76%, transparent);
-  backdrop-filter: blur(12px);
+  background-color: var(--dx-surface-translucent);
 }
 
 .dx-card[data-interactive="true"] {
@@ -83,7 +82,7 @@
 
 .dx-card[data-selected="true"] {
   border-color: var(--focused-border-color);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--focused-border-color) 28%, transparent);
+  box-shadow: 0 0 0 2px var(--dx-focus-ring);
 }
 
 .dx-card[data-disabled="true"] {
@@ -291,7 +290,7 @@
   justify-content: space-between;
   gap: 0.6rem;
   padding: 0.85rem var(--dx-card-pad);
-  background: color-mix(in srgb, var(--primary-color-3) 45%, transparent);
+  background: var(--dx-surface-translucent);
 }
 
 .dx-card-footer[data-border="true"] {

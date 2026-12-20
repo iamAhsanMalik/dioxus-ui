@@ -169,7 +169,7 @@
 
 .dx-data-grid-header-cell[data-pinned="left"],
 .dx-data-grid-cell[data-pinned="left"] {
-  position: sticky;
+  position: relative;
   z-index: 1;
   left: 0;
   background-color: var(--primary-color-2);
@@ -177,7 +177,7 @@
 
 .dx-data-grid-header-cell[data-pinned="right"],
 .dx-data-grid-cell[data-pinned="right"] {
-  position: sticky;
+  position: relative;
   z-index: 1;
   right: 0;
   background-color: var(--primary-color-2);

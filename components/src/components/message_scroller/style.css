@@ -11,6 +11,7 @@
   max-height: 20rem;
   padding: 0.75rem;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .dx-message-scroller-list {

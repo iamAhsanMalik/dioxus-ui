@@ -164,7 +164,7 @@
 }
 
 .dx-tabs[data-variant="soft"] .dx-tabs-trigger[data-state="active"] {
-    background-color: color-mix(in srgb, var(--focused-border-color) 15%, transparent);
+    background-color: var(--dx-accent-soft);
     color: var(--focused-border-color);
 }
 
@@ -220,7 +220,7 @@
     min-width: 1.25rem;
     padding: 0.05rem 0.4rem;
     border-radius: 9999px;
-    background: color-mix(in srgb, currentColor 14%, transparent);
+    background: var(--dx-subtle-overlay);
     font-size: 0.7rem;
     font-weight: 600;
     line-height: 1.2;
@@ -254,7 +254,7 @@
 
 .dx-tabs-close:hover {
     opacity: 1;
-    background: color-mix(in srgb, currentColor 16%, transparent);
+    background: var(--dx-subtle-overlay);
 }
 
 .dx-tabs-close:focus-visible {
@@ -311,8 +311,8 @@
     gap: 0.25rem;
     padding: 0.15rem 0.3rem;
     border-radius: 0.5rem;
-    border: 1px solid color-mix(in srgb, var(--dx-tab-group-color, var(--focused-border-color)) 35%, transparent);
-    background: color-mix(in srgb, var(--dx-tab-group-color, var(--focused-border-color)) 8%, transparent);
+    border: 1px solid var(--dx-focus-ring);
+    background: var(--dx-accent-soft);
 }
 
 .dx-tabs[data-layout="vertical"] .dx-tabs-group {

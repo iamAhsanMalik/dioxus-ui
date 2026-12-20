@@ -33,7 +33,7 @@
   z-index: calc(var(--toast-count) - var(--toast-index));
   display: flex;
   overflow: hidden;
-  width: 22rem;
+  width: min(22rem, 100%);
   min-height: 3.75rem;
   box-sizing: border-box;
   align-items: center;

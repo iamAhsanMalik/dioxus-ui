@@ -32,8 +32,7 @@
 }
 
 .dx-popover-content[data-variant="glass"] {
-  background: color-mix(in srgb, var(--primary-color-3) 82%, transparent);
-  backdrop-filter: blur(12px);
+  background: var(--dx-surface-translucent);
 }
 
 .dx-popover-content[data-state="open"] {
@@ -66,8 +65,7 @@
   justify-content: center;
   gap: 0.5rem;
   border-radius: inherit;
-  background: color-mix(in srgb, var(--primary-color-2) 82%, transparent);
-  backdrop-filter: blur(4px);
+  background: var(--dx-surface-translucent);
 }
 
 .dx-popover-spinner {

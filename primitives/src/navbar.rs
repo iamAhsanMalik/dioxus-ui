@@ -298,6 +298,7 @@ pub fn Nav(props: NavProps) -> Element {
     rsx! {
         div {
             role: "none",
+            "data-slot": "navbar-nav",
             "data-state": if is_open() { "open" } else { "closed" },
             "data-disabled": (ctx.disabled)() || (props.disabled)(),
 

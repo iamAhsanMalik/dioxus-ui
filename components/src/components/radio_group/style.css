@@ -114,7 +114,7 @@
 
 .dx-radio-group[data-variant="card"] .dx-radio-item[data-state="checked"] {
   border-color: var(--focused-border-color);
-  background: color-mix(in srgb, var(--focused-border-color) 10%, var(--primary-color-2));
+  background: var(--dx-accent-soft);
 }
 
 /* Sizes */
@@ -163,7 +163,7 @@
   flex-shrink: 0;
   padding: 0.15rem 0.5rem;
   border-radius: 9999px;
-  background: color-mix(in srgb, var(--focused-border-color) 16%, transparent);
+  background: var(--dx-accent-soft);
   color: var(--focused-border-color);
   font-size: 0.7rem;
   font-weight: 600;

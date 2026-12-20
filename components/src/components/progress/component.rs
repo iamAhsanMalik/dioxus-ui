@@ -5,7 +5,7 @@ use dioxus_primitives::{dioxus_attributes::attributes, merge_attributes};
 #[css_module("/src/components/progress/style.css")]
 pub struct Styles;
 
-/// Semantic tone for [`Progress`] and [`CircularProgress`].
+/// Semantic tone for [`Progress()`] and [`CircularProgress`].
 #[derive(Copy, Clone, PartialEq, Eq, Default)]
 #[non_exhaustive]
 pub enum ProgressTone {
@@ -29,7 +29,7 @@ impl ProgressTone {
     }
 }
 
-/// Height preset for linear [`Progress`].
+/// Height preset for linear [`Progress()`].
 #[derive(Copy, Clone, PartialEq, Eq, Default)]
 #[non_exhaustive]
 pub enum ProgressSize {
@@ -49,7 +49,7 @@ impl ProgressSize {
     }
 }
 
-/// Props for styled [`Progress`].
+/// Props for styled [`Progress()`].
 #[derive(Props, Clone, PartialEq)]
 pub struct ProgressProps {
     /// Current progress value (`None` = indeterminate shimmer).
