@@ -1,0 +1,19 @@
+{
+  "name": "search_field",
+  "description": "A keyboard-first search field with scope selector, global shortcut binding, and instant clear.",
+  "authors": [
+    "Muhammad Ahsan"
+  ],
+  "exclude": [
+    "component.json"
+  ],
+  "cargoDependencies": [
+    {
+      "name": "dioxus-primitives",
+      "git": "https://github.com/iamAhsanMalik/dioxus-ui"
+    }
+  ],
+  "globalAssets": [
+    "../../../assets/dx-components-theme.css"
+  ]
+}

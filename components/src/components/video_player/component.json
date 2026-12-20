@@ -1,0 +1,19 @@
+{
+  "name": "video_player",
+  "description": "An accessible HTML5 video player with chapters, subtitles, quality selector, and media shortcuts.",
+  "authors": [
+    "Muhammad Ahsan"
+  ],
+  "exclude": [
+    "component.json"
+  ],
+  "cargoDependencies": [
+    {
+      "name": "dioxus-primitives",
+      "git": "https://github.com/iamAhsanMalik/dioxus-ui"
+    }
+  ],
+  "globalAssets": [
+    "../../../assets/dx-components-theme.css"
+  ]
+}

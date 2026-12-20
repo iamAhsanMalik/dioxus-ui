@@ -1,0 +1,19 @@
+{
+  "name": "qr_code",
+  "description": "A pure-Rust SVG QR code and barcode generator with error correction, custom shapes, and TOTP overlays.",
+  "authors": [
+    "Muhammad Ahsan"
+  ],
+  "exclude": [
+    "component.json"
+  ],
+  "cargoDependencies": [
+    {
+      "name": "dioxus-primitives",
+      "git": "https://github.com/iamAhsanMalik/dioxus-ui"
+    }
+  ],
+  "globalAssets": [
+    "../../../assets/dx-components-theme.css"
+  ]
+}

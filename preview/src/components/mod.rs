@@ -37,12 +37,12 @@ pub fn category_of(name: &str) -> ComponentCategory {
         "button" | "input" | "textarea" | "label" | "checkbox" | "switch" | "radio_group"
         | "toggle" | "toggle_group" | "select" | "combobox" | "slider" | "calendar"
         | "date_picker" | "color_picker" | "field" | "fieldset" | "form" | "number_field"
-        | "otp_input" | "rating" | "time_field" | "questionnaire" => ComponentCategory::Forms,
+        | "otp_input" | "rating" | "search_field" | "time_field" | "questionnaire" => ComponentCategory::Forms,
         "navbar" | "sidebar" | "tabs" | "pagination" | "menubar" | "toolbar" | "dropdown_menu"
         | "breadcrumb" | "command" | "stepper" => ComponentCategory::Navigation,
         "dialog" | "alert_dialog" | "sheet" | "popover" | "tooltip" | "hover_card" | "drawer"
         | "context_menu" => ComponentCategory::Overlays,
-        "toast" | "progress" | "skeleton" | "badge" | "alert" | "meter" | "spinner" => {
+        "toast" | "progress" | "skeleton" | "badge" | "alert" | "meter" | "sound" | "spinner" => {
             ComponentCategory::Feedback
         }
         "accordion" | "collapsible" | "tree_view" => ComponentCategory::Disclosure,
@@ -50,7 +50,7 @@ pub fn category_of(name: &str) -> ComponentCategory {
         | "virtual_list" | "scroll_area" | "tag_group" | "carousel" | "data_grid"
         | "description_list" | "image" | "kbd" | "resizable" | "status_bar" | "theme"
         | "attachment" | "bubble" | "marker" | "message" | "message_scroller" | "chart"
-        | "diff" | "editor" | "settings" | "text_view" | "world_map" => {
+        | "audio_player" | "diff" | "editor" | "markdown" | "pdf_viewer" | "qr_code" | "settings" | "text_view" | "video_player" | "world_map" => {
             ComponentCategory::DataDisplay
         }
         _ => ComponentCategory::DataDisplay,
@@ -184,6 +184,7 @@ examples!(
     alert_dialog,
     aspect_ratio,
     attachment,
+    audio_player,
     avatar,
     badge,
     breadcrumb,
@@ -217,6 +218,7 @@ examples!(
     item[variant, size, image, group],
     kbd,
     label,
+    markdown,
     marker,
     menubar,
     message,
@@ -226,13 +228,16 @@ examples!(
     number_field,
     otp_input,
     pagination,
+    pdf_viewer,
     popover,
     progress,
+    qr_code,
     questionnaire,
     radio_group,
     rating,
     resizable,
     scroll_area,
+    search_field,
     select[multi],
     separator,
     settings,
@@ -240,6 +245,7 @@ examples!(
     sidebar(block)[floating, inset],
     skeleton,
     slider[dynamic_range, range],
+    sound,
     spinner,
     status_bar,
     stepper,
@@ -259,6 +265,7 @@ examples!(
     toolbar,
     tooltip,
     tree_view,
+    video_player,
     virtual_list[random_heights],
     world_map[choropleth],
 );

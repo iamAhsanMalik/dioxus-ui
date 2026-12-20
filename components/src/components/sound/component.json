@@ -1,0 +1,19 @@
+{
+  "name": "sound",
+  "description": "A zero-asset procedural Web Audio tactile sound system with profiles, regions, and haptic fallback.",
+  "authors": [
+    "Muhammad Ahsan"
+  ],
+  "exclude": [
+    "component.json"
+  ],
+  "cargoDependencies": [
+    {
+      "name": "dioxus-primitives",
+      "git": "https://github.com/iamAhsanMalik/dioxus-ui"
+    }
+  ],
+  "globalAssets": [
+    "../../../assets/dx-components-theme.css"
+  ]
+}
