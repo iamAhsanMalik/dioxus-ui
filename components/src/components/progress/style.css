@@ -1,31 +1,131 @@
-.dx-progress {
-    position: relative;
-    overflow: hidden;
-    min-width: 200px;
-    height: .5rem;
-    box-sizing: border-box;
-    border-radius: 9999px;
-    background: var(--primary-color-5);
+.dx-progress-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.625rem;
 }
 
-.dx-progress[data-state='indeterminate'] .dx-progress-indicator {
-    width: 50%;
-    animation: dx-indeterminate 1s infinite linear;
+.dx-progress-value {
+  flex-shrink: 0;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--secondary-color-4);
+}
+
+.dx-progress {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 0.5rem;
+  border-radius: var(--dx-progress-radius, 9999px);
+  background: var(--primary-color-6);
+  color: var(--secondary-color-1);
+}
+
+.dx-progress[data-size="sm"] {
+  height: 0.25rem;
+}
+
+.dx-progress[data-size="md"] {
+  height: 0.5rem;
+}
+
+.dx-progress[data-size="lg"] {
+  height: 0.75rem;
+}
+
+.dx-progress[data-tone="success"],
+.dx-progress-circular[data-tone="success"] {
+  color: var(--primary-success-color, #10b981);
+}
+
+.dx-progress[data-tone="warning"],
+.dx-progress-circular[data-tone="warning"] {
+  color: var(--primary-warning-color, #f59e0b);
+}
+
+.dx-progress[data-tone="error"],
+.dx-progress-circular[data-tone="error"] {
+  color: var(--primary-error-color, #ef4444);
+}
+
+.dx-progress[data-tone="info"],
+.dx-progress-circular[data-tone="info"] {
+  color: var(--primary-info-color, #3b82f6);
+}
+
+.dx-progress-buffer {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--progress-buffered, 0%);
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0.28;
+  transition: width 180ms ease;
 }
 
 .dx-progress-indicator {
-    width: var(--progress-value, 0%);
-    height: 100%;
-    background-color: var(--dx-accent, var(--secondary-color-1));
-    transition: width 250ms ease;
+  position: relative;
+  width: var(--progress-value, 0%);
+  height: 100%;
+  border-radius: inherit;
+  background: currentColor;
+  transition: width 200ms cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-@keyframes dx-indeterminate {
-    0% {
-        transform: translateX(-100%);
-    }
+.dx-progress[data-state="indeterminate"] .dx-progress-indicator {
+  width: 42%;
+  animation: dx-progress-indet 1.25s ease-in-out infinite;
+}
 
-    100% {
-        transform: translateX(200%);
-    }
+.dx-progress[data-striped="true"] .dx-progress-indicator {
+  background-image: linear-gradient(
+    45deg,
+    rgb(255 255 255 / 22%) 25%,
+    transparent 25%,
+    transparent 50%,
+    rgb(255 255 255 / 22%) 50%,
+    rgb(255 255 255 / 22%) 75%,
+    transparent 75%,
+    transparent
+  );
+  background-size: 1rem 1rem;
+}
+
+.dx-progress[data-striped="true"][data-animated="true"] .dx-progress-indicator {
+  animation: dx-progress-stripes 0.8s linear infinite;
+}
+
+@keyframes dx-progress-indet {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(260%); }
+}
+
+@keyframes dx-progress-stripes {
+  from { background-position: 1rem 0; }
+  to { background-position: 0 0; }
+}
+
+.dx-progress-circular {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--secondary-color-1);
+}
+
+.dx-progress-circular[data-state="indeterminate"] svg {
+  animation: dx-progress-spin 0.9s linear infinite;
+}
+
+.dx-progress-circular [data-progress-circular-label] {
+  position: absolute;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+@keyframes dx-progress-spin {
+  to { transform: rotate(360deg); }
 }

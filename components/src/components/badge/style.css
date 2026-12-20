@@ -40,3 +40,103 @@
   background-color: var(--primary-error-color);
   color: var(--contrast-error-color);
 }
+
+.dx-badge[data-size="sm"] {
+  padding: 0.1rem 0.4rem;
+  font-size: 0.6875rem;
+}
+
+.dx-badge[data-size="lg"] {
+  padding: 0.28rem 0.7rem;
+  font-size: 0.8125rem;
+}
+
+.dx-badge[data-style="success"] {
+  background: var(--primary-success-color, #10b981);
+  color: #ffffff;
+}
+
+.dx-badge[data-style="warning"] {
+  background: var(--primary-warning-color, #f59e0b);
+  color: #0f172a;
+}
+
+.dx-badge[data-style="info"] {
+  background: var(--primary-info-color, #3b82f6);
+  color: #ffffff;
+}
+
+.dx-badge[data-surface="soft"][data-style="success"] {
+  background: rgb(16 185 129 / 15%);
+  color: #10b981;
+}
+
+.dx-badge[data-surface="soft"][data-style="warning"] {
+  background: rgb(245 158 11 / 16%);
+  color: #f59e0b;
+}
+
+.dx-badge[data-surface="soft"][data-style="destructive"] {
+  background: rgb(239 68 68 / 15%);
+  color: #ef4444;
+}
+
+.dx-badge[data-surface="soft"][data-style="info"] {
+  background: rgb(59 130 246 / 15%);
+  color: #3b82f6;
+}
+
+.dx-badge[data-surface="outline"] {
+  background: transparent;
+  border: 1px solid currentColor;
+}
+
+.dx-badge-dot {
+  display: inline-block;
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 9999px;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.dx-badge-dot[data-pulse="true"] {
+  animation: dx-badge-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes dx-badge-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(1.25); }
+}
+
+.dx-badge-remove {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 0.15rem;
+  padding: 0.08rem;
+  border: none;
+  border-radius: 9999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.78;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dx-badge-remove:hover {
+  opacity: 1;
+  background: rgb(0 0 0 / 12%);
+}
+
+/* Touch-friendly expanded hit area on coarse pointers */
+
+@media (pointer: coarse) {
+  .dx-badge-remove::after {
+    content: "";
+    position: absolute;
+    inset: -10px;
+  }
+}
