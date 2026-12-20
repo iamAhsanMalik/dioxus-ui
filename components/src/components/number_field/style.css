@@ -127,3 +127,17 @@
     min-height: 2.75rem;
   }
 }
+
+/* Mobile-app iOS auto-zoom guard & width clamp */
+@media (width <= 40rem) {
+  .dx-number-field,
+  .dx-number-field-group {
+    max-width: 100%;
+  }
+
+  .dx-number-field-input,
+  .dx-number-field[data-size="sm"] .dx-number-field-input,
+  .dx-number-field[data-size="lg"] .dx-number-field-input {
+    font-size: max(16px, 1rem);
+  }
+}

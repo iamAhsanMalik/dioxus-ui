@@ -264,3 +264,17 @@
     min-height: 2.75rem;
   }
 }
+
+/* Mobile-app viewport clamping */
+@media (width <= 40rem) {
+  .dx-popover-content {
+    min-width: min(12.5rem, calc(100vw - 1.5rem));
+    max-width: min(calc(100vw - 1.5rem), 26rem);
+  }
+
+  .dx-popover-content[data-size="sm"],
+  .dx-popover-content[data-size="md"],
+  .dx-popover-content[data-size="lg"] {
+    width: min(calc(100vw - 1.5rem), 24rem);
+  }
+}

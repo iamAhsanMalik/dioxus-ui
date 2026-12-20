@@ -340,3 +340,16 @@
     min-height: 2.75rem;
   }
 }
+
+/* Mobile-app iOS auto-zoom guard & viewport clamping */
+@media (width <= 40rem) {
+  .dx-search-input,
+  .dx-search-scope-cb [data-search-scope-input] {
+    font-size: max(16px, 1rem);
+  }
+
+  .dx-search-dropdown,
+  .dx-search-scope-cb [data-search-scope-popup] {
+    max-width: calc(100vw - 1.5rem);
+  }
+}

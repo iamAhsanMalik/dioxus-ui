@@ -196,3 +196,38 @@
     padding-left: 0.75rem;
   }
 }
+
+/* Mobile-app responsive layout & safe-area insets */
+@media (width <= 40rem) {
+  .dx-toast-container {
+    right: max(0.75rem, env(safe-area-inset-right));
+    bottom: max(0.75rem, env(safe-area-inset-bottom));
+    left: max(0.75rem, env(safe-area-inset-left));
+    max-width: none;
+  }
+
+  .dx-toast-container[data-position="top-left"],
+  .dx-toast-container[data-position="top-center"],
+  .dx-toast-container[data-position="top-right"] {
+    top: max(0.75rem, env(safe-area-inset-top));
+    right: max(0.75rem, env(safe-area-inset-right));
+    bottom: auto;
+    left: max(0.75rem, env(safe-area-inset-left));
+    transform: none;
+  }
+
+  .dx-toast-container[data-position="bottom-left"],
+  .dx-toast-container[data-position="bottom-center"],
+  .dx-toast-container[data-position="bottom-right"] {
+    top: auto;
+    right: max(0.75rem, env(safe-area-inset-right));
+    bottom: max(0.75rem, env(safe-area-inset-bottom));
+    left: max(0.75rem, env(safe-area-inset-left));
+    transform: none;
+  }
+
+  .dx-toast {
+    width: 100%;
+    max-width: 100%;
+  }
+}

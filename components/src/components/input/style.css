@@ -59,3 +59,20 @@
   color: var(--secondary-color-1);
   outline: none;
 }
+
+/* Mobile-app touch target & iOS auto-zoom guard */
+@media (pointer: coarse) {
+  .dx-input {
+    min-height: 2.75rem;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@media (width <= 40rem) {
+  .dx-input,
+  .dx-input[data-size="sm"],
+  .dx-input[data-size="lg"] {
+    font-size: max(16px, 1rem);
+  }
+}

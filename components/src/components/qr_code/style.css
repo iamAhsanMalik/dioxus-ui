@@ -263,3 +263,17 @@
     padding-left: 0.875rem;
   }
 }
+
+/* Mobile-app responsive SVG clamp */
+@media (width <= 40rem) {
+  .dx-qr-code,
+  .dx-qr-stage {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .dx-qr-stage svg {
+    max-width: 100%;
+    height: auto;
+  }
+}

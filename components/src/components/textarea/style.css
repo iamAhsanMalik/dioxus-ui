@@ -191,3 +191,15 @@
     min-height: 2.75rem;
   }
 }
+
+/* Mobile-app iOS auto-zoom guard & horizontal overflow clamp */
+@media (width <= 40rem) {
+  .dx-textarea-wrap,
+  .dx-textarea {
+    max-width: 100%;
+  }
+
+  .dx-textarea {
+    font-size: max(16px, 1rem);
+  }
+}
