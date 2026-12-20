@@ -1,41 +1,147 @@
 .dx-alert {
-    display: flex;
-    flex-direction: column;
-    padding: 0.875rem 1rem;
-    border: 1px solid var(--primary-color-6);
-    border-radius: 0.5rem;
-    background: var(--primary-color-2);
-    color: var(--secondary-color-1);
-    gap: 0.25rem;
+  --dx-alert-accent: var(--secondary-color-4);
+  --dx-alert-bg: var(--light, var(--primary-color-3)) var(--dark, var(--primary-color-4));
+  --dx-alert-border: var(--primary-color-6);
+  --dx-alert-fg: var(--secondary-color-1);
+
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--dx-alert-border);
+  border-radius: 0.75rem;
+  background: var(--dx-alert-bg);
+  color: var(--dx-alert-fg);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.dx-alert[data-compact="true"] {
+  align-items: center;
+  padding: 0.55rem 0.85rem;
 }
 
 .dx-alert[data-variant="info"] {
-    border-color: var(--focused-border-color);
+  --dx-alert-accent: var(--focused-border-color);
+  --dx-alert-bg: color-mix(in srgb, var(--focused-border-color) 10%, var(--primary-color));
+  --dx-alert-border: color-mix(in srgb, var(--focused-border-color) 35%, transparent);
 }
 
 .dx-alert[data-variant="success"] {
-    border-color: var(--secondary-success-color);
-    background: var(--primary-success-color);
+  --dx-alert-accent: var(--primary-success-color);
+  --dx-alert-bg: color-mix(in srgb, var(--primary-success-color) 10%, var(--primary-color));
+  --dx-alert-border: color-mix(in srgb, var(--primary-success-color) 35%, transparent);
 }
 
 .dx-alert[data-variant="warning"] {
-    border-color: var(--secondary-warning-color);
-    background: var(--primary-warning-color);
+  --dx-alert-accent: var(--primary-warning-color);
+  --dx-alert-bg: color-mix(in srgb, var(--primary-warning-color) 12%, var(--primary-color));
+  --dx-alert-border: color-mix(in srgb, var(--primary-warning-color) 40%, transparent);
 }
 
 .dx-alert[data-variant="destructive"] {
-    border-color: var(--primary-error-color);
-    color: var(--primary-error-color);
+  --dx-alert-accent: var(--primary-error-color);
+  --dx-alert-bg: color-mix(in srgb, var(--primary-error-color) 10%, var(--primary-color));
+  --dx-alert-border: color-mix(in srgb, var(--primary-error-color) 35%, transparent);
+}
+
+.dx-alert[data-appearance="outline"] {
+  background: transparent;
+  border-color: var(--dx-alert-accent);
+}
+
+.dx-alert[data-appearance="left-accent"] {
+  border-left: 4px solid var(--dx-alert-accent);
+  border-top-left-radius: 0.35rem;
+  border-bottom-left-radius: 0.35rem;
+}
+
+.dx-alert[data-appearance="solid"] {
+  border-color: var(--dx-alert-accent);
+  background: var(--dx-alert-accent);
+  color: var(--primary-color);
+}
+
+.dx-alert[data-appearance="solid"] .dx-alert-icon,
+.dx-alert[data-appearance="solid"] .dx-alert-description,
+.dx-alert[data-appearance="solid"] .dx-alert-close {
+  color: inherit;
+}
+
+.dx-alert-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  margin-top: 0.1rem;
+  color: var(--dx-alert-accent);
+}
+
+.dx-alert[data-compact="true"] .dx-alert-icon {
+  margin-top: 0;
+}
+
+.dx-alert-body {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.25rem;
 }
 
 .dx-alert-title {
-    font-size: 0.875rem;
-    font-weight: 600;
-    line-height: 1.25;
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.35;
 }
 
 .dx-alert-description {
-    color: var(--secondary-color-4);
-    font-size: 0.8125rem;
-    line-height: 1.5;
+  margin: 0;
+  color: var(--secondary-color-4);
+  font-size: 0.84rem;
+}
+
+.dx-alert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+
+.dx-alert-close {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: none;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--secondary-color-5);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dx-alert-close:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  color: var(--secondary-color-1);
+}
+
+@media (pointer: coarse) {
+  .dx-alert-close {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    margin: -0.45rem -0.45rem -0.45rem 0;
+  }
+}
+
+@media (width <= 40rem) {
+  .dx-alert {
+    padding: 0.75rem 0.85rem;
+  }
 }
