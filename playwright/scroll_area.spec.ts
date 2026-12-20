@@ -8,6 +8,8 @@ test.describe("ScrollArea", () => {
   }) => {
     await page.goto(URL);
     const frame = page.locator(".dx-component-preview-frame").first();
+    await expect(frame.getByText("Release History")).toBeVisible({ timeout: 30000 });
+
     const scroller = frame.locator('[data-scroll-direction="vertical"]').first();
     await expect(scroller).toBeVisible();
     await expect(scroller).toHaveAttribute("tabindex", "0");
@@ -17,16 +19,19 @@ test.describe("ScrollArea", () => {
     );
     expect(overflow).toBe(true);
 
-    await scroller.focus();
+    await scroller.click();
     await expect(scroller).toBeFocused();
     await page.keyboard.press("PageDown");
 
-    const afterKey = await scroller.evaluate((el) => el.scrollTop);
-    expect(afterKey).toBeGreaterThan(0);
+    await expect
+      .poll(async () => scroller.evaluate((el) => el.scrollTop), {
+        timeout: 5000,
+      })
+      .toBeGreaterThan(0);
 
     await scroller.evaluate((el) => {
       el.scrollTop = el.scrollHeight;
     });
-    await expect(frame.getByText("Scrollable content item 20")).toBeVisible();
+    await expect(frame.getByText("v0.7.7")).toBeVisible();
   });
 });
