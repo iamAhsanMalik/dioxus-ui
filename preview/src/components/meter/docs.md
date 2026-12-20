@@ -8,19 +8,19 @@ Install via the CLI (`dx components add meter`) and import the component parts:
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::meter::{Meter, MeterLabel, MeterValue, MeterTrack, MeterIndicator};
+use dioxus_components::Meter;
 ```
 
 ## Component Structure
 
 ```rust
-Meter {
+Meter::Root {
     value: 72.0,
     min: 0.0,
     max: 100.0,
-    MeterLabel { "Storage" }
-    MeterValue {}
-    MeterTrack { MeterIndicator {} }
+    Meter::Label { "Storage" }
+    Meter::Value {}
+    Meter::Track { Meter::Indicator {} }
 }
 ```
 
@@ -28,15 +28,15 @@ Meter {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Meter` | `MeterPrimitive::RootProps` | `Meter` sub-component. |
-| `MeterLabel` | `MeterPrimitive::LabelProps` | `MeterLabel` sub-component. |
-| `MeterValue` | `MeterPrimitive::ValueProps` | `MeterValue` sub-component. |
-| `MeterTrack` | `MeterPrimitive::TrackProps` | `MeterTrack` sub-component. |
-| `MeterIndicator` | `MeterPrimitive::IndicatorProps` | `MeterIndicator` sub-component. |
+| `Meter::Root` | `MeterPrimitive::RootProps` | `Meter::Root` sub-component. |
+| `Meter::Label` | `MeterPrimitive::LabelProps` | `Meter::Label` sub-component. |
+| `Meter::Value` | `MeterPrimitive::ValueProps` | `Meter::Value` sub-component. |
+| `Meter::Track` | `MeterPrimitive::TrackProps` | `Meter::Track` sub-component. |
+| `Meter::Indicator` | `MeterPrimitive::IndicatorProps` | `Meter::Indicator` sub-component. |
 
 ## Props & API Reference
 
-### `Meter`
+### `Meter::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

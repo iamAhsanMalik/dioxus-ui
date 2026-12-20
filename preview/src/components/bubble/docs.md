@@ -8,17 +8,18 @@ Install via the CLI (`dx components add bubble`) and import the component parts:
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::bubble::{Bubble, BubbleAvatar, BubbleHeader, BubbleContent, BubbleFooter, BubbleTyping, BubblePlacement, BubbleVariant};
+use dioxus_components::Bubble;
+use dioxus_components::bubble::{BubblePlacement, BubbleVariant};
 ```
 
 ## Component Structure
 
 ```rust
-Bubble {
+Bubble::Root {
     placement: BubblePlacement::Start,
-    BubbleHeader { "Assistant" }
-    BubbleContent { "Hello! How can I help?" }
-    BubbleFooter { "Just now" }
+    Bubble::Header { "Assistant" }
+    Bubble::Content { "Hello! How can I help?" }
+    Bubble::Footer { "Just now" }
 }
 ```
 
@@ -26,16 +27,16 @@ Bubble {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Bubble` | `BubblePrimitive::RootProps` | `Bubble` sub-component. |
-| `BubbleAvatar` | `BubblePrimitive::AvatarProps` | `BubbleAvatar` sub-component. |
-| `BubbleHeader` | `BubblePrimitive::HeaderProps` | `BubbleHeader` sub-component. |
-| `BubbleContent` | `BubblePrimitive::ContentProps` | `BubbleContent` sub-component. |
-| `BubbleFooter` | `BubblePrimitive::FooterProps` | `BubbleFooter` sub-component. |
-| `BubbleTyping` | `BubblePrimitive::TypingProps` | `BubbleTyping` sub-component. |
+| `Bubble::Root` | `BubblePrimitive::RootProps` | `Bubble::Root` sub-component. |
+| `Bubble::Avatar` | `BubblePrimitive::AvatarProps` | `Bubble::Avatar` sub-component. |
+| `Bubble::Header` | `BubblePrimitive::HeaderProps` | `Bubble::Header` sub-component. |
+| `Bubble::Content` | `BubblePrimitive::ContentProps` | `Bubble::Content` sub-component. |
+| `Bubble::Footer` | `BubblePrimitive::FooterProps` | `Bubble::Footer` sub-component. |
+| `Bubble::Typing` | `BubblePrimitive::TypingProps` | `Bubble::Typing` sub-component. |
 
 ## Props & API Reference
 
-### `Bubble`
+### `Bubble::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -43,7 +44,7 @@ Bubble {
 | `variant` | `ReadSignal<BubbleVariant>` | `default` | Visual surface style. Defaults to `BubbleVariant::Filled`. |
 | `streaming` | `ReadSignal<bool>` | `default` | Whether the bubble content is actively streaming tokens. |
 
-### `BubbleTyping`
+### `Bubble::Typing`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

@@ -8,28 +8,28 @@ Install via the CLI (`dx components add questionnaire`) and import the component
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::questionnaire::{Questionnaire, QuestionnaireHeader, QuestionnaireTitle, QuestionnaireDescription, QuestionnaireProgress, QuestionnaireStep, QuestionnaireQuestion, QuestionnaireOption};
+use dioxus_components::Questionnaire;
 ```
 
 ## Component Structure
 
 ```rust
-Questionnaire {
+Questionnaire::Root {
     total_steps: 2usize,
-    QuestionnaireHeader {
-        QuestionnaireTitle { "Setup" }
-        QuestionnaireProgress {}
+    Questionnaire::Header {
+        Questionnaire::Title { "Setup" }
+        Questionnaire::Progress {}
     }
-    QuestionnaireStep {
+    Questionnaire::Step {
         index: 0,
         question_id: "target".to_string(),
-        QuestionnaireQuestion { "Choose platform" }
-        QuestionnaireOption { value: "web".to_string(), "Web" }
+        Questionnaire::Question { "Choose platform" }
+        Questionnaire::Option { value: "web".to_string(), "Web" }
     }
-    QuestionnaireNavigation {
-        QuestionnairePrev {}
-        QuestionnaireNext {}
-        QuestionnaireSubmit {}
+    Questionnaire::Navigation {
+        Questionnaire::Prev {}
+        Questionnaire::Next {}
+        Questionnaire::Submit {}
     }
 }
 ```
@@ -38,22 +38,22 @@ Questionnaire {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Questionnaire` | `QuestionnairePrimitive::RootProps` | `Questionnaire` sub-component. |
-| `QuestionnaireHeader` | `QuestionnairePrimitive::HeaderProps` | `QuestionnaireHeader` sub-component. |
-| `QuestionnaireTitle` | `QuestionnairePrimitive::TitleProps` | `QuestionnaireTitle` sub-component. |
-| `QuestionnaireDescription` | `QuestionnairePrimitive::DescriptionProps` | `QuestionnaireDescription` sub-component. |
-| `QuestionnaireProgress` | `QuestionnairePrimitive::ProgressProps` | `QuestionnaireProgress` sub-component. |
-| `QuestionnaireStep` | `QuestionnairePrimitive::StepProps` | `QuestionnaireStep` sub-component. |
-| `QuestionnaireQuestion` | `QuestionnairePrimitive::QuestionProps` | `QuestionnaireQuestion` sub-component. |
-| `QuestionnaireOption` | `QuestionnairePrimitive::OptionProps` | `QuestionnaireOption` sub-component. |
-| `QuestionnaireNavigation` | `QuestionnairePrimitive::NavigationProps` | `QuestionnaireNavigation` sub-component. |
-| `QuestionnairePrev` | `QuestionnairePrimitive::PrevProps` | `QuestionnairePrev` sub-component. |
-| `QuestionnaireNext` | `QuestionnairePrimitive::NextProps` | `QuestionnaireNext` sub-component. |
-| `QuestionnaireSubmit` | `QuestionnairePrimitive::SubmitProps` | `QuestionnaireSubmit` sub-component. |
+| `Questionnaire::Root` | `QuestionnairePrimitive::RootProps` | `Questionnaire::Root` sub-component. |
+| `Questionnaire::Header` | `QuestionnairePrimitive::HeaderProps` | `Questionnaire::Header` sub-component. |
+| `Questionnaire::Title` | `QuestionnairePrimitive::TitleProps` | `Questionnaire::Title` sub-component. |
+| `Questionnaire::Description` | `QuestionnairePrimitive::DescriptionProps` | `Questionnaire::Description` sub-component. |
+| `Questionnaire::Progress` | `QuestionnairePrimitive::ProgressProps` | `Questionnaire::Progress` sub-component. |
+| `Questionnaire::Step` | `QuestionnairePrimitive::StepProps` | `Questionnaire::Step` sub-component. |
+| `Questionnaire::Question` | `QuestionnairePrimitive::QuestionProps` | `Questionnaire::Question` sub-component. |
+| `Questionnaire::Option` | `QuestionnairePrimitive::OptionProps` | `Questionnaire::Option` sub-component. |
+| `Questionnaire::Navigation` | `QuestionnairePrimitive::NavigationProps` | `Questionnaire::Navigation` sub-component. |
+| `Questionnaire::Prev` | `QuestionnairePrimitive::PrevProps` | `Questionnaire::Prev` sub-component. |
+| `Questionnaire::Next` | `QuestionnairePrimitive::NextProps` | `Questionnaire::Next` sub-component. |
+| `Questionnaire::Submit` | `QuestionnairePrimitive::SubmitProps` | `Questionnaire::Submit` sub-component. |
 
 ## Props & API Reference
 
-### `Questionnaire`
+### `Questionnaire::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -67,7 +67,7 @@ Questionnaire {
 | `on_submit` | `Callback<QuestionnaireAnswers>` | `default` | Callback invoked when `Submit` is clicked. |
 | `aria_label` | `String` | `"Questionnaire"` | Accessible label for the questionnaire region. |
 
-### `QuestionnaireStep`
+### `Questionnaire::Step`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -75,14 +75,14 @@ Questionnaire {
 | `question_id` | `String` | `required` | Unique key stored in `QuestionnaireAnswers` for this step's question. |
 | `multi_select` | `bool` | `default` | Allow selecting multiple `Option()` items in this step. Defaults to `false`. |
 
-### `QuestionnaireOption`
+### `Questionnaire::Option`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `value` | `String` | `required` | Option value recorded in `QuestionnaireAnswers`. |
 | `disabled` | `ReadSignal<bool>` | `default` | Whether this option is disabled. |
 
-### `QuestionnaireSubmit`
+### `Questionnaire::Submit`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

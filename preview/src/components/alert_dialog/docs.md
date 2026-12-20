@@ -8,7 +8,7 @@ Install via the CLI (`dx components add alert_dialog`) and import the component 
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::alert_dialog::{AlertDialog, AlertDialogTitle, AlertDialogDescription, AlertDialogActions, AlertDialogCancel, AlertDialogAction};
+use dioxus_components::AlertDialog;
 ```
 
 ## Component Structure
@@ -17,12 +17,12 @@ use dioxus_components::alert_dialog::{AlertDialog, AlertDialogTitle, AlertDialog
 let mut open = use_signal(|| false);
 rsx! {
     button { onclick: move |_| open.set(true), type: "button", "Show Alert Dialog" }
-    AlertDialog { open: open(), on_open_change: move |v| open.set(v),
-        AlertDialogTitle { "Title" }
-        AlertDialogDescription { "Description" }
-        AlertDialogActions {
-            AlertDialogCancel { "Cancel" }
-            AlertDialogAction { on_click: move |_| { /* destructive action */ }, "Confirm" }
+    AlertDialog::Root { open: open(), on_open_change: move |v| open.set(v),
+        AlertDialog::Title { "Title" }
+        AlertDialog::Description { "Description" }
+        AlertDialog::Actions {
+            AlertDialog::Cancel { "Cancel" }
+            AlertDialog::Action { on_click: move |_| { /* destructive action */ }, "Confirm" }
         }
     }
 }
@@ -32,16 +32,16 @@ rsx! {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `AlertDialog` | `AlertDialog::RootProps` | `AlertDialog` sub-component. |
-| `AlertDialogTitle` | `AlertDialog::TitleProps` | `AlertDialogTitle` sub-component. |
-| `AlertDialogDescription` | `AlertDialog::DescriptionProps` | `AlertDialogDescription` sub-component. |
-| `AlertDialogActions` | `AlertDialog::ActionsProps` | `AlertDialogActions` sub-component. |
-| `AlertDialogCancel` | `AlertDialog::CloseProps` | `AlertDialogCancel` sub-component. |
-| `AlertDialogAction` | `AlertDialog::ActionProps` | `AlertDialogAction` sub-component. |
+| `AlertDialog::Root` | `AlertDialog::RootProps` | `AlertDialog::Root` sub-component. |
+| `AlertDialog::Title` | `AlertDialog::TitleProps` | `AlertDialog::Title` sub-component. |
+| `AlertDialog::Description` | `AlertDialog::DescriptionProps` | `AlertDialog::Description` sub-component. |
+| `AlertDialog::Actions` | `AlertDialog::ActionsProps` | `AlertDialog::Actions` sub-component. |
+| `AlertDialog::Cancel` | `AlertDialog::CloseProps` | `AlertDialog::Cancel` sub-component. |
+| `AlertDialog::Action` | `AlertDialog::ActionProps` | `AlertDialog::Action` sub-component. |
 
 ## Props & API Reference
 
-### `AlertDialog`
+### `AlertDialog::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -50,13 +50,13 @@ rsx! {
 | `open` | `ReadSignal<Option<bool>>` | `default` | The open state of the alert dialog. If this is provided, it will be used to control the open state of the dialog. |
 | `on_open_change` | `Callback<bool>` | `default` | Callback to handle changes in the open state of the dialog. |
 
-### `AlertDialogCancel`
+### `AlertDialog::Cancel`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `on_click` | `Option<EventHandler<MouseEvent>>` | `default` | The click event handler for the cancel button. |
 
-### `AlertDialogAction`
+### `AlertDialog::Action`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

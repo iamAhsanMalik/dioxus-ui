@@ -8,22 +8,22 @@ Install via the CLI (`dx components add accordion`) and import the component par
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::accordion::{Accordion, AccordionItem, AccordionTrigger, AccordionContent};
+use dioxus_components::Accordion;
 ```
 
 ## Component Structure
 
 ```rust
 // The accordion component must wrap all accordion items.
-Accordion {
+Accordion::Root {
     // Each accordion item contains both a trigger and the expanded contents of the item.
-    AccordionItem {
+    Accordion::Item {
         // Each item must have an index starting from 0 to control where the item is placed.
         index: 0,
         // The trigger is used to expand or collapse the item.
-        AccordionTrigger {}
+        Accordion::Trigger {}
         // The content that is shown when the item is expanded.
-        AccordionContent {}
+        Accordion::Content {}
     }
 }
 ```
@@ -32,14 +32,14 @@ Accordion {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Accordion` | `Accordion::RootProps` | `Accordion` sub-component. |
-| `AccordionItem` | `Accordion::ItemProps` | `AccordionItem` sub-component. |
-| `AccordionTrigger` | `Accordion::TriggerProps` | `AccordionTrigger` sub-component. |
-| `AccordionContent` | `Accordion::PanelProps` | `AccordionContent` sub-component. |
+| `Accordion::Root` | `Accordion::RootProps` | `Accordion::Root` sub-component. |
+| `Accordion::Item` | `Accordion::ItemProps` | `Accordion::Item` sub-component. |
+| `Accordion::Trigger` | `Accordion::TriggerProps` | `Accordion::Trigger` sub-component. |
+| `Accordion::Content` | `Accordion::PanelProps` | `Accordion::Content` sub-component. |
 
 ## Props & API Reference
 
-### `Accordion`
+### `Accordion::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -49,7 +49,7 @@ Accordion {
 | `collapsible` | `ReadSignal<bool>` | `true` | Whether the accordion can be fully collapsed. Setting this to true will allow all accordion items to close. Defaults to true. |
 | `horizontal` | `ReadSignal<bool>` | `default` | Whether the accordion is horizontal. Settings this to true will use left/right keybinds for navigation instead of up/down. Defaults to false. |
 
-### `AccordionItem`
+### `Accordion::Item`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -59,13 +59,13 @@ Accordion {
 | `on_trigger_click` | `Callback` | `default` | Callback for when the trigger is clicked. |
 | `index` | `usize` | `required` | The index of the accordion item within the `Root`. This is required to implement keyboard navigation and focus management. |
 
-### `AccordionTrigger`
+### `Accordion::Trigger`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `id` | `Option<String>` | `None` | THe id of the accordion trigger element. |
 
-### `AccordionContent`
+### `Accordion::Content`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

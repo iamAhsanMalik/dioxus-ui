@@ -8,21 +8,22 @@ Install via the CLI (`dx components add diff`) and import the component parts:
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::diff::{Diff, DiffHeader, DiffTitle, DiffStats, DiffModeToggle, DiffBody, DiffMode, DiffLineKind};
+use dioxus_components::Diff;
+use dioxus_components::diff::{DiffMode, DiffLineKind};
 ```
 
 ## Component Structure
 
 ```rust
-Diff {
+Diff::Root {
     original,
     modified,
-    DiffHeader {
-        DiffTitle { "main.rs" }
-        DiffStats {}
-        DiffModeToggle {}
+    Diff::Header {
+        Diff::Title { "main.rs" }
+        Diff::Stats {}
+        Diff::ModeToggle {}
     }
-    DiffBody {}
+    Diff::Body {}
 }
 ```
 
@@ -30,16 +31,16 @@ Diff {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Diff` | `DiffPrimitive::RootProps` | `Diff` sub-component. |
-| `DiffHeader` | `DiffPrimitive::HeaderProps` | `DiffHeader` sub-component. |
-| `DiffTitle` | `DiffPrimitive::TitleProps` | `DiffTitle` sub-component. |
-| `DiffStats` | `DiffPrimitive::StatsProps` | `DiffStats` sub-component. |
-| `DiffModeToggle` | `DiffPrimitive::ModeToggleProps` | `DiffModeToggle` sub-component. |
-| `DiffBody` | `DiffPrimitive::BodyProps` | `DiffBody` sub-component. |
+| `Diff::Root` | `DiffPrimitive::RootProps` | `Diff::Root` sub-component. |
+| `Diff::Header` | `DiffPrimitive::HeaderProps` | `Diff::Header` sub-component. |
+| `Diff::Title` | `DiffPrimitive::TitleProps` | `Diff::Title` sub-component. |
+| `Diff::Stats` | `DiffPrimitive::StatsProps` | `Diff::Stats` sub-component. |
+| `Diff::ModeToggle` | `DiffPrimitive::ModeToggleProps` | `Diff::ModeToggle` sub-component. |
+| `Diff::Body` | `DiffPrimitive::BodyProps` | `Diff::Body` sub-component. |
 
 ## Props & API Reference
 
-### `Diff`
+### `Diff::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

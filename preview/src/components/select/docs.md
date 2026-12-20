@@ -8,7 +8,7 @@ Install via the CLI (`dx components add select`) and import the component parts:
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::select::{SelectGroup, Select, SelectMulti, SelectGroupLabel, SelectOption};
+use dioxus_components::Select;
 ```
 
 ## Component Structure
@@ -19,8 +19,8 @@ Select::<String> {
     on_value_change: |value: String| {
         // Handle the change in selected value.
     },
-    SelectGroup {
-        SelectGroupLabel { "Group A" }
+    Select::Group {
+        Select::GroupLabel { "Group A" }
         SelectOption::<String> {
             index: 0,
             value: "option1",
@@ -34,11 +34,11 @@ Select::<String> {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `SelectGroup` | `Select::GroupProps` | `SelectGroup` sub-component. |
-| `Select` | `Select::RootProps` | `Select` sub-component. |
-| `SelectMulti` | `Select::MultiProps` | `SelectMulti` sub-component. |
-| `SelectGroupLabel` | `Select::GroupLabelProps` | `SelectGroupLabel` sub-component. |
-| `SelectOption` | `Select::ItemProps` | `SelectOption` sub-component. |
+| `Select::Group` | `Select::GroupProps` | `Select::Group` sub-component. |
+| `Select::Root` | `Select::RootProps` | `Select::Root` sub-component. |
+| `Select::Multi` | `Select::MultiProps` | `Select::Multi` sub-component. |
+| `Select::GroupLabel` | `Select::GroupLabelProps` | `Select::GroupLabel` sub-component. |
+| `Select::Option` | `Select::ItemProps` | `Select::Option` sub-component. |
 
 ## Props & API Reference
 

@@ -8,21 +8,22 @@ Install via the CLI (`dx components add status_bar`) and import the component pa
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::status_bar::{StatusBar, StatusBarSection, StatusBarItem, StatusBarSeparator, StatusSectionAlign};
+use dioxus_components::StatusBar;
+use dioxus_components::status_bar::StatusSectionAlign;
 ```
 
 ## Component Structure
 
 ```rust
-StatusBar {
-    StatusBarSection {
+StatusBar::Root {
+    StatusBar::Section {
         align: StatusSectionAlign::Start,
-        StatusBarItem { "main" }
+        StatusBar::Item { "main" }
     }
-    StatusBarSeparator {}
-    StatusBarSection {
+    StatusBar::Separator {}
+    StatusBar::Section {
         align: StatusSectionAlign::End,
-        StatusBarItem { "UTF-8" }
+        StatusBar::Item { "UTF-8" }
     }
 }
 ```
@@ -31,26 +32,26 @@ StatusBar {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `StatusBar` | `StatusBarPrimitive::RootProps` | `StatusBar` sub-component. |
-| `StatusBarSection` | `StatusBarPrimitive::SectionProps` | `StatusBarSection` sub-component. |
-| `StatusBarItem` | `StatusBarPrimitive::ItemProps` | `StatusBarItem` sub-component. |
-| `StatusBarSeparator` | `StatusBarPrimitive::SeparatorProps` | `StatusBarSeparator` sub-component. |
+| `StatusBar::Root` | `StatusBarPrimitive::RootProps` | `StatusBar::Root` sub-component. |
+| `StatusBar::Section` | `StatusBarPrimitive::SectionProps` | `StatusBar::Section` sub-component. |
+| `StatusBar::Item` | `StatusBarPrimitive::ItemProps` | `StatusBar::Item` sub-component. |
+| `StatusBar::Separator` | `StatusBarPrimitive::SeparatorProps` | `StatusBar::Separator` sub-component. |
 
 ## Props & API Reference
 
-### `StatusBar`
+### `StatusBar::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `aria_label` | `String` | `"Status bar"` | Accessible label for the status bar landmark. |
 
-### `StatusBarSection`
+### `StatusBar::Section`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `align` | `StatusSectionAlign` | `default` | Region alignment (`Start`, `Center`, or `End`). |
 
-### `StatusBarItem`
+### `StatusBar::Item`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

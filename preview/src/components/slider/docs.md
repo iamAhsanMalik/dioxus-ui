@@ -8,13 +8,13 @@ Install via the CLI (`dx components add slider`) and import the component parts:
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::slider::{Slider, RangeSlider};
+use dioxus_components::Slider;
 ```
 
 ## Component Structure
 
 ```rust
-Slider {
+Slider::Root {
     value: 0.0,
     horizontal: true,
     on_value_change: |value: f64| {
@@ -27,12 +27,12 @@ Slider {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Slider` | `Slider::RootProps` | `Slider` sub-component. |
-| `RangeSlider` | `Slider::RangeProps` | `RangeSlider` sub-component. |
+| `Slider::Root` | `Slider::RootProps` | `Slider::Root` sub-component. |
+| `Slider::Range` | `Slider::RangeProps` | `Slider::Range` sub-component. |
 
 ## Props & API Reference
 
-### `Slider`
+### `Slider::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -47,7 +47,7 @@ Slider {
 | `on_value_change` | `Callback<f64>` | `default` | Callback when value changes |
 | `label` | `ReadSignal<Option<String>>` | `None` | The label for the slider (for accessibility) |
 
-### `RangeSlider`
+### `Slider::Range`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

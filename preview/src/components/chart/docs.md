@@ -12,18 +12,19 @@ Install via the CLI (`dx components add chart`) and import the component parts:
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::chart::{Chart, ChartHeader, ChartTitle, ChartCanvas, ChartLegend, ChartTooltip, ChartKind, ChartRenderer};
+use dioxus_components::Chart;
+use dioxus_components::chart::{ChartKind, ChartRenderer};
 ```
 
 ## Component Structure
 
 ```rust
 rsx! {
-    Chart {
-        ChartHeader { /* ... */ }
-        ChartTitle { /* ... */ }
-        ChartCanvas { /* ... */ }
-        ChartLegend { /* ... */ }
+    Chart::Root {
+        Chart::Header { /* ... */ }
+        Chart::Title { /* ... */ }
+        Chart::Canvas { /* ... */ }
+        Chart::Legend { /* ... */ }
     }
 }
 ```
@@ -32,16 +33,16 @@ rsx! {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Chart` | `ChartPrimitive::RootProps` | `Chart` sub-component. |
-| `ChartHeader` | `ChartPrimitive::HeaderProps` | `ChartHeader` sub-component. |
-| `ChartTitle` | `ChartPrimitive::TitleProps` | `ChartTitle` sub-component. |
-| `ChartCanvas` | `ChartPrimitive::CanvasProps` | `ChartCanvas` sub-component. |
-| `ChartLegend` | `ChartPrimitive::LegendProps` | `ChartLegend` sub-component. |
-| `ChartTooltip` | `ChartPrimitive::TooltipProps` | `ChartTooltip` sub-component. |
+| `Chart::Root` | `ChartPrimitive::RootProps` | `Chart::Root` sub-component. |
+| `Chart::Header` | `ChartPrimitive::HeaderProps` | `Chart::Header` sub-component. |
+| `Chart::Title` | `ChartPrimitive::TitleProps` | `Chart::Title` sub-component. |
+| `Chart::Canvas` | `ChartPrimitive::CanvasProps` | `Chart::Canvas` sub-component. |
+| `Chart::Legend` | `ChartPrimitive::LegendProps` | `Chart::Legend` sub-component. |
+| `Chart::Tooltip` | `ChartPrimitive::TooltipProps` | `Chart::Tooltip` sub-component. |
 
 ## Props & API Reference
 
-### `Chart`
+### `Chart::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -59,7 +60,7 @@ rsx! {
 | `height` | `f64` | `260.0` | Chart viewport height in logical pixels. Defaults to `260.0`. |
 | `aria_label` | `String` | `"Data chart"` | Accessible label for the chart figure. |
 
-### `ChartCanvas`
+### `Chart::Canvas`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

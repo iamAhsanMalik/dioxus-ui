@@ -8,22 +8,22 @@ Install via the CLI (`dx components add dialog`) and import the component parts:
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::dialog::{Dialog, DialogTitle, DialogDescription};
+use dioxus_components::Dialog;
 ```
 
 ## Component Structure
 
 ```rust
 // The dialog component must wrap all dialog elements.
-Dialog {
+Dialog::Root {
     // The open prop determines if the dialog is currently open or closed.
     open: open(),
     // The dialog title defines the heading of the dialog.
-    DialogTitle {
+    Dialog::Title {
         "Item information"
     }
     // The dialog description provides additional information about the dialog.
-    DialogDescription {
+    Dialog::Description {
         "Here is some additional information about the item."
     }
 }
@@ -33,13 +33,13 @@ Dialog {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Dialog` | `DialogProps` | `Dialog` sub-component. |
-| `DialogTitle` | `Dialog::TitleProps` | `DialogTitle` sub-component. |
-| `DialogDescription` | `Dialog::DescriptionProps` | `DialogDescription` sub-component. |
+| `Dialog::Root` | `DialogProps` | `Dialog::Root` sub-component. |
+| `Dialog::Title` | `Dialog::TitleProps` | `Dialog::Title` sub-component. |
+| `Dialog::Description` | `Dialog::DescriptionProps` | `Dialog::Description` sub-component. |
 
 ## Props & API Reference
 
-### `Dialog`
+### `Dialog::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -49,13 +49,13 @@ Dialog {
 | `default_open` | `bool` | `default` | — |
 | `on_open_change` | `Callback<bool>` | `default` | — |
 
-### `DialogTitle`
+### `Dialog::Title`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `id` | `ReadSignal<Option<String>>` | `None` | The ID of the dialog title element. |
 
-### `DialogDescription`
+### `Dialog::Description`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

@@ -8,34 +8,35 @@ Install via the CLI (`dx components add pagination`) and import the component pa
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::pagination::{Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationPrevious, PaginationNext, PaginationEllipsis, PaginationLinkSize, PaginationLinkKind};
+use dioxus_components::Pagination;
+use dioxus_components::pagination::{PaginationLinkSize, PaginationLinkKind};
 ```
 
 ## Component Structure
 
 ```rust
 // The Pagination component wraps the entire control.
-Pagination {
+Pagination::Root {
     // PaginationContent groups all items in a horizontal list.
-    PaginationContent {
+    Pagination::Content {
         // PaginationItem is the container for a single pagination element.
         // Use one item at a time and swap the inner component as needed.
-        PaginationItem {
+        Pagination::Item {
             // PaginationPrevious renders a previous-page link.
             // - Set href to your previous page url.
-            PaginationPrevious { href: "#" }
+            Pagination::Previous { href: "#" }
 
             // PaginationLink renders a numbered page link.
             // - is_active marks the current page.
             // - href sets the target page.
-            PaginationLink { href: "#", is_active: true, "2" }
+            Pagination::Link { href: "#", is_active: true, "2" }
 
             // PaginationEllipsis indicates truncated pages.
-            PaginationEllipsis {}
+            Pagination::Ellipsis {}
 
             // PaginationNext renders a next-page link.
             // - Set href to your next page url.
-            PaginationNext { href: "#" }
+            Pagination::Next { href: "#" }
         }
     }
 }
@@ -45,17 +46,17 @@ Pagination {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Pagination` | `Inline props` | `Pagination` sub-component. |
-| `PaginationContent` | `Inline props` | `PaginationContent` sub-component. |
-| `PaginationItem` | `Inline props` | `PaginationItem` sub-component. |
-| `PaginationLink` | `PaginationLinkProps` | `PaginationLink` sub-component. |
-| `PaginationPrevious` | `Inline props` | `PaginationPrevious` sub-component. |
-| `PaginationNext` | `Inline props` | `PaginationNext` sub-component. |
-| `PaginationEllipsis` | `Inline props` | `PaginationEllipsis` sub-component. |
+| `Pagination::Root` | `Inline props` | `Pagination::Root` sub-component. |
+| `Pagination::Content` | `Inline props` | `Pagination::Content` sub-component. |
+| `Pagination::Item` | `Inline props` | `Pagination::Item` sub-component. |
+| `Pagination::Link` | `PaginationLinkProps` | `Pagination::Link` sub-component. |
+| `Pagination::Previous` | `Inline props` | `Pagination::Previous` sub-component. |
+| `Pagination::Next` | `Inline props` | `Pagination::Next` sub-component. |
+| `Pagination::Ellipsis` | `Inline props` | `Pagination::Ellipsis` sub-component. |
 
 ## Props & API Reference
 
-### `PaginationLink`
+### `Pagination::Link`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -63,7 +64,7 @@ Pagination {
 | `size` | `PaginationLinkSize` | `default` | — |
 | `data_kind` | `Option<PaginationLinkKind>` | `default` | — |
 
-### `PaginationPrevious`
+### `Pagination::Previous`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -71,7 +72,7 @@ Pagination {
 | `onmousedown` | `Option<EventHandler<MouseEvent>>` | `None` | — |
 | `onmouseup` | `Option<EventHandler<MouseEvent>>` | `None` | — |
 
-### `PaginationNext`
+### `Pagination::Next`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

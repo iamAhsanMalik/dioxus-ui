@@ -8,17 +8,17 @@ Install via the CLI (`dx components add breadcrumb`) and import the component pa
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::breadcrumb::{Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator, BreadcrumbEllipsis};
+use dioxus_components::Breadcrumb;
 ```
 
 ## Component Structure
 
 ```rust
-Breadcrumb {
-    BreadcrumbList {
-        BreadcrumbItem { BreadcrumbLink { href: "/", "Home" } }
-        BreadcrumbSeparator {}
-        BreadcrumbItem { BreadcrumbPage { "Components" } }
+Breadcrumb::Root {
+    Breadcrumb::List {
+        Breadcrumb::Item { Breadcrumb::Link { href: "/", "Home" } }
+        Breadcrumb::Separator {}
+        Breadcrumb::Item { Breadcrumb::Page { "Components" } }
     }
 }
 ```
@@ -27,29 +27,29 @@ Breadcrumb {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Breadcrumb` | `BreadcrumbPrimitive::RootProps` | `Breadcrumb` sub-component. |
-| `BreadcrumbList` | `BreadcrumbPrimitive::ListProps` | `BreadcrumbList` sub-component. |
-| `BreadcrumbItem` | `BreadcrumbPrimitive::ItemProps` | `BreadcrumbItem` sub-component. |
-| `BreadcrumbLink` | `BreadcrumbPrimitive::LinkProps` | `BreadcrumbLink` sub-component. |
-| `BreadcrumbPage` | `BreadcrumbPrimitive::PageProps` | `BreadcrumbPage` sub-component. |
-| `BreadcrumbSeparator` | `BreadcrumbPrimitive::SeparatorProps` | `BreadcrumbSeparator` sub-component. |
-| `BreadcrumbEllipsis` | `BreadcrumbPrimitive::EllipsisProps` | `BreadcrumbEllipsis` sub-component. |
+| `Breadcrumb::Root` | `BreadcrumbPrimitive::RootProps` | `Breadcrumb::Root` sub-component. |
+| `Breadcrumb::List` | `BreadcrumbPrimitive::ListProps` | `Breadcrumb::List` sub-component. |
+| `Breadcrumb::Item` | `BreadcrumbPrimitive::ItemProps` | `Breadcrumb::Item` sub-component. |
+| `Breadcrumb::Link` | `BreadcrumbPrimitive::LinkProps` | `Breadcrumb::Link` sub-component. |
+| `Breadcrumb::Page` | `BreadcrumbPrimitive::PageProps` | `Breadcrumb::Page` sub-component. |
+| `Breadcrumb::Separator` | `BreadcrumbPrimitive::SeparatorProps` | `Breadcrumb::Separator` sub-component. |
+| `Breadcrumb::Ellipsis` | `BreadcrumbPrimitive::EllipsisProps` | `Breadcrumb::Ellipsis` sub-component. |
 
 ## Props & API Reference
 
-### `Breadcrumb`
+### `Breadcrumb::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `aria_label` | `String` | `"Breadcrumb"` | Accessible label for the `<nav>` landmark. Defaults to `"Breadcrumb"`. |
 
-### `BreadcrumbLink`
+### `Breadcrumb::Link`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `href` | `Option<String>` | `default` | Destination URL for the breadcrumb link. |
 
-### `BreadcrumbEllipsis`
+### `Breadcrumb::Ellipsis`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

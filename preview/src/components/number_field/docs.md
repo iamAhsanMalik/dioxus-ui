@@ -8,21 +8,21 @@ Install via the CLI (`dx components add number_field`) and import the component 
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::number_field::{NumberField, NumberFieldGroup, NumberFieldInput, NumberFieldDecrement, NumberFieldIncrement};
+use dioxus_components::NumberField;
 ```
 
 ## Component Structure
 
 ```rust
-NumberField {
+NumberField::Root {
     default_value: Some(5.0),
     min: Some(0.0),
     max: Some(10.0),
     step: 1.0,
-    NumberFieldGroup {
-        NumberFieldDecrement { "-" }
-        NumberFieldInput {}
-        NumberFieldIncrement { "+" }
+    NumberField::Group {
+        NumberField::Decrement { "-" }
+        NumberField::Input {}
+        NumberField::Increment { "+" }
     }
 }
 ```
@@ -31,15 +31,15 @@ NumberField {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `NumberField` | `NumberFieldPrimitive::RootProps` | `NumberField` sub-component. |
-| `NumberFieldGroup` | `NumberFieldPrimitive::GroupProps` | `NumberFieldGroup` sub-component. |
-| `NumberFieldInput` | `NumberFieldPrimitive::InputProps` | `NumberFieldInput` sub-component. |
-| `NumberFieldDecrement` | `NumberFieldPrimitive::DecrementProps` | `NumberFieldDecrement` sub-component. |
-| `NumberFieldIncrement` | `NumberFieldPrimitive::IncrementProps` | `NumberFieldIncrement` sub-component. |
+| `NumberField::Root` | `NumberFieldPrimitive::RootProps` | `NumberField::Root` sub-component. |
+| `NumberField::Group` | `NumberFieldPrimitive::GroupProps` | `NumberField::Group` sub-component. |
+| `NumberField::Input` | `NumberFieldPrimitive::InputProps` | `NumberField::Input` sub-component. |
+| `NumberField::Decrement` | `NumberFieldPrimitive::DecrementProps` | `NumberField::Decrement` sub-component. |
+| `NumberField::Increment` | `NumberFieldPrimitive::IncrementProps` | `NumberField::Increment` sub-component. |
 
 ## Props & API Reference
 
-### `NumberField`
+### `NumberField::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -54,7 +54,7 @@ NumberField {
 | `disabled` | `ReadSignal<bool>` | `default` | Whether the number field is disabled. |
 | `read_only` | `ReadSignal<bool>` | `default` | Whether the number field is read-only. |
 
-### `NumberFieldInput`
+### `NumberField::Input`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

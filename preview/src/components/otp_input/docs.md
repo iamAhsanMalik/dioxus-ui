@@ -8,24 +8,25 @@ Install via the CLI (`dx components add otp_input`) and import the component par
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::otp_input::{OtpInput, OtpInputGroup, OtpInputSlot, OtpInputSeparator, OtpPattern};
+use dioxus_components::OtpInput;
+use dioxus_components::otp_input::OtpPattern;
 ```
 
 ## Component Structure
 
 ```rust
-OtpInput {
+OtpInput::Root {
     length: 6,
-    OtpInputGroup {
-        OtpInputSlot { index: 0 }
-        OtpInputSlot { index: 1 }
-        OtpInputSlot { index: 2 }
+    OtpInput::Group {
+        OtpInput::Slot { index: 0 }
+        OtpInput::Slot { index: 1 }
+        OtpInput::Slot { index: 2 }
     }
-    OtpInputSeparator {}
-    OtpInputGroup {
-        OtpInputSlot { index: 3 }
-        OtpInputSlot { index: 4 }
-        OtpInputSlot { index: 5 }
+    OtpInput::Separator {}
+    OtpInput::Group {
+        OtpInput::Slot { index: 3 }
+        OtpInput::Slot { index: 4 }
+        OtpInput::Slot { index: 5 }
     }
 }
 ```
@@ -34,14 +35,14 @@ OtpInput {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `OtpInput` | `OtpInputPrimitive::RootProps` | `OtpInput` sub-component. |
-| `OtpInputGroup` | `OtpInputPrimitive::GroupProps` | `OtpInputGroup` sub-component. |
-| `OtpInputSlot` | `OtpInputPrimitive::SlotProps` | `OtpInputSlot` sub-component. |
-| `OtpInputSeparator` | `OtpInputPrimitive::SeparatorProps` | `OtpInputSeparator` sub-component. |
+| `OtpInput::Root` | `OtpInputPrimitive::RootProps` | `OtpInput::Root` sub-component. |
+| `OtpInput::Group` | `OtpInputPrimitive::GroupProps` | `OtpInput::Group` sub-component. |
+| `OtpInput::Slot` | `OtpInputPrimitive::SlotProps` | `OtpInput::Slot` sub-component. |
+| `OtpInput::Separator` | `OtpInputPrimitive::SeparatorProps` | `OtpInput::Separator` sub-component. |
 
 ## Props & API Reference
 
-### `OtpInput`
+### `OtpInput::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -55,7 +56,7 @@ OtpInput {
 | `disabled` | `ReadSignal<bool>` | `default` | Disable the input. |
 | `aria_label` | `String` | `"One-time verification code"` | Accessible label for the underlying input element. |
 
-### `OtpInputSlot`
+### `OtpInput::Slot`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

@@ -8,23 +8,24 @@ Install via the CLI (`dx components add carousel`) and import the component part
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::carousel::{Carousel, CarouselViewport, CarouselTrack, CarouselSlide, CarouselPrevious, CarouselNext, CarouselIndicators, CarouselIndicator, CarouselOrientation};
+use dioxus_components::Carousel;
+use dioxus_components::carousel::CarouselOrientation;
 ```
 
 ## Component Structure
 
 ```rust
-Carousel {
+Carousel::Root {
     count: 3usize,
-    CarouselViewport {
-        CarouselTrack {
-            CarouselSlide { index: 0, "Slide 1" }
-            CarouselSlide { index: 1, "Slide 2" }
-            CarouselSlide { index: 2, "Slide 3" }
+    Carousel::Viewport {
+        Carousel::Track {
+            Carousel::Slide { index: 0, "Slide 1" }
+            Carousel::Slide { index: 1, "Slide 2" }
+            Carousel::Slide { index: 2, "Slide 3" }
         }
     }
-    CarouselPrevious {}
-    CarouselNext {}
+    Carousel::Previous {}
+    Carousel::Next {}
 }
 ```
 
@@ -32,18 +33,18 @@ Carousel {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Carousel` | `CarouselPrimitive::RootProps` | `Carousel` sub-component. |
-| `CarouselViewport` | `CarouselPrimitive::ViewportProps` | `CarouselViewport` sub-component. |
-| `CarouselTrack` | `CarouselPrimitive::TrackProps` | `CarouselTrack` sub-component. |
-| `CarouselSlide` | `CarouselPrimitive::SlideProps` | `CarouselSlide` sub-component. |
-| `CarouselPrevious` | `CarouselPrimitive::PreviousProps` | `CarouselPrevious` sub-component. |
-| `CarouselNext` | `CarouselPrimitive::NextProps` | `CarouselNext` sub-component. |
-| `CarouselIndicators` | `CarouselPrimitive::IndicatorsProps` | `CarouselIndicators` sub-component. |
-| `CarouselIndicator` | `CarouselPrimitive::IndicatorProps` | `CarouselIndicator` sub-component. |
+| `Carousel::Root` | `CarouselPrimitive::RootProps` | `Carousel::Root` sub-component. |
+| `Carousel::Viewport` | `CarouselPrimitive::ViewportProps` | `Carousel::Viewport` sub-component. |
+| `Carousel::Track` | `CarouselPrimitive::TrackProps` | `Carousel::Track` sub-component. |
+| `Carousel::Slide` | `CarouselPrimitive::SlideProps` | `Carousel::Slide` sub-component. |
+| `Carousel::Previous` | `CarouselPrimitive::PreviousProps` | `Carousel::Previous` sub-component. |
+| `Carousel::Next` | `CarouselPrimitive::NextProps` | `Carousel::Next` sub-component. |
+| `Carousel::Indicators` | `CarouselPrimitive::IndicatorsProps` | `Carousel::Indicators` sub-component. |
+| `Carousel::Indicator` | `CarouselPrimitive::IndicatorProps` | `Carousel::Indicator` sub-component. |
 
 ## Props & API Reference
 
-### `Carousel`
+### `Carousel::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -55,13 +56,13 @@ Carousel {
 | `orientation` | `ReadSignal<CarouselOrientation>` | `default` | Axis of slide transitions. |
 | `aria_label` | `String` | `"Carousel"` | Accessible label for the carousel region. |
 
-### `CarouselSlide`
+### `Carousel::Slide`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `index` | `usize` | `required` | Zero-based slide index. |
 
-### `CarouselIndicator`
+### `Carousel::Indicator`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

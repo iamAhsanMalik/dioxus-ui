@@ -8,18 +8,18 @@ Install via the CLI (`dx components add collapsible`) and import the component p
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::collapsible::{Collapsible, CollapsibleTrigger, CollapsibleContent, CollapsibleItem, CollapsibleList};
+use dioxus_components::Collapsible;
 ```
 
 ## Component Structure
 
 ```rust
 // The collapsible component must wrap all collapsible items.
-Collapsible {
+Collapsible::Root {
     // The trigger is used to expand or collapse the item.
-    CollapsibleTrigger {}
+    Collapsible::Trigger {}
     // The content that is shown when the item is expanded.
-    CollapsibleContent {}
+    Collapsible::Content {}
 }
 ```
 
@@ -27,15 +27,15 @@ Collapsible {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Collapsible` | `Collapsible::RootProps` | `Collapsible` sub-component. |
-| `CollapsibleTrigger` | `Collapsible::TriggerProps` | `CollapsibleTrigger` sub-component. |
-| `CollapsibleContent` | `Collapsible::PanelProps` | `CollapsibleContent` sub-component. |
-| `CollapsibleItem` | `Inline props` | `CollapsibleItem` sub-component. |
-| `CollapsibleList` | `Inline props` | `CollapsibleList` sub-component. |
+| `Collapsible::Root` | `Collapsible::RootProps` | `Collapsible::Root` sub-component. |
+| `Collapsible::Trigger` | `Collapsible::TriggerProps` | `Collapsible::Trigger` sub-component. |
+| `Collapsible::Content` | `Collapsible::PanelProps` | `Collapsible::Content` sub-component. |
+| `Collapsible::Item` | `Inline props` | `Collapsible::Item` sub-component. |
+| `Collapsible::List` | `Inline props` | `Collapsible::List` sub-component. |
 
 ## Props & API Reference
 
-### `Collapsible`
+### `Collapsible::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -46,13 +46,13 @@ Collapsible {
 | `on_open_change` | `Callback<bool>` | `default` | A callback for when the open state changes. The provided argument is a bool of whether the collapsible is open or closed. |
 | `r#as` | `Option<Callback<Vec<Attribute>, Element>>` | `default` | Render the root element as a custom component/element. |
 
-### `CollapsibleTrigger`
+### `Collapsible::Trigger`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `r#as` | `Option<Callback<Vec<Attribute>, Element>>` | `default` | Render the trigger element as a custom component/element. |
 
-### `CollapsibleContent`
+### `Collapsible::Content`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

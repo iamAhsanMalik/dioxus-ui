@@ -8,20 +8,21 @@ Install via the CLI (`dx components add drawer`) and import the component parts:
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::drawer::{Drawer, DrawerTrigger, DrawerBackdrop, DrawerContent, DrawerHandle, DrawerTitle, DrawerDescription, DrawerClose, DrawerSide};
+use dioxus_components::Drawer;
+use dioxus_components::drawer::DrawerSide;
 ```
 
 ## Component Structure
 
 ```rust
-Drawer {
-    DrawerTrigger { "Open Drawer" }
-    DrawerBackdrop {}
-    DrawerContent {
-        DrawerHandle {}
-        DrawerTitle { "Filters" }
-        DrawerDescription { "Adjust view settings." }
-        DrawerClose { "Close" }
+Drawer::Root {
+    Drawer::Trigger { "Open Drawer" }
+    Drawer::Backdrop {}
+    Drawer::Content {
+        Drawer::Handle {}
+        Drawer::Title { "Filters" }
+        Drawer::Description { "Adjust view settings." }
+        Drawer::Close { "Close" }
     }
 }
 ```
@@ -30,18 +31,18 @@ Drawer {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Drawer` | `DrawerPrimitive::RootProps` | `Drawer` sub-component. |
-| `DrawerTrigger` | `DrawerPrimitive::TriggerProps` | `DrawerTrigger` sub-component. |
-| `DrawerBackdrop` | `DrawerPrimitive::BackdropProps` | `DrawerBackdrop` sub-component. |
-| `DrawerContent` | `DrawerPrimitive::PopupProps` | `DrawerContent` sub-component. |
-| `DrawerHandle` | `DrawerPrimitive::HandleProps` | `DrawerHandle` sub-component. |
-| `DrawerTitle` | `DrawerPrimitive::TitleProps` | `DrawerTitle` sub-component. |
-| `DrawerDescription` | `DrawerPrimitive::DescriptionProps` | `DrawerDescription` sub-component. |
-| `DrawerClose` | `DrawerPrimitive::CloseProps` | `DrawerClose` sub-component. |
+| `Drawer::Root` | `DrawerPrimitive::RootProps` | `Drawer::Root` sub-component. |
+| `Drawer::Trigger` | `DrawerPrimitive::TriggerProps` | `Drawer::Trigger` sub-component. |
+| `Drawer::Backdrop` | `DrawerPrimitive::BackdropProps` | `Drawer::Backdrop` sub-component. |
+| `Drawer::Content` | `DrawerPrimitive::PopupProps` | `Drawer::Content` sub-component. |
+| `Drawer::Handle` | `DrawerPrimitive::HandleProps` | `Drawer::Handle` sub-component. |
+| `Drawer::Title` | `DrawerPrimitive::TitleProps` | `Drawer::Title` sub-component. |
+| `Drawer::Description` | `DrawerPrimitive::DescriptionProps` | `Drawer::Description` sub-component. |
+| `Drawer::Close` | `DrawerPrimitive::CloseProps` | `Drawer::Close` sub-component. |
 
 ## Props & API Reference
 
-### `Drawer`
+### `Drawer::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -52,7 +53,7 @@ Drawer {
 | `side` | `ReadSignal<DrawerSide>` | `default` | Edge of the viewport from which the drawer enters. |
 | `modal` | `ReadSignal<bool>` | `true` | Whether the drawer traps focus and behaves as a modal dialog. |
 
-### `DrawerBackdrop`
+### `Drawer::Backdrop`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

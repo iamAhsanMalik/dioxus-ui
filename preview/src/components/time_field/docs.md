@@ -8,17 +8,18 @@ Install via the CLI (`dx components add time_field`) and import the component pa
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::time_field::{TimeField, TimeFieldSegment, TimeFieldSeparator, TimeFieldPeriod, TimeSegmentKind};
+use dioxus_components::TimeField;
+use dioxus_components::time_field::TimeSegmentKind;
 ```
 
 ## Component Structure
 
 ```rust
-TimeField {
-    TimeFieldSegment { kind: TimeSegmentKind::Hour }
-    TimeFieldSeparator {}
-    TimeFieldSegment { kind: TimeSegmentKind::Minute }
-    TimeFieldPeriod {}
+TimeField::Root {
+    TimeField::Segment { kind: TimeSegmentKind::Hour }
+    TimeField::Separator {}
+    TimeField::Segment { kind: TimeSegmentKind::Minute }
+    TimeField::Period {}
 }
 ```
 
@@ -26,14 +27,14 @@ TimeField {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `TimeField` | `TimeFieldPrimitive::RootProps` | `TimeField` sub-component. |
-| `TimeFieldSegment` | `TimeFieldPrimitive::SegmentProps` | `TimeFieldSegment` sub-component. |
-| `TimeFieldSeparator` | `TimeFieldPrimitive::SeparatorProps` | `TimeFieldSeparator` sub-component. |
-| `TimeFieldPeriod` | `TimeFieldPrimitive::PeriodProps` | `TimeFieldPeriod` sub-component. |
+| `TimeField::Root` | `TimeFieldPrimitive::RootProps` | `TimeField::Root` sub-component. |
+| `TimeField::Segment` | `TimeFieldPrimitive::SegmentProps` | `TimeField::Segment` sub-component. |
+| `TimeField::Separator` | `TimeFieldPrimitive::SeparatorProps` | `TimeField::Separator` sub-component. |
+| `TimeField::Period` | `TimeFieldPrimitive::PeriodProps` | `TimeField::Period` sub-component. |
 
 ## Props & API Reference
 
-### `TimeField`
+### `TimeField::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -45,7 +46,7 @@ TimeField {
 | `read_only` | `ReadSignal<bool>` | `default` | Make segments read-only. |
 | `aria_label` | `String` | `"Time"` | Accessible label for the time field group. |
 
-### `TimeFieldSegment`
+### `TimeField::Segment`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

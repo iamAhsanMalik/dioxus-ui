@@ -8,14 +8,14 @@ Install via the CLI (`dx components add fieldset`) and import the component part
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::fieldset::{Fieldset, FieldsetLegend};
+use dioxus_components::Fieldset;
 ```
 
 ## Component Structure
 
 ```rust
-Fieldset {
-    FieldsetLegend { "Account Details" }
+Fieldset::Root {
+    Fieldset::Legend { "Account Details" }
     // form fields
 }
 ```
@@ -24,12 +24,12 @@ Fieldset {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Fieldset` | `FieldsetPrimitive::RootProps` | `Fieldset` sub-component. |
-| `FieldsetLegend` | `FieldsetPrimitive::LegendProps` | `FieldsetLegend` sub-component. |
+| `Fieldset::Root` | `FieldsetPrimitive::RootProps` | `Fieldset::Root` sub-component. |
+| `Fieldset::Legend` | `FieldsetPrimitive::LegendProps` | `Fieldset::Legend` sub-component. |
 
 ## Props & API Reference
 
-### `Fieldset`
+### `Fieldset::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

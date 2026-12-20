@@ -8,13 +8,14 @@ Install via the CLI (`dx components add drag_and_drop_list`) and import the comp
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::drag_and_drop_list::{DragAndDropList, DragAndDropListItem, DragAndDropListItems, DragAndDropDropIndicator, RemoveButton};
+use dioxus_components::DragAndDropList;
+use dioxus_components::drag_and_drop_list::RemoveButton;
 ```
 
 ## Component Structure
 
 ```rust
-DragAndDropList {
+DragAndDropList::Root {
     // Items to be rendered
     items
     // Whether the list items should be removable
@@ -26,15 +27,15 @@ DragAndDropList {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `DragAndDropList` | `DragAndDropListProps` | `DragAndDropList` sub-component. |
-| `DragAndDropListItem` | `DragAndDropList::ItemProps` | `DragAndDropListItem` sub-component. |
-| `DragAndDropListItems` | `DragAndDropList::ItemsProps` | `DragAndDropListItems` sub-component. |
-| `DragAndDropDropIndicator` | `DragAndDropList::DropIndicatorProps` | `DragAndDropDropIndicator` sub-component. |
+| `DragAndDropList::Root` | `DragAndDropListProps` | `DragAndDropList::Root` sub-component. |
+| `DragAndDropList::Item` | `DragAndDropList::ItemProps` | `DragAndDropList::Item` sub-component. |
+| `DragAndDropList::Items` | `DragAndDropList::ItemsProps` | `DragAndDropList::Items` sub-component. |
+| `DragAndDropList::DropIndicator` | `DragAndDropList::DropIndicatorProps` | `DragAndDropList::DropIndicator` sub-component. |
 | `RemoveButton` | `Inline props` | `RemoveButton` sub-component. |
 
 ## Props & API Reference
 
-### `DragAndDropList`
+### `DragAndDropList::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -42,20 +43,20 @@ DragAndDropList {
 | `is_removable` | `bool` | `default` | Set if the list items should be removable |
 | `aria_label` | `Option<String>` | `default` | Accessible label for the list |
 
-### `DragAndDropListItem`
+### `DragAndDropList::Item`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `index` | `usize` | `required` | The index of the item in the list |
 | `item_key` | `Option<String>` | `default` | Stable identity for this item. Pass the same value as the item's `key:` when manually rendering sortable items. |
 
-### `DragAndDropListItems`
+### `DragAndDropList::Items`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `aria_label` | `String` | `required` | Accessible label for the list. |
 
-### `DragAndDropDropIndicator`
+### `DragAndDropList::DropIndicator`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

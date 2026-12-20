@@ -8,19 +8,19 @@ Install via the CLI (`dx components add message_scroller`) and import the compon
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::message_scroller::{MessageScroller, MessageScrollerViewport, MessageScrollerList, MessageScrollerJumpToBottom};
+use dioxus_components::MessageScroller;
 ```
 
 ## Component Structure
 
 ```rust
-MessageScroller {
+MessageScroller::Root {
     item_count: messages.len(),
     unread_count: unread(),
-    MessageScrollerViewport {
-        MessageScrollerList { /* messages */ }
+    MessageScroller::Viewport {
+        MessageScroller::List { /* messages */ }
     }
-    MessageScrollerJumpToBottom {}
+    MessageScroller::JumpToBottom {}
 }
 ```
 
@@ -28,14 +28,14 @@ MessageScroller {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `MessageScroller` | `ScrollerPrimitive::RootProps` | `MessageScroller` sub-component. |
-| `MessageScrollerViewport` | `ScrollerPrimitive::ViewportProps` | `MessageScrollerViewport` sub-component. |
-| `MessageScrollerList` | `ScrollerPrimitive::ListProps` | `MessageScrollerList` sub-component. |
-| `MessageScrollerJumpToBottom` | `ScrollerPrimitive::JumpToBottomProps` | `MessageScrollerJumpToBottom` sub-component. |
+| `MessageScroller::Root` | `ScrollerPrimitive::RootProps` | `MessageScroller::Root` sub-component. |
+| `MessageScroller::Viewport` | `ScrollerPrimitive::ViewportProps` | `MessageScroller::Viewport` sub-component. |
+| `MessageScroller::List` | `ScrollerPrimitive::ListProps` | `MessageScroller::List` sub-component. |
+| `MessageScroller::JumpToBottom` | `ScrollerPrimitive::JumpToBottomProps` | `MessageScroller::JumpToBottom` sub-component. |
 
 ## Props & API Reference
 
-### `MessageScroller`
+### `MessageScroller::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -46,13 +46,13 @@ MessageScroller {
 | `on_pinned_change` | `Callback<bool>` | `default` | Callback invoked when the pinned-to-bottom state changes. |
 | `on_jump_to_bottom` | `Callback<()>` | `default` | Callback invoked when the user activates `JumpToBottom`. |
 
-### `MessageScrollerViewport`
+### `MessageScroller::Viewport`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `aria_label` | `String` | `"Conversation messages"` | Accessible label for the message log viewport. |
 
-### `MessageScrollerJumpToBottom`
+### `MessageScroller::JumpToBottom`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

@@ -8,23 +8,23 @@ Install via the CLI (`dx components add form`) and import the component parts:
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::form::{Form, FormField, FormActions, FormMessage};
+use dioxus_components::Form;
 ```
 
 ## Component Structure
 
 ```rust
 rsx! {
-    Form {
+    Form::Root {
         onsubmit: move |evt| {
             // Handle form submission
         },
-        FormField {
+        Form::Field {
             label { r#for: "email", "Email" }
             input { id: "email", r#type: "email" }
-            FormMessage { "We'll never share your email." }
+            Form::Message { "We'll never share your email." }
         }
-        FormActions {
+        Form::Actions {
             button { r#type: "submit", "Submit" }
         }
     }
@@ -35,27 +35,27 @@ rsx! {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Form` | `FormProps` | Accessible styled `<form>` container. |
-| `FormField` | `FormFieldProps` | Layout wrapper for a single form control and its label/message. |
-| `FormActions` | `FormActionsProps` | Aligned action row for form submit and secondary buttons. |
-| `FormMessage` | `FormMessageProps` | Helper or validation message displayed inside a `Form` or `FormField`. |
+| `Form::Root` | `FormProps` | Accessible styled `<form>` container. |
+| `Form::Field` | `FormFieldProps` | Layout wrapper for a single form control and its label/message. |
+| `Form::Actions` | `FormActionsProps` | Aligned action row for form submit and secondary buttons. |
+| `Form::Message` | `FormMessageProps` | Helper or validation message displayed inside a `Form` or `FormField`. |
 
 ## Props & API Reference
 
-### `Form`
+### `Form::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `novalidate` | `ReadSignal<bool>` | `default` | Disable native browser constraint validation when using custom validation. |
 | `onsubmit` | `EventHandler<FormEvent>` | `default` | Optional form-level submit handler. |
 
-### `FormField`
+### `Form::Field`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `invalid` | `ReadSignal<bool>` | `default` | Marks the field group as invalid for styling hooks. |
 
-### `FormMessage`
+### `Form::Message`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

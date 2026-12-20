@@ -8,18 +8,19 @@ Install via the CLI (`dx components add marker`) and import the component parts:
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::marker::{Marker, MarkerIcon, MarkerLabel, MarkerBadge, MarkerVariant};
+use dioxus_components::Marker;
+use dioxus_components::marker::MarkerVariant;
 ```
 
 ## Component Structure
 
 ```rust
-Marker {
+Marker::Root {
     variant: MarkerVariant::Citation,
     index: Some(1),
     interactive: true,
-    MarkerBadge { "1" }
-    MarkerLabel { "dioxus.dev" }
+    Marker::Badge { "1" }
+    Marker::Label { "dioxus.dev" }
 }
 ```
 
@@ -27,14 +28,14 @@ Marker {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Marker` | `MarkerPrimitive::RootProps` | `Marker` sub-component. |
-| `MarkerIcon` | `MarkerPrimitive::IconProps` | `MarkerIcon` sub-component. |
-| `MarkerLabel` | `MarkerPrimitive::LabelProps` | `MarkerLabel` sub-component. |
-| `MarkerBadge` | `MarkerPrimitive::BadgeProps` | `MarkerBadge` sub-component. |
+| `Marker::Root` | `MarkerPrimitive::RootProps` | `Marker::Root` sub-component. |
+| `Marker::Icon` | `MarkerPrimitive::IconProps` | `Marker::Icon` sub-component. |
+| `Marker::Label` | `MarkerPrimitive::LabelProps` | `Marker::Label` sub-component. |
+| `Marker::Badge` | `MarkerPrimitive::BadgeProps` | `Marker::Badge` sub-component. |
 
 ## Props & API Reference
 
-### `Marker`
+### `Marker::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

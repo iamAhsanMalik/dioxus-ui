@@ -8,18 +8,18 @@ Install via the CLI (`dx components add toolbar`) and import the component parts
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::toolbar::{Toolbar, ToolbarButton, ToolbarSeparator, ToolbarGroup};
+use dioxus_components::Toolbar;
 ```
 
 ## Component Structure
 
 ```rust
 // The Toolbar component wraps all toolbar items.
-Toolbar {
+Toolbar::Root {
     // The aria_label of the toolbar, used for accessibility purposes.
     aria_label: "Toolbar Title",
     // The ToolbarButton component represents each individual button in the toolbar.
-    ToolbarButton {
+    Toolbar::Button {
         // The index of the toolbar button, used to determine the order in which buttons are focused.
         index: 0,
         on_click: |_: ()| {
@@ -29,7 +29,7 @@ Toolbar {
         {children}
     }
     // The ToolbarSeparator component represents a separator line in the toolbar.
-    ToolbarSeparator {
+    Toolbar::Separator {
         // The orientation of the separator, true for horizontal and false for vertical.
         horizontal: true,
         // The decorative property controls if the separator is decorative and should not be visible to screen readers.
@@ -42,14 +42,14 @@ Toolbar {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Toolbar` | `Toolbar::RootProps` | `Toolbar` sub-component. |
-| `ToolbarButton` | `Toolbar::ButtonProps` | `ToolbarButton` sub-component. |
-| `ToolbarSeparator` | `Toolbar::SeparatorProps` | `ToolbarSeparator` sub-component. |
-| `ToolbarGroup` | `Inline props` | `ToolbarGroup` sub-component. |
+| `Toolbar::Root` | `Toolbar::RootProps` | `Toolbar::Root` sub-component. |
+| `Toolbar::Button` | `Toolbar::ButtonProps` | `Toolbar::Button` sub-component. |
+| `Toolbar::Separator` | `Toolbar::SeparatorProps` | `Toolbar::Separator` sub-component. |
+| `Toolbar::Group` | `Inline props` | `Toolbar::Group` sub-component. |
 
 ## Props & API Reference
 
-### `Toolbar`
+### `Toolbar::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -57,7 +57,7 @@ Toolbar {
 | `horizontal` | `ReadSignal<bool>` | `true` | Whether the toolbar is horizontal (true) or vertical (false) |
 | `aria_label` | `Option<String>` | `default` | ARIA label for the toolbar |
 
-### `ToolbarButton`
+### `Toolbar::Button`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -65,7 +65,7 @@ Toolbar {
 | `disabled` | `ReadSignal<bool>` | `default` | Whether the button is disabled |
 | `on_click` | `Callback<()>` | `default` | Callback when the button is clicked |
 
-### `ToolbarSeparator`
+### `Toolbar::Separator`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

@@ -8,27 +8,27 @@ Install via the CLI (`dx components add navbar`) and import the component parts:
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::navbar::{Navbar, NavbarNav, NavbarTrigger, NavbarContent, NavbarItem};
+use dioxus_components::Navbar;
 ```
 
 ## Component Structure
 
 ```rust
 // The Navbar component wraps the entire menu bar and contains the individual menus in the order of their index.
-Navbar {
+Navbar::Root {
     // The NavbarNav contains the individual menus that can be opened.
-    NavbarNav {
+    Navbar::Nav {
         // The index of the menu, used to determine the order in which menus are displayed.
         index: 0,
         // The menubar trigger is the element that will display the menu when activated.
-        NavbarTrigger {
+        Navbar::Trigger {
             // The content of the trigger button
             {children}
         }
         // The menubar content contains all the items that will be displayed in the menu when it is opened.
-        NavbarContent {
+        Navbar::Content {
             // Each menubar item represents an individual items in the menu.
-            NavbarItem {
+            Navbar::Item {
                 // The value of the item which will be passed to the on_select callback when the item is selected.
                 value: "",
                 on_select: |value: String| {
@@ -45,35 +45,35 @@ Navbar {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Navbar` | `Navbar::RootProps` | `Navbar` sub-component. |
-| `NavbarNav` | `Navbar::NavProps` | `NavbarNav` sub-component. |
-| `NavbarTrigger` | `Navbar::TriggerProps` | `NavbarTrigger` sub-component. |
-| `NavbarContent` | `Navbar::PopupProps` | `NavbarContent` sub-component. |
-| `NavbarItem` | `Navbar::ItemProps` | `NavbarItem` sub-component. |
+| `Navbar::Root` | `Navbar::RootProps` | `Navbar::Root` sub-component. |
+| `Navbar::Nav` | `Navbar::NavProps` | `Navbar::Nav` sub-component. |
+| `Navbar::Trigger` | `Navbar::TriggerProps` | `Navbar::Trigger` sub-component. |
+| `Navbar::Content` | `Navbar::PopupProps` | `Navbar::Content` sub-component. |
+| `Navbar::Item` | `Navbar::ItemProps` | `Navbar::Item` sub-component. |
 
 ## Props & API Reference
 
-### `Navbar`
+### `Navbar::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `disabled` | `ReadSignal<bool>` | `default` | Whether the navbar is disabled. |
 | `roving_loop` | `ReadSignal<bool>` | `true` | Whether focus should loop around when reaching the end. |
 
-### `NavbarNav`
+### `Navbar::Nav`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `index` | `ReadSignal<usize>` | `required` | The index of this nav item in the navbar. This is used to define the focus order for keyboard navigation. |
 | `disabled` | `ReadSignal<bool>` | `default` | Whether this nav item is disabled. |
 
-### `NavbarContent`
+### `Navbar::Content`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `id` | `ReadSignal<Option<String>>` | `None` | The id of the content element. |
 
-### `NavbarItem`
+### `Navbar::Item`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

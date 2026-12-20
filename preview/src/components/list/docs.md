@@ -8,18 +8,18 @@ Install via the CLI (`dx components add list`) and import the component parts:
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::list::{List, ListSearch, ListContent, ListSection, ListSectionHeader, ListSectionFooter, ListItem, ListEmpty};
+use dioxus_components::List;
 ```
 
 ## Component Structure
 
 ```rust
 rsx! {
-    List {
-        ListSearch { /* ... */ }
-        ListContent { /* ... */ }
-        ListSection { /* ... */ }
-        ListSectionHeader { /* ... */ }
+    List::Root {
+        List::Search { /* ... */ }
+        List::Content { /* ... */ }
+        List::Section { /* ... */ }
+        List::SectionHeader { /* ... */ }
     }
 }
 ```
@@ -28,18 +28,18 @@ rsx! {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `List` | `ListPrimitive::RootProps` | `List` sub-component. |
-| `ListSearch` | `ListPrimitive::SearchProps` | `ListSearch` sub-component. |
-| `ListContent` | `ListPrimitive::ContentProps` | `ListContent` sub-component. |
-| `ListSection` | `ListPrimitive::SectionProps` | `ListSection` sub-component. |
-| `ListSectionHeader` | `ListPrimitive::SectionHeaderProps` | `ListSectionHeader` sub-component. |
-| `ListSectionFooter` | `ListPrimitive::SectionFooterProps` | `ListSectionFooter` sub-component. |
-| `ListItem` | `ListPrimitive::ItemProps` | `ListItem` sub-component. |
-| `ListEmpty` | `ListPrimitive::EmptyProps` | `ListEmpty` sub-component. |
+| `List::Root` | `ListPrimitive::RootProps` | `List::Root` sub-component. |
+| `List::Search` | `ListPrimitive::SearchProps` | `List::Search` sub-component. |
+| `List::Content` | `ListPrimitive::ContentProps` | `List::Content` sub-component. |
+| `List::Section` | `ListPrimitive::SectionProps` | `List::Section` sub-component. |
+| `List::SectionHeader` | `ListPrimitive::SectionHeaderProps` | `List::SectionHeader` sub-component. |
+| `List::SectionFooter` | `ListPrimitive::SectionFooterProps` | `List::SectionFooter` sub-component. |
+| `List::Item` | `ListPrimitive::ItemProps` | `List::Item` sub-component. |
+| `List::Empty` | `ListPrimitive::EmptyProps` | `List::Empty` sub-component. |
 
 ## Props & API Reference
 
-### `List`
+### `List::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -47,26 +47,26 @@ rsx! {
 | `default_query` | `String` | `default` | Initial search filter text. |
 | `on_select` | `Option<Callback<String>>` | `default` | Callback invoked whenever an item is selected. |
 
-### `ListSearch`
+### `List::Search`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `placeholder` | `String` | `"Filter items..."` | Placeholder text. |
 | `aria_label` | `String` | `"Filter list"` | Accessible label for the search box. |
 
-### `ListContent`
+### `List::Content`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `aria_label` | `String` | `"List items"` | Accessible label for the `listbox`. |
 
-### `ListSection`
+### `List::Section`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `id` | `String` | `required` | Unique section identifier. |
 
-### `ListItem`
+### `List::Item`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

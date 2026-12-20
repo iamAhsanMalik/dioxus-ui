@@ -8,22 +8,23 @@ Install via the CLI (`dx components add message`) and import the component parts
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::message::{Message, MessageHeader, MessageAuthor, MessageTimestamp, MessageContent, MessageActions, MessageAction, MessageRole, MessageStatus};
+use dioxus_components::Message;
+use dioxus_components::message::{MessageRole, MessageStatus};
 ```
 
 ## Component Structure
 
 ```rust
-Message {
+Message::Root {
     role: MessageRole::Assistant,
     status: MessageStatus::Sent,
-    MessageHeader {
-        MessageAuthor { "Gemini" }
-        MessageTimestamp { "10:42 AM" }
+    Message::Header {
+        Message::Author { "Gemini" }
+        Message::Timestamp { "10:42 AM" }
     }
-    MessageContent { "Ready to ship." }
-    MessageActions {
-        MessageAction { "Copy" }
+    Message::Content { "Ready to ship." }
+    Message::Actions {
+        Message::Action { "Copy" }
     }
 }
 ```
@@ -32,36 +33,36 @@ Message {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Message` | `MessagePrimitive::RootProps` | `Message` sub-component. |
-| `MessageHeader` | `MessagePrimitive::HeaderProps` | `MessageHeader` sub-component. |
-| `MessageAuthor` | `MessagePrimitive::AuthorProps` | `MessageAuthor` sub-component. |
-| `MessageTimestamp` | `MessagePrimitive::TimestampProps` | `MessageTimestamp` sub-component. |
-| `MessageContent` | `MessagePrimitive::ContentProps` | `MessageContent` sub-component. |
-| `MessageActions` | `MessagePrimitive::ActionsProps` | `MessageActions` sub-component. |
-| `MessageAction` | `MessagePrimitive::ActionProps` | `MessageAction` sub-component. |
+| `Message::Root` | `MessagePrimitive::RootProps` | `Message::Root` sub-component. |
+| `Message::Header` | `MessagePrimitive::HeaderProps` | `Message::Header` sub-component. |
+| `Message::Author` | `MessagePrimitive::AuthorProps` | `Message::Author` sub-component. |
+| `Message::Timestamp` | `MessagePrimitive::TimestampProps` | `Message::Timestamp` sub-component. |
+| `Message::Content` | `MessagePrimitive::ContentProps` | `Message::Content` sub-component. |
+| `Message::Actions` | `MessagePrimitive::ActionsProps` | `Message::Actions` sub-component. |
+| `Message::Action` | `MessagePrimitive::ActionProps` | `Message::Action` sub-component. |
 
 ## Props & API Reference
 
-### `Message`
+### `Message::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `role` | `ReadSignal<MessageRole>` | `default` | Author role (`User`, `Assistant`, `System`, `Tool`). |
 | `status` | `ReadSignal<MessageStatus>` | `default` | Delivery/streaming status. |
 
-### `MessageTimestamp`
+### `Message::Timestamp`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `datetime` | `Option<String>` | `default` | Optional ISO-8601 `datetime` attribute value. |
 
-### `MessageActions`
+### `Message::Actions`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `aria_label` | `String` | `"Message actions"` | Accessible label for the action toolbar. |
 
-### `MessageAction`
+### `Message::Action`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

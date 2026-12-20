@@ -8,21 +8,21 @@ Install via the CLI (`dx components add tooltip`) and import the component parts
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::tooltip::{Tooltip, TooltipTrigger, TooltipContent};
+use dioxus_components::Tooltip;
 ```
 
 ## Component Structure
 
 ```rust
 // The Tooltip component wraps the trigger element and the content that will be displayed on hover.
-Tooltip {
+Tooltip::Root {
     // The TooltipTrigger contains the elements that will trigger the tooltip to display when hovered over.
-    TooltipTrigger {
+    Tooltip::Trigger {
         // The elements that will trigger the tooltip when hovered over.
         {children}
     }
     // The TooltipContent contains the content that will be displayed when the user hovers over the trigger.
-    TooltipContent {
+    Tooltip::Content {
         // The side of the TooltipTrigger where the content will be displayed. Can be one of Top, Right, Bottom, or Left.
         side: ContentSide::Top,
         // The alignment of the TooltipContent relative to the TooltipTrigger. Can be one of Start, Center, or End.
@@ -37,13 +37,13 @@ Tooltip {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Tooltip` | `Tooltip::RootProps` | `Tooltip` sub-component. |
-| `TooltipTrigger` | `Tooltip::TriggerProps` | `TooltipTrigger` sub-component. |
-| `TooltipContent` | `Tooltip::PopupProps` | `TooltipContent` sub-component. |
+| `Tooltip::Root` | `Tooltip::RootProps` | `Tooltip::Root` sub-component. |
+| `Tooltip::Trigger` | `Tooltip::TriggerProps` | `Tooltip::Trigger` sub-component. |
+| `Tooltip::Content` | `Tooltip::PopupProps` | `Tooltip::Content` sub-component. |
 
 ## Props & API Reference
 
-### `Tooltip`
+### `Tooltip::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -52,14 +52,14 @@ Tooltip {
 | `on_open_change` | `Callback<bool>` | `default` | Callback when open state changes |
 | `disabled` | `ReadSignal<bool>` | `default` | Whether the tooltip is disabled |
 
-### `TooltipTrigger`
+### `Tooltip::Trigger`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `id` | `Option<String>` | `default` | Optional ID for the trigger element |
 | `r#as` | `Option<Callback<Vec<Attribute>, Element>>` | `default` | Render the trigger element as a custom component/element. |
 
-### `TooltipContent`
+### `Tooltip::Content`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

@@ -8,14 +8,14 @@ Install via the CLI (`dx components add radio_group`) and import the component p
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::radio_group::{RadioGroup, RadioItem};
+use dioxus_components::RadioGroup;
 ```
 
 ## Component Structure
 
 ```rust
 // The RadioGroup component wraps all radio items in the group.
-RadioGroup {
+RadioGroup::Root {
     // The value property represents the currently selected radio button in the group.
     value: "option1",
     on_value_change: |value: String| {
@@ -23,7 +23,7 @@ RadioGroup {
         // The value parameter contains the value of the newly selected radio button.
     },
     // The RadioItem component represents each individual radio button in the group.
-    RadioItem {
+    RadioGroup::Item {
         // The index of the radio item, used to determine the order in which items are displayed.
         index: 0,
         // The value of the radio button, which is used to identify the selected option and will be passed to the on_value_change callback when selected.
@@ -38,12 +38,12 @@ RadioGroup {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `RadioGroup` | `RadioGroup::RootProps` | `RadioGroup` sub-component. |
-| `RadioItem` | `RadioGroup::ItemProps` | `RadioItem` sub-component. |
+| `RadioGroup::Root` | `RadioGroup::RootProps` | `RadioGroup::Root` sub-component. |
+| `RadioGroup::Item` | `RadioGroup::ItemProps` | `RadioGroup::Item` sub-component. |
 
 ## Props & API Reference
 
-### `RadioGroup`
+### `RadioGroup::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -56,7 +56,7 @@ RadioGroup {
 | `horizontal` | `ReadSignal<bool>` | `default` | Whether the radio group is horizontal. |
 | `roving_loop` | `ReadSignal<bool>` | `true` | Whether focus should loop around when reaching the end. |
 
-### `RadioItem`
+### `RadioGroup::Item`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

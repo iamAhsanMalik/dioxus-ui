@@ -8,18 +8,19 @@ Install via the CLI (`dx components add tabs`) and import the component parts:
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::tabs::{Tabs, TabList, TabTrigger, TabContent, TabsVariant};
+use dioxus_components::Tabs;
+use dioxus_components::tabs::TabsVariant;
 ```
 
 ## Component Structure
 
 ```rust
 // The Tabs component wraps all tab triggers and contents and orders them based on their index.
-Tabs {
+Tabs::Root {
     // The TabList component contains all the tab triggers
-    TabList {
+    Tabs::List {
         // The TabTrigger component is used to create a clickable tab button that switches the active tab.
-        TabTrigger {
+        Tabs::Trigger {
             // The index of the tab trigger, used to determine the focus order of the tabs.
             index: 0,
             // The value of the tab trigger, which must be unique and is used to identify the active tab.
@@ -29,7 +30,7 @@ Tabs {
         }
     }
     // The TabContent component contains the content that is displayed when the corresponding tab is active.
-    TabContent {
+    Tabs::Content {
         // The index of the tab content, used to determine the focus order of the tabs.
         index: 0,
         // The value of the tab content, which must match the value of the corresponding TabTrigger to be displayed.
@@ -44,14 +45,14 @@ Tabs {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Tabs` | `TabsProps` | `Tabs` sub-component. |
-| `TabList` | `Tabs::ListProps` | `TabList` sub-component. |
-| `TabTrigger` | `Tabs::TabProps` | `TabTrigger` sub-component. |
-| `TabContent` | `Tabs::PanelProps` | `TabContent` sub-component. |
+| `Tabs::Root` | `TabsProps` | `Tabs::Root` sub-component. |
+| `Tabs::List` | `Tabs::ListProps` | `Tabs::List` sub-component. |
+| `Tabs::Trigger` | `Tabs::TabProps` | `Tabs::Trigger` sub-component. |
+| `Tabs::Content` | `Tabs::PanelProps` | `Tabs::Content` sub-component. |
 
 ## Props & API Reference
 
-### `Tabs`
+### `Tabs::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -64,7 +65,7 @@ Tabs {
 | `roving_loop` | `ReadSignal<bool>` | `true` | Whether focus should loop around when reaching the end. |
 | `variant` | `TabsVariant` | `default` | The variant of the tabs component. |
 
-### `TabTrigger`
+### `Tabs::Trigger`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -74,7 +75,7 @@ Tabs {
 | `id` | `Option<String>` | `None` | The ID of the tab trigger element. |
 | `class` | `Option<String>` | `None` | The class of the tab trigger element. |
 
-### `TabContent`
+### `Tabs::Content`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

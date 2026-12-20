@@ -8,18 +8,19 @@ Install via the CLI (`dx components add dock`) and import the component parts:
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::dock::{Dock, DockSplit, DockPane, DockHeader, DockTabList, DockTab, DockCloseButton, DockZoomButton, DockOrientation};
+use dioxus_components::Dock;
+use dioxus_components::dock::DockOrientation;
 ```
 
 ## Component Structure
 
 ```rust
 rsx! {
-    Dock {
-        DockSplit { /* ... */ }
-        DockPane { /* ... */ }
-        DockHeader { /* ... */ }
-        DockTabList { /* ... */ }
+    Dock::Root {
+        Dock::Split { /* ... */ }
+        Dock::Pane { /* ... */ }
+        Dock::Header { /* ... */ }
+        Dock::TabList { /* ... */ }
     }
 }
 ```
@@ -28,19 +29,19 @@ rsx! {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Dock` | `DockPrimitive::RootProps` | `Dock` sub-component. |
-| `DockSplit` | `DockPrimitive::SplitProps` | `DockSplit` sub-component. |
-| `DockPane` | `DockPrimitive::PaneProps` | `DockPane` sub-component. |
-| `DockHeader` | `DockPrimitive::HeaderProps` | `DockHeader` sub-component. |
-| `DockTabList` | `DockPrimitive::TabListProps` | `DockTabList` sub-component. |
-| `DockTab` | `DockPrimitive::TabProps` | `DockTab` sub-component. |
-| `DockCloseButton` | `DockPrimitive::CloseButtonProps` | `DockCloseButton` sub-component. |
-| `DockZoomButton` | `DockPrimitive::ZoomButtonProps` | `DockZoomButton` sub-component. |
-| `DockPanel` | `DockPrimitive::PanelProps` | `DockPanel` sub-component. |
+| `Dock::Root` | `DockPrimitive::RootProps` | `Dock::Root` sub-component. |
+| `Dock::Split` | `DockPrimitive::SplitProps` | `Dock::Split` sub-component. |
+| `Dock::Pane` | `DockPrimitive::PaneProps` | `Dock::Pane` sub-component. |
+| `Dock::Header` | `DockPrimitive::HeaderProps` | `Dock::Header` sub-component. |
+| `Dock::TabList` | `DockPrimitive::TabListProps` | `Dock::TabList` sub-component. |
+| `Dock::Tab` | `DockPrimitive::TabProps` | `Dock::Tab` sub-component. |
+| `Dock::CloseButton` | `DockPrimitive::CloseButtonProps` | `Dock::CloseButton` sub-component. |
+| `Dock::ZoomButton` | `DockPrimitive::ZoomButtonProps` | `Dock::ZoomButton` sub-component. |
+| `Dock::Panel` | `DockPrimitive::PanelProps` | `Dock::Panel` sub-component. |
 
 ## Props & API Reference
 
-### `Dock`
+### `Dock::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -49,7 +50,7 @@ rsx! {
 | `on_layout_change` | `Option<Callback<DockLayoutState>>` | `default` | Callback invoked whenever active tabs, closed tabs, zoom, or split ratios change. |
 | `aria_label` | `String` | `"Workspace dock"` | Accessible region label. |
 
-### `DockSplit`
+### `Dock::Split`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -57,26 +58,26 @@ rsx! {
 | `orientation` | `DockOrientation` | `default` | Split axis orientation. |
 | `default_ratio` | `f64` | `0.5` | Default primary pane ratio (`0.1..=0.9`). |
 
-### `DockPane`
+### `Dock::Pane`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `id` | `String` | `required` | Unique pane identifier. |
 | `default_tab` | `String` | `default` | Default active tab id within this pane. |
 
-### `DockTabList`
+### `Dock::TabList`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `aria_label` | `String` | `"Pane tabs"` | Accessible label for the tab strip. |
 
-### `DockTab`
+### `Dock::Tab`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `id` | `String` | `required` | Unique tab identifier. |
 
-### `DockCloseButton`
+### `Dock::CloseButton`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
