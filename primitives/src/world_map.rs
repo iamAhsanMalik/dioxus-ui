@@ -751,7 +751,7 @@ fn compute_visible_country_labels(
     selected: Option<&str>,
     hovered: Option<&str>,
 ) -> Vec<(&'static str, f64, f64, bool)> {
-    let show_all_zoom = camera.zoom >= 1.35;
+    let show_all_zoom = camera.zoom >= 1.15;
     let mut candidates: Vec<(i32, &'static str, f64, f64, bool)> = Vec::new();
 
     for country in COUNTRIES {

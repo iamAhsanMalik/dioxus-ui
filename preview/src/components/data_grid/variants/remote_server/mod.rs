@@ -100,7 +100,7 @@ pub fn Demo() -> Element {
     let mut query_count = use_signal(|| 1usize);
 
     let remote_page = execute_remote_query(&db, &last_query());
-    let empty_rows: Rc<[AuditEvent]> = Rc::from([]);
+    let empty_rows = use_memo(|| Rc::<[AuditEvent]>::from([]));
 
     let columns = vec![
         GridColumn::new("id", "Event ID", |r: &AuditEvent| {
@@ -161,7 +161,7 @@ pub fn Demo() -> Element {
             }
 
             DataGrid::Root::<AuditEvent> {
-                rows: empty_rows,
+                rows: empty_rows(),
                 columns,
                 row_id: |r: &AuditEvent| r.id.to_string(),
                 page_size: 5,
@@ -170,8 +170,10 @@ pub fn Demo() -> Element {
                 search_text: Some((|r: &AuditEvent| format!("{} {} {}", r.actor, r.action, r.service)) as fn(&AuditEvent) -> String),
                 search_placeholder: "Query server audit log (e.g. deploy, billing, ahsan)...".to_string(),
                 on_query: move |q: GridQuery| {
-                    query_count.set(query_count() + 1);
-                    last_query.set(q);
+                    if q != last_query() {
+                        query_count.set(query_count() + 1);
+                        last_query.set(q);
+                    }
                 },
             }
         }

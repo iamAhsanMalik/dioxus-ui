@@ -1,30 +1,72 @@
-# Dioxus Ui
+<div align="center">
 
-A modern, accessible, **Blitz-ready** UI component library for [Dioxus 0.8](https://dioxuslabs.com/) — featuring **82 styled components**, **76 headless primitives**, a clean **Compound Component API**, **zero `document::eval`**, and built-in **Light/Dark + Accent theming** across Web, Desktop, Mobile, and Blitz.
+<h1>Dioxus Ui</h1>
 
-[Live Docs & Interactive Showcase](https://iamahsanmalik.github.io/dioxus-ui/) · [Component Catalog](https://iamahsanmalik.github.io/dioxus-ui/catalog) · [llms.txt](https://iamahsanmalik.github.io/dioxus-ui/llms.txt) · [SKILL.md](https://iamahsanmalik.github.io/dioxus-ui/SKILL.md)
+<p><strong>82 styled compound components &amp; 76 accessible headless primitives for Dioxus 0.8</strong><br/>
+Blitz-ready · Zero <code>document::eval</code> · Live Light/Dark &amp; Accent Theming · Web, Desktop &amp; Mobile</p>
+
+<p>
+  <a href="https://iamahsanmalik.github.io/dioxus-ui/"><img src="https://img.shields.io/badge/Live_Docs-Explore_Now-5e6ad2?style=for-the-badge" alt="Live Docs"/></a>
+  <a href="https://iamahsanmalik.github.io/dioxus-ui/catalog"><img src="https://img.shields.io/badge/Catalog-82_Components-10b981?style=for-the-badge" alt="82 Components"/></a>
+  <a href="https://iamahsanmalik.github.io/dioxus-ui/demos"><img src="https://img.shields.io/badge/Interactive-Demo_Apps-f43f5e?style=for-the-badge" alt="Demo Apps"/></a>
+</p>
+
+<p>
+  <img src="https://img.shields.io/badge/Dioxus-0.8.0--alpha.4-e96020?style=flat-square&logo=rust" alt="Dioxus 0.8"/>
+  <img src="https://img.shields.io/badge/Blitz-100%25_Compatible-059669?style=flat-square" alt="Blitz Ready"/>
+  <img src="https://img.shields.io/badge/document%3A%3Aeval-0-18181b?style=flat-square" alt="Zero eval"/>
+  <img src="https://img.shields.io/badge/License-MIT%20%2F%20Apache--2.0-4f46e5?style=flat-square" alt="License"/>
+</p>
+
+<p>
+  <a href="https://iamahsanmalik.github.io/dioxus-ui/">Live Playground</a> ·
+  <a href="https://iamahsanmalik.github.io/dioxus-ui/catalog">Component Catalog</a> ·
+  <a href="https://iamahsanmalik.github.io/dioxus-ui/demos">Demo Apps</a> ·
+  <a href="https://iamahsanmalik.github.io/dioxus-ui/llms.txt">llms.txt</a> ·
+  <a href="https://iamahsanmalik.github.io/dioxus-ui/skill">SKILL.md</a>
+</p>
+
+</div>
 
 ---
 
-## Highlights
+## Interactive Flagship Components
 
-- **82 Styled Components & 76 Headless Primitives**: Forms, Navigation, Overlays, Feedback, Disclosure, and Data Display — including flagship **DataGrid**, **Chart** (SVG + HTML5 Canvas), **WorldMap** (Flat & 3D Globe, SVG + Canvas, geodesic freight math), **Form** validation, **Command Palette**, **Date/Time Pickers**, **Sidebar**, and **AI Chat Bubbles**.
-- **Compound Component API**: Every multi-part component is ergonomically namespaced (`Dialog::Root`, `DataGrid::Root`, `Chart::Root`, `WorldMap::Root`, `Form::Root`, `Stepper::Root`, `Tabs::Root`, etc.) with clean Rust ergonomics and full ARIA/keyboard support.
-- **100% Blitz & Cross-Target Safe**: Zero `document::eval`, zero unsupported CSS (`backdrop-filter`, `color-mix`, `light-dark`, `position: sticky` in component stylesheets), and automatic SVG fallbacks whenever HTML5 Canvas is unavailable on Blitz, Desktop, or SSR.
-- **Live Theme & Accent System**: Built-in Light/Dark mode plus `neutral`, `ocean`, `emerald`, and `rose` accent presets powered by semantic CSS tokens (`--dx-accent`, `--dx-accent-fg`, `--dx-focus-ring`, `--primary-color-*`, `--secondary-color-*`).
-- **AI & Coding-Agent Ready**: Ships with [`llms.txt`](https://iamahsanmalik.github.io/dioxus-ui/llms.txt), [`llms-full.txt`](https://iamahsanmalik.github.io/dioxus-ui/llms-full.txt), and [`SKILL.md`](https://iamahsanmalik.github.io/dioxus-ui/SKILL.md) plus one-click Markdown doc copy on every component page.
+Click any component below to test it live in the browser with **Light/Dark mode** and **Neutral / Ocean / Emerald / Rose** accent switching:
+
+| Component | Category | Highlights | Live Interactive Demo |
+| :--- | :--- | :--- | :--- |
+| **`WorldMap`** | Logistics & Geo | 177 real Natural Earth countries, Flat & 3D Globe, SVG + HTML5 Canvas, zoom country labels, Haversine freight distance | [Try WorldMap →](https://iamahsanmalik.github.io/dioxus-ui/component/?name=world_map) |
+| **`DataGrid`** | Enterprise Data | Multi-column sort, search, pagination, row selection, inline editing, totals, virtualization, remote query & CSV export | [Try DataGrid →](https://iamahsanmalik.github.io/dioxus-ui/component/?name=data_grid) |
+| **`Chart`** | Data Viz | Area, Line, Bar, Stacked Bar, Donut/Pie, OHLC Candlestick & Sparklines with SVG + high-speed HTML5 Canvas | [Try Chart →](https://iamahsanmalik.github.io/dioxus-ui/component/?name=chart) |
+| **`Form`** | Forms & Input | Schema validation, Auth, Settings & Multi-Step wizard flows with accessible `Form::Message` alerts | [Try Form →](https://iamahsanmalik.github.io/dioxus-ui/component/?name=form) |
+| **`Command`** | Navigation | Keyboard-first `⌘K` command palette with fuzzy search, groups & shortcuts | [Try Command →](https://iamahsanmalik.github.io/dioxus-ui/component/?name=command) |
+| **`Dialog` & `Sheet`** | Overlays | Focus-trapped modals, drawers, and side sheets with Blitz-safe dismiss backdrops | [Try Dialog →](https://iamahsanmalik.github.io/dioxus-ui/component/?name=dialog) |
+| **`DatePicker`** | Forms & Input | Accessible calendar popover, range selection & keyboard navigation | [Try DatePicker →](https://iamahsanmalik.github.io/dioxus-ui/component/?name=date_picker) |
+| **`Stepper`** | Navigation | Multi-step progress indicators with completed states, descriptions & keyboard support | [Try Stepper →](https://iamahsanmalik.github.io/dioxus-ui/component/?name=stepper) |
+| **`Sidebar` & `Dock`** | Workspace | Collapsible app shell sidebars and multi-pane IDE dock layouts | [Try Sidebar →](https://iamahsanmalik.github.io/dioxus-ui/component/?name=sidebar) |
+| **`AI Bubble` & `MessageScroller`** | AI & Chat | Auto-scrolling chat viewports, unread pills, attachments & streaming message bubbles | [Try AI Chat →](https://iamahsanmalik.github.io/dioxus-ui/component/?name=message_scroller) |
+
+> Browse all **82 components** visually in the [4-Column Component Catalog](https://iamahsanmalik.github.io/dioxus-ui/catalog) or launch full apps in [Demo Apps](https://iamahsanmalik.github.io/dioxus-ui/demos).
+
+---
+
+## Why Dioxus Ui?
+
+- **Ergonomic Compound API** — Clean namespaced components (`Dialog::Root`, `DataGrid::Root`, `Chart::Root`, `WorldMap::Root`, `Form::Root`, `Stepper::Root`, `Tabs::Root`) inspired by Base UI & shadcn/ui.
+- **100% Blitz & Cross-Target Safe** — Zero `document::eval`, zero unsupported CSS (`backdrop-filter`, `color-mix`, `light-dark`, `position: sticky` in component stylesheets), and automatic SVG fallbacks whenever HTML5 Canvas is unavailable on Blitz, Desktop, or SSR.
+- **Live Theme & Accent Tokens** — Switch between Light/Dark mode and `neutral`, `ocean`, `emerald`, and `rose` accents via `data-theme` and `data-accent` attributes (`--dx-accent`, `--dx-accent-fg`, `--dx-focus-ring`).
+- **AI & Coding-Agent Native** — Ships with [`llms.txt`](https://iamahsanmalik.github.io/dioxus-ui/llms.txt), [`llms-full.txt`](https://iamahsanmalik.github.io/dioxus-ui/llms-full.txt), and [`SKILL.md`](https://iamahsanmalik.github.io/dioxus-ui/skill) plus one-click Markdown doc copy on every component page.
 
 ---
 
 ## Quick Start
 
-### Install via Dioxus CLI
+### 1. Install via CLI or `Cargo.toml`
 
 ```bash
 dx components add button dialog data_grid chart world_map
 ```
-
-### Or add directly in `Cargo.toml`
 
 ```toml
 [dependencies]
@@ -33,7 +75,10 @@ dioxus-primitives = { git = "https://github.com/iamAhsanMalik/dioxus-ui" }
 dioxus-components = { git = "https://github.com/iamAhsanMalik/dioxus-ui" }
 ```
 
-Include the theme stylesheet once at your app root:
+### 2. Interactive Code Examples
+
+<details open>
+<summary><strong>Compound Dialog + Theme Stylesheet</strong></summary>
 
 ```rust
 use dioxus::prelude::*;
@@ -47,43 +92,113 @@ fn App() -> Element {
             Dialog::Trigger { Button { "Open Dialog" } }
             Dialog::Content {
                 Dialog::Title { "Welcome to Dioxus Ui" }
-                Dialog::Description { "Accessible, theme-aware components for Web, Desktop, and Blitz." }
+                Dialog::Description {
+                    "Accessible, theme-aware components for Web, Desktop, and Blitz."
+                }
             }
         }
     }
 }
 ```
 
+</details>
+
+<details>
+<summary><strong>WorldMap — Shipment Route & Geodesic Distance Calculator</strong></summary>
+
+```rust
+use dioxus::prelude::*;
+use dioxus_components::world_map::{
+    distance_km, port_presets, MapRoute, RouteMode, WorldMapProjection, WorldMapRenderer,
+};
+use dioxus_components::WorldMap;
+
+#[component]
+fn ShipmentMap() -> Element {
+    let hubs = port_presets();
+    let route = MapRoute::new("lane-1", "KL -> Rotterdam", hubs[0].clone(), hubs[4].clone())
+        .with_mode(RouteMode::Sea);
+    let km = distance_km(&route.origin, &route.destination);
+
+    rsx! {
+        WorldMap::Root {
+            projection: WorldMapProjection::Globe,
+            renderer: WorldMapRenderer::Auto,
+            routes: vec![route],
+            WorldMap::Header {
+                WorldMap::Title { "Port Klang -> Rotterdam ({km:.0} km)" }
+            }
+            WorldMap::Canvas { aria_label: "Global freight route map" }
+            WorldMap::Tooltip {}
+        }
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><strong>DataGrid — Sort, Filter, Inline Edit & CSV Export</strong></summary>
+
+```rust
+use std::rc::Rc;
+use dioxus::prelude::*;
+use dioxus_components::data_grid::GridColumn;
+use dioxus_components::DataGrid;
+
+#[derive(Clone, PartialEq)]
+struct Row { id: u32, name: String, role: String }
+
+#[component]
+fn TeamGrid(rows: Rc<[Row]>) -> Element {
+    let columns = vec![
+        GridColumn::new("name", "Name", |r: &Row| rsx! { "{r.name}" }).sortable(|r| r.name.clone()),
+        GridColumn::new("role", "Role", |r: &Row| rsx! { "{r.role}" }).sortable(|r| r.role.clone()),
+    ];
+
+    rsx! {
+        DataGrid::Root::<Row> {
+            rows,
+            columns,
+            row_id: |r: &Row| r.id.to_string(),
+            page_size: 10,
+            selectable: true,
+            export_csv_filename: Some("team.csv"),
+        }
+    }
+}
+```
+
+</details>
+
 ---
 
-## Workspace Layout
+## Workspace Architecture
 
-| Crate / Folder | Purpose |
-| --- | --- |
-| `primitives/` | 76 unstyled, accessible headless primitives (`dioxus-primitives`) |
-| `components/` | 82 styled compound components + theme tokens (`dioxus-components`) |
-| `preview/` | Interactive documentation site, 4-column catalog, live playground & demos |
-| `playwright/` | Cross-browser E2E & WCAG 2.2 AA accessibility test suite (Chromium, Firefox, WebKit) |
+| Crate / Folder | Role |
+| :--- | :--- |
+| `primitives/` | 76 unstyled, keyboard-accessible headless primitives (`dioxus-primitives`) |
+| `components/` | 82 styled compound components + Light/Dark & accent theme tokens (`dioxus-components`) |
+| `preview/` | Interactive docs site, 4-column visual catalog, live theme switcher & demo apps |
+| `playwright/` | Cross-browser E2E & WCAG 2.2 AA accessibility suite (Chromium, Firefox, WebKit) |
 
----
-
-## Local Development & Verification
+## Local Development & CI Checks
 
 ```bash
-# Run the interactive docs & preview app
+# Launch the interactive docs & playground
 cd preview && dx serve
 
-# Type-check, lint, format, and unit tests
+# Formatting, Clippy (host + wasm32), and unit tests
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
+cargo clippy --target wasm32-unknown-unknown -p dioxus-primitives -p dioxus-components -- -D warnings
 cargo test -p dioxus-primitives -p dioxus-components
 
-# Stylelint (Blitz-safe CSS & idiomatic property order)
+# Blitz-safe CSS & idiomatic property-order check
 npx stylelint "preview/**/*.css" "components/**/*.css" --max-warnings=0
 ```
 
----
+## Credits & License
 
-## License
-
+Originally forked from and inspired by [DioxusLabs/components](https://github.com/DioxusLabs/components) and [Base UI](https://base-ui.com/).  
 Dual-licensed under [MIT](LICENSE-MIT) and [Apache-2.0](LICENSE-APACHE).
