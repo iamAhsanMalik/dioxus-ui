@@ -8,18 +8,18 @@ Install via the CLI (`dx components add description_list`) and import the compon
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::description_list::{DescriptionList, DescriptionItem, DescriptionTerm, DescriptionDetails};
+use dioxus_components::DescriptionList;
 ```
 
 ## Component Structure
 
 ```rust
-DescriptionList {
+DescriptionList::Root {
     columns: 2,
     bordered: true,
-    DescriptionItem {
-        DescriptionTerm { "Runtime" }
-        DescriptionDetails { "Dioxus 0.8" }
+    DescriptionList::Item {
+        DescriptionList::Term { "Runtime" }
+        DescriptionList::Details { "Dioxus 0.8" }
     }
 }
 ```
@@ -28,14 +28,14 @@ DescriptionList {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `DescriptionList` | `DescriptionListPrimitive::RootProps` | `DescriptionList` sub-component. |
-| `DescriptionItem` | `DescriptionListPrimitive::ItemProps` | `DescriptionItem` sub-component. |
-| `DescriptionTerm` | `DescriptionListPrimitive::TermProps` | `DescriptionTerm` sub-component. |
-| `DescriptionDetails` | `DescriptionListPrimitive::DetailsProps` | `DescriptionDetails` sub-component. |
+| `DescriptionList::Root` | `DescriptionListPrimitive::RootProps` | `DescriptionList::Root` sub-component. |
+| `DescriptionList::Item` | `DescriptionListPrimitive::ItemProps` | `DescriptionList::Item` sub-component. |
+| `DescriptionList::Term` | `DescriptionListPrimitive::TermProps` | `DescriptionList::Term` sub-component. |
+| `DescriptionList::Details` | `DescriptionListPrimitive::DetailsProps` | `DescriptionList::Details` sub-component. |
 
 ## Props & API Reference
 
-### `DescriptionList`
+### `DescriptionList::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

@@ -8,16 +8,17 @@ Install via the CLI (`dx components add alert`) and import the component parts:
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::alert::{Alert, AlertTitle, AlertDescription, AlertVariant};
+use dioxus_components::Alert;
+use dioxus_components::alert::AlertVariant;
 ```
 
 ## Component Structure
 
 ```rust
-Alert {
+Alert::Root {
     variant: AlertVariant::Success,
-    AlertTitle { "Deployment complete" }
-    AlertDescription { "Your changes are live in production." }
+    Alert::Title { "Deployment complete" }
+    Alert::Description { "Your changes are live in production." }
 }
 ```
 
@@ -25,13 +26,13 @@ Alert {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Alert` | `AlertPrimitive::RootProps` | `Alert` sub-component. |
-| `AlertTitle` | `AlertPrimitive::TitleProps` | `AlertTitle` sub-component. |
-| `AlertDescription` | `AlertPrimitive::DescriptionProps` | `AlertDescription` sub-component. |
+| `Alert::Root` | `AlertPrimitive::RootProps` | `Alert::Root` sub-component. |
+| `Alert::Title` | `AlertPrimitive::TitleProps` | `Alert::Title` sub-component. |
+| `Alert::Description` | `AlertPrimitive::DescriptionProps` | `Alert::Description` sub-component. |
 
 ## Props & API Reference
 
-### `Alert`
+### `Alert::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

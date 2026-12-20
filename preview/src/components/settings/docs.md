@@ -8,20 +8,20 @@ Install via the CLI (`dx components add settings`) and import the component part
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::settings::{Settings, SettingsSearch, SettingsSidebar, SettingsNavItem, SettingsContent, SettingsSection, SettingsGroup, SettingsItem};
+use dioxus_components::Settings;
 ```
 
 ## Component Structure
 
 ```rust
-Settings {
+Settings::Root {
     default_section: "general".to_string(),
-    SettingsSearch {}
-    SettingsSidebar {
-        SettingsNavItem { id: "general".to_string(), "General" }
+    Settings::Search {}
+    Settings::Sidebar {
+        Settings::NavItem { id: "general".to_string(), "General" }
     }
-    SettingsContent {
-        SettingsSection { id: "general".to_string(), /* groups & items */ }
+    Settings::Content {
+        Settings::Section { id: "general".to_string(), /* groups & items */ }
     }
 }
 ```
@@ -30,21 +30,21 @@ Settings {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Settings` | `SettingsPrimitive::RootProps` | `Settings` sub-component. |
-| `SettingsSearch` | `SettingsPrimitive::SearchProps` | `SettingsSearch` sub-component. |
-| `SettingsSidebar` | `SettingsPrimitive::SidebarProps` | `SettingsSidebar` sub-component. |
-| `SettingsNavItem` | `SettingsPrimitive::NavItemProps` | `SettingsNavItem` sub-component. |
-| `SettingsContent` | `SettingsPrimitive::ContentProps` | `SettingsContent` sub-component. |
-| `SettingsSection` | `SettingsPrimitive::SectionProps` | `SettingsSection` sub-component. |
-| `SettingsGroup` | `SettingsPrimitive::GroupProps` | `SettingsGroup` sub-component. |
-| `SettingsItem` | `SettingsPrimitive::ItemProps` | `SettingsItem` sub-component. |
-| `SettingsItemTitle` | `SettingsPrimitive::ItemTitleProps` | `SettingsItemTitle` sub-component. |
-| `SettingsItemDescription` | `SettingsPrimitive::ItemDescriptionProps` | `SettingsItemDescription` sub-component. |
-| `SettingsItemControl` | `SettingsPrimitive::ItemControlProps` | `SettingsItemControl` sub-component. |
+| `Settings::Root` | `SettingsPrimitive::RootProps` | `Settings::Root` sub-component. |
+| `Settings::Search` | `SettingsPrimitive::SearchProps` | `Settings::Search` sub-component. |
+| `Settings::Sidebar` | `SettingsPrimitive::SidebarProps` | `Settings::Sidebar` sub-component. |
+| `Settings::NavItem` | `SettingsPrimitive::NavItemProps` | `Settings::NavItem` sub-component. |
+| `Settings::Content` | `SettingsPrimitive::ContentProps` | `Settings::Content` sub-component. |
+| `Settings::Section` | `SettingsPrimitive::SectionProps` | `Settings::Section` sub-component. |
+| `Settings::Group` | `SettingsPrimitive::GroupProps` | `Settings::Group` sub-component. |
+| `Settings::Item` | `SettingsPrimitive::ItemProps` | `Settings::Item` sub-component. |
+| `Settings::ItemTitle` | `SettingsPrimitive::ItemTitleProps` | `Settings::ItemTitle` sub-component. |
+| `Settings::ItemDescription` | `SettingsPrimitive::ItemDescriptionProps` | `Settings::ItemDescription` sub-component. |
+| `Settings::ItemControl` | `SettingsPrimitive::ItemControlProps` | `Settings::ItemControl` sub-component. |
 
 ## Props & API Reference
 
-### `Settings`
+### `Settings::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -53,32 +53,32 @@ Settings {
 | `on_section_change` | `Callback<String>` | `default` | Callback invoked when the active section changes. |
 | `aria_label` | `String` | `"Application settings"` | Accessible label for the settings workspace. |
 
-### `SettingsSearch`
+### `Settings::Search`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `placeholder` | `String` | `"Filter settings..."` | Input placeholder text. |
 | `aria_label` | `String` | `"Search settings"` | Accessible label for the search box. |
 
-### `SettingsSidebar`
+### `Settings::Sidebar`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `aria_label` | `String` | `"Settings categories"` | Accessible label for the category navigation landmark. |
 
-### `SettingsNavItem`
+### `Settings::NavItem`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `id` | `String` | `required` | Section identifier activated when clicked. |
 
-### `SettingsSection`
+### `Settings::Section`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `id` | `String` | `required` | Unique identifier matching a `NavItem`'s `id`. |
 
-### `SettingsItem`
+### `Settings::Item`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

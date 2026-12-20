@@ -8,18 +8,19 @@ Install via the CLI (`dx components add attachment`) and import the component pa
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::attachment::{AttachmentList, AttachmentItem, AttachmentPreview, AttachmentName, AttachmentMeta, AttachmentProgress, AttachmentRemove, AttachmentStatus};
+use dioxus_components::Attachment;
+use dioxus_components::attachment::AttachmentStatus;
 ```
 
 ## Component Structure
 
 ```rust
-AttachmentList {
-    AttachmentItem {
+Attachment::List {
+    Attachment::Item {
         status: AttachmentStatus::Ready,
-        AttachmentName { "report.pdf" }
-        AttachmentMeta { "1.2 MB" }
-        AttachmentRemove {}
+        Attachment::Name { "report.pdf" }
+        Attachment::Meta { "1.2 MB" }
+        Attachment::Remove {}
     }
 }
 ```
@@ -28,36 +29,36 @@ AttachmentList {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `AttachmentList` | `AttachmentPrimitive::ListProps` | `AttachmentList` sub-component. |
-| `AttachmentItem` | `AttachmentPrimitive::ItemProps` | `AttachmentItem` sub-component. |
-| `AttachmentPreview` | `AttachmentPrimitive::PreviewProps` | `AttachmentPreview` sub-component. |
-| `AttachmentName` | `AttachmentPrimitive::NameProps` | `AttachmentName` sub-component. |
-| `AttachmentMeta` | `AttachmentPrimitive::MetaProps` | `AttachmentMeta` sub-component. |
-| `AttachmentProgress` | `AttachmentPrimitive::ProgressProps` | `AttachmentProgress` sub-component. |
-| `AttachmentRemove` | `AttachmentPrimitive::RemoveProps` | `AttachmentRemove` sub-component. |
+| `Attachment::List` | `AttachmentPrimitive::ListProps` | `Attachment::List` sub-component. |
+| `Attachment::Item` | `AttachmentPrimitive::ItemProps` | `Attachment::Item` sub-component. |
+| `Attachment::Preview` | `AttachmentPrimitive::PreviewProps` | `Attachment::Preview` sub-component. |
+| `Attachment::Name` | `AttachmentPrimitive::NameProps` | `Attachment::Name` sub-component. |
+| `Attachment::Meta` | `AttachmentPrimitive::MetaProps` | `Attachment::Meta` sub-component. |
+| `Attachment::Progress` | `AttachmentPrimitive::ProgressProps` | `Attachment::Progress` sub-component. |
+| `Attachment::Remove` | `AttachmentPrimitive::RemoveProps` | `Attachment::Remove` sub-component. |
 
 ## Props & API Reference
 
-### `AttachmentList`
+### `Attachment::List`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `aria_label` | `String` | `"Attachments"` | Accessible label for the attachment list. |
 
-### `AttachmentItem`
+### `Attachment::Item`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `status` | `ReadSignal<AttachmentStatus>` | `default` | Upload/processing status. Defaults to `AttachmentStatus::Ready`. |
 
-### `AttachmentProgress`
+### `Attachment::Progress`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `value` | `ReadSignal<f64>` | `required` | Upload progress percentage (`0.0..=100.0`). |
 | `aria_label` | `String` | `"Upload progress"` | Accessible label for the progress bar. |
 
-### `AttachmentRemove`
+### `Attachment::Remove`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

@@ -8,23 +8,23 @@ Install via the CLI (`dx components add dropdown_menu`) and import the component
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::dropdown_menu::{DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem};
+use dioxus_components::DropdownMenu;
 ```
 
 ## Component Structure
 
 ```rust
 // The dropdown menu component must wrap all dropdown items.
-DropdownMenu {
+DropdownMenu::Root {
     // The dropdown menu trigger is the button that will display the dropdown menu when clicked.
-    DropdownMenuTrigger {
+    DropdownMenu::Trigger {
         // The content of the trigger to display inside the button.
         {children}
     }
     // The dropdown menu content contains all the items that will be displayed in the dropdown menu.
-    DropdownMenuContent {
+    DropdownMenu::Content {
         // Each dropdown menu item represents an individual option in the dropdown menu. Items are displayed in order based on the order of the index property.
-        DropdownMenuItem {
+        DropdownMenu::Item {
             // The index of the item, used to determine the order in which items are displayed.
             index: 0,
             // The value of the item which will be passed to the on_select callback when the item is selected.
@@ -42,14 +42,14 @@ DropdownMenu {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `DropdownMenu` | `Menu::RootProps` | `DropdownMenu` sub-component. |
-| `DropdownMenuTrigger` | `Menu::TriggerProps` | `DropdownMenuTrigger` sub-component. |
-| `DropdownMenuContent` | `Menu::PopupProps` | `DropdownMenuContent` sub-component. |
-| `DropdownMenuItem` | `Menu::ItemProps` | `DropdownMenuItem` sub-component. |
+| `DropdownMenu::Root` | `Menu::RootProps` | `DropdownMenu::Root` sub-component. |
+| `DropdownMenu::Trigger` | `Menu::TriggerProps` | `DropdownMenu::Trigger` sub-component. |
+| `DropdownMenu::Content` | `Menu::PopupProps` | `DropdownMenu::Content` sub-component. |
+| `DropdownMenu::Item` | `Menu::ItemProps` | `DropdownMenu::Item` sub-component. |
 
 ## Props & API Reference
 
-### `DropdownMenu`
+### `DropdownMenu::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -59,19 +59,19 @@ DropdownMenu {
 | `disabled` | `ReadSignal<bool>` | `default` | Whether the dropdown menu is disabled. If true, the menu will not open and items will not be selectable. |
 | `roving_loop` | `ReadSignal<bool>` | `true` | Whether focus should loop around when reaching the end. |
 
-### `DropdownMenuTrigger`
+### `DropdownMenu::Trigger`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `r#as` | `Option<Callback<Vec<Attribute>, Element>>` | `default` | Render the trigger element as a custom component/element. |
 
-### `DropdownMenuContent`
+### `DropdownMenu::Content`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `id` | `ReadSignal<Option<String>>` | `None` | The ID of the dropdown menu content element. If not provided, a unique ID will be generated. |
 
-### `DropdownMenuItem`
+### `DropdownMenu::Item`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

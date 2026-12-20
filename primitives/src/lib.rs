@@ -46,6 +46,10 @@ pub mod Carousel;
 #[path = "chart.rs"]
 #[allow(non_snake_case)]
 pub mod Chart;
+mod world_map_data;
+#[path = "world_map.rs"]
+#[allow(non_snake_case)]
+pub mod WorldMap;
 #[path = "checkbox.rs"]
 #[allow(non_snake_case)]
 pub mod Checkbox;

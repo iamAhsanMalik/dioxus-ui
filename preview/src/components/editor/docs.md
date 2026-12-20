@@ -8,23 +8,23 @@ Install via the CLI (`dx components add editor`) and import the component parts:
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::editor::{Editor, EditorToolbar, EditorBody, EditorGutter, EditorInput, EditorStatus};
+use dioxus_components::Editor;
 ```
 
 ## Component Structure
 
 ```rust
-Editor {
+Editor::Root {
     default_value: "fn main() {
     println!("hi");
 }".to_string(),
     language: "rust".to_string(),
-    EditorToolbar { "main.rs" }
-    EditorBody {
-        EditorGutter {}
-        EditorInput {}
+    Editor::Toolbar { "main.rs" }
+    Editor::Body {
+        Editor::Gutter {}
+        Editor::Input {}
     }
-    EditorStatus {}
+    Editor::Status {}
 }
 ```
 
@@ -32,16 +32,16 @@ Editor {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Editor` | `EditorPrimitive::RootProps` | `Editor` sub-component. |
-| `EditorToolbar` | `EditorPrimitive::ToolbarProps` | `EditorToolbar` sub-component. |
-| `EditorBody` | `EditorPrimitive::BodyProps` | `EditorBody` sub-component. |
-| `EditorGutter` | `EditorPrimitive::GutterProps` | `EditorGutter` sub-component. |
-| `EditorInput` | `EditorPrimitive::InputProps` | `EditorInput` sub-component. |
-| `EditorStatus` | `EditorPrimitive::StatusProps` | `EditorStatus` sub-component. |
+| `Editor::Root` | `EditorPrimitive::RootProps` | `Editor::Root` sub-component. |
+| `Editor::Toolbar` | `EditorPrimitive::ToolbarProps` | `Editor::Toolbar` sub-component. |
+| `Editor::Body` | `EditorPrimitive::BodyProps` | `Editor::Body` sub-component. |
+| `Editor::Gutter` | `EditorPrimitive::GutterProps` | `Editor::Gutter` sub-component. |
+| `Editor::Input` | `EditorPrimitive::InputProps` | `Editor::Input` sub-component. |
+| `Editor::Status` | `EditorPrimitive::StatusProps` | `Editor::Status` sub-component. |
 
 ## Props & API Reference
 
-### `Editor`
+### `Editor::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -52,7 +52,7 @@ Editor {
 | `read_only` | `ReadSignal<bool>` | `default` | When `true`, editing is disabled. |
 | `aria_label` | `String` | `"Code editor"` | Accessible label for the editor workspace. |
 
-### `EditorInput`
+### `Editor::Input`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

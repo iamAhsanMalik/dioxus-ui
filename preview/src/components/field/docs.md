@@ -8,18 +8,18 @@ Install via the CLI (`dx components add field`) and import the component parts:
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::field::{Field, FieldLabel, FieldControl, FieldDescription, FieldError};
+use dioxus_components::Field;
 ```
 
 ## Component Structure
 
 ```rust
-Field {
+Field::Root {
     invalid: true,
-    FieldLabel { "Email" }
-    FieldControl { placeholder: "you@example.com" }
-    FieldDescription { "We never share your email." }
-    FieldError { "Please enter a valid email address." }
+    Field::Label { "Email" }
+    Field::Control { placeholder: "you@example.com" }
+    Field::Description { "We never share your email." }
+    Field::Error { "Please enter a valid email address." }
 }
 ```
 
@@ -27,15 +27,15 @@ Field {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Field` | `FieldPrimitive::RootProps` | `Field` sub-component. |
-| `FieldLabel` | `FieldPrimitive::LabelProps` | `FieldLabel` sub-component. |
-| `FieldControl` | `FieldPrimitive::ControlProps` | `FieldControl` sub-component. |
-| `FieldDescription` | `FieldPrimitive::DescriptionProps` | `FieldDescription` sub-component. |
-| `FieldError` | `FieldPrimitive::ErrorProps` | `FieldError` sub-component. |
+| `Field::Root` | `FieldPrimitive::RootProps` | `Field::Root` sub-component. |
+| `Field::Label` | `FieldPrimitive::LabelProps` | `Field::Label` sub-component. |
+| `Field::Control` | `FieldPrimitive::ControlProps` | `Field::Control` sub-component. |
+| `Field::Description` | `FieldPrimitive::DescriptionProps` | `Field::Description` sub-component. |
+| `Field::Error` | `FieldPrimitive::ErrorProps` | `Field::Error` sub-component. |
 
 ## Props & API Reference
 
-### `Field`
+### `Field::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -45,7 +45,7 @@ Field {
 | `invalid` | `ReadSignal<bool>` | `default` | Whether the field is currently in an invalid state. |
 | `required` | `ReadSignal<bool>` | `default` | Whether the field is required. |
 
-### `FieldControl`
+### `Field::Control`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -55,7 +55,7 @@ Field {
 | `placeholder` | `Option<String>` | `default` | Optional placeholder text. |
 | `on_value_change` | `Callback<String>` | `default` | Called when the input value changes. |
 
-### `FieldError`
+### `Field::Error`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

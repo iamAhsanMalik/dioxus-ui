@@ -8,16 +8,17 @@ Install via the CLI (`dx components add image`) and import the component parts:
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::image::{Image, ImageImg, ImageLoading, ImageFallback, ImageStatus};
+use dioxus_components::Image;
+use dioxus_components::image::ImageStatus;
 ```
 
 ## Component Structure
 
 ```rust
-Image {
-    ImageImg { src: "/photo.png", alt: "Preview" }
-    ImageLoading { "Loading..." }
-    ImageFallback { "Image unavailable" }
+Image::Root {
+    Image::Img { src: "/photo.png", alt: "Preview" }
+    Image::Loading { "Loading..." }
+    Image::Fallback { "Image unavailable" }
 }
 ```
 
@@ -25,20 +26,20 @@ Image {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Image` | `ImagePrimitive::RootProps` | `Image` sub-component. |
-| `ImageImg` | `ImagePrimitive::ImgProps` | `ImageImg` sub-component. |
-| `ImageLoading` | `ImagePrimitive::LoadingProps` | `ImageLoading` sub-component. |
-| `ImageFallback` | `ImagePrimitive::FallbackProps` | `ImageFallback` sub-component. |
+| `Image::Root` | `ImagePrimitive::RootProps` | `Image::Root` sub-component. |
+| `Image::Img` | `ImagePrimitive::ImgProps` | `Image::Img` sub-component. |
+| `Image::Loading` | `ImagePrimitive::LoadingProps` | `Image::Loading` sub-component. |
+| `Image::Fallback` | `ImagePrimitive::FallbackProps` | `Image::Fallback` sub-component. |
 
 ## Props & API Reference
 
-### `Image`
+### `Image::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `on_status_change` | `Callback<ImageStatus>` | `default` | Optional callback fired when `ImageStatus` transitions. |
 
-### `ImageImg`
+### `Image::Img`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

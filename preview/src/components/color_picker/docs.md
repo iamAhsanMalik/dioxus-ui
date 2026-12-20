@@ -8,13 +8,13 @@ Install via the CLI (`dx components add color_picker`) and import the component 
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::color_picker::{ColorPickerRoot, ColorPicker, ColorPickerTrigger, ColorPickerPopover, ColorPickerSelect};
+use dioxus_components::ColorPicker;
 ```
 
 ## Component Structure
 
 ```rust
-ColorPicker {
+ColorPicker::Picker {
     // The currently selected color in the color picker.
     color,
     on_color_change: move |c: Hsv<encoding::Srgb, f64>| {
@@ -31,15 +31,15 @@ ColorPicker {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `ColorPickerRoot` | `ColorPickerRootProps` | `ColorPickerRoot` sub-component. |
-| `ColorPicker` | `ColorPickerProps` | `ColorPicker` sub-component. |
-| `ColorPickerTrigger` | `ColorPickerTriggerProps` | `ColorPickerTrigger` sub-component. |
-| `ColorPickerPopover` | `ColorPickerPopoverProps` | `ColorPickerPopover` sub-component. |
-| `ColorPickerSelect` | `ColorPickerSelectProps` | `ColorPickerSelect` sub-component. |
+| `ColorPicker::Root` | `ColorPickerRootProps` | `ColorPicker::Root` sub-component. |
+| `ColorPicker::Picker` | `ColorPickerProps` | `ColorPicker::Picker` sub-component. |
+| `ColorPicker::Trigger` | `ColorPickerTriggerProps` | `ColorPicker::Trigger` sub-component. |
+| `ColorPicker::Popover` | `ColorPickerPopoverProps` | `ColorPicker::Popover` sub-component. |
+| `ColorPicker::Select` | `ColorPickerSelectProps` | `ColorPicker::Select` sub-component. |
 
 ## Props & API Reference
 
-### `ColorPickerRoot`
+### `ColorPicker::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -50,7 +50,7 @@ ColorPicker {
 | `default_open` | `bool` | `default` | The default open state when uncontrolled. |
 | `on_open_change` | `Callback<bool>` | `default` | Callback fired when the open state changes. |
 
-### `ColorPicker`
+### `ColorPicker::Picker`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -62,7 +62,7 @@ ColorPicker {
 | `default_open` | `bool` | `default` | The default open state when uncontrolled. |
 | `on_open_change` | `Callback<bool>` | `default` | Callback fired when the open state changes. |
 
-### `ColorPickerTrigger`
+### `ColorPicker::Trigger`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

@@ -1,4 +1,4 @@
-use dioxus_components::calendar::*;
+use dioxus_components::Calendar;
 use dioxus::prelude::*;
 use time::{macros::date, Date};
 
@@ -10,7 +10,7 @@ pub fn Demo() -> Element {
     let mut view_date = use_signal(|| date!(2026 - 05 - 15));
     rsx! {
         div { style: "padding: 20px;",
-            RangeCalendar {
+            Calendar::Range {
                 selected_range: selected_range(),
                 on_range_change: move |range| {
                     tracing::info!("Selected range: {:?}", range);

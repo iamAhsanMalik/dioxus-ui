@@ -8,17 +8,17 @@ Install via the CLI (`dx components add grid_layout`) and import the component p
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::grid_layout::{GridLayout, GridLayoutItem, GridLayoutHandle, GridLayoutResizeHandle};
+use dioxus_components::GridLayout;
 ```
 
 ## Component Structure
 
 ```rust
 rsx! {
-    GridLayout {
-        GridLayoutItem { /* ... */ }
-        GridLayoutHandle { /* ... */ }
-        GridLayoutResizeHandle { /* ... */ }
+    GridLayout::Root {
+        GridLayout::Item { /* ... */ }
+        GridLayout::Handle { /* ... */ }
+        GridLayout::ResizeHandle { /* ... */ }
     }
 }
 ```
@@ -27,14 +27,14 @@ rsx! {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `GridLayout` | `GridLayoutPrimitive::RootProps` | `GridLayout` sub-component. |
-| `GridLayoutItem` | `GridLayoutPrimitive::ItemProps` | `GridLayoutItem` sub-component. |
-| `GridLayoutHandle` | `GridLayoutPrimitive::HandleProps` | `GridLayoutHandle` sub-component. |
-| `GridLayoutResizeHandle` | `GridLayoutPrimitive::ResizeHandleProps` | `GridLayoutResizeHandle` sub-component. |
+| `GridLayout::Root` | `GridLayoutPrimitive::RootProps` | `GridLayout::Root` sub-component. |
+| `GridLayout::Item` | `GridLayoutPrimitive::ItemProps` | `GridLayout::Item` sub-component. |
+| `GridLayout::Handle` | `GridLayoutPrimitive::HandleProps` | `GridLayout::Handle` sub-component. |
+| `GridLayout::ResizeHandle` | `GridLayoutPrimitive::ResizeHandleProps` | `GridLayout::ResizeHandle` sub-component. |
 
 ## Props & API Reference
 
-### `GridLayout`
+### `GridLayout::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -46,7 +46,7 @@ rsx! {
 | `on_layout_change` | `Option<Callback<Vec<GridItemRect>>>` | `default` | Callback invoked whenever a widget moves or resizes. |
 | `aria_label` | `String` | `"Dashboard grid layout"` | Accessible label for the dashboard region. |
 
-### `GridLayoutItem`
+### `GridLayout::Item`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -56,13 +56,13 @@ rsx! {
 | `default_col_span` | `usize` | `4` | Fallback column span. |
 | `default_row_span` | `usize` | `2` | Fallback row span. |
 
-### `GridLayoutHandle`
+### `GridLayout::Handle`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `aria_label` | `String` | `"Move widget with arrow keys` | Accessible label describing keyboard move/resize instructions. |
 
-### `GridLayoutResizeHandle`
+### `GridLayout::ResizeHandle`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

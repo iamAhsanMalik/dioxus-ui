@@ -8,7 +8,7 @@ pub fn Demo() -> Element {
         div { class: "flex items-center justify-center p-10",
             HoverCard::Root {
                 HoverCard::Trigger { class: "inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-subtle px-3.5 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-hover",
-                    span { class: "inline-block h-2 w-2 rounded-full bg-sky-500" }
+                    span { class: "inline-block h-2 w-2 rounded-full bg-[var(--dx-accent)]" }
                     span { "Dioxus" }
                 }
                 HoverCard::Content { side: ContentSide::Bottom,

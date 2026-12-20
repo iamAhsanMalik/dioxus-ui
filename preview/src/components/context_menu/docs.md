@@ -8,23 +8,23 @@ Install via the CLI (`dx components add context_menu`) and import the component 
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::context_menu::{ContextMenu, ContextMenuTrigger, ContextMenuContent, ContextMenuItem};
+use dioxus_components::ContextMenu;
 ```
 
 ## Component Structure
 
 ```rust
 // The context menu component must wrap all context menu items.
-ContextMenu {
+ContextMenu::Root {
     // The context menu trigger is the element that will display the context menu when right-clicked.
-    ContextMenuTrigger {
+    ContextMenu::Trigger {
         // The content of the trigger
         {children}
     }
     // The context menu content contains all the items that will be displayed in the context menu.
-    ContextMenuContent {
+    ContextMenu::Content {
         // Each context menu item represents an individual action in the context menu. Items are displayed in order based on the order of the index property.
-        ContextMenuItem {
+        ContextMenu::Item {
             // The index of the item, used to determine the order in which items are displayed.
             index: 0,
             // The value of the item which will be passed to the on_select callback when the item is selected.
@@ -42,14 +42,14 @@ ContextMenu {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `ContextMenu` | `ContextMenu::RootProps` | `ContextMenu` sub-component. |
-| `ContextMenuTrigger` | `ContextMenu::TriggerProps` | `ContextMenuTrigger` sub-component. |
-| `ContextMenuContent` | `ContextMenu::PopupProps` | `ContextMenuContent` sub-component. |
-| `ContextMenuItem` | `ContextMenu::ItemProps` | `ContextMenuItem` sub-component. |
+| `ContextMenu::Root` | `ContextMenu::RootProps` | `ContextMenu::Root` sub-component. |
+| `ContextMenu::Trigger` | `ContextMenu::TriggerProps` | `ContextMenu::Trigger` sub-component. |
+| `ContextMenu::Content` | `ContextMenu::PopupProps` | `ContextMenu::Content` sub-component. |
+| `ContextMenu::Item` | `ContextMenu::ItemProps` | `ContextMenu::Item` sub-component. |
 
 ## Props & API Reference
 
-### `ContextMenu`
+### `ContextMenu::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -59,13 +59,13 @@ ContextMenu {
 | `on_open_change` | `Callback<bool>` | `default` | Callback when open state changes |
 | `roving_loop` | `ReadSignal<bool>` | `true` | Whether focus should loop around when reaching the end. |
 
-### `ContextMenuContent`
+### `ContextMenu::Content`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `id` | `ReadSignal<Option<String>>` | `None` | The ID of the context menu content element. |
 
-### `ContextMenuItem`
+### `ContextMenu::Item`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

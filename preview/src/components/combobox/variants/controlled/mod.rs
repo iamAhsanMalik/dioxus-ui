@@ -1,4 +1,4 @@
-use dioxus_components::combobox::*;
+use dioxus_components::Combobox;
 use dioxus::prelude::*;
 
 #[component]
@@ -34,7 +34,7 @@ pub fn Demo() -> Element {
                 "data-testid": "combobox-controlled-value",
                 "{value().unwrap_or_else(|| \"none\".to_string())}"
             }
-            Combobox::<String> {
+            Combobox::Root::<String> {
                 value: Some(value.into()),
                 open,
                 on_value_change: move |next| value.set(next),
@@ -42,9 +42,9 @@ pub fn Demo() -> Element {
                 placeholder: "Select framework...",
                 aria_label: "Controlled framework",
                 list_aria_label: "Controlled frameworks",
-                ComboboxEmpty { "No framework found." }
+                Combobox::Empty { "No framework found." }
                 for (i , (value , label)) in frameworks.iter().enumerate() {
-                    ComboboxOption::<String> {
+                    Combobox::Option::<String> {
                         index: i,
                         value: value.to_string(),
                         text_value: label.to_string(),

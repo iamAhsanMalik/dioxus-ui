@@ -8,27 +8,27 @@ Install via the CLI (`dx components add menubar`) and import the component parts
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::menubar::{Menubar, MenubarMenu, MenubarTrigger, MenubarContent, MenubarItem};
+use dioxus_components::Menubar;
 ```
 
 ## Component Structure
 
 ```rust
 // The Menubar component wraps the entire menu bar and contains the individual menus in the order of their index.
-Menubar {
+Menubar::Root {
     // The MenubarMenu contains the individual menus that can be opened.
-    MenubarMenu {
+    Menubar::Menu {
         // The index of the menu, used to determine the order in which menus are displayed.
         index: 0,
         // The menubar trigger is the element that will display the menu when activated.
-        MenubarTrigger {
+        Menubar::Trigger {
             // The content of the trigger button
             {children}
         }
         // The menubar content contains all the items that will be displayed in the menu when it is opened.
-        MenubarContent {
+        Menubar::Content {
             // Each menubar item represents an individual items in the menu.
-            MenubarItem {
+            Menubar::Item {
                 // The value of the item which will be passed to the on_select callback when the item is selected.
                 value: "",
                 on_select: |value: String| {
@@ -45,35 +45,35 @@ Menubar {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Menubar` | `Menubar::RootProps` | `Menubar` sub-component. |
-| `MenubarMenu` | `Menubar::MenuProps` | `MenubarMenu` sub-component. |
-| `MenubarTrigger` | `Menubar::TriggerProps` | `MenubarTrigger` sub-component. |
-| `MenubarContent` | `Menubar::PopupProps` | `MenubarContent` sub-component. |
-| `MenubarItem` | `Menubar::ItemProps` | `MenubarItem` sub-component. |
+| `Menubar::Root` | `Menubar::RootProps` | `Menubar::Root` sub-component. |
+| `Menubar::Menu` | `Menubar::MenuProps` | `Menubar::Menu` sub-component. |
+| `Menubar::Trigger` | `Menubar::TriggerProps` | `Menubar::Trigger` sub-component. |
+| `Menubar::Content` | `Menubar::PopupProps` | `Menubar::Content` sub-component. |
+| `Menubar::Item` | `Menubar::ItemProps` | `Menubar::Item` sub-component. |
 
 ## Props & API Reference
 
-### `Menubar`
+### `Menubar::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `disabled` | `ReadSignal<bool>` | `default` | Whether the menubar is disabled. |
 | `roving_loop` | `ReadSignal<bool>` | `true` | Whether focus should loop around when reaching the end. |
 
-### `MenubarMenu`
+### `Menubar::Menu`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `index` | `ReadSignal<usize>` | `required` | The index of this menu in the menubar. This is used to define the focus order for keyboard navigation. |
 | `disabled` | `ReadSignal<bool>` | `default` | Whether this menu is disabled. |
 
-### `MenubarContent`
+### `Menubar::Content`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `id` | `ReadSignal<Option<String>>` | `None` | The id of the content element. |
 
-### `MenubarItem`
+### `Menubar::Item`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

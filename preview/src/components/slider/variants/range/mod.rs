@@ -1,4 +1,4 @@
-use dioxus_components::slider::*;
+use dioxus_components::Slider;
 use dioxus::prelude::*;
 use std::ops::Range;
 
@@ -16,7 +16,7 @@ pub fn Demo() -> Element {
             "{display}"
         }
 
-        RangeSlider {
+        Slider::Range {
             label: "Range Slider",
             horizontal: true,
             min: 0.0,

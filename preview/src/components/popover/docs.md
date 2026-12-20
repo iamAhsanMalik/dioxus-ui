@@ -8,20 +8,20 @@ Install via the CLI (`dx components add popover`) and import the component parts
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::popover::{PopoverRoot, PopoverTrigger, PopoverContent};
+use dioxus_components::Popover;
 ```
 
 ## Component Structure
 
 ```rust
 // The PopoverRoot is the root component that contains the trigger and content.
-PopoverRoot {
+Popover::Root {
     // The PopoverTrigger contains the elements that will trigger the popover to display when clicked.
-    PopoverTrigger {
+    Popover::Trigger {
         "Show Popover"
     }
     // The PopoverContent contains the content that will be displayed when the user clicks on the trigger.
-    PopoverContent {
+    Popover::Content {
         side: ContentSide::Top,
         align: ContentAlign::Center,
         {children}
@@ -33,13 +33,13 @@ PopoverRoot {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `PopoverRoot` | `Popover::RootProps` | `PopoverRoot` sub-component. |
-| `PopoverTrigger` | `Popover::TriggerProps` | `PopoverTrigger` sub-component. |
-| `PopoverContent` | `Popover::PopupProps` | `PopoverContent` sub-component. |
+| `Popover::Root` | `Popover::RootProps` | `Popover::Root` sub-component. |
+| `Popover::Trigger` | `Popover::TriggerProps` | `Popover::Trigger` sub-component. |
+| `Popover::Content` | `Popover::PopupProps` | `Popover::Content` sub-component. |
 
 ## Props & API Reference
 
-### `PopoverRoot`
+### `Popover::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -49,7 +49,7 @@ PopoverRoot {
 | `on_open_change` | `Callback<bool>` | `default` | Callback fired when the open state changes. |
 | `id` | `ReadSignal<Option<String>>` | `None` | The id of the popover root element. |
 
-### `PopoverContent`
+### `Popover::Content`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

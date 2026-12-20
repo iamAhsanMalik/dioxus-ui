@@ -175,6 +175,12 @@ pub mod ContextMenu {
 }
 
 #[allow(non_snake_case)]
+pub mod DataGrid {
+    pub use crate::components::data_grid::DataGrid as Root;
+    pub use crate::components::data_grid::*;
+}
+
+#[allow(non_snake_case)]
 pub mod DatePicker {
     pub use crate::components::date_picker::DatePicker as Root;
     pub use crate::components::date_picker::DateRangePicker as Range;
@@ -649,6 +655,17 @@ pub mod Tooltip {
     pub use crate::components::tooltip::TooltipContent as Content;
     pub use crate::components::tooltip::TooltipTrigger as Trigger;
     pub use crate::components::tooltip::*;
+}
+
+#[allow(non_snake_case)]
+pub mod WorldMap {
+    pub use crate::components::world_map::WorldMap as Root;
+    pub use crate::components::world_map::WorldMapCanvas as Canvas;
+    pub use crate::components::world_map::WorldMapHeader as Header;
+    pub use crate::components::world_map::WorldMapLegend as Legend;
+    pub use crate::components::world_map::WorldMapTitle as Title;
+    pub use crate::components::world_map::WorldMapTooltip as Tooltip;
+    pub use crate::components::world_map::*;
 }
 
 #[allow(non_snake_case)]

@@ -5,7 +5,7 @@
 :root {
   --highlight-color-main: #dd7230;
   --highlight-color-secondary: #eb5160;
-  --highlight-color-tertiary: #2b7fff;
+  --highlight-color-tertiary: var(--dx-accent, #2b7fff);
   --dx-content-width: 1360px;
 }
 

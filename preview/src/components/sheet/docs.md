@@ -8,23 +8,24 @@ Install via the CLI (`dx components add sheet`) and import the component parts:
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::sheet::{Sheet, SheetContentClose, SheetHeader, SheetFooter, SheetTitle, SheetDescription, SheetClose, SheetSide};
+use dioxus_components::Sheet;
+use dioxus_components::sheet::SheetSide;
 ```
 
 ## Component Structure
 
 ```rust
-Sheet {
+Sheet::Root {
     open: open(),
     // Which edge to slide in from. Available sides: Top, Right (default), Bottom, Left.
     "data-side": SheetSide::Right.as_str(),
-    SheetContentClose {}
-    SheetHeader {
-        SheetTitle { "Edit Profile" }
-        SheetDescription { "Make changes to your profile here." }
+    Sheet::ContentClose {}
+    Sheet::Header {
+        Sheet::Title { "Edit Profile" }
+        Sheet::Description { "Make changes to your profile here." }
     }
-    SheetFooter {
-        SheetClose { "Close" }
+    Sheet::Footer {
+        Sheet::Close { "Close" }
     }
 }
 ```
@@ -33,17 +34,17 @@ Sheet {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Sheet` | `SheetProps` | `Sheet` sub-component. |
-| `SheetContentClose` | `Inline props` | `SheetContentClose` sub-component. |
-| `SheetHeader` | `Inline props` | `SheetHeader` sub-component. |
-| `SheetFooter` | `Inline props` | `SheetFooter` sub-component. |
-| `SheetTitle` | `Dialog::TitleProps` | `SheetTitle` sub-component. |
-| `SheetDescription` | `Dialog::DescriptionProps` | `SheetDescription` sub-component. |
-| `SheetClose` | `Inline props` | `SheetClose` sub-component. |
+| `Sheet::Root` | `SheetProps` | `Sheet::Root` sub-component. |
+| `Sheet::ContentClose` | `Inline props` | `Sheet::ContentClose` sub-component. |
+| `Sheet::Header` | `Inline props` | `Sheet::Header` sub-component. |
+| `Sheet::Footer` | `Inline props` | `Sheet::Footer` sub-component. |
+| `Sheet::Title` | `Dialog::TitleProps` | `Sheet::Title` sub-component. |
+| `Sheet::Description` | `Dialog::DescriptionProps` | `Sheet::Description` sub-component. |
+| `Sheet::Close` | `Inline props` | `Sheet::Close` sub-component. |
 
 ## Props & API Reference
 
-### `Sheet`
+### `Sheet::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

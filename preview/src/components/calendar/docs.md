@@ -8,13 +8,13 @@ Install via the CLI (`dx components add calendar`) and import the component part
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::calendar::{Calendar, RangeCalendar};
+use dioxus_components::Calendar;
 ```
 
 ## Component Structure
 
 ```rust
-Calendar {
+Calendar::Root {
     // The currently selected date in the calendar (if any).
     selected_date,
     on_date_change: |date: Option<CalendarDate>| {
@@ -36,12 +36,12 @@ Calendar {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Calendar` | `CalendarProps` | `Calendar` sub-component. |
-| `RangeCalendar` | `RangeCalendarProps` | `RangeCalendar` sub-component. |
+| `Calendar::Root` | `CalendarProps` | `Calendar::Root` sub-component. |
+| `Calendar::Range` | `RangeCalendarProps` | `Calendar::Range` sub-component. |
 
 ## Props & API Reference
 
-### `Calendar`
+### `Calendar::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -59,7 +59,7 @@ Calendar {
 | `month_count` | `u8` | `1` | Specify how many months are visible at once |
 | `disabled_ranges` | `ReadSignal<Vec<Calendar::DateRange>>` | `default` | Unavailable dates |
 
-### `RangeCalendar`
+### `Calendar::Range`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

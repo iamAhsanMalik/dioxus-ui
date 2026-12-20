@@ -8,19 +8,20 @@ Install via the CLI (`dx components add avatar`) and import the component parts:
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::avatar::{Avatar, AvatarImage, AvatarFallback, ImageAvatar, AvatarImageSize, AvatarShape, AvatarState};
+use dioxus_components::Avatar;
+use dioxus_components::avatar::{ImageAvatar, AvatarImageSize, AvatarShape, AvatarState};
 ```
 
 ## Component Structure
 
 ```rust
-Avatar {
+Avatar::Root {
     aria_label: "Jane Doe",
-    AvatarImage {
+    Avatar::Image {
         src: "https://example.com/avatar.png",
         alt: "Jane Doe",
     }
-    AvatarFallback { "JD" }
+    Avatar::Fallback { "JD" }
 }
 ```
 
@@ -28,14 +29,14 @@ Avatar {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Avatar` | `AvatarProps` | `Avatar` sub-component. |
-| `AvatarImage` | `AvatarImageProps` | `AvatarImage` sub-component. |
-| `AvatarFallback` | `AvatarFallbackProps` | `AvatarFallback` sub-component. |
+| `Avatar::Root` | `AvatarProps` | `Avatar::Root` sub-component. |
+| `Avatar::Image` | `AvatarImageProps` | `Avatar::Image` sub-component. |
+| `Avatar::Fallback` | `AvatarFallbackProps` | `Avatar::Fallback` sub-component. |
 | `ImageAvatar` | `ImageAvatarProps` | `ImageAvatar` sub-component. |
 
 ## Props & API Reference
 
-### `Avatar`
+### `Avatar::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -45,7 +46,7 @@ Avatar {
 | `size` | `AvatarImageSize` | `default` | — |
 | `shape` | `AvatarShape` | `default` | — |
 
-### `AvatarImage`
+### `Avatar::Image`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

@@ -23,6 +23,7 @@ pub fn ComponentIcon(name: &'static str) -> Element {
         "card" => rsx! { lucide::Square { size, class } },
         "carousel" => rsx! { lucide::GalleryHorizontal { size, class } },
         "chart" => rsx! { lucide::ChartLine { size, class } },
+        "world_map" => rsx! { lucide::Globe { size, class } },
         "checkbox" => rsx! { lucide::SquareCheck { size, class } },
         "collapsible" => rsx! { lucide::FoldVertical { size, class } },
         "color_picker" => rsx! { lucide::Palette { size, class } },

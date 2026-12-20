@@ -50,7 +50,7 @@ pub fn category_of(name: &str) -> ComponentCategory {
         | "virtual_list" | "scroll_area" | "tag_group" | "carousel" | "data_grid"
         | "description_list" | "image" | "kbd" | "resizable" | "status_bar" | "theme"
         | "attachment" | "bubble" | "marker" | "message" | "message_scroller" | "chart"
-        | "diff" | "editor" | "settings" | "text_view" => ComponentCategory::DataDisplay,
+        | "diff" | "editor" | "settings" | "text_view" | "world_map" => ComponentCategory::DataDisplay,
         _ => ComponentCategory::DataDisplay,
     }
 }
@@ -190,14 +190,14 @@ examples!(
     calendar[simple, internationalized, range, multi_month, unavailable_dates],
     card,
     carousel,
-    chart,
+    chart[large_dataset, sparklines_and_kpi, donut_and_pie, financial_ohlc],
     checkbox,
     collapsible,
     color_picker,
     combobox[controlled, disabled, dynamic],
     command,
     context_menu,
-    data_grid,
+    data_grid[virtualized, column_controls, remote_server],
     date_picker[internationalized, range, multi_month, unavailable_dates],
     description_list,
     dialog,
@@ -208,7 +208,7 @@ examples!(
     editor,
     field,
     fieldset,
-    form,
+    form[auth, settings, multi_step],
     hover_card,
     image,
     input,
@@ -258,4 +258,5 @@ examples!(
     tooltip,
     tree_view,
     virtual_list[random_heights],
+    world_map[choropleth],
 );

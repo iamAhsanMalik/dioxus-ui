@@ -79,3 +79,4 @@ pub mod toolbar;
 pub mod tooltip;
 pub mod tree_view;
 pub mod virtual_list;
+pub mod world_map;

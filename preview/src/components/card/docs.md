@@ -8,31 +8,31 @@ Install via the CLI (`dx components add card`) and import the component parts:
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::card::{Card, CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter};
+use dioxus_components::Card;
 ```
 
 ## Component Structure
 
 ```rust
 // The Card component must wrap all card elements.
-Card {
+Card::Root {
     // CardHeader contains the title, description, and optional action.
-    CardHeader {
+    Card::Header {
         // CardTitle displays the main heading.
-        CardTitle { "Card Title" }
+        Card::Title { "Card Title" }
         // CardDescription provides supporting text.
-        CardDescription { "Card description goes here." }
+        Card::Description { "Card description goes here." }
         // CardAction positions action elements (e.g., buttons) in the header.
-        CardAction {
+        Card::Action {
             Button { "Action" }
         }
     }
     // CardContent holds the main body content.
-    CardContent {
+    Card::Content {
         p { "Main content of the card." }
     }
     // CardFooter contains footer actions or information.
-    CardFooter {
+    Card::Footer {
         Button { "Submit" }
     }
 }
@@ -42,13 +42,13 @@ Card {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Card` | `Inline props` | `Card` sub-component. |
-| `CardHeader` | `Inline props` | `CardHeader` sub-component. |
-| `CardTitle` | `Inline props` | `CardTitle` sub-component. |
-| `CardDescription` | `Inline props` | `CardDescription` sub-component. |
-| `CardAction` | `Inline props` | `CardAction` sub-component. |
-| `CardContent` | `Inline props` | `CardContent` sub-component. |
-| `CardFooter` | `Inline props` | `CardFooter` sub-component. |
+| `Card::Root` | `Inline props` | `Card::Root` sub-component. |
+| `Card::Header` | `Inline props` | `Card::Header` sub-component. |
+| `Card::Title` | `Inline props` | `Card::Title` sub-component. |
+| `Card::Description` | `Inline props` | `Card::Description` sub-component. |
+| `Card::Action` | `Inline props` | `Card::Action` sub-component. |
+| `Card::Content` | `Inline props` | `Card::Content` sub-component. |
+| `Card::Footer` | `Inline props` | `Card::Footer` sub-component. |
 
 ## Props & API Reference
 

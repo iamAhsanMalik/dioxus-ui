@@ -1,9 +1,8 @@
+use dioxus_components::DropdownMenu;
+use dioxus_components::Collapsible;
 use crate::components::avatar::{ImageAvatar, AvatarImageSize};
 use crate::components::button::{Button, ButtonVariant};
-use crate::components::collapsible::{Collapsible, CollapsibleContent, CollapsibleTrigger};
-use crate::components::dropdown_menu::{
-    DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
-};
+
 use crate::components::separator::Separator;
 use dioxus_components::Sidebar;
 use dioxus_components::sidebar::{SidebarCollapsible, SidebarMenuButtonSize, SidebarSide, SidebarVariant};
@@ -205,8 +204,8 @@ fn TeamSwitcher(teams: &'static [Team]) -> Element {
     rsx! {
         Sidebar::Menu {
             Sidebar::MenuItem {
-                DropdownMenu { class: Styles::dx_sidebar_dropdown_menu,
-                    DropdownMenuTrigger { class: Styles::dx_sidebar_dropdown_menu_trigger,
+                DropdownMenu::Root { class: Styles::dx_sidebar_dropdown_menu,
+                    DropdownMenu::Trigger { class: Styles::dx_sidebar_dropdown_menu_trigger,
                         as: move |attributes: Vec<Attribute>| rsx! {
                             Sidebar::MenuButton { class: DemoStyles::dx_sidebar_menu_disclosure_button, size: SidebarMenuButtonSize::Lg, attributes,
                                 div { style: "display:flex; flex-shrink:0; align-items:center; justify-content:center; width:2rem; height:2rem; aspect-ratio:1; border-radius:0.5rem; background:var(--dx-sidebar-accent); color:var(--dx-sidebar-accent-foreground);",
@@ -220,12 +219,12 @@ fn TeamSwitcher(teams: &'static [Team]) -> Element {
                             }
                         },
                     }
-                    DropdownMenuContent { class: Styles::dx_sidebar_dropdown_menu_content,
+                    DropdownMenu::Content { class: Styles::dx_sidebar_dropdown_menu_content,
                         div { style: "padding:0.5rem; font-size:0.75rem; opacity:0.7;",
                             "Teams"
                         }
                         for (idx , team) in teams.iter().enumerate() {
-                            DropdownMenuItem {
+                            DropdownMenu::Item {
                                 index: idx,
                                 value: idx,
                                 on_select: move |v: usize| active_team.set(v),
@@ -237,7 +236,7 @@ fn TeamSwitcher(teams: &'static [Team]) -> Element {
                             }
                         }
                         Separator { class: Styles::dx_sidebar_dropdown_separator, decorative: true }
-                        DropdownMenuItem {
+                        DropdownMenu::Item {
                             index: teams.len(),
                             value: 999usize,
                             on_select: move |_: usize| {},
@@ -258,11 +257,11 @@ fn NavMain(items: &'static [NavMainItem]) -> Element {
             Sidebar::GroupLabel { "Platform" }
             Sidebar::Menu {
                 for item in items.iter() {
-                    Collapsible {
+                    Collapsible::Root {
                         default_open: item.is_active,
                         as: move |attributes: Vec<Attribute>| rsx! {
                             Sidebar::MenuItem { key: "{item.title}", attributes,
-                                CollapsibleTrigger { class: Styles::dx_sidebar_collapsible_trigger,
+                                Collapsible::Trigger { class: Styles::dx_sidebar_collapsible_trigger,
                                     as: move |attributes: Vec<Attribute>| rsx! {
                                         Sidebar::MenuButton {
                                             class: DemoStyles::dx_sidebar_menu_disclosure_button,
@@ -276,7 +275,7 @@ fn NavMain(items: &'static [NavMainItem]) -> Element {
                                         }
                                     },
                                 }
-                                CollapsibleContent {
+                                Collapsible::Content {
                                     Sidebar::MenuSub {
                                         for sub_item in item.items {
                                             Sidebar::MenuSubItem { key: "{sub_item.title}",
@@ -316,8 +315,8 @@ fn NavProjects(projects: &'static [Project]) -> Element {
                                 }
                             },
                         }
-                        DropdownMenu { class: Styles::dx_sidebar_dropdown_menu,
-                            DropdownMenuTrigger { class: Styles::dx_sidebar_dropdown_menu_trigger,
+                        DropdownMenu::Root { class: Styles::dx_sidebar_dropdown_menu,
+                            DropdownMenu::Trigger { class: Styles::dx_sidebar_dropdown_menu_trigger,
                                 as: move |attributes: Vec<Attribute>| rsx! {
                                     Sidebar::MenuAction { show_on_hover: true, attributes,
                                         DemoIcon {}
@@ -325,15 +324,15 @@ fn NavProjects(projects: &'static [Project]) -> Element {
                                     }
                                 },
                             }
-                            DropdownMenuContent { class: Styles::dx_sidebar_dropdown_menu_content,
-                                DropdownMenuItem {
+                            DropdownMenu::Content { class: Styles::dx_sidebar_dropdown_menu_content,
+                                DropdownMenu::Item {
                                     index: 0usize,
                                     value: "view".to_string(),
                                     on_select: move |_: String| {},
                                     DemoIcon {}
                                     span { "View Project" }
                                 }
-                                DropdownMenuItem {
+                                DropdownMenu::Item {
                                     index: 1usize,
                                     value: "share".to_string(),
                                     on_select: move |_: String| {},
@@ -341,7 +340,7 @@ fn NavProjects(projects: &'static [Project]) -> Element {
                                     span { "Share Project" }
                                 }
                                 Separator { class: Styles::dx_sidebar_dropdown_separator, decorative: true }
-                                DropdownMenuItem {
+                                DropdownMenu::Item {
                                     index: 2usize,
                                     value: "delete".to_string(),
                                     on_select: move |_: String| {},
@@ -369,8 +368,8 @@ fn NavUser() -> Element {
     rsx! {
         Sidebar::Menu {
             Sidebar::MenuItem {
-                DropdownMenu { class: Styles::dx_sidebar_dropdown_menu,
-                    DropdownMenuTrigger { class: Styles::dx_sidebar_dropdown_menu_trigger,
+                DropdownMenu::Root { class: Styles::dx_sidebar_dropdown_menu,
+                    DropdownMenu::Trigger { class: Styles::dx_sidebar_dropdown_menu_trigger,
                         as: move |attributes: Vec<Attribute>| rsx! {
                             Sidebar::MenuButton { class: DemoStyles::dx_sidebar_menu_disclosure_button, size: SidebarMenuButtonSize::Lg, attributes,
                                 ImageAvatar {
@@ -388,7 +387,7 @@ fn NavUser() -> Element {
                             }
                         },
                     }
-                    DropdownMenuContent { class: Styles::dx_sidebar_dropdown_menu_content,
+                    DropdownMenu::Content { class: Styles::dx_sidebar_dropdown_menu_content,
                         div { style: "display:flex; align-items:center; gap:0.5rem; padding:0.375rem 0.25rem; text-align:left; font-size:0.875rem;",
                             ImageAvatar {
                                 size: AvatarImageSize::Small,
@@ -403,7 +402,7 @@ fn NavUser() -> Element {
                             }
                         }
                         Separator { class: Styles::dx_sidebar_dropdown_separator, decorative: true }
-                        DropdownMenuItem {
+                        DropdownMenu::Item {
                             index: 0usize,
                             value: "upgrade".to_string(),
                             on_select: move |_: String| {},
@@ -411,21 +410,21 @@ fn NavUser() -> Element {
                             "Upgrade to Pro"
                         }
                         Separator { class: Styles::dx_sidebar_dropdown_separator, decorative: true }
-                        DropdownMenuItem {
+                        DropdownMenu::Item {
                             index: 1usize,
                             value: "account".to_string(),
                             on_select: move |_: String| {},
                             DemoIcon {}
                             "Account"
                         }
-                        DropdownMenuItem {
+                        DropdownMenu::Item {
                             index: 2usize,
                             value: "billing".to_string(),
                             on_select: move |_: String| {},
                             DemoIcon {}
                             "Billing"
                         }
-                        DropdownMenuItem {
+                        DropdownMenu::Item {
                             index: 3usize,
                             value: "notifications".to_string(),
                             on_select: move |_: String| {},
@@ -433,7 +432,7 @@ fn NavUser() -> Element {
                             "Notifications"
                         }
                         Separator { class: Styles::dx_sidebar_dropdown_separator, decorative: true }
-                        DropdownMenuItem {
+                        DropdownMenu::Item {
                             index: 4usize,
                             value: "logout".to_string(),
                             on_select: move |_: String| {},

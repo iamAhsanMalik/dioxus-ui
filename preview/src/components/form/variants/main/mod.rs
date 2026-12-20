@@ -69,7 +69,7 @@ pub fn Demo() -> Element {
                     Button { r#type: "submit", "Create" }
                 }
                 if submitted() {
-                    p { class: "m-0 rounded-lg border border-border bg-surface px-3 py-2 text-xs font-medium text-emerald-500",
+                    p { class: "m-0 rounded-lg border border-border bg-surface px-3 py-2 text-xs font-medium text-[var(--secondary-success-color)]",
                         "Workspace created for {email}!"
                     }
                 }

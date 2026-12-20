@@ -8,19 +8,19 @@ Install via the CLI (`dx components add rating`) and import the component parts:
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::rating::{Rating, RatingItem};
+use dioxus_components::Rating;
 ```
 
 ## Component Structure
 
 ```rust
-Rating {
+Rating::Root {
     default_value: 3.0,
-    RatingItem { value: 1.0 }
-    RatingItem { value: 2.0 }
-    RatingItem { value: 3.0 }
-    RatingItem { value: 4.0 }
-    RatingItem { value: 5.0 }
+    Rating::Item { value: 1.0 }
+    Rating::Item { value: 2.0 }
+    Rating::Item { value: 3.0 }
+    Rating::Item { value: 4.0 }
+    Rating::Item { value: 5.0 }
 }
 ```
 
@@ -28,12 +28,12 @@ Rating {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Rating` | `RatingPrimitive::RootProps` | `Rating` sub-component. |
-| `RatingItem` | `RatingPrimitive::ItemProps` | `RatingItem` sub-component. |
+| `Rating::Root` | `RatingPrimitive::RootProps` | `Rating::Root` sub-component. |
+| `Rating::Item` | `RatingPrimitive::ItemProps` | `Rating::Item` sub-component. |
 
 ## Props & API Reference
 
-### `Rating`
+### `Rating::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -46,7 +46,7 @@ Rating {
 | `disabled` | `ReadSignal<bool>` | `default` | Disable the rating control. |
 | `aria_label` | `String` | `"Rating"` | Accessible label for the rating group. |
 
-### `RatingItem`
+### `Rating::Item`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

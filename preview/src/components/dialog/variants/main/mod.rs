@@ -33,7 +33,7 @@ pub fn Demo() -> Element {
             }
             div { class: "flex flex-col gap-4 text-left",
                 div { class: "flex items-center gap-2",
-                    span { class: "inline-block h-2 w-2 rounded-full bg-emerald-500" }
+                    span { class: "inline-block h-2 w-2 rounded-full bg-[var(--secondary-success-color)]" }
                     span { class: "text-xs font-medium uppercase tracking-wider text-foreground-subtle",
                         "Deployment Verified"
                     }

@@ -1,0 +1,19 @@
+{
+  "name": "world_map",
+  "description": "Interactive world map with flat and 3D globe projections, SVG and HTML5 Canvas rendering, choropleth country coloring, and great-circle geodesic route distance calculation.",
+  "authors": [
+    "Ahsan Malik"
+  ],
+  "exclude": [
+    "component.json"
+  ],
+  "cargoDependencies": [
+    {
+      "name": "dioxus-primitives",
+      "git": "https://github.com/iamAhsanMalik/dioxus-ui"
+    }
+  ],
+  "globalAssets": [
+    "../../../assets/dx-components-theme.css"
+  ]
+}

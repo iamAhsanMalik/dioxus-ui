@@ -8,45 +8,46 @@ Install via the CLI (`dx components add sidebar`) and import the component parts
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::sidebar::{SidebarProvider, Sidebar, SidebarTrigger, SidebarRail, SidebarInset, SidebarHeader, SidebarContent, SidebarFooter, SidebarState, SidebarSide, SidebarVariant};
+use dioxus_components::Sidebar;
+use dioxus_components::sidebar::{SidebarState, SidebarSide, SidebarVariant};
 ```
 
 ## Component Structure
 
 ```rust
 // Provider: supplies open/side/collapsible signals and ⌘/Ctrl+B toggle
-SidebarProvider {
-    Sidebar {
+Sidebar::Provider {
+    Sidebar::Root {
         side: SidebarSide::Left,                     // left/right placement
         variant: SidebarVariant::Sidebar,            // chrome: Sidebar | Floating | Inset
         collapsible: SidebarCollapsible::Offcanvas,  // behavior: Offcanvas | Icon | None
 
         // Layout - Header
-        SidebarHeader {
-            SidebarTrigger {}                        // toggle button (as)
+        Sidebar::Header {
+            Sidebar::Trigger {}                        // toggle button (as)
         }
 
         // Layout - Scrollable content area
-        SidebarContent {
-            SidebarGroup {
-                SidebarGroupLabel { "..." }          // optional label (as)
-                SidebarGroupAction { "..." }         // optional action (as)
-                SidebarGroupContent {                // wraps menus
-                    SidebarMenu {
-                        SidebarMenuItem {
-                            SidebarMenuButton {      // primary item (as)
+        Sidebar::Content {
+            Sidebar::Group {
+                Sidebar::GroupLabel { "..." }          // optional label (as)
+                Sidebar::GroupAction { "..." }         // optional action (as)
+                Sidebar::GroupContent {                // wraps menus
+                    Sidebar::Menu {
+                        Sidebar::MenuItem {
+                            Sidebar::MenuButton {      // primary item (as)
                                 is_active: true,     // highlight state
                                 tooltip: rsx!("..."),// Option<Element>; wraps tooltip only when Some
                                 Icon {}              // icon node
                                 span { "..." }       // text node
                             }
-                            SidebarMenuAction { show_on_hover: true, Icon {} } // trailing action (as)
-                            SidebarMenuBadge { "+..." }                        // optional badge
+                            Sidebar::MenuAction { show_on_hover: true, Icon {} } // trailing action (as)
+                            Sidebar::MenuBadge { "+..." }                        // optional badge
                         }
-                        SidebarMenuItem {            // nested submenu
-                            SidebarMenuSub {
-                                SidebarMenuSubItem {
-                                    SidebarMenuSubButton { "..." } // submenu button/link (as)
+                        Sidebar::MenuItem {            // nested submenu
+                            Sidebar::MenuSub {
+                                Sidebar::MenuSubItem {
+                                    Sidebar::MenuSubButton { "..." } // submenu button/link (as)
                                 }
                             }
                         }
@@ -56,16 +57,16 @@ SidebarProvider {
         }
 
         // Layout -  Footer
-        SidebarFooter {
-            SidebarMenu { /* ... */ }
+        Sidebar::Footer {
+            Sidebar::Menu { /* ... */ }
         }
     }
 
     // Optional desktop rail controller placed between rail and content
-    SidebarRail {}                               // draggable resize handle
+    Sidebar::Rail {}                               // draggable resize handle
 
     // Layout - Main content area beside the rail
-    SidebarInset { /* ... */ }
+    Sidebar::Inset { /* ... */ }
 }
 ```
 
@@ -73,38 +74,38 @@ SidebarProvider {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `SidebarProvider` | `Inline props` | `SidebarProvider` sub-component. |
-| `Sidebar` | `Inline props` | `Sidebar` sub-component. |
-| `SidebarTrigger` | `Inline props` | `SidebarTrigger` sub-component. |
-| `SidebarRail` | `Inline props` | `SidebarRail` sub-component. |
-| `SidebarInset` | `Inline props` | `SidebarInset` sub-component. |
-| `SidebarHeader` | `Inline props` | `SidebarHeader` sub-component. |
-| `SidebarContent` | `Inline props` | `SidebarContent` sub-component. |
-| `SidebarFooter` | `Inline props` | `SidebarFooter` sub-component. |
-| `SidebarSeparator` | `Inline props` | `SidebarSeparator` sub-component. |
-| `SidebarGroup` | `Inline props` | `SidebarGroup` sub-component. |
-| `SidebarGroupLabel` | `Inline props` | `SidebarGroupLabel` sub-component. |
-| `SidebarGroupAction` | `Inline props` | `SidebarGroupAction` sub-component. |
-| `SidebarGroupContent` | `Inline props` | `SidebarGroupContent` sub-component. |
-| `SidebarMenu` | `Inline props` | `SidebarMenu` sub-component. |
-| `SidebarMenuItem` | `Inline props` | `SidebarMenuItem` sub-component. |
-| `SidebarMenuButton` | `Inline props` | `SidebarMenuButton` sub-component. |
-| `SidebarMenuAction` | `Inline props` | `SidebarMenuAction` sub-component. |
-| `SidebarMenuBadge` | `Inline props` | `SidebarMenuBadge` sub-component. |
-| `SidebarMenuSkeleton` | `Inline props` | `SidebarMenuSkeleton` sub-component. |
-| `SidebarMenuSub` | `Inline props` | `SidebarMenuSub` sub-component. |
-| `SidebarMenuSubItem` | `Inline props` | `SidebarMenuSubItem` sub-component. |
-| `SidebarMenuSubButton` | `Inline props` | `SidebarMenuSubButton` sub-component. |
+| `Sidebar::Provider` | `Inline props` | `Sidebar::Provider` sub-component. |
+| `Sidebar::Root` | `Inline props` | `Sidebar::Root` sub-component. |
+| `Sidebar::Trigger` | `Inline props` | `Sidebar::Trigger` sub-component. |
+| `Sidebar::Rail` | `Inline props` | `Sidebar::Rail` sub-component. |
+| `Sidebar::Inset` | `Inline props` | `Sidebar::Inset` sub-component. |
+| `Sidebar::Header` | `Inline props` | `Sidebar::Header` sub-component. |
+| `Sidebar::Content` | `Inline props` | `Sidebar::Content` sub-component. |
+| `Sidebar::Footer` | `Inline props` | `Sidebar::Footer` sub-component. |
+| `Sidebar::Separator` | `Inline props` | `Sidebar::Separator` sub-component. |
+| `Sidebar::Group` | `Inline props` | `Sidebar::Group` sub-component. |
+| `Sidebar::GroupLabel` | `Inline props` | `Sidebar::GroupLabel` sub-component. |
+| `Sidebar::GroupAction` | `Inline props` | `Sidebar::GroupAction` sub-component. |
+| `Sidebar::GroupContent` | `Inline props` | `Sidebar::GroupContent` sub-component. |
+| `Sidebar::Menu` | `Inline props` | `Sidebar::Menu` sub-component. |
+| `Sidebar::MenuItem` | `Inline props` | `Sidebar::MenuItem` sub-component. |
+| `Sidebar::MenuButton` | `Inline props` | `Sidebar::MenuButton` sub-component. |
+| `Sidebar::MenuAction` | `Inline props` | `Sidebar::MenuAction` sub-component. |
+| `Sidebar::MenuBadge` | `Inline props` | `Sidebar::MenuBadge` sub-component. |
+| `Sidebar::MenuSkeleton` | `Inline props` | `Sidebar::MenuSkeleton` sub-component. |
+| `Sidebar::MenuSub` | `Inline props` | `Sidebar::MenuSub` sub-component. |
+| `Sidebar::MenuSubItem` | `Inline props` | `Sidebar::MenuSubItem` sub-component. |
+| `Sidebar::MenuSubButton` | `Inline props` | `Sidebar::MenuSubButton` sub-component. |
 
 ## Props & API Reference
 
-### `SidebarGroupLabel`
+### `Sidebar::GroupLabel`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `r#as` | `Option<Callback<Vec<Attribute>, Element>>` | `None` | — |
 
-### `SidebarGroupAction`
+### `Sidebar::GroupAction`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

@@ -1,7 +1,8 @@
 use std::rc::Rc;
 
 use dioxus::prelude::*;
-use dioxus_components::data_grid::{Aggregate, DataGrid, GridColumn};
+use dioxus_components::DataGrid;
+use dioxus_components::data_grid::{Aggregate, GridColumn};
 use dioxus_icons::lucide::{
     Columns3, Eye, Funnel, LayoutGrid, Plus, RotateCcw, Star, Table2, Trash2, TrendingUp, X,
 };
@@ -160,7 +161,7 @@ fn initials(name: &str) -> String {
 
 fn status_dot_class(status: &str) -> &'static str {
     match status {
-        "Active" => "bg-emerald-500",
+        "Active" => "bg-[var(--secondary-success-color)]",
         "Review" => "bg-amber-500",
         _ => "bg-foreground-subtle",
     }
@@ -900,7 +901,7 @@ pub fn Demo() -> Element {
                     }
                 }
             } else {
-                DataGrid::<TeamMember> {
+                DataGrid::Root::<TeamMember> {
                     rows,
                     columns,
                     row_id: |r: &TeamMember| r.id.to_string(),

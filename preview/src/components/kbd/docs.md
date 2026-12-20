@@ -8,15 +8,15 @@ Install via the CLI (`dx components add kbd`) and import the component parts:
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::kbd::{Kbd, KbdGroup};
+use dioxus_components::Kbd;
 ```
 
 ## Component Structure
 
 ```rust
-KbdGroup {
-    Kbd { "Ctrl" }
-    Kbd { "K" }
+Kbd::Group {
+    Kbd::Root { "Ctrl" }
+    Kbd::Root { "K" }
 }
 ```
 
@@ -24,8 +24,8 @@ KbdGroup {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Kbd` | `KbdPrimitive::RootProps` | `Kbd` sub-component. |
-| `KbdGroup` | `KbdPrimitive::GroupProps` | `KbdGroup` sub-component. |
+| `Kbd::Root` | `KbdPrimitive::RootProps` | `Kbd::Root` sub-component. |
+| `Kbd::Group` | `KbdPrimitive::GroupProps` | `Kbd::Group` sub-component. |
 
 ## Props & API Reference
 

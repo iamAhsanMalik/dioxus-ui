@@ -8,47 +8,48 @@ Install via the CLI (`dx components add item`) and import the component parts:
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::item::{ItemGroup, ItemSeparator, Item, ItemMedia, ItemContent, ItemTitle, ItemDescription, ItemActions, ItemVariant, ItemSize, ItemMediaVariant};
+use dioxus_components::Item;
+use dioxus_components::item::{ItemVariant, ItemSize, ItemMediaVariant};
 ```
 
 ## Component Structure
 
 ```rust
-ItemGroup {
-    Item {
+Item::Group {
+    Item::Root {
         // Available variants: Default, Outline, Muted
         variant: ItemVariant::Outline,
 
         // Available sizes: Default, Sm
         size: ItemSize::Default,
 
-        ItemHeader {
+        Item::Header {
             "Optional header"
         }
 
-        ItemMedia {
+        Item::Media {
             // Media variants: Default, Icon, Image
             variant: ItemMediaVariant::Image,
             img { src: "/path/to/image.png", alt: "Description" }
         }
 
-        ItemContent {
-            ItemTitle { "Item title" }
-            ItemDescription { "Detailed description that can span multiple lines." }
+        Item::Content {
+            Item::Title { "Item title" }
+            Item::Description { "Detailed description that can span multiple lines." }
         }
 
-        ItemActions {
+        Item::Actions {
             button { "Primary action" }
         }
 
-        ItemFooter {
+        Item::Footer {
             "Optional footer"
         }
     }
 
-    ItemSeparator {}
+    Item::Separator {}
 
-    Item {
+    Item::Root {
         // ... next item in the group
     }
 }
@@ -58,16 +59,16 @@ ItemGroup {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `ItemGroup` | `Inline props` | `ItemGroup` sub-component. |
-| `ItemSeparator` | `Inline props` | `ItemSeparator` sub-component. |
-| `Item` | `Inline props` | `Item` sub-component. |
-| `ItemMedia` | `Inline props` | `ItemMedia` sub-component. |
-| `ItemContent` | `Inline props` | `ItemContent` sub-component. |
-| `ItemTitle` | `Inline props` | `ItemTitle` sub-component. |
-| `ItemDescription` | `Inline props` | `ItemDescription` sub-component. |
-| `ItemActions` | `Inline props` | `ItemActions` sub-component. |
-| `ItemHeader` | `Inline props` | `ItemHeader` sub-component. |
-| `ItemFooter` | `Inline props` | `ItemFooter` sub-component. |
+| `Item::Group` | `Inline props` | `Item::Group` sub-component. |
+| `Item::Separator` | `Inline props` | `Item::Separator` sub-component. |
+| `Item::Root` | `Inline props` | `Item::Root` sub-component. |
+| `Item::Media` | `Inline props` | `Item::Media` sub-component. |
+| `Item::Content` | `Inline props` | `Item::Content` sub-component. |
+| `Item::Title` | `Inline props` | `Item::Title` sub-component. |
+| `Item::Description` | `Inline props` | `Item::Description` sub-component. |
+| `Item::Actions` | `Inline props` | `Item::Actions` sub-component. |
+| `Item::Header` | `Inline props` | `Item::Header` sub-component. |
+| `Item::Footer` | `Inline props` | `Item::Footer` sub-component. |
 
 ## Props & API Reference
 

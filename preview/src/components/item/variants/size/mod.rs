@@ -1,4 +1,5 @@
-use dioxus_components::item::*;
+use dioxus_components::Item;
+use dioxus_components::item::{ItemSize, ItemVariant};
 use crate::components::button::{Button, ButtonVariant};
 use dioxus::prelude::*;
 use dioxus_icons::lucide::{BadgeCheck, ChevronRight};
@@ -13,28 +14,28 @@ pub fn Demo() -> Element {
             width: "100%",
             max_width: "28rem",
 
-            Item { variant: ItemVariant::Outline,
-                ItemContent {
-                    ItemTitle { "Basic Item" }
-                    ItemDescription { "A simple item with title and description." }
+            Item::Root { variant: ItemVariant::Outline,
+                Item::Content {
+                    Item::Title { "Basic Item" }
+                    Item::Description { "A simple item with title and description." }
                 }
-                ItemActions {
+                Item::Actions {
                     Button { variant: ButtonVariant::Outline, "Action" }
                 }
             }
 
-            Item {
+            Item::Root {
                 variant: ItemVariant::Outline,
                 size: ItemSize::Sm,
                 as: move |attrs: Vec<Attribute>| rsx! {
                     a { href: "#", ..attrs,
-                        ItemMedia {
+                        Item::Media {
                             BadgeCheckIcon {}
                         }
-                        ItemContent {
-                            ItemTitle { "Your profile has been verified." }
+                        Item::Content {
+                            Item::Title { "Your profile has been verified." }
                         }
-                        ItemActions {
+                        Item::Actions {
                             ChevronRightIcon {}
                         }
                     }

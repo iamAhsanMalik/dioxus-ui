@@ -8,19 +8,19 @@ Install via the CLI (`dx components add hover_card`) and import the component pa
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::hover_card::{HoverCard, HoverCardTrigger, HoverCardContent};
+use dioxus_components::HoverCard;
 ```
 
 ## Component Structure
 
 ```rust
 // The HoverCard component wraps the trigger element and the content that will be displayed on hover.
-HoverCard {
-    HoverCardTrigger {
+HoverCard::Root {
+    HoverCard::Trigger {
         // Anything inside the trigger (icon, text, rich markup) acts as the hover target.
         {children}
     }
-    HoverCardContent {
+    HoverCard::Content {
         side: ContentSide::Bottom,
         align: ContentAlign::Start,
         {children}
@@ -32,13 +32,13 @@ HoverCard {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `HoverCard` | `HoverCard::RootProps` | `HoverCard` sub-component. |
-| `HoverCardTrigger` | `HoverCard::TriggerProps` | `HoverCardTrigger` sub-component. |
-| `HoverCardContent` | `HoverCard::PopupProps` | `HoverCardContent` sub-component. |
+| `HoverCard::Root` | `HoverCard::RootProps` | `HoverCard::Root` sub-component. |
+| `HoverCard::Trigger` | `HoverCard::TriggerProps` | `HoverCard::Trigger` sub-component. |
+| `HoverCard::Content` | `HoverCard::PopupProps` | `HoverCard::Content` sub-component. |
 
 ## Props & API Reference
 
-### `HoverCard`
+### `HoverCard::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -47,13 +47,13 @@ HoverCard {
 | `on_open_change` | `Callback<bool>` | `default` | Callback when open state changes |
 | `disabled` | `ReadSignal<bool>` | `default` | Whether the hover card is disabled |
 
-### `HoverCardTrigger`
+### `HoverCard::Trigger`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `id` | `ReadSignal<Option<String>>` | `default` | Optional ID for the trigger element |
 
-### `HoverCardContent`
+### `HoverCard::Content`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

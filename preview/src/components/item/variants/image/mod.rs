@@ -1,4 +1,5 @@
-use dioxus_components::item::*;
+use dioxus_components::Item;
+use dioxus_components::item::{ItemMediaVariant, ItemVariant};
 use dioxus::prelude::*;
 
 const TRACKS: &[(&str, &str, &str, &str)] = &[
@@ -26,25 +27,25 @@ pub fn Demo() -> Element {
             width: "100%",
             max_width: "28rem",
 
-            ItemGroup { gap: "1rem",
+            Item::Group { gap: "1rem",
                 for (title , artist , album , duration) in TRACKS.iter() {
-                    Item {
+                    Item::Root {
                         variant: ItemVariant::Outline,
                         as: move |attrs: Vec<Attribute>| rsx! {
                             a { href: "#", ..attrs,
-                                ItemMedia { variant: ItemMediaVariant::Image,
+                                Item::Media { variant: ItemMediaVariant::Image,
                                     img {
                                         src: "https://avatar.vercel.sh/{title}",
                                         alt: "{title}",
                                         style: "filter: grayscale(1)",
                                     }
                                 }
-                                ItemContent {
-                                    ItemTitle { "{title} — {album}" }
-                                    ItemDescription { "{artist}" }
+                                Item::Content {
+                                    Item::Title { "{title} — {album}" }
+                                    Item::Description { "{artist}" }
                                 }
-                                ItemContent { flex: "none",
-                                    ItemDescription { "{duration}" }
+                                Item::Content { flex: "none",
+                                    Item::Description { "{duration}" }
                                 }
                             }
                         },

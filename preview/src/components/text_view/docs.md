@@ -8,13 +8,14 @@ Install via the CLI (`dx components add text_view`) and import the component par
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::text_view::{TextView, TextViewContent, TextViewCodeBlock, TextBlock};
+use dioxus_components::TextView;
+use dioxus_components::text_view::TextBlock;
 ```
 
 ## Component Structure
 
 ```rust
-TextView {
+TextView::Root {
     source: "# Guide
 
 - Fast
@@ -26,20 +27,20 @@ TextView {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `TextView` | `TextViewPrimitive::RootProps` | `TextView` sub-component. |
-| `TextViewContent` | `TextViewPrimitive::ContentProps` | `TextViewContent` sub-component. |
-| `TextViewCodeBlock` | `TextViewPrimitive::CodeBlockProps` | `TextViewCodeBlock` sub-component. |
+| `TextView::Root` | `TextViewPrimitive::RootProps` | `TextView::Root` sub-component. |
+| `TextView::Content` | `TextViewPrimitive::ContentProps` | `TextView::Content` sub-component. |
+| `TextView::CodeBlock` | `TextViewPrimitive::CodeBlockProps` | `TextView::CodeBlock` sub-component. |
 
 ## Props & API Reference
 
-### `TextView`
+### `TextView::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `source` | `ReadSignal<String>` | `required` | Markdown or plain-text source string. |
 | `on_copy_code` | `Callback<String>` | `default` | Optional callback invoked when a code block's Copy button is clicked. |
 
-### `TextViewCodeBlock`
+### `TextView::CodeBlock`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

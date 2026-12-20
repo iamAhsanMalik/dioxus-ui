@@ -8,19 +8,20 @@ Install via the CLI (`dx components add stepper`) and import the component parts
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::stepper::{Stepper, StepperItem, StepperTrigger, StepperIndicator, StepperTitle, StepperDescription, StepperSeparator, StepperOrientation, StepState};
+use dioxus_components::Stepper;
+use dioxus_components::stepper::{StepperOrientation, StepState};
 ```
 
 ## Component Structure
 
 ```rust
-Stepper {
+Stepper::Root {
     default_step: 0,
-    StepperItem {
+    Stepper::Item {
         index: 0,
-        StepperTrigger {
-            StepperIndicator {}
-            StepperTitle { "Account" }
+        Stepper::Trigger {
+            Stepper::Indicator {}
+            Stepper::Title { "Account" }
         }
     }
 }
@@ -30,17 +31,17 @@ Stepper {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Stepper` | `StepperPrimitive::RootProps` | `Stepper` sub-component. |
-| `StepperItem` | `StepperPrimitive::ItemProps` | `StepperItem` sub-component. |
-| `StepperTrigger` | `StepperPrimitive::TriggerProps` | `StepperTrigger` sub-component. |
-| `StepperIndicator` | `StepperPrimitive::IndicatorProps` | `StepperIndicator` sub-component. |
-| `StepperTitle` | `StepperPrimitive::TitleProps` | `StepperTitle` sub-component. |
-| `StepperDescription` | `StepperPrimitive::DescriptionProps` | `StepperDescription` sub-component. |
-| `StepperSeparator` | `StepperPrimitive::SeparatorProps` | `StepperSeparator` sub-component. |
+| `Stepper::Root` | `StepperPrimitive::RootProps` | `Stepper::Root` sub-component. |
+| `Stepper::Item` | `StepperPrimitive::ItemProps` | `Stepper::Item` sub-component. |
+| `Stepper::Trigger` | `StepperPrimitive::TriggerProps` | `Stepper::Trigger` sub-component. |
+| `Stepper::Indicator` | `StepperPrimitive::IndicatorProps` | `Stepper::Indicator` sub-component. |
+| `Stepper::Title` | `StepperPrimitive::TitleProps` | `Stepper::Title` sub-component. |
+| `Stepper::Description` | `StepperPrimitive::DescriptionProps` | `Stepper::Description` sub-component. |
+| `Stepper::Separator` | `StepperPrimitive::SeparatorProps` | `Stepper::Separator` sub-component. |
 
 ## Props & API Reference
 
-### `Stepper`
+### `Stepper::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -51,7 +52,7 @@ Stepper {
 | `orientation` | `ReadSignal<StepperOrientation>` | `default` | Layout direction. Defaults to `StepperOrientation::Horizontal`. |
 | `aria_label` | `String` | `"Progress steps"` | Accessible label for the step list. |
 
-### `StepperItem`
+### `Stepper::Item`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

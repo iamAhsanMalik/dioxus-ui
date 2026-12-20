@@ -8,18 +8,18 @@ Install via the CLI (`dx components add toggle_group`) and import the component 
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::toggle_group::{ToggleGroup, ToggleItem};
+use dioxus_components::ToggleGroup;
 ```
 
 ## Component Structure
 
 ```rust
 // The ToggleGroup component wraps all toggle items in the group.
-ToggleGroup {
+ToggleGroup::Root {
     // The orientation of the toggle group, true for horizontal and false for vertical.
     horizontal: true,
     // The toggle item represents each individual toggle button in the group.
-    ToggleItem {
+    ToggleGroup::Item {
         // The index of the toggle item, used to determine the order in which items are focused.
         index: 0,
         // The contents of the toggle item button
@@ -32,12 +32,12 @@ ToggleGroup {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `ToggleGroup` | `ToggleGroup::RootProps` | `ToggleGroup` sub-component. |
-| `ToggleItem` | `ToggleGroup::ItemProps` | `ToggleItem` sub-component. |
+| `ToggleGroup::Root` | `ToggleGroup::RootProps` | `ToggleGroup::Root` sub-component. |
+| `ToggleGroup::Item` | `ToggleGroup::ItemProps` | `ToggleGroup::Item` sub-component. |
 
 ## Props & API Reference
 
-### `ToggleGroup`
+### `ToggleGroup::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -49,7 +49,7 @@ ToggleGroup {
 | `horizontal` | `ReadSignal<bool>` | `default` | Whether the toggle group is horizontal or vertical. |
 | `roving_loop` | `ReadSignal<bool>` | `true` | Whether focus should loop around when reaching the end. |
 
-### `ToggleItem`
+### `ToggleGroup::Item`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

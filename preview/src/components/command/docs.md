@@ -8,18 +8,18 @@ Install via the CLI (`dx components add command`) and import the component parts
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::command::{Command, CommandInput, CommandList, CommandEmpty, CommandGroup, CommandGroupLabel, CommandItem, CommandSeparator};
+use dioxus_components::Command;
 ```
 
 ## Component Structure
 
 ```rust
-Command {
-    CommandInput { placeholder: "Type a command..." }
-    CommandList {
-        CommandEmpty { "No results found." }
-        CommandGroup {
-            CommandItem { value: "calendar".to_string(), "Calendar" }
+Command::Root {
+    Command::Input { placeholder: "Type a command..." }
+    Command::List {
+        Command::Empty { "No results found." }
+        Command::Group {
+            Command::Item { value: "calendar".to_string(), "Calendar" }
         }
     }
 }
@@ -29,18 +29,18 @@ Command {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Command` | `CommandPrimitive::RootProps` | `Command` sub-component. |
-| `CommandInput` | `CommandPrimitive::InputProps` | `CommandInput` sub-component. |
-| `CommandList` | `CommandPrimitive::ListProps` | `CommandList` sub-component. |
-| `CommandEmpty` | `CommandPrimitive::EmptyProps` | `CommandEmpty` sub-component. |
-| `CommandGroup` | `CommandPrimitive::GroupProps` | `CommandGroup` sub-component. |
-| `CommandGroupLabel` | `CommandPrimitive::GroupLabelProps` | `CommandGroupLabel` sub-component. |
-| `CommandItem` | `CommandPrimitive::ItemProps` | `CommandItem` sub-component. |
-| `CommandSeparator` | `CommandPrimitive::SeparatorProps` | `CommandSeparator` sub-component. |
+| `Command::Root` | `CommandPrimitive::RootProps` | `Command::Root` sub-component. |
+| `Command::Input` | `CommandPrimitive::InputProps` | `Command::Input` sub-component. |
+| `Command::List` | `CommandPrimitive::ListProps` | `Command::List` sub-component. |
+| `Command::Empty` | `CommandPrimitive::EmptyProps` | `Command::Empty` sub-component. |
+| `Command::Group` | `CommandPrimitive::GroupProps` | `Command::Group` sub-component. |
+| `Command::GroupLabel` | `CommandPrimitive::GroupLabelProps` | `Command::GroupLabel` sub-component. |
+| `Command::Item` | `CommandPrimitive::ItemProps` | `Command::Item` sub-component. |
+| `Command::Separator` | `CommandPrimitive::SeparatorProps` | `Command::Separator` sub-component. |
 
 ## Props & API Reference
 
-### `Command`
+### `Command::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -50,20 +50,20 @@ Command {
 | `on_select` | `Callback<String>` | `default` | Called when an item is selected via click or Enter. |
 | `on_query_change` | `Callback<String>` | `default` | Called when the search query changes. |
 
-### `CommandInput`
+### `Command::Input`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `placeholder` | `Option<String>` | `default` | Optional placeholder text. |
 | `on_value_change` | `Callback<String>` | `default` | Called when the search input value changes. |
 
-### `CommandList`
+### `Command::List`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `aria_label` | `String` | `"Suggestions"` | Accessible label for the command listbox. |
 
-### `CommandItem`
+### `Command::Item`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

@@ -8,15 +8,16 @@ Install via the CLI (`dx components add theme`) and import the component parts:
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::theme::{ThemeProvider, ThemeToggle, ThemeMode};
+use dioxus_components::Theme;
+use dioxus_components::theme::ThemeMode;
 ```
 
 ## Component Structure
 
 ```rust
-ThemeProvider {
+Theme::Provider {
     default_mode: ThemeMode::Light,
-    ThemeToggle { "Toggle theme" }
+    Theme::Toggle { "Toggle theme" }
 }
 ```
 
@@ -24,12 +25,12 @@ ThemeProvider {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `ThemeProvider` | `ThemePrimitive::ProviderProps` | `ThemeProvider` sub-component. |
-| `ThemeToggle` | `ThemePrimitive::ToggleProps` | `ThemeToggle` sub-component. |
+| `Theme::Provider` | `ThemePrimitive::ProviderProps` | `Theme::Provider` sub-component. |
+| `Theme::Toggle` | `ThemePrimitive::ToggleProps` | `Theme::Toggle` sub-component. |
 
 ## Props & API Reference
 
-### `ThemeProvider`
+### `Theme::Provider`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -39,7 +40,7 @@ ThemeProvider {
 | `persist_key` | `Option<&'static str>` | `default` | Optional `localStorage` key for persisting the user's chosen theme. |
 | `sync_document` | `ReadSignal<bool>` | `true` | Whether to synchronize `data-theme` onto the document root (`<html>`). Set to `false` for locally scoped theme preview surfaces. |
 
-### `ThemeToggle`
+### `Theme::Toggle`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

@@ -8,13 +8,13 @@ Install via the CLI (`dx components add date_picker`) and import the component p
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::date_picker::{DatePicker, DateRangePicker};
+use dioxus_components::DatePicker;
 ```
 
 ## Component Structure
 
 ```rust
-DatePicker {
+DatePicker::Root {
     // The currently selected date in the date picker (if any).
     selected_date,
     on_value_change: move |v: Option<Date>| {
@@ -35,12 +35,12 @@ DatePicker {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `DatePicker` | `DatePickerProps` | `DatePicker` sub-component. |
-| `DateRangePicker` | `DateRangePickerProps` | `DateRangePicker` sub-component. |
+| `DatePicker::Root` | `DatePickerProps` | `DatePicker::Root` sub-component. |
+| `DatePicker::Range` | `DateRangePickerProps` | `DatePicker::Range` sub-component. |
 
 ## Props & API Reference
 
-### `DatePicker`
+### `DatePicker::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -57,7 +57,7 @@ DatePicker {
 | `disabled_ranges` | `ReadSignal<Vec<DateRange>>` | `default` | Unavailable dates |
 | `roving_loop` | `ReadSignal<bool>` | `false` | Whether focus should loop around when reaching the end. |
 
-### `DateRangePicker`
+### `DatePicker::Range`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

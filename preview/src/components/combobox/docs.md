@@ -12,7 +12,7 @@ Install via the CLI (`dx components add combobox`) and import the component part
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::combobox::{Combobox, ComboboxEmpty, ComboboxOption};
+use dioxus_components::Combobox;
 ```
 
 ## Component Structure
@@ -31,7 +31,7 @@ Combobox::<String> {
     placeholder: "Select framework...",
     aria_label: "Select framework",
     list_aria_label: "Frameworks",
-    ComboboxEmpty { "No framework found." }
+    Combobox::Empty { "No framework found." }
     ComboboxOption::<String> {
         index: 0usize,
         value: "next".to_string(),
@@ -45,13 +45,13 @@ Combobox::<String> {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Combobox` | `ComboboxProps` | `Combobox` sub-component. |
-| `ComboboxEmpty` | `Combobox::EmptyProps` | `ComboboxEmpty` sub-component. |
-| `ComboboxOption` | `Combobox::ItemProps` | `ComboboxOption` sub-component. |
+| `Combobox::Root` | `ComboboxProps` | `Combobox::Root` sub-component. |
+| `Combobox::Empty` | `Combobox::EmptyProps` | `Combobox::Empty` sub-component. |
+| `Combobox::Option` | `Combobox::ItemProps` | `Combobox::Option` sub-component. |
 
 ## Props & API Reference
 
-### `Combobox`
+### `Combobox::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

@@ -8,24 +8,24 @@ Install via the CLI (`dx components add tree_view`) and import the component par
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::tree_view::{TreeView, TreeViewItem, TreeViewTrigger, TreeViewContent, TreeViewIndicator};
+use dioxus_components::TreeView;
 ```
 
 ## Component Structure
 
 ```rust
-TreeView {
+TreeView::Root {
     default_expanded: vec!["src".to_string()],
-    TreeViewItem {
+    TreeView::Item {
         value: "src".to_string(),
-        TreeViewTrigger {
-            TreeViewIndicator {}
+        TreeView::Trigger {
+            TreeView::Indicator {}
             "src"
         }
-        TreeViewContent {
-            TreeViewItem {
+        TreeView::Content {
+            TreeView::Item {
                 value: "src/main.rs".to_string(),
-                TreeViewTrigger { "main.rs" }
+                TreeView::Trigger { "main.rs" }
             }
         }
     }
@@ -36,15 +36,15 @@ TreeView {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `TreeView` | `TreeViewPrimitive::RootProps` | `TreeView` sub-component. |
-| `TreeViewItem` | `TreeViewPrimitive::ItemProps` | `TreeViewItem` sub-component. |
-| `TreeViewTrigger` | `TreeViewPrimitive::TriggerProps` | `TreeViewTrigger` sub-component. |
-| `TreeViewContent` | `TreeViewPrimitive::ContentProps` | `TreeViewContent` sub-component. |
-| `TreeViewIndicator` | `TreeViewPrimitive::IndicatorProps` | `TreeViewIndicator` sub-component. |
+| `TreeView::Root` | `TreeViewPrimitive::RootProps` | `TreeView::Root` sub-component. |
+| `TreeView::Item` | `TreeViewPrimitive::ItemProps` | `TreeView::Item` sub-component. |
+| `TreeView::Trigger` | `TreeViewPrimitive::TriggerProps` | `TreeView::Trigger` sub-component. |
+| `TreeView::Content` | `TreeViewPrimitive::ContentProps` | `TreeView::Content` sub-component. |
+| `TreeView::Indicator` | `TreeViewPrimitive::IndicatorProps` | `TreeView::Indicator` sub-component. |
 
 ## Props & API Reference
 
-### `TreeView`
+### `TreeView::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -57,7 +57,7 @@ TreeView {
 | `on_selected_change` | `Callback<Vec<String>>` | `default` | Callback invoked when the selection changes. |
 | `multi_select` | `ReadSignal<bool>` | `default` | Allow selecting multiple tree items simultaneously. |
 
-### `TreeViewItem`
+### `TreeView::Item`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

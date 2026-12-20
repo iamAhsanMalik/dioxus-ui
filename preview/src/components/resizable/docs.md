@@ -8,16 +8,17 @@ Install via the CLI (`dx components add resizable`) and import the component par
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::resizable::{ResizableGroup, ResizablePanel, ResizableHandle, Orientation};
+use dioxus_components::Resizable;
+use dioxus_components::resizable::Orientation;
 ```
 
 ## Component Structure
 
 ```rust
-ResizableGroup {
-    ResizablePanel { index: 0, "Left" }
-    ResizableHandle { index: 0 }
-    ResizablePanel { index: 1, "Right" }
+Resizable::Group {
+    Resizable::Panel { index: 0, "Left" }
+    Resizable::Handle { index: 0 }
+    Resizable::Panel { index: 1, "Right" }
 }
 ```
 
@@ -25,13 +26,13 @@ ResizableGroup {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `ResizableGroup` | `ResizablePrimitive::GroupProps` | `ResizableGroup` sub-component. |
-| `ResizablePanel` | `ResizablePrimitive::PanelProps` | `ResizablePanel` sub-component. |
-| `ResizableHandle` | `ResizablePrimitive::HandleProps` | `ResizableHandle` sub-component. |
+| `Resizable::Group` | `ResizablePrimitive::GroupProps` | `Resizable::Group` sub-component. |
+| `Resizable::Panel` | `ResizablePrimitive::PanelProps` | `Resizable::Panel` sub-component. |
+| `Resizable::Handle` | `ResizablePrimitive::HandleProps` | `Resizable::Handle` sub-component. |
 
 ## Props & API Reference
 
-### `ResizableGroup`
+### `Resizable::Group`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -39,7 +40,7 @@ ResizableGroup {
 | `default_sizes` | `Vec<f64>` | `default` | Optional initial panel percentage sizes (e.g. `vec![30.0, 70.0]`). |
 | `on_layout_change` | `Callback<Vec<f64>>` | `default` | Called whenever panel percentage sizes change. |
 
-### `ResizablePanel`
+### `Resizable::Panel`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -48,7 +49,7 @@ ResizableGroup {
 | `min_size` | `f64` | `5.0` | Minimum percentage size (defaults to `5.0`). |
 | `max_size` | `f64` | `95.0` | Maximum percentage size (defaults to `95.0`). |
 
-### `ResizableHandle`
+### `Resizable::Handle`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

@@ -8,20 +8,21 @@ Install via the CLI (`dx components add tag_group`) and import the component par
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::tag_group::{TagGroup, TagGroupMulti, TagGroupLabel, TagGroupEmpty, TagList, Tag, RemoveButton};
+use dioxus_components::TagGroup;
+use dioxus_components::tag_group::RemoveButton;
 ```
 
 ## Component Structure
 
 ```rust
-TagGroup {
+TagGroup::Root {
     value: Some(value.into()),
     on_value_change: move |value| { /* ... */ },
-    TagGroupLabel { "Labels" }
-    TagList {
-        TagGroupEmpty { "No tags" }
-        Tag { index: 0usize, value: "bug", "bug" RemoveButton {} }
-        Tag { index: 1usize, value: "feature", disabled: true, "feature" }
+    TagGroup::Label { "Labels" }
+    TagGroup::List {
+        TagGroup::Empty { "No tags" }
+        TagGroup::Item { index: 0usize, value: "bug", "bug" RemoveButton {} }
+        TagGroup::Item { index: 1usize, value: "feature", disabled: true, "feature" }
     }
 }
 ```
@@ -30,17 +31,17 @@ TagGroup {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `TagGroup` | `TagGroup::RootProps` | `TagGroup` sub-component. |
-| `TagGroupMulti` | `TagGroup::MultiProps` | `TagGroupMulti` sub-component. |
-| `TagGroupLabel` | `TagGroup::LabelProps` | `TagGroupLabel` sub-component. |
-| `TagGroupEmpty` | `TagGroup::EmptyProps` | `TagGroupEmpty` sub-component. |
-| `TagList` | `TagGroup::ListProps` | `TagList` sub-component. |
-| `Tag` | `TagProps` | `Tag` sub-component. |
+| `TagGroup::Root` | `TagGroup::RootProps` | `TagGroup::Root` sub-component. |
+| `TagGroup::Multi` | `TagGroup::MultiProps` | `TagGroup::Multi` sub-component. |
+| `TagGroup::Label` | `TagGroup::LabelProps` | `TagGroup::Label` sub-component. |
+| `TagGroup::Empty` | `TagGroup::EmptyProps` | `TagGroup::Empty` sub-component. |
+| `TagGroup::List` | `TagGroup::ListProps` | `TagGroup::List` sub-component. |
+| `TagGroup::Item` | `TagProps` | `TagGroup::Item` sub-component. |
 | `RemoveButton` | `Inline props` | `RemoveButton` sub-component. |
 
 ## Props & API Reference
 
-### `TagGroup`
+### `TagGroup::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -53,7 +54,7 @@ TagGroup {
 | `escape_clears_selection` | `ReadSignal<bool>` | `true` | Whether pressing Escape clears the current selection. |
 | `roving_loop` | `ReadSignal<bool>` | `true` | Whether keyboard focus loops from the last tag to the first and vice versa. |
 
-### `TagGroupMulti`
+### `TagGroup::Multi`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -66,13 +67,13 @@ TagGroup {
 | `escape_clears_selection` | `ReadSignal<bool>` | `true` | Whether pressing Escape clears the current selection. |
 | `roving_loop` | `ReadSignal<bool>` | `true` | Whether keyboard focus loops from the last tag to the first and vice versa. |
 
-### `TagGroupLabel`
+### `TagGroup::Label`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `id` | `ReadSignal<Option<String>>` | `default` | Optional ID for the label element. |
 
-### `Tag`
+### `TagGroup::Item`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

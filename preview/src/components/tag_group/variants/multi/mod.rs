@@ -1,6 +1,7 @@
 use dioxus::prelude::*;
 
-use dioxus_components::tag_group::*;
+use dioxus_components::TagGroup;
+use dioxus_components::tag_group::RemoveButton;
 
 #[component]
 pub fn Demo() -> Element {
@@ -8,7 +9,7 @@ pub fn Demo() -> Element {
     let tags = labels.iter().enumerate().map(|(index, &t)| {
         let disabled = matches!(t, "feature" | "example");
         rsx! {
-            Tag {
+            TagGroup::Item {
                 index,
                 value: t,
                 disabled,
@@ -22,13 +23,13 @@ pub fn Demo() -> Element {
     let values_signal = use_memo(move || Some(values()));
 
     rsx! {
-        TagGroupMulti {
+        TagGroup::Multi {
             values: values_signal,
             on_values_change: move |v| values.set(v),
             allow_empty_selection: false,
-            TagGroupLabel { "Labels" }
-            TagList {
-                TagGroupEmpty { "No tags" }
+            TagGroup::Label { "Labels" }
+            TagGroup::List {
+                TagGroup::Empty { "No tags" }
                 {tags}
             }
         }

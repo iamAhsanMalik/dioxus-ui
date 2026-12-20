@@ -8,13 +8,14 @@ Install via the CLI (`dx components add badge`) and import the component parts:
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::badge::{Badge, VerifiedIcon, BadgeVariant};
+use dioxus_components::Badge;
+use dioxus_components::badge::{VerifiedIcon, BadgeVariant};
 ```
 
 ## Component Structure
 
 ```rust
-Badge {
+Badge::Root {
     {children}
 }
 ```
@@ -23,12 +24,12 @@ Badge {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Badge` | `BadgeProps` | `Badge` sub-component. |
+| `Badge::Root` | `BadgeProps` | `Badge::Root` sub-component. |
 | `VerifiedIcon` | `Inline props` | `VerifiedIcon` sub-component. |
 
 ## Props & API Reference
 
-### `Badge`
+### `Badge::Root`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

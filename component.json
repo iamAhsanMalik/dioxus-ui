@@ -80,6 +80,7 @@
     "components/src/components/tooltip",
     "components/src/components/tree_view",
     "components/src/components/virtual_list",
+    "components/src/components/world_map",
     "components/src/components/dock",
     "components/src/components/grid_layout",
     "components/src/components/list"
