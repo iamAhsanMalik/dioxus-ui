@@ -86,7 +86,7 @@ pub(crate) fn Navbar() -> Element {
     let route = router().current::<Route>();
     let on_docs = matches!(
         route,
-        Route::Home { .. } | Route::Docs { .. } | Route::ComponentDemo { .. }
+        Route::Home { .. } | Route::Docs { .. } | Route::Skill { .. } | Route::ComponentDemo { .. }
     );
     let on_catalog = matches!(route, Route::Catalog { .. });
     let on_demos = matches!(route, Route::Demos { .. });

@@ -1,4 +1,5 @@
 use dioxus::prelude::*;
+use dioxus_components::select::{Select, SelectOption};
 use dioxus_components::WorldMap;
 use dioxus_components::world_map::{
     compass_direction, country_center, distance_km, distance_miles, distance_nautical_miles,
@@ -37,6 +38,8 @@ pub fn Demo() -> Element {
     let hubs = use_hook(port_presets);
     let mut origin_idx = use_signal(|| 0usize); // Port Klang (MY)
     let mut dest_idx = use_signal(|| 2usize); // Rotterdam (NL)
+    let origin_val = use_memo(move || Some(origin_idx()));
+    let dest_val = use_memo(move || Some(dest_idx()));
     let mut mode = use_signal(|| RouteMode::Sea);
     let mut projection = use_signal(|| WorldMapProjection::Flat);
     let mut renderer = use_signal(|| WorldMapRenderer::Svg);
@@ -155,20 +158,26 @@ pub fn Demo() -> Element {
 
             div { class: "grid grid-cols-1 gap-3 rounded-lg border border-border bg-surface-subtle p-3.5 sm:grid-cols-[1fr_auto_1fr_auto]",
                 div { class: "flex flex-col gap-1",
-                    label { r#for: "wm-origin", class: "text-[11px] font-semibold uppercase tracking-wider text-foreground-muted",
+                    span { class: "text-[11px] font-semibold uppercase tracking-wider text-foreground-muted",
                         "Origin Hub"
                     }
-                    select {
-                        id: "wm-origin",
-                        class: "rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-foreground outline-none focus:border-[var(--dx-accent)]",
-                        value: "{origin_idx()}",
-                        onchange: move |e: FormEvent| {
-                            if let Ok(idx) = e.value().parse::<usize>() {
-                                origin_idx.set(idx);
+                    div { id: "wm-origin", "data-hub-select": "origin",
+                        Select::<usize> {
+                            width: "100%",
+                            value: Some(origin_val.into()),
+                            on_value_change: move |next: Option<usize>| {
+                                if let Some(idx) = next {
+                                    origin_idx.set(idx);
+                                }
+                            },
+                            for (idx, hub) in hubs.iter().enumerate() {
+                                SelectOption::<usize> {
+                                    index: idx,
+                                    value: idx,
+                                    text_value: hub.name.clone(),
+                                    "{hub.name}"
+                                }
                             }
-                        },
-                        for (idx, hub) in hubs.iter().enumerate() {
-                            option { key: "{idx}", value: "{idx}", selected: origin_idx() == idx, "{hub.name}" }
                         }
                     }
                 }
@@ -187,20 +196,26 @@ pub fn Demo() -> Element {
                     }
                 }
                 div { class: "flex flex-col gap-1",
-                    label { r#for: "wm-dest", class: "text-[11px] font-semibold uppercase tracking-wider text-foreground-muted",
+                    span { class: "text-[11px] font-semibold uppercase tracking-wider text-foreground-muted",
                         "Destination Hub"
                     }
-                    select {
-                        id: "wm-dest",
-                        class: "rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-foreground outline-none focus:border-[var(--dx-accent)]",
-                        value: "{dest_idx()}",
-                        onchange: move |e: FormEvent| {
-                            if let Ok(idx) = e.value().parse::<usize>() {
-                                dest_idx.set(idx);
+                    div { id: "wm-dest", "data-hub-select": "destination",
+                        Select::<usize> {
+                            width: "100%",
+                            value: Some(dest_val.into()),
+                            on_value_change: move |next: Option<usize>| {
+                                if let Some(idx) = next {
+                                    dest_idx.set(idx);
+                                }
+                            },
+                            for (idx, hub) in hubs.iter().enumerate() {
+                                SelectOption::<usize> {
+                                    index: idx,
+                                    value: idx,
+                                    text_value: hub.name.clone(),
+                                    "{hub.name}"
+                                }
                             }
-                        },
-                        for (idx, hub) in hubs.iter().enumerate() {
-                            option { key: "{idx}", value: "{idx}", selected: dest_idx() == idx, "{hub.name}" }
                         }
                     }
                 }

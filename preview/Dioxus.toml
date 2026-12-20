@@ -1,0 +1,5 @@
+[application]
+name = "preview"
+
+[web.app]
+title = "Dioxus Ui"

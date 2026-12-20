@@ -125,12 +125,13 @@
 }
 
 .dx-button[data-style="primary"] {
-  background-color: var(--secondary-color-2);
-  color: var(--primary-color);
+  background-color: var(--dx-accent, var(--secondary-color-2));
+  color: var(--dx-accent-fg, var(--primary-color));
 }
 
 .dx-button[data-style="primary"]:not(:disabled):hover {
-  background-color: var(--dx-secondary-2-90);
+  background-color: var(--dx-accent, var(--dx-secondary-2-90));
+  opacity: 0.9;
 }
 
 .dx-button[data-style="secondary"] {

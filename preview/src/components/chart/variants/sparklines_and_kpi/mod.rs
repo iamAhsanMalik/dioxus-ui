@@ -13,7 +13,8 @@ fn spark_series(name: &str, values: &[f64], color: &str) -> Vec<ChartSeries> {
 
 #[component]
 pub fn Demo() -> Element {
-    let cards: &[(&str, &str, &str, bool, &[f64], &str)] = &[
+    type KpiCard = (&'static str, &'static str, &'static str, bool, &'static [f64], &'static str);
+    let cards: &[KpiCard] = &[
         (
             "Monthly Recurring Revenue",
             "$148.2k",

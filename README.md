@@ -1,85 +1,89 @@
-<div align="center">
-  <h1>Dioxus UI</h1>
-  <p><strong>Fast, accessible, Base UI–style compound components for Dioxus 0.8 — with zero <code>document::eval</code>.</strong></p>
-</div>
+# Dioxus Ui
+
+A modern, accessible, **Blitz-ready** UI component library for [Dioxus 0.8](https://dioxuslabs.com/) — featuring **82 styled components**, **76 headless primitives**, a clean **Compound Component API**, **zero `document::eval`**, and built-in **Light/Dark + Accent theming** across Web, Desktop, Mobile, and Blitz.
+
+[Live Docs & Interactive Showcase](https://iamahsanmalik.github.io/dioxus-ui/) · [Component Catalog](https://iamahsanmalik.github.io/dioxus-ui/catalog) · [llms.txt](https://iamahsanmalik.github.io/dioxus-ui/llms.txt) · [SKILL.md](https://iamahsanmalik.github.io/dioxus-ui/SKILL.md)
 
 ---
 
-**Dioxus UI** is a Rust-native UI component library for [Dioxus](https://dioxuslabs.com) built around two clean layers:
+## Highlights
 
-- **`dioxus-primitives`** — 40 headless, accessible compound component families using Rust-native PascalCase namespaces (`Select::Root`, `Dialog::Popup`, `Command::Input`, `NumberField::Increment`, `Resizable::Panel`, etc.) with **zero `document::eval`** (all browser DOM interactions use typed `web-sys` / `wasm-bindgen` RAII guards).
-- **`dioxus-components`** — Thin styled wrappers built on `dioxus-primitives`. Use them directly as a Cargo crate or copy-paste individual components into your app via the component registry.
-- **`preview`** — Interactive documentation and component gallery built with Dioxus UI itself, deployable as a static web site.
+- **82 Styled Components & 76 Headless Primitives**: Forms, Navigation, Overlays, Feedback, Disclosure, and Data Display — including flagship **DataGrid**, **Chart** (SVG + HTML5 Canvas), **WorldMap** (Flat & 3D Globe, SVG + Canvas, geodesic freight math), **Form** validation, **Command Palette**, **Date/Time Pickers**, **Sidebar**, and **AI Chat Bubbles**.
+- **Compound Component API**: Every multi-part component is ergonomically namespaced (`Dialog::Root`, `DataGrid::Root`, `Chart::Root`, `WorldMap::Root`, `Form::Root`, `Stepper::Root`, `Tabs::Root`, etc.) with clean Rust ergonomics and full ARIA/keyboard support.
+- **100% Blitz & Cross-Target Safe**: Zero `document::eval`, zero unsupported CSS (`backdrop-filter`, `color-mix`, `light-dark`, `position: sticky` in component stylesheets), and automatic SVG fallbacks whenever HTML5 Canvas is unavailable on Blitz, Desktop, or SSR.
+- **Live Theme & Accent System**: Built-in Light/Dark mode plus `neutral`, `ocean`, `emerald`, and `rose` accent presets powered by semantic CSS tokens (`--dx-accent`, `--dx-accent-fg`, `--dx-focus-ring`, `--primary-color-*`, `--secondary-color-*`).
+- **AI & Coding-Agent Ready**: Ships with [`llms.txt`](https://iamahsanmalik.github.io/dioxus-ui/llms.txt), [`llms-full.txt`](https://iamahsanmalik.github.io/dioxus-ui/llms-full.txt), and [`SKILL.md`](https://iamahsanmalik.github.io/dioxus-ui/SKILL.md) plus one-click Markdown doc copy on every component page.
 
-## API Style
+---
 
-Every component family is organized under a PascalCase Rust namespace with semantic parts:
+## Quick Start
+
+### Install via Dioxus CLI
+
+```bash
+dx components add button dialog data_grid chart world_map
+```
+
+### Or add directly in `Cargo.toml`
+
+```toml
+[dependencies]
+dioxus = "0.8.0-alpha.4"
+dioxus-primitives = { git = "https://github.com/iamAhsanMalik/dioxus-ui" }
+dioxus-components = { git = "https://github.com/iamAhsanMalik/dioxus-ui" }
+```
+
+Include the theme stylesheet once at your app root:
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_primitives::{Dialog, Field, Select};
+use dioxus_components::{Button, Dialog};
 
 #[component]
-fn Example() -> Element {
+fn App() -> Element {
     rsx! {
+        document::Link { rel: "stylesheet", href: dioxus_components::THEME }
         Dialog::Root {
-            Dialog::Trigger { "Edit profile" }
-            Dialog::Backdrop {}
-            Dialog::Popup {
-                Dialog::Title { "Profile" }
-                Dialog::Description { "Update your account settings." }
-                Field::Root {
-                    required: true,
-                    Field::Label { "Role" }
-                    Select::Root::<String> {
-                        Select::Trigger {
-                            Select::Value { placeholder: "Choose a role" }
-                            Select::Icon { "▾" }
-                        }
-                        Select::Popup {
-                            Select::Item::<String> { index: 0, value: "eng".into(), "Engineer" }
-                            Select::Item::<String> { index: 1, value: "des".into(), "Designer" }
-                        }
-                    }
-                }
-                Dialog::Close { "Done" }
+            Dialog::Trigger { Button { "Open Dialog" } }
+            Dialog::Content {
+                Dialog::Title { "Welcome to Dioxus Ui" }
+                Dialog::Description { "Accessible, theme-aware components for Web, Desktop, and Blitz." }
             }
         }
     }
 }
 ```
 
-## Component Families (40)
+---
 
-- **Overlays & Menus**: `AlertDialog`, `Command`, `ContextMenu`, `Dialog`, `HoverCard`, `Menu`, `Menubar`, `Navbar`, `Popover`, `Toast`, `Tooltip`
-- **Forms & Inputs**: `Calendar`, `Checkbox`, `ColorPicker`, `Combobox`, `DatePicker`, `Field`, `Fieldset`, `Label`, `NumberField`, `RadioGroup`, `Select`, `Slider`, `Switch`, `TagGroup`, `Toggle`, `ToggleGroup`
-- **Layout & Navigation**: `Accordion`, `AspectRatio`, `Collapsible`, `DragAndDropList`, `Resizable`, `ScrollArea`, `Separator`, `Tabs`, `Toolbar`, `VirtualList`
-- **Display & Feedback**: `Avatar`, `Meter`, `Progress`
+## Workspace Layout
 
-## Workspace Structure
+| Crate / Folder | Purpose |
+| --- | --- |
+| `primitives/` | 76 unstyled, accessible headless primitives (`dioxus-primitives`) |
+| `components/` | 82 styled compound components + theme tokens (`dioxus-components`) |
+| `preview/` | Interactive documentation site, 4-column catalog, live playground & demos |
+| `playwright/` | Cross-browser E2E & WCAG 2.2 AA accessibility test suite (Chromium, Firefox, WebKit) |
 
-- `primitives/` (`dioxus-primitives`): Headless, zero-eval compound primitives with WAI-ARIA roles, keyboard navigation, and `data-*` state attributes.
-- `components/` (`dioxus-components`): Styled component layer and registry source (`components/src/components/<name>/`).
-- `preview/`: Interactive docs & showcase app (builds to a static web site with `dx bundle --web`).
-- `dioxus-attributes/`: Proc-macro helper for ergonomic `attributes!` merging.
+---
 
-## Development & Verification
+## Local Development & Verification
 
-```sh
-# Format check
+```bash
+# Run the interactive docs & preview app
+cd preview && dx serve
+
+# Type-check, lint, format, and unit tests
 cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test -p dioxus-primitives -p dioxus-components
 
-# Host & WASM Clippy (zero warnings)
-cargo clippy --workspace --exclude test-harness -- -D warnings
-cargo clippy -p dioxus-primitives -p dioxus-components --target wasm32-unknown-unknown -- -D warnings
-
-# Unit, SSR, and doc tests
-cargo test --workspace --exclude test-harness
-
-# Run the interactive docs site locally
-dx serve -p preview --web
+# Stylelint (Blitz-safe CSS & idiomatic property order)
+npx stylelint "preview/**/*.css" "components/**/*.css" --max-warnings=0
 ```
 
-## Attribution & License
+---
 
-Derived from [DioxusLabs/dioxus-components](https://github.com/DioxusLabs/dioxus-components) and dual-licensed under [MIT](./LICENSE-MIT) and [Apache-2.0](./LICENSE-APACHE).
+## License
+
+Dual-licensed under [MIT](LICENSE-MIT) and [Apache-2.0](LICENSE-APACHE).

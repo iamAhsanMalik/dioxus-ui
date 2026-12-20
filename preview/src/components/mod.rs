@@ -50,7 +50,9 @@ pub fn category_of(name: &str) -> ComponentCategory {
         | "virtual_list" | "scroll_area" | "tag_group" | "carousel" | "data_grid"
         | "description_list" | "image" | "kbd" | "resizable" | "status_bar" | "theme"
         | "attachment" | "bubble" | "marker" | "message" | "message_scroller" | "chart"
-        | "diff" | "editor" | "settings" | "text_view" | "world_map" => ComponentCategory::DataDisplay,
+        | "diff" | "editor" | "settings" | "text_view" | "world_map" => {
+            ComponentCategory::DataDisplay
+        }
         _ => ComponentCategory::DataDisplay,
     }
 }

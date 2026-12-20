@@ -9,7 +9,8 @@ test.describe("DataGrid", () => {
       waitUntil: "networkidle",
     });
 
-    const grid = page.getByRole("grid");
+    const frame = page.locator("#component-preview-frame").first();
+    const grid = frame.getByRole("grid").first();
     await expect(grid).toBeVisible();
     await expect(grid).toHaveAttribute("aria-multiselectable", "true");
 
@@ -17,8 +18,8 @@ test.describe("DataGrid", () => {
     const bodyRows = grid.locator('[data-slot="data-grid-body"] [role="row"]');
     await expect(bodyRows).toHaveCount(4);
 
-    const nextBtn = page.locator('[data-slot="data-grid-pagination-next"]');
-    const prevBtn = page.locator('[data-slot="data-grid-pagination-prev"]');
+    const nextBtn = frame.locator('[data-slot="data-grid-pagination-next"]').first();
+    const prevBtn = frame.locator('[data-slot="data-grid-pagination-prev"]').first();
     await expect(nextBtn).toBeEnabled();
     await expect(async () => {
       await nextBtn.click();
@@ -39,7 +40,7 @@ test.describe("DataGrid", () => {
     await expect(bodyRows.first()).toContainText("Fiona");
 
     // Search filtering: filter to "Designer" -> only Alice remains.
-    const search = page.locator('[data-slot="data-grid-search"]');
+    const search = frame.locator('[data-slot="data-grid-search"]').first();
     await search.fill("Designer");
     await expect(bodyRows).toHaveCount(1);
     await expect(bodyRows.first()).toContainText("Alice");
@@ -53,7 +54,7 @@ test.describe("DataGrid", () => {
     await expect(firstRow).toHaveAttribute("aria-selected", "true");
 
     // Keyboard arrow navigation across gridcells.
-    const firstEditableCell = firstRow.locator('[data-slot="data-grid-editable-cell"]');
+    const firstEditableCell = firstRow.locator('[data-slot="data-grid-editable-cell"]').first();
     await firstEditableCell.click();
     await page.keyboard.press("ArrowDown");
     const secondRow = bodyRows.nth(1);
@@ -61,14 +62,14 @@ test.describe("DataGrid", () => {
 
     // Inline cell editing: double-click editable Name cell, type new name, press Enter.
     await firstEditableCell.dblclick();
-    const editor = page.locator('[data-slot="data-grid-cell-editor"]');
+    const editor = frame.locator('[data-slot="data-grid-cell-editor"]').first();
     await expect(editor).toBeVisible();
     await editor.fill("Fiona Updated");
     await editor.press("Enter");
-    await expect(page.locator("[data-grid-last-edit]")).toContainText("Fiona Updated");
+    await expect(frame.locator("[data-grid-last-edit]").first()).toContainText("Fiona Updated");
 
     // CSV export button is rendered and clickable.
-    const exportBtn = page.getByRole("button", { name: "Export CSV" });
+    const exportBtn = frame.getByRole("button", { name: "Export CSV" }).first();
     await expect(exportBtn).toBeVisible();
     await expect(exportBtn).toBeEnabled();
   });
