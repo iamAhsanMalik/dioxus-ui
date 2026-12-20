@@ -23,7 +23,6 @@ struct ToggleGroupCtx {
     focus: CollectionState,
 
     horizontal: ReadSignal<bool>,
-    roving_loop: ReadSignal<bool>,
 }
 
 impl ToggleGroupCtx {
@@ -58,18 +57,10 @@ impl ToggleGroupCtx {
     }
 
     fn focus_next(&mut self) {
-        if !(self.roving_loop)() {
-            return;
-        }
-
         self.focus.focus_next();
     }
 
     fn focus_prev(&mut self) {
-        if !(self.roving_loop)() {
-            return;
-        }
-
         self.focus.focus_prev();
     }
 }
@@ -159,7 +150,6 @@ pub fn Root(props: RootProps) -> Element {
 
         focus,
         horizontal: props.horizontal,
-        roving_loop: props.roving_loop,
     });
 
     rsx! {

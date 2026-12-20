@@ -33,6 +33,9 @@ fn set_area_value(ctx: ColorPickerContext, value: ClientPoint) {
 }
 
 fn snap_area_value(value: ClientPoint, step: f64) -> ClientPoint {
+    if !step.is_finite() || step <= 0.0 {
+        return value;
+    }
     value.map(|v| (v / step).round() * step)
 }
 
@@ -233,16 +236,17 @@ pub fn Area(props: AreaProps) -> Element {
     let mut movement = use_move_interaction(dragging);
     let mut granular_value = use_hook(|| CopyValue::new(value()));
 
-    let size = movement.rect().map(|r| r.size);
-
     use_effect(move || {
         if !dragging() {
             return;
         }
 
-        let Some(size) = size else {
+        let Some(size) = movement.rect().map(|r| r.size) else {
             return;
         };
+        if size.width <= 0.0 || size.height <= 0.0 {
+            return;
+        }
 
         let Some(move_event) = movement.pointer_move() else {
             return;
@@ -278,16 +282,18 @@ pub fn Area(props: AreaProps) -> Element {
                     // Update the bounding rect of the slider in case it moved
                     if let Some(r) = movement.refresh_rect().await {
                         let size = r.size;
+                        if size.width > 0.0 && size.height > 0.0 {
+                            // Get the mouse position relative to the slider
+                            let top_left = r.origin;
+                            let relative_pos = e.client_coordinates() - top_left.cast_unit();
 
-                        // Get the mouse position relative to the slider
-                        let top_left = r.origin;
-                        let relative_pos = e.client_coordinates() - top_left.cast_unit();
-
-                        let x = (relative_pos.x / size.width) * COLOR_AREA_RANGE;
-                        let y = COLOR_AREA_MAX - ((relative_pos.y / size.height) * COLOR_AREA_RANGE);
-                        let pt = ClientPoint::new(x, y);
-                        granular_value.set(pt);
-                        set_area_value(picker_ctx, clamp_area_value(pt, (area_ctx.step)()));
+                            let x = (relative_pos.x / size.width) * COLOR_AREA_RANGE;
+                            let y = COLOR_AREA_MAX
+                                - ((relative_pos.y / size.height) * COLOR_AREA_RANGE);
+                            let pt = ClientPoint::new(x, y);
+                            granular_value.set(pt);
+                            set_area_value(picker_ctx, clamp_area_value(pt, (area_ctx.step)()));
+                        }
                     }
 
                     movement.begin_drag(&e);

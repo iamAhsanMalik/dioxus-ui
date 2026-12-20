@@ -9,6 +9,8 @@ pub fn Label(props: Label::RootProps) -> Element {
         Label::Root {
             class: Styles::dx_label,
             html_for: props.html_for,
+            required: props.required,
+            optional_hint: props.optional_hint,
             attributes: props.attributes,
             {props.children}
         }

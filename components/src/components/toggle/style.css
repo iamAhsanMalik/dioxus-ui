@@ -30,3 +30,15 @@
   background-color: var(--primary-color-7);
   color: var(--secondary-color-1);
 }
+
+.dx-toggle {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (pointer: coarse) {
+  .dx-toggle {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

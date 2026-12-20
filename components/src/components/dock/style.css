@@ -60,6 +60,15 @@
   color: var(--secondary-color-4, #3f3f46);
   cursor: pointer;
   font-size: 0.8125rem;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dx-dock-tab:focus-visible,
+.dx-dock-close:focus-visible,
+.dx-dock-zoom:focus-visible {
+  outline: 2px solid var(--focused-border-color, #2563eb);
+  outline-offset: 2px;
 }
 
 .dx-dock-tab[data-state="active"] {
@@ -78,6 +87,8 @@
   color: var(--secondary-color-3, #52525b);
   cursor: pointer;
   font-size: 0.75rem;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .dx-dock-panel {
@@ -88,4 +99,20 @@
 
 .dx-dock-panel[hidden] {
   display: none;
+}
+
+@media (pointer: coarse) {
+  .dx-dock-tab,
+  .dx-dock-close,
+  .dx-dock-zoom {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+}
+
+@media (width <= 40rem) {
+  .dx-dock-split[data-orientation="horizontal"] {
+    grid-template-columns: 1fr !important;
+    grid-template-rows: auto;
+  }
 }

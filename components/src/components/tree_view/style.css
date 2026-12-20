@@ -24,10 +24,17 @@
     font: inherit;
     gap: 0.375rem;
     text-align: left;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
 }
 
 .dx-tree-trigger:hover:not(:disabled) {
     background: var(--primary-color-5);
+}
+
+.dx-tree-trigger:focus-visible {
+    outline: 2px solid var(--focused-border-color);
+    outline-offset: -2px;
 }
 
 .dx-tree-trigger[data-selected] {
@@ -56,4 +63,10 @@
     justify-content: center;
     color: var(--secondary-color-5);
     font-size: 0.75rem;
+}
+
+@media (pointer: coarse) {
+    .dx-tree-trigger {
+        min-height: 2.75rem;
+    }
 }

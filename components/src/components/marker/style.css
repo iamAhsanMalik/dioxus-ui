@@ -31,6 +31,24 @@
   color: var(--primary-error-color);
 }
 
+.dx-marker[data-variant="info"] {
+  border-color: var(--primary-info-color, #3b82f6);
+  color: var(--primary-info-color, #3b82f6);
+}
+
+.dx-marker[data-variant="citation"] {
+  border-color: var(--focused-border-color);
+  background: color-mix(in srgb, var(--focused-border-color) 12%, transparent);
+  color: var(--focused-border-color);
+  font-variant-numeric: tabular-nums;
+}
+
+.dx-marker[data-variant="highlight"] {
+  border-color: var(--primary-warning-color, #f59e0b);
+  background: color-mix(in srgb, var(--primary-warning-color, #f59e0b) 20%, transparent);
+  color: var(--secondary-color-1);
+}
+
 .dx-marker-icon {
   display: inline-flex;
   align-items: center;
@@ -51,4 +69,12 @@
   color: var(--primary-color-1);
   font-size: 0.6875rem;
   font-weight: 600;
+}
+
+@media (pointer: coarse) {
+  .dx-marker[data-interactive] {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    justify-content: center;
+  }
 }

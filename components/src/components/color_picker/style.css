@@ -246,3 +246,42 @@
     cursor: not-allowed;
     opacity: 0.5;
 }
+
+.dx-color-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.dx-color-swatch-preset {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 1px solid var(--dx-primary-10);
+    border-radius: 0.25rem;
+    cursor: pointer;
+}
+
+.dx-color-swatch-preset:focus-visible {
+    outline: 2px solid var(--focused-border-color);
+    outline-offset: 1px;
+}
+
+@media (pointer: coarse) {
+    .dx-color-picker-button,
+    .dx-color-swatch-preset,
+    .dx-color-slider-track {
+        min-width: 2.75rem;
+        min-height: 2.75rem;
+    }
+
+    .dx-color-field-container > input {
+        min-height: 2.75rem;
+    }
+}
+
+@media (width <= 40rem) {
+    .dx-color-field-container > input {
+        font-size: max(16px, 1rem);
+    }
+}

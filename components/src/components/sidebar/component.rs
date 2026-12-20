@@ -191,6 +191,16 @@ pub fn SidebarProvider(
 
     rsx! {
         div {
+            onmounted: move |evt| {
+                spawn(async move {
+                    if let Ok(rect) = evt.data().get_client_rect().await {
+                        let mobile = rect.size.width < MOBILE_BREAKPOINT;
+                        if *is_mobile.peek() != mobile {
+                            is_mobile.set(mobile);
+                        }
+                    }
+                });
+            },
             onresize: move |evt| {
                 if let Ok(size) = evt.data().get_border_box_size() {
                     let mobile = size.width < MOBILE_BREAKPOINT;

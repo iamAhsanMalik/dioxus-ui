@@ -25,6 +25,36 @@
     color: var(--secondary-warning-color);
 }
 
+.dx-rating-item[data-half] {
+    background: linear-gradient(90deg, var(--secondary-warning-color) 50%, var(--secondary-color-5) 50%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.dx-rating[data-size="sm"] .dx-rating-item {
+    font-size: 1rem;
+}
+
+.dx-rating[data-size="lg"] .dx-rating-item {
+    font-size: 1.625rem;
+}
+
+.dx-rating[data-variant="danger"] .dx-rating-item[data-filled],
+.dx-rating[data-variant="danger"] .dx-rating-item[data-highlighted] {
+    color: var(--primary-error-color);
+}
+
+.dx-rating[data-variant="success"] .dx-rating-item[data-filled],
+.dx-rating[data-variant="success"] .dx-rating-item[data-highlighted] {
+    color: var(--primary-success-color);
+}
+
+.dx-rating[data-variant="primary"] .dx-rating-item[data-filled],
+.dx-rating[data-variant="primary"] .dx-rating-item[data-highlighted] {
+    color: var(--focused-border-color);
+}
+
 .dx-rating-item:hover:not(:disabled) {
     transform: scale(1.1);
 }
@@ -32,4 +62,11 @@
 .dx-rating-item:disabled {
     cursor: not-allowed;
     opacity: 0.5;
+}
+
+@media (pointer: coarse) {
+    .dx-rating-item {
+        min-width: 2.75rem;
+        min-height: 2.75rem;
+    }
 }

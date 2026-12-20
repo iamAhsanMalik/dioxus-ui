@@ -64,3 +64,15 @@
   border-bottom-right-radius: 0.5rem;
   border-top-right-radius: 0.5rem;
 }
+
+.dx-toggle-item {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (pointer: coarse) {
+  .dx-toggle-item {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

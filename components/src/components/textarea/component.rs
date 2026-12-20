@@ -112,7 +112,8 @@ pub fn Textarea(
 ) -> Element {
     let mut tracked_len = use_signal(|| 0usize);
     let len = current_length.unwrap_or_else(&*tracked_len);
-    let is_near_limit = max_length.is_some_and(|m| m > 0 && len * 100 >= m * 85 && len <= m);
+    let is_near_limit = max_length
+        .is_some_and(|m| m > 0 && len.saturating_mul(100) >= m.saturating_mul(85) && len <= m);
     let is_over_limit = max_length.is_some_and(|m| len > m);
     let wrap_needed = show_count || clearable || loading || footer.is_some();
 
@@ -121,6 +122,7 @@ pub fn Textarea(
             class: Styles::dx_textarea,
             "data-slot": "textarea",
             "data-style": variant.class(),
+            "data-variant": variant.class(),
             "data-size": size.as_str(),
             "data-resize": resize.as_str(),
             "data-auto-grow": if auto_grow { "true" } else { "false" },
@@ -163,6 +165,7 @@ pub fn Textarea(
             div {
                 class: Styles::dx_textarea_wrap,
                 "data-style": variant.class(),
+                "data-variant": variant.class(),
                 "data-invalid": if invalid || is_over_limit { "true" } else { "false" },
                 "data-loading": if loading { "true" } else { "false" },
                 div { class: Styles::dx_textarea_inner,

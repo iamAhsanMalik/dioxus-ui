@@ -44,6 +44,9 @@ pub struct SheetProps {
     #[props(default)]
     pub on_open_change: Callback<bool>,
 
+    #[props(default)]
+    pub side: SheetSide,
+
     #[props(extends = GlobalAttributes)]
     pub attributes: Vec<Attribute>,
 
@@ -55,7 +58,7 @@ pub fn Sheet(props: SheetProps) -> Element {
     let content_base = attributes!(div {
         class: Styles::dx_sheet,
         "data-slot": "sheet-content",
-        "data-side": SheetSide::Right.as_str(),
+        "data-side": props.side.as_str(),
     });
     let content_attributes = merge_attributes(vec![content_base, props.attributes]);
 

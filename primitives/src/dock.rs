@@ -153,17 +153,39 @@ impl DockContext {
         self.emit_update(next);
     }
 
-    fn close_tab(&mut self, pane_id: &str, tab_id: &str) {
+    fn close_tab(
+        &mut self,
+        pane_id: &str,
+        tab_id: &str,
+        default_tab: &str,
+        pane_tab_ids: &[String],
+    ) {
         let mut next = (self.state)();
         if !next.closed_tabs.iter().any(|t| t == tab_id) {
             next.closed_tabs.push(tab_id.to_string());
         }
-        if next
+        let current_active = next
             .active_tabs
             .iter()
-            .any(|(p, t)| p == pane_id && t == tab_id)
-        {
-            next.active_tabs.retain(|(p, _)| p != pane_id);
+            .find(|(p, _)| p == pane_id)
+            .map(|(_, t)| t.as_str())
+            .unwrap_or(default_tab);
+        let closed_is_active = current_active == tab_id
+            || next.closed_tabs.iter().any(|t| t == current_active);
+        if closed_is_active {
+            if let Some(replacement) = pane_tab_ids
+                .iter()
+                .find(|id| !next.closed_tabs.iter().any(|c| c == *id))
+            {
+                if let Some(entry) = next.active_tabs.iter_mut().find(|(p, _)| p == pane_id) {
+                    entry.1 = replacement.clone();
+                } else {
+                    next.active_tabs
+                        .push((pane_id.to_string(), replacement.clone()));
+                }
+            } else {
+                next.active_tabs.retain(|(p, _)| p != pane_id);
+            }
         }
         self.state.set(next.clone());
         self.emit_update(next);
@@ -424,13 +446,35 @@ pub fn Tab(props: TabProps) -> Element {
     let mut ctx = use_context::<DockContext>();
     let mut pane = use_context::<DockPaneContext>();
 
-    if (ctx.state)().closed_tabs.iter().any(|t| t == &props.id) {
+    let closed_tabs = (ctx.state)().closed_tabs;
+    let tab_id_drop = props.id.clone();
+    let mut tab_refs_drop = pane.tab_refs;
+    use_drop(move || {
+        tab_refs_drop.write().retain(|(id, _)| id != &tab_id_drop);
+    });
+
+    if closed_tabs.iter().any(|t| t == &props.id) {
         return rsx! {};
     }
 
     let current = ctx
         .active_tab_for(&pane.pane_id)
-        .unwrap_or_else(|| pane.default_tab.clone());
+        .filter(|t| !closed_tabs.iter().any(|c| c == t))
+        .or_else(|| {
+            if !closed_tabs.iter().any(|c| c == &pane.default_tab) {
+                Some(pane.default_tab.clone())
+            } else {
+                None
+            }
+        })
+        .or_else(|| {
+            pane.tab_refs
+                .read()
+                .iter()
+                .find(|(id, _)| !closed_tabs.iter().any(|c| c == id))
+                .map(|(id, _)| id.clone())
+        })
+        .unwrap_or_default();
     let is_active = current == props.id;
     let pane_id = pane.pane_id.clone();
     let pane_id_key = pane.pane_id.clone();
@@ -541,7 +585,15 @@ pub fn CloseButton(props: CloseButtonProps) -> Element {
             r#type: "button",
             aria_label: "{props.aria_label}",
             "data-dock-close": "{props.tab_id}",
-            onclick: move |_| ctx.close_tab(&pane_id, &tab_id),
+            onclick: move |_| {
+                let pane_tab_ids: Vec<String> = pane
+                    .tab_refs
+                    .read()
+                    .iter()
+                    .map(|(id, _)| id.clone())
+                    .collect();
+                ctx.close_tab(&pane_id, &tab_id, &pane.default_tab, &pane_tab_ids);
+            },
             ..props.attributes,
             if props.children == VNode::empty() {
                 "×"
@@ -610,13 +662,29 @@ pub fn Panel(props: PanelProps) -> Element {
     let ctx = use_context::<DockContext>();
     let pane = use_context::<DockPaneContext>();
 
-    if (ctx.state)().closed_tabs.iter().any(|t| t == &props.tab_id) {
+    let closed_tabs = (ctx.state)().closed_tabs;
+    if closed_tabs.iter().any(|t| t == &props.tab_id) {
         return rsx! {};
     }
 
     let current = ctx
         .active_tab_for(&pane.pane_id)
-        .unwrap_or_else(|| pane.default_tab.clone());
+        .filter(|t| !closed_tabs.iter().any(|c| c == t))
+        .or_else(|| {
+            if !closed_tabs.iter().any(|c| c == &pane.default_tab) {
+                Some(pane.default_tab.clone())
+            } else {
+                None
+            }
+        })
+        .or_else(|| {
+            pane.tab_refs
+                .read()
+                .iter()
+                .find(|(id, _)| !closed_tabs.iter().any(|c| c == id))
+                .map(|(id, _)| id.clone())
+        })
+        .unwrap_or_default();
     let is_active = current == props.tab_id;
     let panel_id = format!("dx-dock-panel-{}-{}", pane.pane_id, props.tab_id);
     let tab_dom_id = format!("dx-dock-tab-{}-{}", pane.pane_id, props.tab_id);

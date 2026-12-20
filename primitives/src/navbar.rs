@@ -8,7 +8,7 @@ use crate::{
     use_animated_open, use_id_or, use_unique_id,
 };
 use dioxus_core::prelude::*;
-use dioxus_router::{navigator, Link, NavigationTarget};
+use dioxus_router::{Link, NavigationTarget, Navigator};
 
 #[derive(Clone, Copy)]
 struct NavbarContext {
@@ -134,7 +134,7 @@ pub fn Root(props: RootProps) -> Element {
     rsx! {
         div {
             role: "navigation",
-            display: "content",
+            display: "contents",
             aria_label,
             div {
                 role: "menubar",
@@ -297,7 +297,7 @@ pub fn Nav(props: NavProps) -> Element {
 
     rsx! {
         div {
-            role: "menu",
+            role: "none",
             "data-state": if is_open() { "open" } else { "closed" },
             "data-disabled": (ctx.disabled)() || (props.disabled)(),
 
@@ -314,6 +314,7 @@ pub fn Nav(props: NavProps) -> Element {
             onmouseleave: move |_| {
                 if is_open() {
                     ctx.focus.clear_focus();
+                    ctx.set_open_nav.call(None);
                 }
             },
             onkeydown: move |event: Event<KeyboardData>| {
@@ -459,7 +460,6 @@ pub fn Trigger(props: TriggerProps) -> Element {
                 }
             },
             role: "menuitem",
-            type: "button",
             tabindex: if is_focused() { "0" } else { "-1" },
             ..props.attributes,
             {props.children}
@@ -756,8 +756,9 @@ pub fn Item(props: ItemProps) -> Element {
                     if !disabled() {
                         props.on_select.call(value.clone());
                         ctx.set_open_nav.call(None);
-                        let navigator = navigator();
-                        navigator.push(to.clone());
+                        if let Some(navigator) = try_consume_context::<Navigator>() {
+                            navigator.push(to.clone());
+                        }
                     }
                     event.prevent_default();
                     event.stop_propagation();

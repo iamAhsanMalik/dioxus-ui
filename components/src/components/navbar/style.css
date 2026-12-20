@@ -134,3 +134,18 @@
 .dx-navbar-nav[data-state="open"] .dx-navbar-expand-icon {
   rotate: 180deg;
 }
+
+.dx-navbar-trigger,
+.dx-navbar-item {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (pointer: coarse) {
+  .dx-navbar-trigger,
+  .dx-navbar-item {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+}

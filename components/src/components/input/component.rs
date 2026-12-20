@@ -1,4 +1,5 @@
 use dioxus::prelude::*;
+use dioxus_icons::lucide::X;
 use dioxus_primitives::{dioxus_attributes::attributes, merge_attributes};
 
 #[css_module("/src/components/input/style.css")]
@@ -51,6 +52,11 @@ pub fn Input(
     #[props(default)] variant: InputVariant,
     #[props(default)] size: InputSize,
     #[props(default = false)] invalid: bool,
+    #[props(default)] clearable: bool,
+    #[props(default)] on_clear: Option<EventHandler<()>>,
+    #[props(default)] read_only: bool,
+    #[props(default = VNode::empty())] leading: Element,
+    #[props(default = VNode::empty())] trailing: Element,
     oninput: Option<EventHandler<FormEvent>>,
     onchange: Option<EventHandler<FormEvent>>,
     oninvalid: Option<EventHandler<FormEvent>>,
@@ -74,15 +80,24 @@ pub fn Input(
     #[props(extends=input)]
     attributes: Vec<Attribute>,
 ) -> Element {
+    let has_leading = leading != VNode::empty();
+    let has_trailing = trailing != VNode::empty();
+    let wrap_needed = clearable || has_leading || has_trailing;
+
     let base = attributes!(input {
-        class: Styles::dx_input,
+        class: if wrap_needed {
+            Styles::dx_input_inner
+        } else {
+            Styles::dx_input
+        },
         "data-variant": variant.as_str(),
         "data-size": size.as_str(),
     });
     let merged = merge_attributes(vec![base, attributes]);
 
-    rsx! {
+    let input_el = rsx! {
         input {
+            readonly: read_only,
             "data-invalid": invalid.then_some("true"),
             aria_invalid: invalid.then_some("true"),
             oninput: move |e| _ = oninput.map(|callback| callback(e)),
@@ -106,5 +121,38 @@ pub fn Input(
             onpaste: move |e| _ = onpaste.map(|callback| callback(e)),
             ..merged,
         }
+    };
+
+    if wrap_needed {
+        rsx! {
+            div {
+                class: Styles::dx_input_wrapper,
+                "data-variant": variant.as_str(),
+                "data-size": size.as_str(),
+                "data-invalid": invalid.then_some("true"),
+                if has_leading {
+                    span { class: Styles::dx_input_leading, aria_hidden: "true", {leading} }
+                }
+                {input_el}
+                if clearable {
+                    button {
+                        r#type: "button",
+                        class: Styles::dx_input_clear,
+                        aria_label: "Clear input",
+                        onclick: move |_| {
+                            if let Some(callback) = on_clear {
+                                callback(());
+                            }
+                        },
+                        X { size: "0.875rem" }
+                    }
+                }
+                if has_trailing {
+                    span { class: Styles::dx_input_trailing, aria_hidden: "true", {trailing} }
+                }
+            }
+        }
+    } else {
+        input_el
     }
 }
