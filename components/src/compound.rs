@@ -677,3 +677,20 @@ pub mod TreeView {
     pub use crate::components::tree_view::TreeViewTrigger as Trigger;
     pub use crate::components::tree_view::*;
 }
+
+#[allow(non_snake_case)]
+pub mod SearchField {
+    pub use crate::components::search_field::SearchField as Root;
+    pub use crate::components::search_field::SearchFieldClear as Clear;
+    pub use crate::components::search_field::SearchFieldControl as Control;
+    pub use crate::components::search_field::SearchFieldDropdown as Dropdown;
+    pub use crate::components::search_field::SearchFieldEmpty as Empty;
+    pub use crate::components::search_field::SearchFieldGroup as Group;
+    pub use crate::components::search_field::SearchFieldGroupLabel as GroupLabel;
+    pub use crate::components::search_field::SearchFieldInput as Input;
+    pub use crate::components::search_field::SearchFieldOption as Option;
+    pub use crate::components::search_field::SearchFieldScope as Scope;
+    pub use crate::components::search_field::SearchFieldScopeCombobox as ScopeCombobox;
+    pub use crate::components::search_field::SearchFieldSpinner as Spinner;
+    pub use crate::components::search_field::*;
+}

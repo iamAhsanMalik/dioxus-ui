@@ -55,6 +55,7 @@ pub mod radio_group;
 pub mod rating;
 pub mod resizable;
 pub mod scroll_area;
+pub mod search_field;
 pub mod select;
 pub mod separator;
 pub mod settings;

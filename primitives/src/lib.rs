@@ -163,6 +163,9 @@ pub mod Resizable;
 #[path = "scroll_area.rs"]
 #[allow(non_snake_case)]
 pub mod ScrollArea;
+#[path = "search_field.rs"]
+#[allow(non_snake_case)]
+pub mod SearchField;
 #[path = "select/mod.rs"]
 #[allow(non_snake_case)]
 pub mod Select;
