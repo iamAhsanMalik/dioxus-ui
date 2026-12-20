@@ -48,7 +48,7 @@ fn build_ledger(count: usize) -> Vec<LedgerRow> {
 
 #[component]
 pub fn Demo() -> Element {
-    let mut row_count = use_signal(|| 5_000usize);
+    let mut row_count = use_signal(|| 500usize);
     let rows_vec = use_memo(move || Rc::<[LedgerRow]>::from(build_ledger(row_count())));
 
     let columns = vec![
@@ -124,7 +124,7 @@ pub fn Demo() -> Element {
                     }
                 }
                 div { class: "flex items-center rounded-lg border border-border bg-surface-subtle p-0.5 text-xs",
-                    for preset in [1_000usize, 5_000usize, 10_000usize] {
+                    for preset in [500usize, 2_000usize, 5_000usize] {
                         button {
                             r#type: "button",
                             class: if row_count() == preset { "rounded-md bg-surface px-2.5 py-1 font-mono text-[11px] font-semibold text-foreground shadow-xs" } else { "rounded-md px-2.5 py-1 font-mono text-[11px] text-foreground-muted hover:text-foreground" },
