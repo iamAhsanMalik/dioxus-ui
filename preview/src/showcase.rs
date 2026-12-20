@@ -151,7 +151,7 @@ fn BlockProfile() -> Element {
                     span { style: "font-weight: 600; color: var(--secondary-color-3);", "Avery Lin" }
                     Badge {
                         variant: BadgeVariant::Secondary,
-                        style: "padding: 0.15rem 0.3rem; background-color: var(--focused-border-color); color: white;",
+                        style: "padding: 0.15rem 0.3rem; background-color: var(--dx-accent); color: var(--dx-accent-fg);",
                         VerifiedIcon {}
                     }
                 }

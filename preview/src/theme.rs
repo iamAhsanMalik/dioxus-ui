@@ -80,9 +80,9 @@ pub fn set_theme(dark_mode: bool) {
           }}
 
           document.documentElement.setAttribute('data-theme', '{theme}');
-          if (getCookie(COOKIE_NAME) === '{theme}') return;
-
-          document.cookie = '{COOKIE_NAME}={theme}; path=/; max-age=31536000; samesite=lax';
+          if (getCookie(COOKIE_NAME) !== '{theme}') {{
+            document.cookie = '{COOKIE_NAME}={theme}; path=/; max-age=31536000; samesite=lax';
+          }}
 
           try {{
             const ch = window.__dx_theme_channel;
@@ -97,6 +97,64 @@ pub fn set_theme(dark_mode: bool) {
         }})();
         "#
     ));
+}
+
+pub async fn current_accent() -> &'static str {
+    let mut eval = document::eval(
+        r#"
+        (function () {
+          const attr = document.documentElement.getAttribute('data-accent');
+          if (attr === 'neutral' || attr === 'ocean' || attr === 'emerald' || attr === 'rose') {
+            dioxus.send(attr);
+            return;
+          }
+          const parts = document.cookie.split(';');
+          for (let p of parts) {
+            p = p.trim();
+            if (p.startsWith('dx_accent=')) {
+              const val = decodeURIComponent(p.slice('dx_accent='.length));
+              dioxus.send(val);
+              return;
+            }
+          }
+          dioxus.send('ocean');
+        })();
+        "#,
+    );
+    match eval.recv::<String>().await.ok().as_deref() {
+        Some("neutral") => "neutral",
+        Some("emerald") => "emerald",
+        Some("rose") => "rose",
+        _ => "ocean",
+    }
+}
+
+pub async fn current_theme_is_dark() -> bool {
+    let mut eval = document::eval(
+        r#"
+        (function () {
+          const attr = document.documentElement.getAttribute('data-theme');
+          if (attr === 'light') {
+            dioxus.send(false);
+            return;
+          }
+          if (attr === 'dark') {
+            dioxus.send(true);
+            return;
+          }
+          const parts = document.cookie.split(';');
+          for (let p of parts) {
+            p = p.trim();
+            if (p.startsWith('dx_theme=')) {
+              dioxus.send(decodeURIComponent(p.slice('dx_theme='.length)) !== 'light');
+              return;
+            }
+          }
+          dioxus.send(true);
+        })();
+        "#,
+    );
+    eval.recv::<bool>().await.unwrap_or(true)
 }
 
 pub fn set_accent(accent: &str) {

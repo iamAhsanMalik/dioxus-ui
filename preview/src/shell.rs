@@ -92,6 +92,14 @@ pub fn VersionDropdown() -> Element {
 #[component]
 pub fn AccentPicker() -> Element {
     let mut shell = use_shell_state();
+    use_effect(move || {
+        spawn(async move {
+            let persisted = theme::current_accent().await;
+            if (shell.accent)() != persisted {
+                shell.accent.set(persisted);
+            }
+        });
+    });
     let current = (shell.accent)();
 
     let presets: &[(&'static str, &'static str, &'static str)] = &[
@@ -293,9 +301,9 @@ pub fn CatalogPage() -> Element {
         .collect();
 
     let layout_class = if (shell.compact_sidebar)() {
-        "dx-docs-layout dx-docs-layout-compact"
+        "dx-docs-layout dx-docs-layout-compact dx-docs-layout-catalog"
     } else {
-        "dx-docs-layout"
+        "dx-docs-layout dx-docs-layout-catalog"
     };
 
     rsx! {
@@ -875,6 +883,16 @@ fn MobileBrowseSheet() -> Element {
 fn MobileThemeSheet() -> Element {
     let mut shell = use_shell_state();
     let mut is_dark = use_signal(|| Route::in_dark_mode().unwrap_or(true));
+    use_effect(move || {
+        spawn(async move {
+            let dark = theme::current_theme_is_dark().await;
+            is_dark.set(dark);
+            let persisted = theme::current_accent().await;
+            if (shell.accent)() != persisted {
+                shell.accent.set(persisted);
+            }
+        });
+    });
 
     let current_accent = (shell.accent)();
     let current_version = (shell.version)();
