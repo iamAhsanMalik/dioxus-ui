@@ -37,13 +37,13 @@
 }
 
 .dx-window-frame {
+  overflow: hidden;
   width: 100%;
   padding: 0;
   border: 1px solid var(--primary-color-6);
   border-radius: 0.625rem;
   background-color: var(--primary-color);
   box-shadow: var(--light, 0 1px 3px rgb(0 0 0 / 5%)) var(--dark, none);
-  overflow: hidden;
 }
 
 .dx-window-frame .dx-window-tab-panel {
@@ -120,10 +120,10 @@
 }
 
 .dx-window-code-panel .dx-code-block {
+  overflow: auto;
   max-width: 100%;
   max-height: 30rem;
   border-radius: 0;
-  overflow: auto;
 }
 
 .dx-code-block .dx-copy-button,
