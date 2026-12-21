@@ -113,7 +113,10 @@
 }
 
 .dx-video-btn:hover { background: rgb(148 163 184 / 16%); }
-.dx-video-btn[data-active="true"] { border-color: #f97316; color: #fdba74; }
+.dx-video-btn[data-active="true"] {
+  border-color: #f97316;
+  color: #fdba74;
+}
 
 .dx-video-time {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;

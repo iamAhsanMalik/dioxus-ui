@@ -84,8 +84,14 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.dx-checkbox[data-size="sm"] { --dx-cb-size: 1rem; border-radius: 0.25rem; }
-.dx-checkbox[data-size="lg"] { --dx-cb-size: 1.5rem; border-radius: 0.45rem; }
+.dx-checkbox[data-size="sm"] {
+  --dx-cb-size: 1rem;
+  border-radius: 0.25rem;
+}
+.dx-checkbox[data-size="lg"] {
+  --dx-cb-size: 1.5rem;
+  border-radius: 0.45rem;
+}
 
 .dx-checkbox[data-variant="success"] { --dx-cb-accent: var(--primary-success-color); }
 .dx-checkbox[data-variant="warning"] { --dx-cb-accent: var(--primary-warning-color); }

@@ -57,7 +57,10 @@
   touch-action: manipulation;
 }
 
-.dx-pdf-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.dx-pdf-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
 
 .dx-pdf-body {
   display: flex;

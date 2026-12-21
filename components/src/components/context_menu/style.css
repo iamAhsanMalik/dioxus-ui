@@ -19,6 +19,8 @@
 }
 
 .dx-context-menu-content {
+  scrollbar-width: thin;
+  scrollbar-color: var(--primary-color-6) transparent;
   position: fixed;
   z-index: 1600;
   display: flex;
@@ -164,10 +166,6 @@
   }
 }
 
-.dx-context-menu-content {
-  scrollbar-width: thin;
-  scrollbar-color: var(--primary-color-6) transparent;
-}
 
 .dx-context-menu-content::-webkit-scrollbar {
   width: 6px;

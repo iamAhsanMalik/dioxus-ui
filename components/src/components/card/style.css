@@ -132,10 +132,22 @@
   gap: 0.35rem;
 }
 
-.dx-card-media-overlay[data-position="top-left"] { top: 0.65rem; left: 0.65rem; }
-.dx-card-media-overlay[data-position="top-right"] { top: 0.65rem; right: 0.65rem; }
-.dx-card-media-overlay[data-position="bottom-left"] { bottom: 0.65rem; left: 0.65rem; }
-.dx-card-media-overlay[data-position="bottom-right"] { bottom: 0.65rem; right: 0.65rem; }
+.dx-card-media-overlay[data-position="top-left"] {
+  top: 0.65rem;
+  left: 0.65rem;
+}
+.dx-card-media-overlay[data-position="top-right"] {
+  top: 0.65rem;
+  right: 0.65rem;
+}
+.dx-card-media-overlay[data-position="bottom-left"] {
+  bottom: 0.65rem;
+  left: 0.65rem;
+}
+.dx-card-media-overlay[data-position="bottom-right"] {
+  bottom: 0.65rem;
+  right: 0.65rem;
+}
 
 .dx-card-header {
   display: grid;

@@ -8,8 +8,14 @@
 }
 
 .dx-skeleton[data-variant="rectangular"] { border-radius: 0; }
-.dx-skeleton[data-variant="circular"] { border-radius: 9999px; flex-shrink: 0; }
-.dx-skeleton[data-variant="text"] { height: 0.85rem; border-radius: 0.3rem; }
+.dx-skeleton[data-variant="circular"] {
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+.dx-skeleton[data-variant="text"] {
+  height: 0.85rem;
+  border-radius: 0.3rem;
+}
 
 .dx-skeleton[data-animation="shimmer"]::after {
   content: "";

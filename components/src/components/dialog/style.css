@@ -8,11 +8,6 @@
   will-change: opacity;
 }
 
-.dx-dialog-backdrop[data-blur="sm"] {
-}
-
-.dx-dialog-backdrop[data-blur="md"] {
-}
 
 .dx-dialog-backdrop[data-state="closed"] {
   animation: dx-dialog-backdrop-animate-out 150ms ease-in forwards;
@@ -107,13 +102,25 @@
 }
 
 @keyframes dx-dialog-animate-in {
-  from { opacity: 0; scale: 0.96; }
-  to { opacity: 1; scale: 1; }
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
 }
 
 @keyframes dx-dialog-animate-out {
-  from { opacity: 1; scale: 1; }
-  to { opacity: 0; scale: 0.96; }
+  from {
+    opacity: 1;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 0.96;
+  }
 }
 
 /* Top Progress Bar */

@@ -183,7 +183,10 @@
 }
 
 .dx-textarea-count[data-state="warning"] { color: var(--secondary-warning-color); }
-.dx-textarea-count[data-state="error"] { color: var(--primary-error-color); font-weight: 600; }
+.dx-textarea-count[data-state="error"] {
+  color: var(--primary-error-color);
+  font-weight: 600;
+}
 
 @media (pointer: coarse) {
   .dx-textarea-clear {

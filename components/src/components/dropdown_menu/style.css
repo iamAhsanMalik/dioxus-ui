@@ -31,6 +31,8 @@
 }
 
 .dx-dropdown-menu-content {
+  scrollbar-width: thin;
+  scrollbar-color: var(--primary-color-6) transparent;
   position: absolute;
   z-index: 1500;
   top: calc(100% + 0.35rem);
@@ -198,10 +200,6 @@
   }
 }
 
-.dx-dropdown-menu-content {
-  scrollbar-width: thin;
-  scrollbar-color: var(--primary-color-6) transparent;
-}
 
 .dx-dropdown-menu-content::-webkit-scrollbar {
   width: 6px;

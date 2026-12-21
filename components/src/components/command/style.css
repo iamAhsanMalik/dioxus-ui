@@ -71,6 +71,8 @@
 }
 
 .dx-command-list {
+  scrollbar-width: thin;
+  scrollbar-color: var(--primary-color-6) transparent;
   display: flex;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -228,10 +230,6 @@
   }
 }
 
-.dx-command-list {
-  scrollbar-width: thin;
-  scrollbar-color: var(--primary-color-6) transparent;
-}
 
 .dx-command-list::-webkit-scrollbar {
   width: 6px;

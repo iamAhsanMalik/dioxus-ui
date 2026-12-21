@@ -26,8 +26,16 @@
 .dx-markdown h2 { font-size: 1.25em; }
 .dx-markdown h3 { font-size: 1.08em; }
 .dx-markdown h4 { font-size: 1em; }
-.dx-markdown h5 { font-size: 0.92em; color: var(--secondary-color-5); }
-.dx-markdown h6 { font-size: 0.85em; color: var(--secondary-color-5); text-transform: uppercase; letter-spacing: 0.03em; }
+.dx-markdown h5 {
+  font-size: 0.92em;
+  color: var(--secondary-color-5);
+}
+.dx-markdown h6 {
+  font-size: 0.85em;
+  color: var(--secondary-color-5);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
 .dx-markdown p { margin: 0; }
 
 .dx-markdown a {

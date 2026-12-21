@@ -3,6 +3,8 @@
 }
 
 .dx-toggle-item {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   min-width: 35px;
   padding: 10px;
   border: none;
@@ -65,10 +67,6 @@
   border-top-right-radius: 0.5rem;
 }
 
-.dx-toggle-item {
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
 
 @media (pointer: coarse) {
   .dx-toggle-item {

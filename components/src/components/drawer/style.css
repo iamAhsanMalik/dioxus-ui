@@ -21,8 +21,6 @@
     pointer-events: none;
 }
 
-.dx-drawer[data-blur="true"] .dx-drawer-backdrop {
-}
 
 .dx-drawer-backdrop[data-state="open"] {
     animation: dx-drawer-backdrop-in 200ms ease-out forwards;
@@ -177,7 +175,12 @@
 .dx-drawer[data-size="xl"] .dx-drawer-content[data-side="bottom"],
 .dx-drawer[data-size="xl"] .dx-drawer-content[data-side="top"] { max-height: 92dvh; }
 .dx-drawer[data-size="full"] .dx-drawer-content[data-side="bottom"],
-.dx-drawer[data-size="full"] .dx-drawer-content[data-side="top"] { height: 100dvh; max-height: 100dvh; border-radius: 0; margin: 0; }
+.dx-drawer[data-size="full"] .dx-drawer-content[data-side="top"] {
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+  margin: 0;
+}
 
 .dx-drawer-content[data-side="bottom"][data-state="open"] {
     animation: dx-drawer-slide-in-bottom 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -233,7 +236,11 @@
 .dx-drawer[data-size="xl"] .dx-drawer-content[data-side="left"],
 .dx-drawer[data-size="xl"] .dx-drawer-content[data-side="right"] { width: min(48rem, 96vw); }
 .dx-drawer[data-size="full"] .dx-drawer-content[data-side="left"],
-.dx-drawer[data-size="full"] .dx-drawer-content[data-side="right"] { width: 100vw; margin: 0; border-radius: 0; }
+.dx-drawer[data-size="full"] .dx-drawer-content[data-side="right"] {
+  width: 100vw;
+  margin: 0;
+  border-radius: 0;
+}
 
 /* Floating detached inset drawer */
 .dx-drawer[data-variant="floating"] .dx-drawer-content {
@@ -258,43 +265,91 @@
 }
 
 @keyframes dx-drawer-slide-in-bottom {
-    from { opacity: 0; transform: translateY(100%); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+      opacity: 0;
+      transform: translateY(100%);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
 }
 
 @keyframes dx-drawer-slide-out-bottom {
-    from { opacity: 1; transform: translateY(0); }
-    to { opacity: 0; transform: translateY(100%); }
+    from {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    to {
+      opacity: 0;
+      transform: translateY(100%);
+    }
 }
 
 @keyframes dx-drawer-slide-in-top {
-    from { opacity: 0; transform: translateY(-100%); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+      opacity: 0;
+      transform: translateY(-100%);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
 }
 
 @keyframes dx-drawer-slide-out-top {
-    from { opacity: 1; transform: translateY(0); }
-    to { opacity: 0; transform: translateY(-100%); }
+    from {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    to {
+      opacity: 0;
+      transform: translateY(-100%);
+    }
 }
 
 @keyframes dx-drawer-slide-in-right {
-    from { opacity: 0; transform: translateX(100%); }
-    to { opacity: 1; transform: translateX(0); }
+    from {
+      opacity: 0;
+      transform: translateX(100%);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
 }
 
 @keyframes dx-drawer-slide-out-right {
-    from { opacity: 1; transform: translateX(0); }
-    to { opacity: 0; transform: translateX(100%); }
+    from {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    to {
+      opacity: 0;
+      transform: translateX(100%);
+    }
 }
 
 @keyframes dx-drawer-slide-in-left {
-    from { opacity: 0; transform: translateX(-100%); }
-    to { opacity: 1; transform: translateX(0); }
+    from {
+      opacity: 0;
+      transform: translateX(-100%);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
 }
 
 @keyframes dx-drawer-slide-out-left {
-    from { opacity: 1; transform: translateX(0); }
-    to { opacity: 0; transform: translateX(-100%); }
+    from {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    to {
+      opacity: 0;
+      transform: translateX(-100%);
+    }
 }
 
 .dx-drawer-handle {

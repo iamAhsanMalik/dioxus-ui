@@ -17,8 +17,17 @@
 }
 
 .dx-audio-meta { min-width: 0; }
-.dx-audio-title { font-size: 0.95rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dx-audio-artist { font-size: 0.8rem; color: var(--secondary-color-5); }
+.dx-audio-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dx-audio-artist {
+  font-size: 0.8rem;
+  color: var(--secondary-color-5);
+}
 
 .dx-audio-time {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -69,7 +78,10 @@
   touch-action: manipulation;
 }
 
-.dx-audio-repeat-one { font-size: 0.65rem; font-weight: 800; }
+.dx-audio-repeat-one {
+  font-size: 0.65rem;
+  font-weight: 800;
+}
 
 .dx-audio-eq-badge {
   margin-left: auto;
@@ -130,7 +142,10 @@
 }
 
 .dx-audio-track-title { font-size: 0.84rem; }
-.dx-audio-track-artist { font-size: 0.76rem; color: var(--secondary-color-5); }
+.dx-audio-track-artist {
+  font-size: 0.76rem;
+  color: var(--secondary-color-5);
+}
 
 @media (pointer: coarse) {
   .dx-audio-btn,
