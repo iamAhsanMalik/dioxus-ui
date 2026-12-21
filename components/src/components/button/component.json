@@ -1,13 +1,23 @@
 {
   "name": "button",
   "description": "A button component for triggering actions or events when clicked.",
-  "authors": ["Evan Almloff"],
-  "exclude": ["component.json"],
+  "authors": [
+    "Evan Almloff"
+  ],
+  "exclude": [
+    "component.json"
+  ],
   "cargoDependencies": [
     {
       "name": "dioxus-primitives",
       "git": "https://github.com/iamAhsanMalik/dioxus-ui"
+    },
+    {
+      "name": "dioxus-icons",
+      "version": "0.2.0-alpha.4"
     }
   ],
-  "globalAssets": ["../../../assets/dx-components-theme.css"]
+  "globalAssets": [
+    "../../../assets/dx-components-theme.css"
+  ]
 }

@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
+use dioxus_primitives::use_controlled;
 use dioxus_primitives::ColorPicker::{self, Color, ColorPickerContext};
 use dioxus_primitives::Popover;
-use dioxus_primitives::{use_controlled, use_unique_id};
 use dioxus_primitives::{Label, Slider};
 use palette::{encoding, FromColor, Hsv, IntoColor, RgbHue, Srgb};
 
@@ -238,7 +238,6 @@ pub struct ColorFieldProps {
 #[component]
 fn ColorField(props: ColorFieldProps) -> Element {
     let ctx = use_context::<ColorPickerContext>();
-    let field_id = use_unique_id();
     let hex_from_hsv = |hsv: Hsv<encoding::Srgb, f64>| {
         let rgb: Color = Srgb::<f64>::from_color(hsv).into_format();
         format_color_hex(rgb)
@@ -272,13 +271,13 @@ fn ColorField(props: ColorFieldProps) -> Element {
             ..props.attributes,
             if let Some(label) = props.label {
                 Label::Root {
-                    html_for: field_id(),
+                    html_for: "color_field",
                     class: Styles::dx_color_slider_title,
                     {label}
                 }
             }
             Input {
-                id: field_id(),
+                id: "color_field",
                 placeholder: "Enter a color",
                 value: "{value}",
                 oninput: move |e: FormEvent| {
