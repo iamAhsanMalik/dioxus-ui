@@ -16,8 +16,8 @@
     width: fit-content;
     max-width: 100%;
     box-sizing: border-box;
-    flex-direction: row;
     flex-shrink: 0;
+    flex-direction: row;
     align-items: center;
     padding: 0.25rem;
     border: none;
@@ -26,9 +26,9 @@
 }
 
 .dx-tabs[data-layout="vertical"] .dx-tabs-list {
-    min-width: 11rem;
     flex-direction: column;
     align-items: stretch;
+    min-width: 11rem;
 }
 
 .dx-tabs[data-full-width="true"] .dx-tabs-list {
@@ -42,11 +42,11 @@
 
 .dx-tabs[data-scrollable="true"] .dx-tabs-list {
     width: 100%;
-    -webkit-overflow-scrolling: touch;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x proximity;
     scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
 }
 
 .dx-tabs[data-scrollable="true"] .dx-tabs-list::-webkit-scrollbar {
@@ -72,8 +72,8 @@
 }
 
 .dx-tabs[data-layout="vertical"][data-variant="underline"] .dx-tabs-list {
-    border-right: 1px solid var(--primary-color-6);
     border-bottom: none;
+    border-right: 1px solid var(--primary-color-6);
 }
 
 .dx-tabs[data-variant="enclosed"] .dx-tabs-list {
@@ -84,9 +84,21 @@
 }
 
 .dx-tabs[data-variant="pill"] .dx-tabs-list,
-.dx-tabs[data-variant="soft"] .dx-tabs-list {
+.dx-tabs[data-variant="soft"] .dx-tabs-list,
+.dx-tabs[data-variant="ghost"] .dx-tabs-list {
+    gap: 0.25rem;
     padding: 0;
-    gap: 0.375rem;
+    background: transparent;
+}
+
+.dx-tabs[data-variant="ghost"] .dx-tabs-trigger:hover:not([data-disabled="true"]) {
+    background: var(--primary-color-3);
+    color: var(--secondary-color-1);
+}
+
+.dx-tabs[data-variant="ghost"] .dx-tabs-trigger[data-state="active"] {
+    background: var(--primary-color-2);
+    color: var(--secondary-color-1);
 }
 
 .dx-tabs-trigger {
@@ -94,6 +106,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 0.4rem;
     padding: 0.45rem 0.85rem;
     border: none;
     border-radius: calc(0.5rem - 0.15rem);
@@ -102,12 +115,11 @@
     cursor: pointer;
     font-size: 0.875rem;
     font-weight: 500;
-    gap: 0.4rem;
     line-height: 1.25;
-    -webkit-tap-highlight-color: transparent;
-    touch-action: manipulation;
-    transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
     white-space: nowrap;
+    transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
 }
 
 .dx-tabs[data-layout="vertical"] .dx-tabs-trigger {
@@ -135,8 +147,8 @@
 
 .dx-tabs[data-variant="underline"] .dx-tabs-trigger {
     border-radius: 0;
-    border-bottom: 2px solid transparent;
     margin-bottom: -1px;
+    border-bottom: 2px solid transparent;
 }
 
 .dx-tabs[data-variant="underline"] .dx-tabs-trigger[data-state="active"] {
@@ -144,10 +156,10 @@
 }
 
 .dx-tabs[data-layout="vertical"][data-variant="underline"] .dx-tabs-trigger {
-    border-right: 2px solid transparent;
-    border-bottom: none;
-    margin-right: -1px;
     margin-bottom: 0;
+    margin-right: -1px;
+    border-bottom: none;
+    border-right: 2px solid transparent;
 }
 
 .dx-tabs[data-layout="vertical"][data-variant="underline"] .dx-tabs-trigger[data-state="active"] {
@@ -169,10 +181,10 @@
 }
 
 .dx-tabs[data-variant="enclosed"] .dx-tabs-trigger {
-    border: 1px solid transparent;
-    border-radius: 0.5rem 0.5rem 0 0;
-    border-bottom: none;
     margin-bottom: -1px;
+    border: 1px solid transparent;
+    border-bottom: none;
+    border-radius: 0.5rem 0.5rem 0 0;
 }
 
 .dx-tabs[data-variant="enclosed"] .dx-tabs-trigger[data-state="active"] {
@@ -203,9 +215,9 @@
 
 .dx-tabs-icon {
     display: inline-flex;
-    flex-shrink: 0;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
 }
 
 .dx-tabs-label {
@@ -215,9 +227,9 @@
 
 .dx-tabs-badge {
     display: inline-flex;
-    min-width: 1.25rem;
     align-items: center;
     justify-content: center;
+    min-width: 1.25rem;
     padding: 0.05rem 0.4rem;
     border-radius: 9999px;
     background: var(--dx-subtle-overlay);
@@ -229,32 +241,32 @@
 .dx-tab-item {
     position: relative;
     display: inline-flex;
-    flex-shrink: 0;
     align-items: center;
+    flex-shrink: 0;
 }
 
 .dx-tabs-close {
     position: relative;
     display: inline-flex;
-    width: 1.125rem;
-    height: 1.125rem;
     align-items: center;
     justify-content: center;
+    width: 1.125rem;
+    height: 1.125rem;
     padding: 0;
     border: none;
-    border-radius: 9999px;
     margin-left: 0.125rem;
+    border-radius: 9999px;
     background: transparent;
     color: var(--secondary-color-5);
     cursor: pointer;
     opacity: 0.7;
-    touch-action: manipulation;
     transition: opacity 120ms ease, background-color 120ms ease;
+    touch-action: manipulation;
 }
 
 .dx-tabs-close:hover {
-    background: var(--dx-subtle-overlay);
     opacity: 1;
+    background: var(--dx-subtle-overlay);
 }
 
 .dx-tabs-close:focus-visible {
@@ -263,10 +275,10 @@
 }
 
 .dx-tabs-content {
+    flex: 1;
     width: 100%;
     min-width: 0;
     box-sizing: border-box;
-    flex: 1;
     padding: 1.25rem;
 }
 
@@ -293,8 +305,8 @@
     }
 
     .dx-tabs-close::after {
-        position: absolute;
         content: "";
+        position: absolute;
         inset: -10px;
     }
 }
@@ -308,11 +320,11 @@
 .dx-tabs-group {
     display: inline-flex;
     align-items: center;
-    padding: 0.15rem 0.3rem;
-    border: 1px solid var(--dx-focus-ring);
-    border-radius: 0.5rem;
-    background: var(--dx-accent-soft);
     gap: 0.25rem;
+    padding: 0.15rem 0.3rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--dx-focus-ring);
+    background: var(--dx-accent-soft);
 }
 
 .dx-tabs[data-layout="vertical"] .dx-tabs-group {
@@ -328,13 +340,13 @@
     border-radius: 9999px;
     background: var(--dx-tab-group-color, var(--focused-border-color));
     color: var(--primary-color);
-    cursor: pointer;
     font-size: 0.7rem;
     font-weight: 700;
     letter-spacing: 0.02em;
-    -webkit-tap-highlight-color: transparent;
-    touch-action: manipulation;
     white-space: nowrap;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
 }
 
 .dx-tabs-group-items {
@@ -350,8 +362,8 @@
 
 .dx-tabs-actions {
     display: inline-flex;
-    flex-shrink: 0;
     align-items: center;
-    margin-left: auto;
     gap: 0.25rem;
+    margin-left: auto;
+    flex-shrink: 0;
 }
