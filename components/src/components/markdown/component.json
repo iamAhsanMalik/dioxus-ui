@@ -1,0 +1,19 @@
+{
+  "name": "markdown",
+  "description": "A pure-Rust Markdown renderer with callouts, task lists, copyable code blocks, safe links, and TOC.",
+  "authors": [
+    "Muhammad Ahsan"
+  ],
+  "exclude": [
+    "component.json"
+  ],
+  "cargoDependencies": [
+    {
+      "name": "dioxus-primitives",
+      "git": "https://github.com/iamAhsanMalik/dioxus-ui"
+    }
+  ],
+  "globalAssets": [
+    "../../../assets/dx-components-theme.css"
+  ]
+}

@@ -24,7 +24,7 @@ pub struct PopupProps {
 /// Listbox that contains the visible options.
 #[component]
 pub fn Popup(props: PopupProps) -> Element {
-    let ctx = use_context::<ComboboxContext>();
+    let mut ctx = use_context::<ComboboxContext>();
     let open = ctx.selectable.open;
     let listbox = use_listbox_container(props.id, ctx.selectable);
     let render = listbox.render;
@@ -36,8 +36,14 @@ pub fn Popup(props: PopupProps) -> Element {
                 role: "listbox",
                 "data-state": if open() { "open" } else { "closed" },
                 onmounted: move |evt| listbox.onmounted(evt.data()),
-                onpointerdown: move |event| {
-                    event.prevent_default();
+                onpointerdown: move |_| {
+                    ctx.popup_interacting.set(true);
+                },
+                onpointerup: move |_| {
+                    ctx.popup_interacting.set(false);
+                },
+                onpointerleave: move |_| {
+                    ctx.popup_interacting.set(false);
                 },
                 ..props.attributes,
                 {props.children}

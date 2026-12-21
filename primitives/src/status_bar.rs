@@ -40,7 +40,7 @@ pub struct RootProps {
     pub children: Element,
 }
 
-/// Bottom application status bar container (`role="status"`).
+/// Bottom application status bar container (semantic `<footer>`).
 ///
 /// # Example
 ///
@@ -68,7 +68,6 @@ pub struct RootProps {
 pub fn Root(props: RootProps) -> Element {
     rsx! {
         footer {
-            role: "status",
             aria_label: "{props.aria_label}",
             "data-status-bar": "",
             ..props.attributes,

@@ -14,6 +14,7 @@ struct PopoverCtx {
     set_open: Callback<bool>,
     is_modal: ReadSignal<bool>,
     labelledby: Signal<String>,
+    title_id: Signal<String>,
     describedby: Signal<String>,
     root_id: Memo<String>,
 }
@@ -100,6 +101,7 @@ pub struct RootProps {
 #[component]
 pub fn Root(props: RootProps) -> Element {
     let labelledby = use_unique_id();
+    let title_id = use_unique_id();
     let describedby = use_unique_id();
     let gen_root_id = use_unique_id();
     let root_id = use_id_or(gen_root_id, props.id);
@@ -111,6 +113,7 @@ pub fn Root(props: RootProps) -> Element {
         set_open,
         is_modal: props.is_modal,
         labelledby,
+        title_id,
         describedby,
         root_id,
     });
@@ -146,6 +149,14 @@ pub struct PopupProps {
     /// Alignment of the popover relative to the trigger.
     #[props(default = ContentAlign::Center)]
     pub align: ContentAlign,
+
+    /// Whether pressing Escape closes the popover. Defaults to `true`.
+    #[props(default = true)]
+    pub close_on_escape: bool,
+
+    /// Whether clicking outside the popover closes it. Defaults to `true`.
+    #[props(default = true)]
+    pub close_on_outside_click: bool,
 
     /// Additional attributes to apply to the content element.
     #[props(extends = GlobalAttributes)]
@@ -228,6 +239,8 @@ pub fn Popup(props: PopupProps) -> Element {
                 class: props.class,
                 side: props.side,
                 align: props.align,
+                close_on_escape: props.close_on_escape,
+                close_on_outside_click: props.close_on_outside_click,
                 onmounted: move |evt: MountedEvent| animated.onmounted(evt.data()),
                 attributes: props.attributes,
                 children: props.children
@@ -244,6 +257,8 @@ fn PopupRendered(
     class: Option<String>,
     side: ContentSide,
     align: ContentAlign,
+    #[props(default = true)] close_on_escape: bool,
+    #[props(default = true)] close_on_outside_click: bool,
     #[props(default)] onmounted: EventHandler<MountedEvent>,
     attributes: Vec<Attribute>,
     children: Element,
@@ -253,8 +268,16 @@ fn PopupRendered(
     let is_open = open();
     let set_open = ctx.set_open;
 
-    use_global_escape_listener(move || set_open.call(false));
-    use_outside_dismiss(ctx.root_id, move || set_open.call(false));
+    use_global_escape_listener(move || {
+        if close_on_escape {
+            set_open.call(false);
+        }
+    });
+    use_outside_dismiss(ctx.root_id, move || {
+        if close_on_outside_click {
+            set_open.call(false);
+        }
+    });
 
     rsx! {
         if crate::dom::needs_rsx_outside_dismiss_backdrop() && is_open {
@@ -262,7 +285,7 @@ fn PopupRendered(
                 role: "presentation",
                 aria_hidden: "true",
                 "data-dx-dismiss-backdrop": "true",
-                style: "position: fixed; inset: 0; background: transparent; z-index: 40;",
+                style: "position: fixed; inset: 0; background: transparent; z-index: 1490;",
                 onclick: move |_| set_open.call(false),
             }
         }
@@ -270,7 +293,7 @@ fn PopupRendered(
             id,
             role: "dialog",
             aria_modal: (ctx.is_modal)().then_some("true"),
-            aria_labelledby: ctx.labelledby,
+            aria_labelledby: ctx.title_id,
             aria_describedby: ctx.describedby,
             aria_hidden: (!is_open).then_some("true"),
             class: class.unwrap_or_else(|| "dx-popover-content".to_string()),
@@ -401,7 +424,7 @@ pub struct TitleProps {
 #[component]
 pub fn Title(props: TitleProps) -> Element {
     let ctx: PopoverCtx = use_context();
-    let id = use_id_or(ctx.labelledby, props.id);
+    let id = use_id_or(ctx.title_id, props.id);
 
     rsx! {
         h2 {

@@ -63,10 +63,12 @@ impl RadioGroupCtx {
 
     fn focus_start(&mut self) {
         self.focus.focus_first();
+        self.select_focused_value();
     }
 
     fn focus_end(&mut self) {
         self.focus.focus_last();
+        self.select_focused_value();
     }
 }
 
@@ -174,6 +176,7 @@ pub fn Root(props: RootProps) -> Element {
         focus,
         horizontal: props.horizontal,
     });
+    let field_name = (props.name)();
 
     rsx! {
         div {
@@ -185,6 +188,14 @@ pub fn Root(props: RootProps) -> Element {
             onfocusout: move |_| ctx.set_focus(None),
             ..props.attributes,
 
+            if !field_name.is_empty() {
+                input {
+                    r#type: "hidden",
+                    name: "{field_name}",
+                    value: value(),
+                    disabled: (props.disabled)(),
+                }
+            }
             {props.children}
         }
     }

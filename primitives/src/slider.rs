@@ -20,6 +20,9 @@ fn normalize_range(range: Range<f64>) -> Range<f64> {
 }
 
 fn snap_value(value: f64, step: f64) -> f64 {
+    if !step.is_finite() || step <= 0.0 {
+        return value;
+    }
     (value / step).round() * step
 }
 
@@ -42,7 +45,17 @@ fn closest_thumb_for(raw: f64, thumbs: &[f64]) -> usize {
 }
 
 fn clamp_to_step_bounds(raw: f64, lo: f64, hi: f64, step: f64) -> f64 {
-    let snapped = snap_value(raw.clamp(lo, hi), step);
+    if !lo.is_finite() || !hi.is_finite() {
+        return 0.0;
+    }
+    if !raw.is_finite() {
+        return lo;
+    }
+    let clamped = raw.clamp(lo, hi);
+    if !step.is_finite() || step <= 0.0 {
+        return clamped;
+    }
+    let snapped = snap_value(clamped, step);
     if snapped > hi {
         ((hi / step).floor() * step).clamp(lo, hi)
     } else if snapped < lo {
@@ -344,6 +357,9 @@ fn SliderImpl(props: SliderImplProps) -> Element {
         let Some(size) = size else {
             return;
         };
+        if !size.is_finite() || size <= 0.0 {
+            return;
+        }
 
         let Some(move_event) = movement.pointer_move() else {
             return;
@@ -352,7 +368,7 @@ fn SliderImpl(props: SliderImplProps) -> Element {
         let delta_pos = if ctx.horizontal {
             move_event.delta_x
         } else {
-            move_event.delta_y
+            -move_event.delta_y
         };
 
         let value_delta = delta_pos / size * ctx.range_size();
@@ -404,6 +420,9 @@ fn SliderImpl(props: SliderImplProps) -> Element {
                         } else {
                             r.height()
                         };
+                        if !size.is_finite() || size <= 0.0 {
+                            return;
+                        }
 
                         // Get the mouse position relative to the slider
                         let top_left = r.origin;
@@ -412,9 +431,10 @@ fn SliderImpl(props: SliderImplProps) -> Element {
                         let offset = if ctx.horizontal {
                             relative_pos.x
                         } else {
-                            relative_pos.y
+                            size - relative_pos.y
                         };
-                        let raw = (offset / size) * ctx.range_size() + (ctx.min)();
+                        let [range_min, _] = ctx.range();
+                        let raw = (offset / size) * ctx.range_size() + range_min;
 
                         let idx = ctx.closest_thumb(raw);
                         active_thumb.set(Some(idx));
@@ -582,11 +602,16 @@ pub fn Indicator(props: IndicatorProps) -> Element {
 
         let start_percent = ctx.as_percent(start);
         let end_percent = ctx.as_percent(end);
+        let (lo_percent, hi_percent) = if start_percent <= end_percent {
+            (start_percent, end_percent)
+        } else {
+            (end_percent, start_percent)
+        };
 
         if ctx.horizontal {
-            format!("left: {}%; right: {}%", start_percent, 100.0 - end_percent)
+            format!("left: {}%; right: {}%", lo_percent, 100.0 - hi_percent)
         } else {
-            format!("bottom: {}%; top: {}%", start_percent, 100.0 - end_percent)
+            format!("bottom: {}%; top: {}%", lo_percent, 100.0 - hi_percent)
         }
     });
 
@@ -715,12 +740,14 @@ pub fn Thumb(props: ThumbProps) -> Element {
             aria_valuenow: value,
             aria_orientation: orientation,
             aria_label,
+            disabled: ctx.disabled,
+            aria_disabled: ctx.disabled,
             "data-disabled": ctx.disabled,
             "data-orientation": orientation,
             "data-dragging": ctx.dragging,
             "data-index": index as i64,
             style,
-            tabindex: 0,
+            tabindex: if (ctx.disabled)() { -1 } else { 0 },
             onmounted: move |evt| {
                 // Store the mounted data for focus management
                 button_ref.set(Some(evt.data()));
@@ -736,12 +763,35 @@ pub fn Thumb(props: ThumbProps) -> Element {
                     return;
                 }
 
-                let Some(move_event) = MoveEvent::from_keyboard(&evt, (ctx.step)()) else {
-                    return;
+                let step = (ctx.step)();
+                let new_value = match evt.key() {
+                    Key::Named(NamedKey::Home) => {
+                        evt.prevent_default();
+                        vmin
+                    }
+                    Key::Named(NamedKey::End) => {
+                        evt.prevent_default();
+                        vmax
+                    }
+                    Key::Named(NamedKey::PageUp) => {
+                        evt.prevent_default();
+                        let delta = step * 10.0;
+                        if ctx.inverted { value() - delta } else { value() + delta }
+                    }
+                    Key::Named(NamedKey::PageDown) => {
+                        evt.prevent_default();
+                        let delta = step * 10.0;
+                        if ctx.inverted { value() + delta } else { value() - delta }
+                    }
+                    _ => {
+                        let Some(move_event) = MoveEvent::from_keyboard(&evt, step) else {
+                            return;
+                        };
+                        evt.prevent_default();
+                        let delta = move_event.delta_x + move_event.delta_y;
+                        if ctx.inverted { value() - delta } else { value() + delta }
+                    }
                 };
-
-                evt.prevent_default();
-                let new_value = value() + move_event.delta_x + move_event.delta_y;
 
                 // Clamp (against neighbor in range mode) and snap, then commit.
                 ctx.set_thumb.call((index, ctx.clamp_for(index, new_value)));
@@ -810,7 +860,21 @@ impl SliderContext {
     fn as_percent(&self, value: f64) -> f64 {
         let min = (self.min)();
         let max = (self.max)();
-        ((value - min) / (max - min) * 100.0).clamp(0.0, 100.0)
+        let span = max - min;
+        if !value.is_finite()
+            || !min.is_finite()
+            || !max.is_finite()
+            || !span.is_finite()
+            || span.abs() <= f64::EPSILON
+        {
+            return 0.0;
+        }
+        let pct = ((value - min) / span * 100.0).clamp(0.0, 100.0);
+        if self.inverted {
+            100.0 - pct
+        } else {
+            pct
+        }
     }
 }
 

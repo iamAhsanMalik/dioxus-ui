@@ -39,3 +39,30 @@
     font: inherit;
     font-size: 0.75rem;
 }
+
+.dx-time-field[data-invalid="true"] {
+    border-color: var(--primary-error-color);
+}
+
+@media (pointer: coarse) {
+    .dx-time-field,
+    .dx-time-period {
+        min-height: 2.75rem;
+    }
+
+    .dx-time-segment {
+        display: inline-flex;
+        min-width: 2.75rem;
+        min-height: 2.75rem;
+        align-items: center;
+        justify-content: center;
+    }
+}
+
+@media (width <= 40rem) {
+    .dx-time-field,
+    .dx-time-segment,
+    .dx-time-period {
+        font-size: max(16px, 1rem);
+    }
+}

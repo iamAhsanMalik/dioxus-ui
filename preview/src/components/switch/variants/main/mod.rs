@@ -1,5 +1,5 @@
 use dioxus::prelude::*;
-use dioxus_components::switch::{Styles, Switch};
+use dioxus_components::switch::Switch;
 
 #[component]
 pub fn Demo() -> Element {
@@ -13,7 +13,7 @@ pub fn Demo() -> Element {
                     if checked() { "Enabled on every push to main" } else { "Manual deploys only" }
                 }
             }
-            div { class: Styles::dx_switch_example,
+            div { class: "flex items-center",
                 Switch {
                     checked: checked(),
                     aria_label: "Switch Demo",

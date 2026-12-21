@@ -4,7 +4,7 @@ test('hover navigation', async ({ page }) => {
   await page.goto('http://127.0.0.1:8080/component/?name=navbar&', { timeout: 20 * 60 * 1000 }); // Increase timeout to 20 minutes
   // wait for the styles to load
   await expect(page.getByRole('menuitem', { name: 'Inputs' })).toHaveCSS('border-width', '0px');
-  const inputsNav = page.getByRole('menu').filter({ has: page.getByRole('menuitem', { name: 'Inputs' }) }).first();
+  const inputsNav = page.locator('[data-slot="navbar-nav"]').filter({ has: page.getByRole('menuitem', { name: 'Inputs' }) }).first();
   await inputsNav.hover();
   await expect(inputsNav).toHaveAttribute('data-state', 'open');
   const calendar = page.getByRole('menuitem', { name: 'Calendar' });

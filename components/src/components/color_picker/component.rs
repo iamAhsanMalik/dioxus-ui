@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
-use dioxus_primitives::use_controlled;
 use dioxus_primitives::ColorPicker::{self, Color, ColorPickerContext};
 use dioxus_primitives::Popover;
+use dioxus_primitives::{use_controlled, use_unique_id};
 use dioxus_primitives::{Label, Slider};
 use palette::{encoding, FromColor, Hsv, IntoColor, RgbHue, Srgb};
 
@@ -101,6 +101,10 @@ pub struct ColorPickerProps {
     #[props(default)]
     pub label: Option<String>,
 
+    /// Optional preset hex color swatches (e.g. `vec!["#EF4444".into(), "#3B82F6".into()]`).
+    #[props(default)]
+    pub swatches: Vec<String>,
+
     /// The controlled open state of the popover.
     pub open: ReadSignal<Option<bool>>,
 
@@ -135,7 +139,9 @@ pub fn ColorPicker(props: ColorPickerProps) -> Element {
                 label: props.label,
             }
             ColorPickerPopover {
-                ColorPickerSelect {}
+                ColorPickerSelect {
+                    swatches: props.swatches,
+                }
                 {props.children}
             }
         }
@@ -232,6 +238,7 @@ pub struct ColorFieldProps {
 #[component]
 fn ColorField(props: ColorFieldProps) -> Element {
     let ctx = use_context::<ColorPickerContext>();
+    let field_id = use_unique_id();
     let hex_from_hsv = |hsv: Hsv<encoding::Srgb, f64>| {
         let rgb: Color = Srgb::<f64>::from_color(hsv).into_format();
         format_color_hex(rgb)
@@ -265,13 +272,13 @@ fn ColorField(props: ColorFieldProps) -> Element {
             ..props.attributes,
             if let Some(label) = props.label {
                 Label::Root {
-                    html_for: "color_field",
+                    html_for: field_id(),
                     class: Styles::dx_color_slider_title,
                     {label}
                 }
             }
             Input {
-                id: "color_field",
+                id: field_id(),
                 placeholder: "Enter a color",
                 value: "{value}",
                 oninput: move |e: FormEvent| {
@@ -358,11 +365,20 @@ pub struct ColorSliderProps {
 #[component]
 fn ColorSlider(props: ColorSliderProps) -> Element {
     let ctx = use_context::<ColorPickerContext>();
-    let mut current_hue = use_signal(|| ctx.color().hue.into_positive_degrees());
+    let mut current_hue = use_signal(|| {
+        let h = ctx.color().hue.into_positive_degrees();
+        if h.is_finite() {
+            h
+        } else {
+            0.0
+        }
+    });
 
     let thumb_color = use_memo(move || {
+        let h = current_hue();
+        let safe_h = if h.is_finite() { h } else { 0.0 };
         Srgb::<f64>::from_color(Hsv::<encoding::Srgb, f64>::new(
-            RgbHue::new(current_hue()),
+            RgbHue::new(safe_h),
             1.0,
             1.0,
         ))
@@ -371,6 +387,9 @@ fn ColorSlider(props: ColorSliderProps) -> Element {
 
     use_effect(move || {
         let value = ctx.color().hue.into_positive_degrees();
+        if !value.is_finite() {
+            return;
+        }
         let current = current_hue();
 
         let is_wrap_around = (value - current).abs() > 350.0;
@@ -384,7 +403,8 @@ fn ColorSlider(props: ColorSliderProps) -> Element {
 
     let display_value = {
         let value = current_hue();
-        format!("{value:.2}")
+        let safe_val = if value.is_finite() { value } else { 0.0 };
+        format!("{safe_val:.2}")
             .trim_end_matches('0')
             .trim_end_matches('.')
             .to_string()
@@ -405,6 +425,9 @@ fn ColorSlider(props: ColorSliderProps) -> Element {
                 max: 360.0,
                 value: current_hue(),
                 on_value_change: move |h: f64| {
+                    if !h.is_finite() {
+                        return;
+                    }
                     // Allow the value to be exactly 360.0
                     // The palette will understand that 360.0 == 0.0, but the signal will remain 360.0 for the UI.
                     current_hue.set(h);
@@ -452,6 +475,10 @@ fn ColorArea(props: ColorPicker::AreaProps) -> Element {
 /// The props for the `ColorPickerSelect` component.
 #[derive(Props, Clone, PartialEq)]
 pub struct ColorPickerSelectProps {
+    /// Optional preset hex color swatches.
+    #[props(default)]
+    pub swatches: Vec<String>,
+
     /// Additional attributes to extend the color picker select element
     #[props(extends = GlobalAttributes)]
     pub attributes: Vec<Attribute>,
@@ -474,6 +501,34 @@ pub fn ColorPickerSelect(props: ColorPickerSelectProps) -> Element {
                 class: Styles::dx_color_picker_input,
                 ColorField { label: "Hex" }
                 ColorSwatch { color: ctx.color() }
+            }
+            if !props.swatches.is_empty() {
+                div {
+                    class: Styles::dx_color_swatches,
+                    role: "group",
+                    aria_label: "Preset colors",
+                    for hex in props.swatches {
+                        {
+                            let swatch_hex = hex.clone();
+                            rsx! {
+                                button {
+                                    key: "swatch-{hex}",
+                                    r#type: "button",
+                                    class: Styles::dx_color_swatch_preset,
+                                    aria_label: "Select color {hex}",
+                                    style: "background-color: {hex};",
+                                    onclick: move |_| {
+                                        if let Ok(parsed) = swatch_hex.parse::<Color>() {
+                                            let hsv: Hsv<encoding::Srgb, f64> =
+                                                parsed.into_format::<f64>().into_color();
+                                            ctx.set_color(hsv);
+                                        }
+                                    },
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }

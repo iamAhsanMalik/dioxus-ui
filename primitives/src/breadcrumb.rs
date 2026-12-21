@@ -187,6 +187,10 @@ pub struct EllipsisProps {
     #[props(default = "More pages".to_string())]
     pub label: String,
 
+    /// Optional click handler; when provided, renders an interactive `<button>` so users can expand collapsed items.
+    #[props(default)]
+    pub on_click: Option<EventHandler<MouseEvent>>,
+
     /// Additional HTML attributes applied to the ellipsis element.
     #[props(extends = GlobalAttributes)]
     pub attributes: Vec<Attribute>,
@@ -200,16 +204,64 @@ pub struct EllipsisProps {
 #[component]
 pub fn Ellipsis(props: EllipsisProps) -> Element {
     let has_children = props.children != VNode::empty();
-    rsx! {
-        span {
-            role: "presentation",
-            aria_hidden: "true",
-            ..props.attributes,
-            if has_children {
-                {props.children}
-            } else {
-                "..."
+    if let Some(on_click) = props.on_click {
+        rsx! {
+            button {
+                r#type: "button",
+                aria_label: props.label,
+                "data-interactive": "true",
+                onclick: move |evt| on_click.call(evt),
+                ..props.attributes,
+                if has_children {
+                    {props.children}
+                } else {
+                    "..."
+                }
             }
         }
+    } else {
+        rsx! {
+            span {
+                role: "presentation",
+                aria_hidden: "true",
+                ..props.attributes,
+                if has_children {
+                    {props.children}
+                } else {
+                    "..."
+                }
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn breadcrumb_ellipsis_renders_button_when_interactive() {
+        #[component]
+        fn Demo() -> Element {
+            rsx! {
+                Root {
+                    List {
+                        Item {
+                            Ellipsis {
+                                label: "Show hidden segments".to_string(),
+                                on_click: move |_| {},
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        let mut dom = VirtualDom::new(Demo);
+        dom.rebuild_in_place();
+        let html = dioxus_ssr::render(&dom);
+        assert!(html.contains("<button"));
+        assert!(html.contains("Show hidden segments"));
+        assert!(html.contains(r#"data-interactive="true""#));
     }
 }

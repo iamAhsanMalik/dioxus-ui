@@ -28,6 +28,9 @@ pub mod AspectRatio;
 #[path = "attachment.rs"]
 #[allow(non_snake_case)]
 pub mod Attachment;
+#[path = "audio_player.rs"]
+#[allow(non_snake_case)]
+pub mod AudioPlayer;
 #[path = "avatar.rs"]
 #[allow(non_snake_case)]
 pub mod Avatar;
@@ -115,6 +118,9 @@ pub mod Label;
 #[path = "list.rs"]
 #[allow(non_snake_case)]
 pub mod List;
+#[path = "markdown.rs"]
+#[allow(non_snake_case)]
+pub mod Markdown;
 #[path = "marker.rs"]
 #[allow(non_snake_case)]
 pub mod Marker;
@@ -142,12 +148,18 @@ pub mod NumberField;
 #[path = "otp_input.rs"]
 #[allow(non_snake_case)]
 pub mod OtpInput;
+#[path = "pdf_viewer.rs"]
+#[allow(non_snake_case)]
+pub mod PdfViewer;
 #[path = "popover.rs"]
 #[allow(non_snake_case)]
 pub mod Popover;
 #[path = "progress.rs"]
 #[allow(non_snake_case)]
 pub mod Progress;
+#[path = "qr_code.rs"]
+#[allow(non_snake_case)]
+pub mod QrCode;
 #[path = "questionnaire.rs"]
 #[allow(non_snake_case)]
 pub mod Questionnaire;
@@ -163,6 +175,9 @@ pub mod Resizable;
 #[path = "scroll_area.rs"]
 #[allow(non_snake_case)]
 pub mod ScrollArea;
+#[path = "search_field.rs"]
+#[allow(non_snake_case)]
+pub mod SearchField;
 #[path = "select/mod.rs"]
 #[allow(non_snake_case)]
 pub mod Select;
@@ -175,6 +190,9 @@ pub mod Settings;
 #[path = "slider.rs"]
 #[allow(non_snake_case)]
 pub mod Slider;
+#[path = "sound.rs"]
+#[allow(non_snake_case)]
+pub mod Sound;
 #[path = "spinner.rs"]
 #[allow(non_snake_case)]
 pub mod Spinner;
@@ -220,6 +238,9 @@ pub mod Tooltip;
 #[path = "tree_view.rs"]
 #[allow(non_snake_case)]
 pub mod TreeView;
+#[path = "video_player.rs"]
+#[allow(non_snake_case)]
+pub mod VideoPlayer;
 #[path = "virtual_list.rs"]
 #[allow(non_snake_case)]
 pub mod VirtualList;
@@ -243,7 +264,7 @@ pub(crate) fn data_flag(active: bool) -> Option<&'static str> {
 }
 
 /// Generate a runtime-unique id.
-fn use_unique_id() -> Signal<String> {
+pub fn use_unique_id() -> Signal<String> {
     static NEXT_ID: AtomicUsize = AtomicUsize::new(0);
 
     let initial_value = use_hook(|| {
@@ -333,8 +354,9 @@ struct EscapeListenerStack(Rc<RefCell<Vec<ScopeId>>>);
 fn use_global_escape_listener(mut on_escape: impl FnMut() + Clone + 'static) {
     let scope_id = current_scope_id();
     let stack = use_hook(move || {
-        let stack: EscapeListenerStack = try_consume_context()
-            .unwrap_or_else(|| provide_context(EscapeListenerStack(Default::default())));
+        let stack: EscapeListenerStack = try_consume_context().unwrap_or_else(|| {
+            dioxus_vdom::provide_root_context(EscapeListenerStack(Default::default()))
+        });
         stack.0.borrow_mut().push(scope_id);
         stack
     });
@@ -1344,7 +1366,7 @@ mod tests {
 
         let html = dioxus_ssr::render_element(rsx! { App {} });
         assert!(html.contains(r#"role="log""#));
-        assert!(html.contains("1 new messages"));
+        assert!(html.contains("1 new message"));
         assert!(html.contains(r#"data-role="assistant""#));
         assert!(html.contains(r#"data-streaming"#));
         assert!(html.contains("dioxus.dev"));

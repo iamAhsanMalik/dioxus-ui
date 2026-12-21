@@ -98,9 +98,25 @@ pub struct RootProps {
     #[props(default)]
     pub disabled: ReadSignal<bool>,
 
+    /// Mark the OTP input as invalid (`aria-invalid="true"`).
+    #[props(default)]
+    pub invalid: ReadSignal<bool>,
+
     /// Accessible label for the underlying input element.
     #[props(default = "One-time verification code".to_string())]
     pub aria_label: String,
+
+    /// Optional form field name submitted with the hidden input.
+    #[props(default)]
+    pub name: ReadSignal<Option<String>>,
+
+    /// Whether the OTP input is required for native form validation.
+    #[props(default)]
+    pub required: ReadSignal<bool>,
+
+    /// Whether the OTP input is read-only.
+    #[props(default)]
+    pub read_only: ReadSignal<bool>,
 
     /// Additional HTML attributes applied to the outer container.
     #[props(extends = GlobalAttributes)]
@@ -157,6 +173,8 @@ pub fn Root(props: RootProps) -> Element {
 
     let current = value();
     let is_disabled = (props.disabled)();
+    let is_read_only = (props.read_only)();
+    let is_invalid = (props.invalid)();
     let is_complete = current.chars().count() >= length;
 
     rsx! {
@@ -164,6 +182,7 @@ pub fn Root(props: RootProps) -> Element {
             style: "position:relative;display:inline-flex;align-items:center;",
             "data-otp-root": "",
             "data-disabled": data_flag(is_disabled),
+            "data-invalid": data_flag(is_invalid),
             "data-complete": data_flag(is_complete),
             "data-focused": data_flag(focused()),
             ..props.attributes,
@@ -172,11 +191,14 @@ pub fn Root(props: RootProps) -> Element {
                 inputmode: props.pattern.inputmode(),
                 pattern: props.pattern.html_pattern(),
                 autocomplete: "one-time-code",
-                maxlength: "{length}",
+                name: (props.name)(),
+                required: (props.required)(),
+                readonly: is_read_only,
                 aria_label: "{props.aria_label}",
+                aria_invalid: is_invalid.then_some("true"),
                 value: "{current}",
                 disabled: is_disabled,
-                style: "position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:text;z-index:1;",
+                style: "position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:text;z-index:1;font-size:max(16px,1rem);",
                 onfocus: move |_| {
                     focused.set(true);
                     let len = value().chars().count();
@@ -186,7 +208,7 @@ pub fn Root(props: RootProps) -> Element {
                     focused.set(false);
                 },
                 oninput: move |evt| {
-                    if is_disabled {
+                    if is_disabled || is_read_only {
                         return;
                     }
                     let next = sanitize_otp(&evt.value(), props.pattern, length);
@@ -198,7 +220,7 @@ pub fn Root(props: RootProps) -> Element {
                     }
                 },
                 onkeydown: move |evt| {
-                    if is_disabled {
+                    if is_disabled || is_read_only {
                         return;
                     }
                     match evt.key() {

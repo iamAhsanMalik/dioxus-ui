@@ -191,6 +191,16 @@ pub fn SidebarProvider(
 
     rsx! {
         div {
+            onmounted: move |evt| {
+                spawn(async move {
+                    if let Ok(rect) = evt.data().get_client_rect().await {
+                        let mobile = rect.size.width < MOBILE_BREAKPOINT;
+                        if *is_mobile.peek() != mobile {
+                            is_mobile.set(mobile);
+                        }
+                    }
+                });
+            },
             onresize: move |evt| {
                 if let Ok(size) = evt.data().get_border_box_size() {
                     let mobile = size.width < MOBILE_BREAKPOINT;
@@ -215,13 +225,15 @@ pub fn Sidebar(
 ) -> Element {
     let ctx = use_sidebar();
     let mut ctx_side = ctx.side;
-    if *ctx_side.peek() != side {
-        ctx_side.set(side);
-    }
     let mut ctx_variant = ctx.variant;
-    if *ctx_variant.peek() != variant {
-        ctx_variant.set(variant);
-    }
+    use_effect(move || {
+        if *ctx_side.peek() != side {
+            ctx_side.set(side);
+        }
+        if *ctx_variant.peek() != variant {
+            ctx_variant.set(variant);
+        }
+    });
 
     let is_mobile = ctx.is_mobile;
     let state = ctx.state;

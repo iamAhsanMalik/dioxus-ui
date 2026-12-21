@@ -74,6 +74,10 @@ pub struct RootProps {
     #[props(default = ReadSignal::new(Signal::new(true)))]
     pub modal: ReadSignal<bool>,
 
+    /// Whether pressing Escape closes the drawer. Defaults to `true`.
+    #[props(default = true)]
+    pub close_on_escape: bool,
+
     /// Additional HTML attributes applied to the root wrapper.
     #[props(extends = GlobalAttributes)]
     pub attributes: Vec<Attribute>,
@@ -117,12 +121,6 @@ pub fn Root(props: RootProps) -> Element {
     let has_title = use_signal(|| false);
     let has_description = use_signal(|| false);
 
-    use_global_escape_listener(move || {
-        if open() {
-            set_open.call(false);
-        }
-    });
-
     let trap_active = use_memo(move || open() && (props.modal)());
     use_focus_trap(popup_id, trap_active);
 
@@ -142,6 +140,9 @@ pub fn Root(props: RootProps) -> Element {
     let is_open = open();
 
     rsx! {
+        if is_open && props.close_on_escape {
+            DrawerEscapeGuard { on_escape: move |_| set_open.call(false) }
+        }
         div {
             "data-state": if is_open { "open" } else { "closed" },
             "data-open": data_flag(is_open),
@@ -151,6 +152,12 @@ pub fn Root(props: RootProps) -> Element {
             {props.children}
         }
     }
+}
+
+#[component]
+fn DrawerEscapeGuard(on_escape: Callback<()>) -> Element {
+    use_global_escape_listener(move || on_escape.call(()));
+    rsx! {}
 }
 
 /// Props for [`Trigger`].
@@ -311,6 +318,9 @@ pub fn Title(props: TitleProps) -> Element {
     use_effect(move || {
         ctx.has_title.set(true);
     });
+    use_drop(move || {
+        ctx.has_title.set(false);
+    });
 
     rsx! {
         h2 {
@@ -338,6 +348,9 @@ pub fn Description(props: DescriptionProps) -> Element {
     let mut ctx: DrawerContext = use_context();
     use_effect(move || {
         ctx.has_description.set(true);
+    });
+    use_drop(move || {
+        ctx.has_description.set(false);
     });
 
     rsx! {

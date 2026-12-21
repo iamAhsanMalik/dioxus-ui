@@ -89,12 +89,14 @@ fn use_combobox_root(
     );
     let (query, set_query) = use_controlled(query.value, query.default.cloned(), query.on_change);
     let open = selectable.open;
+    let popup_interacting = use_signal(|| false);
 
     use_context_provider(|| ComboboxContext {
         selectable,
         query,
         set_query,
         filter,
+        popup_interacting,
     });
 
     open

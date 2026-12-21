@@ -121,3 +121,18 @@
   color: var(--secondary-color-1);
   outline: none;
 }
+
+.dx-menubar-trigger,
+.dx-menubar-item {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+@media (pointer: coarse) {
+  .dx-menubar-trigger,
+  .dx-menubar-item {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+  }
+}

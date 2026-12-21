@@ -28,6 +28,7 @@ struct ListItemEntry {
 struct ListContext {
     query: Signal<String>,
     selected: Signal<Option<String>>,
+    focused: Signal<Option<String>>,
     on_select: Option<Callback<String>>,
     item_refs: Signal<Vec<ListItemEntry>>,
 }
@@ -76,12 +77,16 @@ pub struct RootProps {
 #[component]
 pub fn Root(props: RootProps) -> Element {
     let query = use_signal(move || props.default_query.clone());
-    let selected = use_signal(move || props.default_value.clone());
+    let default_selected = props.default_value.clone();
+    let default_focused = props.default_value.clone();
+    let selected = use_signal(move || default_selected.clone());
+    let focused = use_signal(move || default_focused.clone());
     let item_refs = use_signal(Vec::new);
 
     use_context_provider(move || ListContext {
         query,
         selected,
+        focused,
         on_select: props.on_select,
         item_refs,
     });
@@ -255,16 +260,36 @@ pub fn Item(props: ItemProps) -> Element {
     }
 
     let is_selected = (ctx.selected)().as_deref() == Some(props.value.as_str());
+    let current_query = (ctx.query)();
+    let active_value = (ctx.focused)().or_else(|| {
+        ctx.item_refs
+            .read()
+            .iter()
+            .find(|e| !e.disabled && matches_list_query(&current_query, &e.haystack))
+            .map(|e| e.value.clone())
+    });
+    let is_tab_stop = !props.disabled
+        && active_value
+            .as_deref()
+            .map(|v| v == props.value.as_str())
+            .unwrap_or(true);
     let val_mount = props.value.clone();
     let haystack_mount = haystack.clone();
+    let val_focus = props.value.clone();
     let val_click = props.value.clone();
     let val_key = props.value.clone();
     let disabled = props.disabled;
 
+    let val_drop = props.value.clone();
+    let mut item_refs_drop = ctx.item_refs;
+    use_drop(move || {
+        item_refs_drop.write().retain(|e| e.value != val_drop);
+    });
+
     rsx! {
         div {
             role: "option",
-            tabindex: if disabled { "-1" } else { "0" },
+            tabindex: if is_tab_stop { "0" } else { "-1" },
             aria_selected: is_selected.to_string(),
             aria_disabled: disabled.to_string(),
             "data-list-item": "{props.value}",
@@ -284,9 +309,18 @@ pub fn Item(props: ItemProps) -> Element {
                         node: evt.data(),
                     });
                 }
+                if !disabled && ctx.focused.peek().is_none() {
+                    ctx.focused.set(Some(val_mount.clone()));
+                }
+            },
+            onfocus: move |_| {
+                if !disabled {
+                    ctx.focused.set(Some(val_focus.clone()));
+                }
             },
             onclick: move |_| {
                 if !disabled {
+                    ctx.focused.set(Some(val_click.clone()));
                     ctx.selected.set(Some(val_click.clone()));
                     if let Some(cb) = ctx.on_select {
                         cb.call(val_click.clone());
@@ -326,7 +360,8 @@ pub fn Item(props: ItemProps) -> Element {
                             Key::Named(NamedKey::End) => visible.len() - 1,
                             _ => return,
                         };
-                        let next_md = visible[next_idx].1.clone();
+                        let (next_val, next_md) = visible[next_idx].clone();
+                        ctx.focused.set(Some(next_val));
                         spawn(async move {
                             let _ = next_md.set_focus(true).await;
                         });
@@ -337,6 +372,7 @@ pub fn Item(props: ItemProps) -> Element {
                     || matches!(key, Key::Character(ref s) if s == " ");
                 if is_activate {
                     evt.prevent_default();
+                    ctx.focused.set(Some(val_key.clone()));
                     ctx.selected.set(Some(val_key.clone()));
                     if let Some(cb) = ctx.on_select {
                         cb.call(val_key.clone());

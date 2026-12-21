@@ -61,8 +61,8 @@ pub fn nudge_item_rect(
     drow: isize,
     columns: usize,
 ) -> GridItemRect {
-    let next_col = (rect.col as isize + dcol).max(1) as usize;
-    let next_row = (rect.row as isize + drow).max(1) as usize;
+    let next_col = rect.col.saturating_add_signed(dcol).max(1);
+    let next_row = rect.row.saturating_add_signed(drow).max(1);
     clamp_item_rect(
         &GridItemRect {
             id: rect.id.clone(),

@@ -105,3 +105,15 @@
     color: var(--primary-color);
     outline: none;
 }
+
+@media (pointer: coarse) {
+    .dx-date-picker-group .dx-date-picker-popover-trigger {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .dx-date-picker-group,
+    .dx-date-segment {
+        font-size: max(16px, 1rem);
+    }
+}

@@ -137,6 +137,7 @@ pub fn Root(props: RootProps) -> Element {
             name: props.name,
             value: props.value,
             checked,
+            required: props.required,
             disabled: props.disabled,
             style: "transform: translateX(-100%); position: absolute; pointer-events: none; opacity: 0; margin: 0; width: 0; height: 0;",
         }

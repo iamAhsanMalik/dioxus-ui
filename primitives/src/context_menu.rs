@@ -147,10 +147,19 @@ pub fn Root(props: RootProps) -> Element {
         long_press_just_fired,
     });
 
+    let mut had_focus = use_signal(|| false);
     use_effect(move || {
         let focused = focus.any_focused();
-        if *ctx.open.peek() != focused {
-            (ctx.set_open)(focused);
+        if focused {
+            had_focus.set(true);
+            if !*ctx.open.peek() {
+                (ctx.set_open)(true);
+            }
+        } else if had_focus() {
+            had_focus.set(false);
+            if *ctx.open.peek() {
+                (ctx.set_open)(false);
+            }
         }
     });
 
@@ -658,6 +667,7 @@ pub fn Item(props: ItemProps) -> Element {
             onmounted,
             aria_disabled: disabled(),
             "data-disabled": disabled(),
+            "data-highlighted": focused(),
             ..props.attributes,
 
             {props.children}

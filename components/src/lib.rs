@@ -16,6 +16,68 @@ pub use compound::*;
 /// ```
 pub const THEME: Asset = asset!("/assets/dx-components-theme.css");
 
+/// Creates a synthetic [`MouseEvent`] for keyboard activation (Enter/Space) on
+/// interactive non-`<button>` elements (`role="button"`), ensuring pointer and
+/// keyboard users trigger the exact same `onclick` handler across all platforms.
+pub(crate) fn synthetic_mouse_event() -> dioxus::prelude::MouseEvent {
+    use dioxus::html::{
+        geometry::{ClientPoint, Coordinates, ElementPoint, PagePoint, ScreenPoint},
+        input_data::{MouseButton, MouseButtonSet},
+        HasMouseData, InteractionLocation, ModifiersInteraction, MouseData, PointerInteraction,
+    };
+
+    struct KeyboardClickData;
+
+    impl HasMouseData for KeyboardClickData {
+        fn as_any(&self) -> &dyn std::any::Any {
+            self
+        }
+    }
+
+    impl InteractionLocation for KeyboardClickData {
+        fn client_coordinates(&self) -> ClientPoint {
+            ClientPoint::zero()
+        }
+        fn screen_coordinates(&self) -> ScreenPoint {
+            ScreenPoint::zero()
+        }
+        fn page_coordinates(&self) -> PagePoint {
+            PagePoint::zero()
+        }
+    }
+
+    impl dioxus::html::InteractionElementOffset for KeyboardClickData {
+        fn element_coordinates(&self) -> ElementPoint {
+            ElementPoint::zero()
+        }
+        fn coordinates(&self) -> Coordinates {
+            Coordinates::new(
+                ScreenPoint::zero(),
+                ClientPoint::zero(),
+                ElementPoint::zero(),
+                PagePoint::zero(),
+            )
+        }
+    }
+
+    impl ModifiersInteraction for KeyboardClickData {
+        fn modifiers(&self) -> dioxus::prelude::Modifiers {
+            dioxus::prelude::Modifiers::empty()
+        }
+    }
+
+    impl PointerInteraction for KeyboardClickData {
+        fn trigger_button(&self) -> Option<MouseButton> {
+            Some(MouseButton::Primary)
+        }
+        fn held_buttons(&self) -> MouseButtonSet {
+            MouseButtonSet::empty()
+        }
+    }
+
+    dioxus::prelude::MouseEvent::new(std::rc::Rc::new(MouseData::new(KeyboardClickData)), true)
+}
+
 #[cfg(test)]
 mod tests {
     use std::rc::Rc;

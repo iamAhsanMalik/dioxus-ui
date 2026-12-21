@@ -83,3 +83,16 @@
   text-align: right;
   user-select: none;
 }
+
+@media (width <= 40rem) {
+  .dx-diff-body [data-diff-split-row] {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (pointer: coarse) {
+  .dx-diff-toggle {
+    min-height: 44px;
+    padding-inline: 0.875rem;
+  }
+}

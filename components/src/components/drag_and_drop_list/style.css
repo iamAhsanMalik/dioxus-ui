@@ -186,3 +186,23 @@
 
   transform-origin: center top;
 }
+
+.dx-dnd-list-item,
+.dx-remove-button {
+  touch-action: manipulation;
+}
+
+@media (pointer: coarse) {
+  .dx-remove-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .dx-item-icon {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+  }
+}

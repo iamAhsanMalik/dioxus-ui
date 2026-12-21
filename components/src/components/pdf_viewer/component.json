@@ -1,0 +1,19 @@
+{
+  "name": "pdf_viewer",
+  "description": "A structured PDF viewer with page jump, zoom, rotation, print/download, URL sanitization, and thumbnails.",
+  "authors": [
+    "Muhammad Ahsan"
+  ],
+  "exclude": [
+    "component.json"
+  ],
+  "cargoDependencies": [
+    {
+      "name": "dioxus-primitives",
+      "git": "https://github.com/iamAhsanMalik/dioxus-ui"
+    }
+  ],
+  "globalAssets": [
+    "../../../assets/dx-components-theme.css"
+  ]
+}

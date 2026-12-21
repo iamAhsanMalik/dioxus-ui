@@ -1,5 +1,7 @@
 //! Defines the [`Root`] component and its sub-components.
 
+use std::collections::HashMap;
+
 use crate::{
     collection::{collection_item, use_collection_provider, use_item, CollectionState},
     use_controlled, use_id_or, use_unique_id,
@@ -19,9 +21,9 @@ struct TabsContext {
     // Orientation
     horizontal: ReadSignal<bool>,
 
-    // ARIA attributes
-    tab_content_ids: Signal<Vec<String>>,
-    tab_trigger_ids: Signal<Vec<String>>,
+    // ARIA attributes keyed by tab value
+    tab_content_ids: Signal<HashMap<String, String>>,
+    tab_trigger_ids: Signal<HashMap<String, String>>,
 }
 
 /// The props for the [`Root`] component.
@@ -120,8 +122,8 @@ pub fn Root(props: RootProps) -> Element {
         focus,
 
         horizontal: props.horizontal,
-        tab_content_ids: Signal::new(Vec::new()),
-        tab_trigger_ids: Signal::new(Vec::new()),
+        tab_content_ids: Signal::new(HashMap::new()),
+        tab_trigger_ids: Signal::new(HashMap::new()),
     });
 
     rsx! {
@@ -218,6 +220,14 @@ pub struct TabProps {
     #[props(default)]
     pub disabled: ReadSignal<bool>,
 
+    /// Whether the tab trigger supports closing (e.g. via Delete key or close button).
+    #[props(default)]
+    pub closable: bool,
+
+    /// Optional callback fired with the tab `value` when a closable tab is closed.
+    #[props(default)]
+    pub on_close: Option<Callback<String>>,
+
     /// The ID of the tab trigger element.
     pub id: Option<String>,
     /// The class of the tab trigger element.
@@ -285,6 +295,7 @@ pub fn Tab(props: TabProps) -> Element {
     let mut ctx: TabsContext = use_context();
 
     let value = props.value.clone();
+    let close_value = props.value.clone();
     let selected = use_memo(move || (ctx.value)() == value);
 
     let disabled = move || (ctx.disabled)() || (props.disabled)();
@@ -298,22 +309,26 @@ pub fn Tab(props: TabProps) -> Element {
     let uuid = use_unique_id();
     let tab_id = props.id.clone().unwrap_or_else(|| uuid.cloned());
     let tab_id_for_effect = tab_id.clone();
+    let value_for_effect = props.value.clone();
+    let value_for_drop = props.value.clone();
+    let value_for_controls = props.value.clone();
 
     use_effect(move || {
-        let index = (props.index)();
         let needs_update = ctx
             .tab_trigger_ids
             .peek()
-            .get(index)
+            .get(&value_for_effect)
             .map(|existing| existing != &tab_id_for_effect)
             .unwrap_or(true);
         if needs_update {
-            let mut ids = ctx.tab_trigger_ids.write();
-            while ids.len() <= index {
-                ids.push(String::new());
-            }
-            ids[index] = tab_id_for_effect.clone();
+            ctx.tab_trigger_ids
+                .write()
+                .insert(value_for_effect.clone(), tab_id_for_effect.clone());
         }
+    });
+
+    use_drop(move || {
+        ctx.tab_trigger_ids.write().remove(&value_for_drop);
     });
 
     rsx! {
@@ -325,9 +340,10 @@ pub fn Tab(props: TabProps) -> Element {
             type: "button",
 
             aria_selected: selected,
-            aria_controls: (ctx.tab_content_ids)().get((props.index)()).cloned(),
+            aria_controls: (ctx.tab_content_ids)().get(&value_for_controls).cloned(),
             "data-state": if selected() { "active" } else { "inactive" },
             "data-disabled": disabled(),
+            "data-closable": if props.closable { "true" } else { "false" },
             disabled: disabled(),
 
             onmounted,
@@ -351,6 +367,11 @@ pub fn Tab(props: TabProps) -> Element {
                     Key::Named(NamedKey::ArrowRight) if horizontal => ctx.focus.focus_next(),
                     Key::Named(NamedKey::Home) => ctx.focus.focus_first(),
                     Key::Named(NamedKey::End) => ctx.focus.focus_last(),
+                    Key::Named(NamedKey::Delete) if props.closable => {
+                        if let Some(on_close) = &props.on_close {
+                            on_close.call(close_value.clone());
+                        }
+                    }
                     _ => prevent_default = false,
                 };
                 if prevent_default {
@@ -378,6 +399,10 @@ pub struct PanelProps {
 
     /// The index of the tab content. This is used to define the focus order for keyboard navigation.
     pub index: ReadSignal<usize>,
+
+    /// When `true`, keeps the panel's children mounted in the DOM (hidden) while inactive to preserve internal state.
+    #[props(default)]
+    pub keep_mounted: bool,
 
     /// Additional attributes to apply to the tab content element.
     #[props(extends = GlobalAttributes)]
@@ -438,21 +463,27 @@ pub struct PanelProps {
 #[component]
 pub fn Panel(props: PanelProps) -> Element {
     let mut ctx: TabsContext = use_context();
-    let selected = use_memo(move || (ctx.value)() == props.value);
+    let value_for_memo = props.value.clone();
+    let selected = use_memo(move || (ctx.value)() == value_for_memo);
     let uuid = use_unique_id();
     let id = use_id_or(uuid, props.id);
 
+    let value_for_effect = props.value.clone();
+    let value_for_drop = props.value.clone();
+    let value_for_label = props.value.clone();
+
     use_effect(move || {
-        let mut tab_ids = ctx.tab_content_ids.write();
-        let index = (props.index)();
-        while tab_ids.len() <= index {
-            tab_ids.push(String::new());
-        }
-        tab_ids[index] = id();
+        ctx.tab_content_ids
+            .write()
+            .insert(value_for_effect.clone(), id());
+    });
+
+    use_drop(move || {
+        ctx.tab_content_ids.write().remove(&value_for_drop);
     });
 
     let labelledby = (ctx.tab_trigger_ids)()
-        .get((props.index)())
+        .get(&value_for_label)
         .filter(|s| !s.is_empty())
         .cloned();
 
@@ -468,9 +499,40 @@ pub fn Panel(props: PanelProps) -> Element {
             hidden: !selected(),
             ..props.attributes,
 
-            if selected() {
+            if selected() || props.keep_mounted {
                 {props.children}
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tabs_keep_mounted_and_closable_render_via_ssr() {
+        #[component]
+        fn Demo() -> Element {
+            rsx! {
+                Root {
+                    default_value: "a".to_string(),
+                    horizontal: true,
+                    List {
+                        Tab { value: "a".to_string(), index: 0usize, closable: true, "Tab A" }
+                        Tab { value: "b".to_string(), index: 1usize, "Tab B" }
+                    }
+                    Panel { value: "a".to_string(), index: 0usize, "Panel A" }
+                    Panel { value: "b".to_string(), index: 1usize, keep_mounted: true, "Preserved B" }
+                }
+            }
+        }
+
+        let mut dom = VirtualDom::new(Demo);
+        dom.rebuild_in_place();
+        let html = dioxus_ssr::render(&dom);
+        assert!(html.contains(r#"data-closable="true""#));
+        assert!(html.contains("Panel A"));
+        assert!(html.contains("Preserved B"));
     }
 }

@@ -23,6 +23,25 @@ impl SpinnerSize {
     }
 }
 
+/// Visual animation variant presets for [`Spinner()`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum SpinnerVariant {
+    #[default]
+    Ring,
+    Dots,
+    Bars,
+}
+
+impl SpinnerVariant {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Ring => "ring",
+            Self::Dots => "dots",
+            Self::Bars => "bars",
+        }
+    }
+}
+
 /// Props for [`Spinner()`].
 #[derive(Props, Clone, PartialEq)]
 pub struct SpinnerProps {
@@ -33,6 +52,10 @@ pub struct SpinnerProps {
     /// Visual size preset.
     #[props(default)]
     pub size: SpinnerSize,
+
+    /// Visual animation variant.
+    #[props(default)]
+    pub variant: SpinnerVariant,
 
     /// Additional HTML attributes applied to the spinner.
     #[props(extends = GlobalAttributes)]
@@ -46,6 +69,7 @@ pub fn Spinner(props: SpinnerProps) -> Element {
             class: Styles::dx_spinner,
             label: props.label,
             "data-size": props.size.as_str(),
+            "data-variant": props.variant.as_str(),
             attributes: props.attributes,
         }
     }

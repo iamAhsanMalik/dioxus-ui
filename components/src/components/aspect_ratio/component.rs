@@ -1,9 +1,30 @@
 use dioxus::prelude::*;
+use dioxus_primitives::{dioxus_attributes::attributes, merge_attributes};
 
 #[css_module("/src/components/aspect_ratio/style.css")]
 pub struct Styles;
 
 #[component]
-pub fn AspectRatio(props: dioxus_primitives::AspectRatio::RootProps) -> Element {
-    dioxus_primitives::AspectRatio::Root(props)
+pub fn AspectRatio(
+    #[props(default = 1.0)] ratio: f64,
+    #[props(default)] object_fit: Option<String>,
+    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
+    children: Element,
+) -> Element {
+    let fit_style = object_fit
+        .as_deref()
+        .map(|fit| format!("object-fit: {fit};"));
+    let base = attributes!(div {
+        class: Styles::dx_aspect_ratio_container,
+        style: fit_style,
+    });
+    let merged = merge_attributes(vec![base, attributes]);
+
+    rsx! {
+        dioxus_primitives::AspectRatio::Root {
+            ratio,
+            attributes: merged,
+            {children}
+        }
+    }
 }

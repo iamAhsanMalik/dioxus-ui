@@ -38,7 +38,12 @@ pub struct RootProps {
 /// ```
 #[component]
 pub fn Root(props: RootProps) -> Element {
-    let ratio = 100.0 / (props.ratio);
+    let safe_ratio = if props.ratio <= 0.0 || !props.ratio.is_finite() {
+        1.0
+    } else {
+        props.ratio
+    };
+    let ratio = 100.0 / safe_ratio;
 
     rsx! {
         div {

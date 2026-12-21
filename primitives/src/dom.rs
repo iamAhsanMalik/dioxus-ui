@@ -150,7 +150,6 @@ mod imp {
         EventListenerGuard::new(target, "keydown", false, None, move |evt| {
             if let Ok(kb) = evt.dyn_into::<KeyboardEvent>() {
                 if kb.key() == target_key {
-                    kb.prevent_default();
                     on_match();
                 }
             }
@@ -373,7 +372,9 @@ mod imp {
     impl Drop for FocusTrapGuard {
         fn drop(&mut self) {
             if let Some(el) = self.restore_focus.take() {
-                let _ = el.focus();
+                if el.is_connected() {
+                    let _ = el.focus();
+                }
             }
         }
     }
@@ -697,7 +698,6 @@ mod imp {
             const { cleanupId, targetKey } = await dioxus.recv();
             const onKeyDown = (e) => {
                 if (e.key === targetKey) {
-                    e.preventDefault();
                     dioxus.send(true);
                 }
             };

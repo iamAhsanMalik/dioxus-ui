@@ -1,1 +1,7 @@
-/* VirtualList requires no custom styles — all layout is inline. */
+.dx-virtual-list-container {
+  position: relative;
+  overflow: auto;
+  width: 100%;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}

@@ -621,3 +621,106 @@ fn ssr_data_ai_and_media_compound_namespaces() {
         }
     });
 }
+
+#[test]
+fn ssr_media_sound_data_and_new_compound_namespaces() {
+    use dioxus_components::{
+        AudioPlayer, DataGrid, Markdown, PdfViewer, QrCode, SearchField, Sound, VideoPlayer,
+        VirtualList, WorldMap,
+    };
+
+    assert_non_empty_ssr("Sound", || {
+        rsx! {
+            Sound::Provider {
+                Sound::Region {
+                    Sound::Toggle {}
+                    Sound::ProfilePicker {}
+                }
+            }
+        }
+    });
+    assert_non_empty_ssr("VideoPlayer", || {
+        rsx! {
+            VideoPlayer::Root {
+                src: "https://example.com/demo.mp4".to_string(),
+                title: Some("Demo Video".to_string()),
+                default_duration: 120.0,
+            }
+        }
+    });
+    assert_non_empty_ssr("AudioPlayer", || {
+        rsx! {
+            AudioPlayer::Root {
+                tracks: vec![dioxus_primitives::AudioPlayer::AudioTrack {
+                    id: "t1".into(),
+                    title: "Track One".into(),
+                    artist: "Studio".into(),
+                    album: None,
+                    src: "https://example.com/track.mp3".into(),
+                    duration_secs: 180.0,
+                    cover: None,
+                }],
+            }
+        }
+    });
+    assert_non_empty_ssr("PdfViewer", || {
+        rsx! {
+            PdfViewer::Root {
+                src: "https://example.com/manual.pdf".to_string(),
+                title: "Manual".to_string(),
+                total_pages: 5usize,
+            }
+        }
+    });
+    assert_non_empty_ssr("Markdown", || {
+        rsx! {
+            Markdown::Root {
+                content: "# Title\n\n> [!TIP]\n> Ready ~~old~~ **new** [Docs](https://dioxuslabs.com)".to_string(),
+                show_toc: true,
+            }
+        }
+    });
+    assert_non_empty_ssr("QrCode", || {
+        rsx! {
+            QrCode::Root {
+                value: "https://dioxuslabs.com".to_string(),
+            }
+        }
+    });
+    assert_non_empty_ssr("SearchField", || {
+        rsx! {
+            SearchField::Root {
+                default_value: "dioxus".to_string(),
+            }
+        }
+    });
+    assert_non_empty_ssr("DataGrid", || {
+        let rows: std::rc::Rc<[String]> = std::rc::Rc::from(vec!["Alpha".to_string()]);
+        let columns = vec![DataGrid::GridColumn::new("name", "Name", |r: &String| {
+            let label = r.clone();
+            rsx! { span { "{label}" } }
+        })];
+        rsx! {
+            DataGrid::Root {
+                rows,
+                columns,
+                row_id: |r: &String| r.clone(),
+            }
+        }
+    });
+    assert_non_empty_ssr("WorldMap", || {
+        rsx! {
+            WorldMap::Root {
+                WorldMap::Canvas {}
+            }
+        }
+    });
+    assert_non_empty_ssr("VirtualList", || {
+        rsx! {
+            VirtualList::Root {
+                count: 5usize,
+                render_item: Callback::new(|i: usize| rsx! { div { "Row {i}" } }),
+            }
+        }
+    });
+}

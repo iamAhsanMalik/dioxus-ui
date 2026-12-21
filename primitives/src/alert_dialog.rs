@@ -125,6 +125,10 @@ pub struct PopupProps {
     #[props(default)]
     pub class: Option<String>,
 
+    /// Whether pressing Escape closes the alert dialog. Defaults to `true`.
+    #[props(default = true)]
+    pub close_on_escape: bool,
+
     /// Additional attributes to extend the content element.
     #[props(extends = GlobalAttributes)]
     pub attributes: Vec<Attribute>,
@@ -178,11 +182,16 @@ pub fn Popup(props: PopupProps) -> Element {
 
     let open = ctx.open;
     let set_open = ctx.set_open;
+    let close_on_escape = props.close_on_escape;
 
     // Add a escape key listener to the document when the dialog is open. We can't
     // just add this to the dialog itself because it might not be focused if the user
     // is highlighting text or interacting with another element.
-    use_global_escape_listener(move || set_open.call(false));
+    use_global_escape_listener(move || {
+        if close_on_escape {
+            set_open.call(false);
+        }
+    });
 
     let gen_id = use_unique_id();
     let id = use_id_or(gen_id, props.id);
@@ -379,6 +388,9 @@ pub fn Actions(props: ActionsProps) -> Element {
 /// The props for the [`Action()`] component.
 #[derive(Props, Clone, PartialEq)]
 pub struct ActionProps {
+    /// When `true`, clicking the action does not automatically close the alert dialog.
+    #[props(default)]
+    pub prevent_auto_close: bool,
     /// The click event handler for the action button.
     #[props(default)]
     pub on_click: Option<EventHandler<MouseEvent>>,
@@ -434,17 +446,30 @@ pub fn Action(props: ActionProps) -> Element {
     let open = ctx.open;
     let set_open = ctx.set_open;
     let user_on_click = props.on_click;
-    let on_click = use_callback(move |evt: MouseEvent| {
-        set_open.call(false);
-        if let Some(cb) = &user_on_click {
-            cb.call(evt.clone());
-        }
+    let prevent_auto_close = props.prevent_auto_close;
+    let is_disabled = props.attributes.iter().any(|attr| {
+        attr.name == "disabled"
+            && match &attr.value {
+                dioxus_vdom::AttributeValue::Bool(b) => *b,
+                dioxus_vdom::AttributeValue::Text(s) => s != "false",
+                _ => true,
+            }
     });
     rsx! {
         button {
             tabindex: if open() { "0" } else { "-1" },
             type: "button",
-            onclick: on_click,
+            onclick: move |evt: MouseEvent| {
+                if is_disabled {
+                    return;
+                }
+                if !prevent_auto_close {
+                    set_open.call(false);
+                }
+                if let Some(cb) = &user_on_click {
+                    cb.call(evt.clone());
+                }
+            },
             ..props.attributes,
             {props.children}
         }

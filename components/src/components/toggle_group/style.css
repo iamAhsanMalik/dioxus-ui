@@ -11,6 +11,8 @@
   color: var(--secondary-color-4);
   font-size: 14px;
   outline: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
   transition: background-color 200ms ease, border 200ms ease, outline-color 150ms;
 }
 
@@ -63,4 +65,12 @@
 .dx-toggle-item:last-child {
   border-bottom-right-radius: 0.5rem;
   border-top-right-radius: 0.5rem;
+}
+
+
+@media (pointer: coarse) {
+  .dx-toggle-item {
+    min-width: 44px;
+    min-height: 44px;
+  }
 }

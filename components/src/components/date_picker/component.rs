@@ -5,7 +5,7 @@ use dioxus_primitives::{
     dioxus_attributes::attributes, merge_attributes, Calendar::DateRange, ContentAlign, DatePicker,
     Popover,
 };
-use time::{Date, Month};
+use time::{Date, Month, UtcDateTime, Weekday};
 
 use super::super::calendar::*;
 use super::super::popover::*;
@@ -17,16 +17,37 @@ fn fixed_date(year: i32, month: Month, day: u8) -> Date {
     Date::from_calendar_date(year, month, day).expect("valid fixed date")
 }
 
+fn weekday_abbreviation(weekday: Weekday) -> &'static str {
+    match weekday {
+        Weekday::Monday => "Mo",
+        Weekday::Tuesday => "Tu",
+        Weekday::Wednesday => "We",
+        Weekday::Thursday => "Th",
+        Weekday::Friday => "Fr",
+        Weekday::Saturday => "Sa",
+        Weekday::Sunday => "Su",
+    }
+}
+
 #[derive(Clone, Copy)]
 struct StyledDatePickerContext {
     month_count: u8,
+    first_day_of_week: Weekday,
+    today: Date,
+    on_format_weekday: Callback<Weekday, String>,
+    on_format_month: Callback<Month, String>,
 }
 
-fn styled_month_count() -> u8 {
-    try_use_context::<StyledDatePickerContext>()
-        .map(|ctx| ctx.month_count)
-        .unwrap_or(1)
-        .max(1)
+fn styled_date_picker_context() -> StyledDatePickerContext {
+    try_use_context::<StyledDatePickerContext>().unwrap_or_else(|| StyledDatePickerContext {
+        month_count: 1,
+        first_day_of_week: Weekday::Sunday,
+        today: UtcDateTime::now().date(),
+        on_format_weekday: Callback::new(|weekday: Weekday| {
+            weekday_abbreviation(weekday).to_string()
+        }),
+        on_format_month: Callback::new(|month: Month| month.to_string()),
+    })
 }
 
 #[derive(Props, Clone, PartialEq)]
@@ -54,6 +75,22 @@ pub struct DatePickerProps {
     /// Upper limit of the range of available dates
     #[props(default = fixed_date(2050, Month::December, 31))]
     pub max_date: Date,
+
+    /// First day of the week
+    #[props(default = Weekday::Sunday)]
+    pub first_day_of_week: Weekday,
+
+    /// The current date (used for highlighting today)
+    #[props(default = UtcDateTime::now().date())]
+    pub today: Date,
+
+    /// Callback when display weekday
+    #[props(default = Callback::new(|weekday: Weekday| weekday_abbreviation(weekday).to_string()))]
+    pub on_format_weekday: Callback<Weekday, String>,
+
+    /// Callback when display month
+    #[props(default = Callback::new(|month: Month| month.to_string()))]
+    pub on_format_month: Callback<Month, String>,
 
     /// Callback when display day placeholder
     #[props(default = Callback::new(|_| "D".to_string()))]
@@ -110,6 +147,22 @@ pub struct DateRangePickerProps {
     #[props(default = fixed_date(2050, Month::December, 31))]
     pub max_date: Date,
 
+    /// First day of the week
+    #[props(default = Weekday::Sunday)]
+    pub first_day_of_week: Weekday,
+
+    /// The current date (used for highlighting today)
+    #[props(default = UtcDateTime::now().date())]
+    pub today: Date,
+
+    /// Callback when display weekday
+    #[props(default = Callback::new(|weekday: Weekday| weekday_abbreviation(weekday).to_string()))]
+    pub on_format_weekday: Callback<Weekday, String>,
+
+    /// Callback when display month
+    #[props(default = Callback::new(|month: Month| month.to_string()))]
+    pub on_format_month: Callback<Month, String>,
+
     /// Callback when display day placeholder
     #[props(default = Callback::new(|_| "D".to_string()))]
     pub on_format_day_placeholder: Callback<(), String>,
@@ -146,7 +199,13 @@ pub fn DatePicker(props: DatePickerProps) -> Element {
     });
     let merged = merge_attributes(vec![base, props.attributes]);
     let month_count = props.month_count.max(1);
-    use_context_provider(|| StyledDatePickerContext { month_count });
+    use_context_provider(|| StyledDatePickerContext {
+        month_count,
+        first_day_of_week: props.first_day_of_week,
+        today: props.today,
+        on_format_weekday: props.on_format_weekday,
+        on_format_month: props.on_format_month,
+    });
 
     rsx! {
         div {
@@ -180,7 +239,13 @@ pub fn DateRangePicker(props: DateRangePickerProps) -> Element {
     });
     let merged = merge_attributes(vec![base, props.attributes]);
     let month_count = props.month_count.max(1);
-    use_context_provider(|| StyledDatePickerContext { month_count });
+    use_context_provider(|| StyledDatePickerContext {
+        month_count,
+        first_day_of_week: props.first_day_of_week,
+        today: props.today,
+        on_format_weekday: props.on_format_weekday,
+        on_format_month: props.on_format_month,
+    });
 
     rsx! {
         div {
@@ -214,7 +279,8 @@ pub(crate) fn DatePickerInput(props: DatePicker::InputProps) -> Element {
     });
     let merged = merge_attributes(vec![base, props.attributes]);
     let extra_children = props.children;
-    let month_count = styled_month_count();
+    let ctx = styled_date_picker_context();
+    let month_count = ctx.month_count.max(1);
 
     rsx! {
         DatePicker::Input {
@@ -237,7 +303,12 @@ pub(crate) fn DatePickerInput(props: DatePicker::InputProps) -> Element {
             }
             DatePickerPopoverTrigger {}
             DatePickerPopoverContent { align: ContentAlign::Center,
-                DatePicker::Calendar { calendar: CalendarRoot,
+                DatePicker::Calendar {
+                    calendar: CalendarRoot,
+                    first_day_of_week: ctx.first_day_of_week,
+                    today: ctx.today,
+                    on_format_weekday: ctx.on_format_weekday,
+                    on_format_month: ctx.on_format_month,
                     for offset in 0..month_count {
                         CalendarMonthView { key: "{offset}", offset, month_count }
                     }
@@ -254,7 +325,8 @@ pub(crate) fn DateRangePickerInput(props: DatePicker::InputProps) -> Element {
     });
     let merged = merge_attributes(vec![base, props.attributes]);
     let extra_children = props.children;
-    let month_count = styled_month_count();
+    let ctx = styled_date_picker_context();
+    let month_count = ctx.month_count.max(1);
 
     rsx! {
         DatePicker::RangeInput {
@@ -290,6 +362,10 @@ pub(crate) fn DateRangePickerInput(props: DatePicker::InputProps) -> Element {
                 align: ContentAlign::Center,
                 DatePicker::RangeCalendar {
                     calendar: RangeCalendarRoot,
+                    first_day_of_week: ctx.first_day_of_week,
+                    today: ctx.today,
+                    on_format_weekday: ctx.on_format_weekday,
+                    on_format_month: ctx.on_format_month,
                     for offset in 0..month_count {
                         CalendarMonthView { key: "{offset}", offset, month_count }
                     }

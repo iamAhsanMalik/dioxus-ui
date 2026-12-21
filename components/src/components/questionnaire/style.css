@@ -88,3 +88,12 @@
   font-size: 0.875rem;
   font-weight: 500;
 }
+
+@media (pointer: coarse) {
+  .dx-questionnaire-option,
+  .dx-questionnaire-button,
+  .dx-questionnaire-button-primary {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

@@ -40,8 +40,18 @@ impl ResizableCtx {
         let mut maxs = self.max_sizes.write();
         while sizes.len() <= index {
             sizes.push(default_size);
-            mins.push(min_size);
-            maxs.push(max_size);
+        }
+        while mins.len() <= index {
+            mins.push(5.0);
+        }
+        while maxs.len() <= index {
+            maxs.push(95.0);
+        }
+        if min_size.is_finite() {
+            mins[index] = min_size;
+        }
+        if max_size.is_finite() {
+            maxs[index] = max_size;
         }
     }
 
@@ -49,7 +59,22 @@ impl ResizableCtx {
         self.sizes.read().get(index).copied().unwrap_or(fallback)
     }
 
+    fn bounds_at(&self, index: usize) -> (f64, f64) {
+        let min_v = self.min_sizes.read().get(index).copied().unwrap_or(5.0);
+        let max_v = self.max_sizes.read().get(index).copied().unwrap_or(95.0);
+        let min_safe = if min_v.is_finite() { min_v } else { 0.0 };
+        let max_safe = if max_v.is_finite() { max_v } else { 100.0 };
+        if min_safe <= max_safe {
+            (min_safe, max_safe)
+        } else {
+            (max_safe, min_safe)
+        }
+    }
+
     fn resize_pair(&mut self, left_idx: usize, delta_pct: f64) {
+        if !delta_pct.is_finite() {
+            return;
+        }
         let right_idx = left_idx + 1;
         let updated = {
             let mut sizes = self.sizes.write();
@@ -59,6 +84,9 @@ impl ResizableCtx {
                 return;
             }
             let total = sizes[left_idx] + sizes[right_idx];
+            if !total.is_finite() {
+                return;
+            }
             let min_l = mins.get(left_idx).copied().unwrap_or(5.0);
             let max_l = maxs.get(left_idx).copied().unwrap_or(95.0);
             let min_r = mins.get(right_idx).copied().unwrap_or(5.0);
@@ -66,7 +94,14 @@ impl ResizableCtx {
 
             let lower = min_l.max(total - max_r);
             let upper = max_l.min(total - min_r);
-            let new_left = (sizes[left_idx] + delta_pct).clamp(lower, upper);
+            if !lower.is_finite() || !upper.is_finite() || lower > upper {
+                return;
+            }
+            let candidate = sizes[left_idx] + delta_pct;
+            if !candidate.is_finite() {
+                return;
+            }
+            let new_left = candidate.clamp(lower, upper);
             let new_right = (total - new_left).max(0.0);
             sizes[left_idx] = new_left;
             sizes[right_idx] = new_right;
@@ -258,6 +293,9 @@ pub fn Handle(props: HandleProps) -> Element {
     let orient = (ctx.orientation)();
     let disabled = (props.disabled)();
     let current = ctx.size_at(props.index, 50.0).round() as i64;
+    let (min_bound, max_bound) = ctx.bounds_at(props.index);
+    let aria_min = min_bound.round() as i64;
+    let aria_max = max_bound.round() as i64;
     let aria_orientation = match orient {
         Orientation::Horizontal => "vertical",
         Orientation::Vertical => "horizontal",
@@ -269,8 +307,8 @@ pub fn Handle(props: HandleProps) -> Element {
             tabindex: if disabled { "-1" } else { "0" },
             aria_orientation,
             aria_valuenow: "{current}",
-            aria_valuemin: "0",
-            aria_valuemax: "100",
+            aria_valuemin: "{aria_min}",
+            aria_valuemax: "{aria_max}",
             aria_disabled: disabled.then_some("true"),
             "data-panel-handle": "true",
             "data-orientation": orient.as_str(),

@@ -1,25 +1,22 @@
 /* Alert Dialog Backdrop */
 .dx-alert-dialog-backdrop {
   position: fixed;
-  z-index: 1000;
-  background: rgb(0 0 0 / 30%);
+  z-index: 1450;
+  background: rgb(0 0 0 / 45%);
   inset: 0;
   opacity: 0;
   will-change: opacity;
 }
 
+
 .dx-alert-dialog-backdrop[data-state="closed"] {
   animation: dx-alert-animate-out 150ms ease-in forwards;
+  pointer-events: none;
 }
 
 @keyframes dx-alert-animate-out {
-  0% {
-    opacity: 1;
-  }
-
-  100% {
-    opacity: 0;
-  }
+  0% { opacity: 1; }
+  100% { opacity: 0; }
 }
 
 .dx-alert-dialog-backdrop[data-state="open"] {
@@ -27,58 +24,161 @@
 }
 
 @keyframes dx-alert-animate-in {
-  0% {
-    opacity: 0;
-  }
-
-  100% {
-    opacity: 1;
-  }
+  0% { opacity: 0; }
+  100% { opacity: 1; }
 }
 
-/* Alert Dialog Container - improved for theme consistency */
+/* Alert Dialog Container */
 .dx-alert-dialog {
   position: fixed;
-  z-index: 1001;
+  z-index: 1460;
   top: 50%;
   left: 50%;
   display: flex;
   width: 100%;
   max-width: calc(100% - 2rem);
+  max-height: calc(100dvh - 2rem);
   box-sizing: border-box;
   flex-direction: column;
-  padding: 32px 24px 24px;
+  padding: 1.5rem;
   border: 1px solid var(--primary-color-6);
-  border-radius: 8px;
+  border-radius: 0.75rem;
   margin: 0;
-  animation: none;
   background: var(--primary-color-2);
-  box-shadow: 0 2px 10px rgb(0 0 0 / 18%);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 28%);
   color: var(--secondary-color-4);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
-    Arial, sans-serif;
-  gap: 16px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  gap: 1rem;
+  overflow-y: auto;
   text-align: center;
   transform: translate(-50%, -50%);
+}
+
+.dx-alert-dialog-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+}
+
+.dx-alert-dialog-header-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.dx-alert-dialog-icon {
+  display: inline-flex;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: var(--dx-error-soft);
+  color: var(--primary-error-color);
+}
+
+.dx-alert-dialog-backdrop[data-intent="warning"] .dx-alert-dialog-icon {
+  background: var(--dx-warning-soft);
+  color: var(--secondary-warning-color);
+}
+
+.dx-alert-dialog-backdrop[data-intent="info"] .dx-alert-dialog-icon,
+.dx-alert-dialog-backdrop[data-intent="default"] .dx-alert-dialog-icon {
+  background: var(--dx-accent-soft);
+  color: var(--focused-border-color);
+}
+
+.dx-alert-dialog-backdrop[data-intent="success"] .dx-alert-dialog-icon {
+  background: var(--dx-success-soft);
+  color: var(--secondary-success-color);
 }
 
 .dx-alert-dialog-title {
   margin: 0;
   color: var(--secondary-color-4);
-  font-size: 1.25rem;
+  font-size: 1.1875rem;
   font-weight: 700;
 }
 
 .dx-alert-dialog-description {
   margin: 0;
   color: var(--secondary-color-5);
-  font-size: 1rem;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+/* Typed Confirmation Input Guard */
+.dx-alert-dialog-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  text-align: left;
+}
+
+.dx-alert-dialog-confirm-label {
+  color: var(--secondary-color-5);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.dx-alert-dialog-confirm-code {
+  padding: 0.1rem 0.35rem;
+  border: 1px solid var(--primary-color-6);
+  border-radius: 0.25rem;
+  background: var(--primary-color-3);
+  color: var(--secondary-color-1);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.dx-alert-dialog-confirm-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--primary-color-6);
+  border-radius: 0.5rem;
+  background: var(--primary-color);
+  color: var(--secondary-color-1);
+  font-size: 0.9375rem;
+  outline: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.dx-alert-dialog-confirm-input:focus {
+  border-color: var(--focused-border-color);
+  box-shadow: 0 0 0 2px var(--dx-focus-ring);
+}
+
+.dx-alert-dialog-confirm[data-matched="true"] .dx-alert-dialog-confirm-input {
+  border-color: var(--primary-success-color);
+}
+
+/* Footer row (checkbox / hint + actions) */
+.dx-alert-dialog-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.25rem;
+  gap: 0.75rem;
 }
 
 .dx-alert-dialog-actions {
   display: flex;
   flex-direction: column-reverse;
-  gap: 12px;
+  gap: 0.625rem;
+}
+
+.dx-alert-dialog-actions[data-layout="stacked"] {
+  width: 100%;
+  flex-direction: column;
+}
+
+.dx-alert-dialog-actions[data-layout="stacked"] > * {
+  width: 100%;
 }
 
 @media (width >= 40rem) {
@@ -87,22 +187,43 @@
     justify-content: flex-end;
   }
 
+  .dx-alert-dialog-actions[data-layout="stretch"] {
+    width: 100%;
+  }
+
+  .dx-alert-dialog-actions[data-layout="stretch"] > * {
+    flex: 1 1 0%;
+  }
+
+  .dx-alert-dialog-actions[data-layout="stacked"] {
+    flex-direction: column;
+  }
+
   .dx-alert-dialog {
     max-width: 32rem;
     text-align: left;
   }
+
+  .dx-alert-dialog-backdrop[data-size="sm"] .dx-alert-dialog { max-width: 24rem; }
+  .dx-alert-dialog-backdrop[data-size="md"] .dx-alert-dialog { max-width: 32rem; }
+  .dx-alert-dialog-backdrop[data-size="lg"] .dx-alert-dialog { max-width: 40rem; }
 }
 
 .dx-alert-dialog-cancel {
-  padding: 8px 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.55rem 1.125rem;
   border: 1px solid var(--primary-color-6);
   border-radius: 0.5rem;
-  background-color: var(--light, var(--primary-color))
-    var(--dark, var(--primary-color-3));
+  background-color: var(--light, var(--primary-color)) var(--dark, var(--primary-color-3));
   color: var(--secondary-color-4);
   cursor: pointer;
-  font-size: 1rem;
-  transition: background-color 0.2s ease;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: background-color 150ms ease;
 }
 
 .dx-alert-dialog-cancel:hover {
@@ -111,23 +232,120 @@
 
 .dx-alert-dialog-cancel:focus-visible {
   box-shadow: 0 0 0 2px var(--focused-border-color);
+  outline: none;
 }
 
 .dx-alert-dialog-action {
-  padding: 8px 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.55rem 1.125rem;
   border: 1px solid var(--primary-error-color);
   border-radius: 0.5rem;
   background-color: var(--primary-error-color);
   color: var(--contrast-error-color);
   cursor: pointer;
-  font-size: 1rem;
-  transition: background-color 0.2s ease;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  gap: 0.45rem;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: background-color 150ms ease, opacity 150ms ease;
 }
 
-.dx-alert-dialog-action:hover {
-  background-color: var(--secondary-error-color);
+.dx-alert-dialog-backdrop[data-intent="warning"] .dx-alert-dialog-action {
+  border-color: var(--primary-warning-color);
+  background-color: var(--primary-warning-color);
+  color: var(--secondary-warning-color);
+}
+
+.dx-alert-dialog-backdrop[data-intent="info"] .dx-alert-dialog-action,
+.dx-alert-dialog-backdrop[data-intent="default"] .dx-alert-dialog-action {
+  border-color: var(--focused-border-color);
+  background-color: var(--focused-border-color);
+  color: var(--primary-color);
+}
+
+.dx-alert-dialog-backdrop[data-intent="success"] .dx-alert-dialog-action {
+  border-color: var(--primary-success-color);
+  background-color: var(--primary-success-color);
+  color: var(--secondary-success-color);
+}
+
+.dx-alert-dialog-action:hover:not(:disabled) {
+  filter: brightness(0.94);
+}
+
+.dx-alert-dialog-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
 }
 
 .dx-alert-dialog-action:focus-visible {
   box-shadow: 0 0 0 2px var(--focused-border-color);
+  outline: none;
+}
+
+.dx-alert-dialog-spinner {
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 2px solid currentcolor;
+  border-radius: 9999px;
+  border-right-color: transparent;
+  animation: dx-alert-spin 0.7s linear infinite;
+}
+
+@keyframes dx-alert-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (pointer: coarse) {
+  .dx-alert-dialog-cancel,
+  .dx-alert-dialog-action,
+  .dx-alert-dialog-confirm-input {
+    min-height: 2.75rem;
+  }
+}
+
+/* Mobile-app safe-area spacing & full-width action stack */
+@media (width <= 40rem) {
+  .dx-alert-dialog {
+    width: calc(100% - max(1.5rem, env(safe-area-inset-left) + env(safe-area-inset-right)));
+    max-width: calc(100% - 1.5rem);
+    max-height: calc(100dvh - max(2rem, env(safe-area-inset-top) + env(safe-area-inset-bottom)));
+    padding: 1.25rem;
+    padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+    overflow-y: auto;
+  }
+
+  .dx-alert-dialog-footer,
+  .dx-alert-dialog-actions {
+    width: 100%;
+    flex-direction: column-reverse;
+  }
+
+  .dx-alert-dialog-cancel,
+  .dx-alert-dialog-action {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .dx-alert-dialog-confirm-input {
+    font-size: max(16px, 1rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dx-alert-dialog-confirm-input,
+  .dx-alert-dialog-cancel,
+  .dx-alert-dialog-action {
+    transition-duration: 1ms;
+  }
+
+  .dx-alert-dialog-backdrop[data-state="open"],
+  .dx-alert-dialog-backdrop[data-state="closed"],
+  .dx-alert-dialog-spinner {
+    animation-duration: 1ms;
+    animation-iteration-count: 1;
+  }
 }

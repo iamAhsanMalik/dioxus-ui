@@ -36,12 +36,21 @@ struct CarouselContext {
 }
 
 impl CarouselContext {
+    fn clamped_index(&self) -> usize {
+        let n = (self.count)();
+        if n == 0 {
+            0
+        } else {
+            (self.index)().min(n - 1)
+        }
+    }
+
     fn can_prev(&self) -> bool {
         let n = (self.count)();
         if n <= 1 {
             return false;
         }
-        (self.loop_slides)() || (self.index)() > 0
+        (self.loop_slides)() || self.clamped_index() > 0
     }
 
     fn can_next(&self) -> bool {
@@ -49,7 +58,7 @@ impl CarouselContext {
         if n <= 1 {
             return false;
         }
-        (self.loop_slides)() || (self.index)() + 1 < n
+        (self.loop_slides)() || self.clamped_index() + 1 < n
     }
 
     fn prev(&self) {
@@ -57,7 +66,7 @@ impl CarouselContext {
         if n == 0 {
             return;
         }
-        let cur = (self.index)();
+        let cur = self.clamped_index();
         if cur > 0 {
             self.set_index.call(cur - 1);
         } else if (self.loop_slides)() {
@@ -70,7 +79,7 @@ impl CarouselContext {
         if n == 0 {
             return;
         }
-        let cur = (self.index)();
+        let cur = self.clamped_index();
         if cur + 1 < n {
             self.set_index.call(cur + 1);
         } else if (self.loop_slides)() {
@@ -144,8 +153,13 @@ pub struct RootProps {
 /// ```
 #[component]
 pub fn Root(props: RootProps) -> Element {
-    let (index, set_index) =
-        use_controlled(props.index, props.default_index, props.on_index_change);
+    let initial_count = (props.count)();
+    let clamped_default = if initial_count == 0 {
+        0
+    } else {
+        props.default_index.min(initial_count - 1)
+    };
+    let (index, set_index) = use_controlled(props.index, clamped_default, props.on_index_change);
     let ctx = use_context_provider(|| CarouselContext {
         index,
         set_index,
@@ -174,6 +188,19 @@ pub fn Root(props: RootProps) -> Element {
                     | (false, Key::Named(NamedKey::ArrowDown)) => {
                         evt.prevent_default();
                         ctx.next();
+                    }
+                    (_, Key::Named(NamedKey::Home)) => {
+                        if (ctx.count)() > 0 {
+                            evt.prevent_default();
+                            ctx.set_index.call(0);
+                        }
+                    }
+                    (_, Key::Named(NamedKey::End)) => {
+                        let n = (ctx.count)();
+                        if n > 0 {
+                            evt.prevent_default();
+                            ctx.set_index.call(n - 1);
+                        }
                     }
                     _ => {}
                 }
@@ -223,7 +250,7 @@ pub struct TrackProps {
 #[component]
 pub fn Track(props: TrackProps) -> Element {
     let ctx: CarouselContext = use_context();
-    let idx = (ctx.index)();
+    let idx = ctx.clamped_index();
     let transform = match (ctx.orientation)() {
         CarouselOrientation::Horizontal => format!("transform:translateX(-{}%);", idx * 100),
         CarouselOrientation::Vertical => format!("transform:translateY(-{}%);", idx * 100),
@@ -257,7 +284,7 @@ pub struct SlideProps {
 #[component]
 pub fn Slide(props: SlideProps) -> Element {
     let ctx: CarouselContext = use_context();
-    let is_active = (ctx.index)() == props.index;
+    let is_active = (ctx.count)() > 0 && ctx.clamped_index() == props.index;
     let total = (ctx.count)();
     let slide_label = format!("{} of {total}", props.index + 1);
 
@@ -385,7 +412,7 @@ pub struct IndicatorProps {
 #[component]
 pub fn Indicator(props: IndicatorProps) -> Element {
     let ctx: CarouselContext = use_context();
-    let is_active = (ctx.index)() == props.index;
+    let is_active = (ctx.count)() > 0 && ctx.clamped_index() == props.index;
     let dot_label = format!("Go to slide {}", props.index + 1);
 
     rsx! {
@@ -396,7 +423,12 @@ pub fn Indicator(props: IndicatorProps) -> Element {
             aria_label: "{dot_label}",
             "data-carousel-indicator": "",
             "data-active": data_flag(is_active),
-            onclick: move |_| ctx.set_index.call(props.index),
+            onclick: move |_| {
+                let count = (ctx.count)();
+                if count > 0 {
+                    ctx.set_index.call(props.index.min(count - 1));
+                }
+            },
             ..props.attributes,
         }
     }

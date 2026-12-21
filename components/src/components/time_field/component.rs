@@ -16,6 +16,7 @@ pub fn TimeField(props: TimeFieldPrimitive::RootProps) -> Element {
             hour_cycle_24: props.hour_cycle_24,
             disabled: props.disabled,
             read_only: props.read_only,
+            invalid: props.invalid,
             aria_label: props.aria_label,
             attributes: props.attributes,
             {props.children}

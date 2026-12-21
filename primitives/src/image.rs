@@ -94,6 +94,10 @@ pub struct ImgProps {
     #[props(default)]
     pub alt: String,
 
+    /// Enable native browser lazy loading (`loading="lazy"`).
+    #[props(default)]
+    pub lazy: bool,
+
     /// Additional HTML attributes applied to the `<img>` element.
     #[props(extends = GlobalAttributes)]
     pub attributes: Vec<Attribute>,
@@ -103,12 +107,21 @@ pub struct ImgProps {
 #[component]
 pub fn Img(props: ImgProps) -> Element {
     let mut ctx: ImageContext = use_context();
+    let mut last_src = use_signal(|| props.src.clone());
+    if *last_src.peek() != props.src {
+        last_src.set(props.src.clone());
+        if *ctx.status.peek() != ImageStatus::Loading {
+            ctx.status.set(ImageStatus::Loading);
+            ctx.on_status_change.call(ImageStatus::Loading);
+        }
+    }
     let current = (ctx.status)();
 
     rsx! {
         img {
             src: "{props.src}",
             alt: "{props.alt}",
+            loading: props.lazy.then_some("lazy"),
             hidden: current == ImageStatus::Error,
             "data-image-img": "",
             "data-status": current.as_str(),

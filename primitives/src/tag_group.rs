@@ -22,6 +22,8 @@ struct TagGroupState {
     disabled: ReadSignal<bool>,
     selectable: ReadSignal<bool>,
     allow_empty_selection: ReadSignal<bool>,
+    on_remove: Option<EventHandler<String>>,
+    max_tags: Option<usize>,
 }
 
 /// Context provided by [`Root`] / [`Multi`] to descendants.
@@ -64,6 +66,8 @@ struct TagGroupSharedProps {
     allow_empty_selection: ReadSignal<bool>,
     escape_clears_selection: ReadSignal<bool>,
     roving_loop: ReadSignal<bool>,
+    on_remove: Option<EventHandler<String>>,
+    max_tags: Option<usize>,
     attributes: Vec<Attribute>,
     children: Element,
 }
@@ -84,6 +88,8 @@ impl TagGroupSharedProps {
             allow_empty_selection: props.allow_empty_selection,
             escape_clears_selection: props.escape_clears_selection,
             roving_loop: props.roving_loop,
+            on_remove: props.on_remove,
+            max_tags: props.max_tags,
             attributes: props.attributes.clone(),
             children: props.children.clone(),
         }
@@ -96,6 +102,8 @@ impl TagGroupSharedProps {
             allow_empty_selection: props.allow_empty_selection,
             escape_clears_selection: props.escape_clears_selection,
             roving_loop: props.roving_loop,
+            on_remove: props.on_remove,
+            max_tags: props.max_tags,
             attributes: props.attributes.clone(),
             children: props.children.clone(),
         }
@@ -287,12 +295,21 @@ impl TagGroupState {
             self.focus.set_focus(target);
         }
 
-        {
+        let removed_text_values: Vec<String> = {
             let mut items = self.items.write();
+            let mut texts = Vec::new();
             for item in items.iter_mut() {
                 if removal_ids.iter().any(|id| id == &item.id) {
                     item.removed = true;
+                    texts.push(item.text_value.clone());
                 }
+            }
+            texts
+        };
+
+        if let Some(on_remove) = self.on_remove {
+            for text in removed_text_values {
+                on_remove.call(text);
             }
         }
 
@@ -403,6 +420,14 @@ pub struct RootProps<T: Clone + PartialEq + 'static = String> {
     #[props(default = ReadSignal::new(Signal::new(true)))]
     pub roving_loop: ReadSignal<bool>,
 
+    /// Optional callback invoked with the removed tag's text value when a tag is removed.
+    #[props(default)]
+    pub on_remove: Option<EventHandler<String>>,
+
+    /// Optional maximum number of visible tags in the group.
+    #[props(default)]
+    pub max_tags: Option<usize>,
+
     /// Additional attributes for the root element.
     #[props(extends = GlobalAttributes)]
     pub attributes: Vec<Attribute>,
@@ -447,6 +472,14 @@ pub struct MultiProps<T: Clone + PartialEq + 'static = String> {
     #[props(default = ReadSignal::new(Signal::new(true)))]
     pub roving_loop: ReadSignal<bool>,
 
+    /// Optional callback invoked with the removed tag's text value when a tag is removed.
+    #[props(default)]
+    pub on_remove: Option<EventHandler<String>>,
+
+    /// Optional maximum number of visible tags in the group.
+    #[props(default)]
+    pub max_tags: Option<usize>,
+
     /// Additional attributes for the root element.
     #[props(extends = GlobalAttributes)]
     pub attributes: Vec<Attribute>,
@@ -488,12 +521,15 @@ pub fn Root<T: Clone + PartialEq + 'static>(props: RootProps<T>) -> Element {
     });
     let values = use_memo(move || value().map(RcPartialEqValue::new).into_iter().collect());
     let on_change = props.on_value_change;
+    let is_controlled = props.value.is_some();
     let set_value = use_callback(move |incoming: RcPartialEqValue| {
         let value = incoming
             .as_ref::<T>()
             .unwrap_or_else(|| panic!("Root and Item value types must match"))
             .clone();
-        internal_value.set(Some(value.clone()));
+        if !is_controlled {
+            internal_value.set(Some(value.clone()));
+        }
         on_change.call(Some(value));
     });
     let set_values = use_callback(move |incoming: Vec<RcPartialEqValue>| {
@@ -502,15 +538,21 @@ pub fn Root<T: Clone + PartialEq + 'static>(props: RootProps<T>) -> Element {
                 .as_ref::<T>()
                 .unwrap_or_else(|| panic!("Root and Item value types must match"))
                 .clone();
-            internal_value.set(Some(value.clone()));
+            if !is_controlled {
+                internal_value.set(Some(value.clone()));
+            }
             on_change.call(Some(value));
         } else {
-            internal_value.set(None);
+            if !is_controlled {
+                internal_value.set(None);
+            }
             on_change.call(None);
         }
     });
     let clear_selection = use_callback(move |_| {
-        internal_value.set(None);
+        if !is_controlled {
+            internal_value.set(None);
+        }
         on_change.call(None);
     });
 
@@ -612,6 +654,8 @@ fn use_tag_group_inner(shared: TagGroupSharedProps, selection: TagGroupSelection
         allow_empty_selection,
         escape_clears_selection,
         roving_loop,
+        on_remove,
+        max_tags,
         attributes,
         children,
     } = shared;
@@ -637,6 +681,8 @@ fn use_tag_group_inner(shared: TagGroupSharedProps, selection: TagGroupSelection
         disabled,
         selectable,
         allow_empty_selection,
+        on_remove,
+        max_tags,
     };
 
     let ctx = TagGroupCtx {
@@ -959,7 +1005,8 @@ pub fn Item<T: Clone + PartialEq + 'static>(props: ItemProps<T>) -> Element {
     let tabindex = item.tabindex;
     let onmounted = item.onmounted();
 
-    if is_removed() {
+    let exceeds_max = state.max_tags.is_some_and(|max| index() >= max);
+    if is_removed() || exceeds_max {
         return rsx! {};
     }
 

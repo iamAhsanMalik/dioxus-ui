@@ -13,6 +13,8 @@
   color: var(--secondary-color-4);
   font-size: 14px;
   outline: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
   transition: background-color 150ms, color 150ms, outline-color 150ms;
 }
 
@@ -29,4 +31,12 @@
 .dx-toggle[data-state="on"] {
   background-color: var(--primary-color-7);
   color: var(--secondary-color-1);
+}
+
+
+@media (pointer: coarse) {
+  .dx-toggle {
+    min-width: 44px;
+    min-height: 44px;
+  }
 }

@@ -27,7 +27,10 @@ pub mod AlertDialog {
     pub use crate::components::alert_dialog::AlertDialogAction as Action;
     pub use crate::components::alert_dialog::AlertDialogActions as Actions;
     pub use crate::components::alert_dialog::AlertDialogCancel as Cancel;
+    pub use crate::components::alert_dialog::AlertDialogConfirmInput as ConfirmInput;
     pub use crate::components::alert_dialog::AlertDialogDescription as Description;
+    pub use crate::components::alert_dialog::AlertDialogFooter as Footer;
+    pub use crate::components::alert_dialog::AlertDialogHeader as Header;
     pub use crate::components::alert_dialog::AlertDialogTitle as Title;
     pub use crate::components::alert_dialog::*;
 }
@@ -199,7 +202,11 @@ pub mod DescriptionList {
 #[allow(non_snake_case)]
 pub mod Dialog {
     pub use crate::components::dialog::Dialog as Root;
+    pub use crate::components::dialog::DialogBody as Body;
+    pub use crate::components::dialog::DialogClose as Close;
     pub use crate::components::dialog::DialogDescription as Description;
+    pub use crate::components::dialog::DialogFooter as Footer;
+    pub use crate::components::dialog::DialogHeader as Header;
     pub use crate::components::dialog::DialogTitle as Title;
     pub use crate::components::dialog::*;
 }
@@ -242,10 +249,13 @@ pub mod DragAndDropList {
 pub mod Drawer {
     pub use crate::components::drawer::Drawer as Root;
     pub use crate::components::drawer::DrawerBackdrop as Backdrop;
+    pub use crate::components::drawer::DrawerBody as Body;
     pub use crate::components::drawer::DrawerClose as Close;
     pub use crate::components::drawer::DrawerContent as Content;
     pub use crate::components::drawer::DrawerDescription as Description;
+    pub use crate::components::drawer::DrawerFooter as Footer;
     pub use crate::components::drawer::DrawerHandle as Handle;
+    pub use crate::components::drawer::DrawerHeader as Header;
     pub use crate::components::drawer::DrawerTitle as Title;
     pub use crate::components::drawer::DrawerTrigger as Trigger;
     pub use crate::components::drawer::*;
@@ -442,16 +452,25 @@ pub mod Pagination {
     pub use crate::components::pagination::Pagination as Root;
     pub use crate::components::pagination::PaginationContent as Content;
     pub use crate::components::pagination::PaginationEllipsis as Ellipsis;
+    pub use crate::components::pagination::PaginationFirst as First;
     pub use crate::components::pagination::PaginationItem as Item;
+    pub use crate::components::pagination::PaginationJumpTo as JumpTo;
+    pub use crate::components::pagination::PaginationLast as Last;
     pub use crate::components::pagination::PaginationLink as Link;
     pub use crate::components::pagination::PaginationNext as Next;
+    pub use crate::components::pagination::PaginationPageSize as PageSize;
     pub use crate::components::pagination::PaginationPrevious as Previous;
+    pub use crate::components::pagination::PaginationSummary as Summary;
     pub use crate::components::pagination::*;
 }
 
 #[allow(non_snake_case)]
 pub mod Popover {
+    pub use crate::components::popover::PopoverBody as Body;
+    pub use crate::components::popover::PopoverClose as Close;
     pub use crate::components::popover::PopoverContent as Content;
+    pub use crate::components::popover::PopoverFooter as Footer;
+    pub use crate::components::popover::PopoverHeader as Header;
     pub use crate::components::popover::PopoverRoot as Root;
     pub use crate::components::popover::PopoverTrigger as Trigger;
     pub use crate::components::popover::*;
@@ -591,7 +610,9 @@ pub mod Stepper {
 
 #[allow(non_snake_case)]
 pub mod Tabs {
+    pub use crate::components::tabs::TabActions as Actions;
     pub use crate::components::tabs::TabContent as Content;
+    pub use crate::components::tabs::TabGroup as Group;
     pub use crate::components::tabs::TabList as List;
     pub use crate::components::tabs::TabTrigger as Trigger;
     pub use crate::components::tabs::Tabs as Root;
@@ -676,4 +697,72 @@ pub mod TreeView {
     pub use crate::components::tree_view::TreeViewItem as Item;
     pub use crate::components::tree_view::TreeViewTrigger as Trigger;
     pub use crate::components::tree_view::*;
+}
+
+#[allow(non_snake_case)]
+pub mod SearchField {
+    pub use crate::components::search_field::SearchField as Root;
+    pub use crate::components::search_field::SearchFieldClear as Clear;
+    pub use crate::components::search_field::SearchFieldControl as Control;
+    pub use crate::components::search_field::SearchFieldDropdown as Dropdown;
+    pub use crate::components::search_field::SearchFieldEmpty as Empty;
+    pub use crate::components::search_field::SearchFieldGroup as Group;
+    pub use crate::components::search_field::SearchFieldGroupLabel as GroupLabel;
+    pub use crate::components::search_field::SearchFieldInput as Input;
+    pub use crate::components::search_field::SearchFieldOption as Option;
+    pub use crate::components::search_field::SearchFieldScope as Scope;
+    pub use crate::components::search_field::SearchFieldScopeCombobox as ScopeCombobox;
+    pub use crate::components::search_field::SearchFieldSpinner as Spinner;
+    pub use crate::components::search_field::*;
+}
+
+#[allow(non_snake_case)]
+pub mod QrCode {
+    pub use crate::components::qr_code::QrCode as Root;
+    pub use crate::components::qr_code::QrCodeActions as Actions;
+    pub use crate::components::qr_code::QrCodeCaption as Caption;
+    pub use crate::components::qr_code::QrCodeFrame as Frame;
+    pub use crate::components::qr_code::QrCodeOverlay as Overlay;
+    pub use crate::components::qr_code::QrCodeStatusOverlay as StatusOverlay;
+    pub use crate::components::qr_code::QrCodeTimer as Timer;
+    pub use crate::components::qr_code::*;
+}
+
+#[allow(non_snake_case)]
+pub mod AudioPlayer {
+    pub use crate::components::audio_player::AudioPlayer as Root;
+    pub use crate::components::audio_player::*;
+}
+
+#[allow(non_snake_case)]
+pub mod Markdown {
+    pub use crate::components::markdown::Markdown as Root;
+    pub use crate::components::markdown::*;
+}
+
+#[allow(non_snake_case)]
+pub mod PdfViewer {
+    pub use crate::components::pdf_viewer::PdfViewer as Root;
+    pub use crate::components::pdf_viewer::*;
+}
+
+#[allow(non_snake_case)]
+pub mod Sound {
+    pub use crate::components::sound::SoundProfilePicker as ProfilePicker;
+    pub use crate::components::sound::SoundProvider as Provider;
+    pub use crate::components::sound::SoundRegion as Region;
+    pub use crate::components::sound::SoundToggle as Toggle;
+    pub use crate::components::sound::*;
+}
+
+#[allow(non_snake_case)]
+pub mod VideoPlayer {
+    pub use crate::components::video_player::VideoPlayer as Root;
+    pub use crate::components::video_player::*;
+}
+
+#[allow(non_snake_case)]
+pub mod VirtualList {
+    pub use crate::components::virtual_list::VirtualList as Root;
+    pub use crate::components::virtual_list::*;
 }

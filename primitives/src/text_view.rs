@@ -81,7 +81,24 @@ pub fn parse_markdown_blocks(source: &str) -> Vec<TextBlock> {
             }
             blocks.push(TextBlock::List(items));
         } else {
-            blocks.push(TextBlock::Paragraph(trimmed.to_string()));
+            let mut para_lines = vec![trimmed.to_string()];
+            while let Some(next) = lines.peek() {
+                let nt = next.trim();
+                if nt.is_empty()
+                    || nt.starts_with("```")
+                    || nt.starts_with("### ")
+                    || nt.starts_with("## ")
+                    || nt.starts_with("# ")
+                    || nt.starts_with("> ")
+                    || nt.starts_with("- ")
+                    || nt.starts_with("* ")
+                {
+                    break;
+                }
+                para_lines.push(nt.to_string());
+                lines.next();
+            }
+            blocks.push(TextBlock::Paragraph(para_lines.join(" ")));
         }
     }
 
@@ -227,6 +244,20 @@ pub fn CodeBlock(props: CodeBlockProps) -> Element {
         props.language.clone()
     };
 
+    let mut copied = use_signal(|| false);
+    let mut last_code = use_signal(|| props.code.clone());
+    if *last_code.peek() != props.code {
+        last_code.set(props.code.clone());
+        copied.set(false);
+    }
+    let is_copied = copied();
+    let copy_label = if is_copied { "Copied" } else { "Copy" };
+    let copy_aria = if is_copied {
+        "Code copied"
+    } else {
+        "Copy code"
+    };
+
     rsx! {
         div {
             "data-text-view-code-block": "",
@@ -236,14 +267,16 @@ pub fn CodeBlock(props: CodeBlockProps) -> Element {
                 span { "data-text-view-lang": "", "{lang}" }
                 button {
                     r#type: "button",
-                    aria_label: "Copy code",
+                    aria_label: "{copy_aria}",
                     "data-text-view-copy": "",
+                    "data-copied": is_copied.then_some(""),
                     onclick: move |_| {
                         if let Some(c) = ctx {
                             c.on_copy_code.call(code_for_copy.clone());
                         }
+                        copied.set(true);
                     },
-                    "Copy"
+                    "{copy_label}"
                 }
             }
             pre {

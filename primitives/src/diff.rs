@@ -53,6 +53,15 @@ impl DiffLineKind {
             Self::Removed => '-',
         }
     }
+
+    /// Returns a screen-reader label prefix for added and removed lines.
+    pub fn aria_prefix(&self) -> Option<&'static str> {
+        match self {
+            Self::Context => None,
+            Self::Added => Some("Added line"),
+            Self::Removed => Some("Removed line"),
+        }
+    }
 }
 
 /// A single computed line entry in a diff.
@@ -68,12 +77,60 @@ pub struct DiffLine {
     pub text: String,
 }
 
+const MAX_LCS_CELLS: usize = 250_000;
+
 /// Computes a pure-Rust LCS line diff between `original` and `modified`.
+/// Falls back to a linear line-by-line diff when `m * n > 250_000` to avoid OOM.
 pub fn compute_line_diff(original: &str, modified: &str) -> Vec<DiffLine> {
     let a: Vec<&str> = original.lines().collect();
     let b: Vec<&str> = modified.lines().collect();
     let m = a.len();
     let n = b.len();
+
+    if m.saturating_mul(n) > MAX_LCS_CELLS {
+        let mut out = Vec::with_capacity(m.max(n));
+        let min_len = m.min(n);
+        for idx in 0..min_len {
+            if a[idx] == b[idx] {
+                out.push(DiffLine {
+                    kind: DiffLineKind::Context,
+                    old_line: Some(idx + 1),
+                    new_line: Some(idx + 1),
+                    text: a[idx].to_string(),
+                });
+            } else {
+                out.push(DiffLine {
+                    kind: DiffLineKind::Removed,
+                    old_line: Some(idx + 1),
+                    new_line: None,
+                    text: a[idx].to_string(),
+                });
+                out.push(DiffLine {
+                    kind: DiffLineKind::Added,
+                    old_line: None,
+                    new_line: Some(idx + 1),
+                    text: b[idx].to_string(),
+                });
+            }
+        }
+        for (idx, line) in a.iter().enumerate().skip(min_len) {
+            out.push(DiffLine {
+                kind: DiffLineKind::Removed,
+                old_line: Some(idx + 1),
+                new_line: None,
+                text: (*line).to_string(),
+            });
+        }
+        for (idx, line) in b.iter().enumerate().skip(min_len) {
+            out.push(DiffLine {
+                kind: DiffLineKind::Added,
+                old_line: None,
+                new_line: Some(idx + 1),
+                text: (*line).to_string(),
+            });
+        }
+        return out;
+    }
 
     let mut dp = vec![vec![0usize; n + 1]; m + 1];
     for i in (0..m).rev() {
@@ -346,12 +403,63 @@ pub struct BodyProps {
     pub attributes: Vec<Attribute>,
 }
 
+fn pair_split_rows(lines: &[DiffLine]) -> Vec<(Option<&DiffLine>, Option<&DiffLine>)> {
+    let mut rows = Vec::with_capacity(lines.len());
+    let mut i = 0usize;
+    while i < lines.len() {
+        match lines[i].kind {
+            DiffLineKind::Context => {
+                rows.push((Some(&lines[i]), Some(&lines[i])));
+                i += 1;
+            }
+            DiffLineKind::Removed => {
+                let rem_start = i;
+                while i < lines.len() && lines[i].kind == DiffLineKind::Removed {
+                    i += 1;
+                }
+                let rem_end = i;
+                let add_start = i;
+                while i < lines.len() && lines[i].kind == DiffLineKind::Added {
+                    i += 1;
+                }
+                let add_end = i;
+                let rem_len = rem_end - rem_start;
+                let add_len = add_end - add_start;
+                let pairs = rem_len.max(add_len);
+                for k in 0..pairs {
+                    let left = if k < rem_len {
+                        Some(&lines[rem_start + k])
+                    } else {
+                        None
+                    };
+                    let right = if k < add_len {
+                        Some(&lines[add_start + k])
+                    } else {
+                        None
+                    };
+                    rows.push((left, right));
+                }
+            }
+            DiffLineKind::Added => {
+                rows.push((None, Some(&lines[i])));
+                i += 1;
+            }
+        }
+    }
+    rows
+}
+
 /// Renders the computed diff lines in Unified or Split layout.
 #[component]
 pub fn Body(props: BodyProps) -> Element {
     let ctx: DiffContext = use_context();
     let lines = (ctx.lines)();
     let mode = (ctx.mode)();
+    let split_rows = if mode == DiffMode::Split {
+        pair_split_rows(&lines)
+    } else {
+        Vec::new()
+    };
 
     rsx! {
         div {
@@ -364,9 +472,14 @@ pub fn Body(props: BodyProps) -> Element {
                         let old_s = line.old_line.map(|n| n.to_string()).unwrap_or_default();
                         let new_s = line.new_line.map(|n| n.to_string()).unwrap_or_default();
                         let prefix = line.kind.prefix();
+                        let aria_lbl = line
+                            .kind
+                            .aria_prefix()
+                            .map(|p| format!("{p}: {}", line.text));
                         rsx! {
                             div {
                                 key: "u-{idx}",
+                                aria_label: aria_lbl,
                                 "data-diff-line": "",
                                 "data-kind": line.kind.as_str(),
                                 span { "data-diff-ln": "", "{old_s}" }
@@ -378,25 +491,43 @@ pub fn Body(props: BodyProps) -> Element {
                     }
                 }
             } else {
-                for (idx, line) in lines.iter().enumerate() {
+                for (idx, (left, right)) in split_rows.iter().enumerate() {
                     {
-                        let left_ln = line.old_line.map(|n| n.to_string()).unwrap_or_default();
-                        let right_ln = line.new_line.map(|n| n.to_string()).unwrap_or_default();
-                        let left_txt = if line.kind == DiffLineKind::Added { "" } else { line.text.as_str() };
-                        let right_txt = if line.kind == DiffLineKind::Removed { "" } else { line.text.as_str() };
-                        let left_kind = if line.kind == DiffLineKind::Removed { "removed" } else { "context" };
-                        let right_kind = if line.kind == DiffLineKind::Added { "added" } else { "context" };
+                        let left_ln = left
+                            .and_then(|l| l.old_line)
+                            .map(|n| n.to_string())
+                            .unwrap_or_default();
+                        let right_ln = right
+                            .and_then(|r| r.new_line)
+                            .map(|n| n.to_string())
+                            .unwrap_or_default();
+                        let left_txt = left.map(|l| l.text.as_str()).unwrap_or("");
+                        let right_txt = right.map(|r| r.text.as_str()).unwrap_or("");
+                        let left_kind = match left.map(|l| l.kind) {
+                            Some(DiffLineKind::Removed) => "removed",
+                            _ => "context",
+                        };
+                        let right_kind = match right.map(|r| r.kind) {
+                            Some(DiffLineKind::Added) => "added",
+                            _ => "context",
+                        };
+                        let left_aria = left
+                            .and_then(|l| l.kind.aria_prefix().map(|p| format!("{p}: {}", l.text)));
+                        let right_aria = right
+                            .and_then(|r| r.kind.aria_prefix().map(|p| format!("{p}: {}", r.text)));
                         rsx! {
                             div {
                                 key: "s-{idx}",
                                 "data-diff-split-row": "",
                                 div {
+                                    aria_label: left_aria,
                                     "data-diff-cell": "",
                                     "data-kind": left_kind,
                                     span { "data-diff-ln": "", "{left_ln}" }
                                     code { "data-diff-code": "", "{left_txt}" }
                                 }
                                 div {
+                                    aria_label: right_aria,
                                     "data-diff-cell": "",
                                     "data-kind": right_kind,
                                     span { "data-diff-ln": "", "{right_ln}" }

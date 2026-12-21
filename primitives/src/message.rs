@@ -106,13 +106,18 @@ pub fn Root(props: RootProps) -> Element {
     let status = (props.status)();
     let busy = matches!(status, MessageStatus::Sending | MessageStatus::Streaming);
 
+    let is_streaming = status == MessageStatus::Streaming;
+    let is_error = status == MessageStatus::Error;
+
     rsx! {
         article {
+            role: is_error.then_some("alert"),
+            aria_live: is_streaming.then_some("polite"),
             aria_busy: busy.then_some("true"),
             "data-message-root": "",
             "data-role": role.as_str(),
             "data-status": status.as_str(),
-            "data-streaming": data_flag(status == MessageStatus::Streaming),
+            "data-streaming": data_flag(is_streaming),
             ..props.attributes,
             {props.children}
         }

@@ -197,7 +197,12 @@ pub struct ProgressProps {
 /// Upload progress indicator (`role="progressbar"`).
 #[component]
 pub fn Progress(props: ProgressProps) -> Element {
-    let pct = (props.value)().clamp(0.0, 100.0);
+    let raw = (props.value)();
+    let pct = if raw.is_finite() {
+        raw.clamp(0.0, 100.0)
+    } else {
+        0.0
+    };
     let pct_rounded = pct.round() as i64;
     let width_style = format!("width: {pct:.1}%;");
 

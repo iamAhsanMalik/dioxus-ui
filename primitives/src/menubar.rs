@@ -270,7 +270,7 @@ pub fn Menu(props: MenuProps) -> Element {
 
     rsx! {
         div {
-            role: "menu",
+            role: "none",
             "data-state": if is_open() { "open" } else { "closed" },
             "data-disabled": (ctx.disabled)() || (props.disabled)(),
 
@@ -419,8 +419,8 @@ pub fn Trigger(props: TriggerProps) -> Element {
                     ctx.set_open_menu.call(None);
                 }
             },
+            r#type: "button",
             role: "menuitem",
-            type: "button",
             tabindex: if is_focused() { "0" } else { "-1" },
             ..props.attributes,
             {props.children}

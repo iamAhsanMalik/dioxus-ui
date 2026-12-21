@@ -47,3 +47,15 @@
   cursor: nwse-resize;
   font-size: 0.75rem;
 }
+
+@media (pointer: coarse) {
+  .dx-grid-handle,
+  .dx-grid-resize-handle {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    touch-action: none;
+  }
+}

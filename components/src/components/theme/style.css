@@ -19,3 +19,10 @@
 .dx-theme-toggle:hover {
     background: var(--primary-color-5);
 }
+
+@media (pointer: coarse) {
+    .dx-theme-toggle {
+        min-width: 44px;
+        min-height: 44px;
+    }
+}

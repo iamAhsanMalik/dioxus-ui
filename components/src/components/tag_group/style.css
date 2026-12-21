@@ -81,3 +81,20 @@
   font-size: 0.875rem;
   text-align: center;
 }
+
+.dx-tag,
+.dx-remove-button {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+@media (pointer: coarse) {
+  .dx-tag {
+    min-height: 44px;
+  }
+
+  .dx-remove-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

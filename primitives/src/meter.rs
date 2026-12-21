@@ -27,6 +27,18 @@ pub struct RootProps {
     #[props(default = ReadSignal::new(Signal::new(100.0)))]
     pub max: ReadSignal<f64>,
 
+    /// Optional low threshold for semantic optimum evaluation.
+    #[props(default)]
+    pub low: ReadSignal<Option<f64>>,
+
+    /// Optional high threshold for semantic optimum evaluation.
+    #[props(default)]
+    pub high: ReadSignal<Option<f64>>,
+
+    /// Optional optimum value for semantic optimum evaluation (`data-optimum`).
+    #[props(default)]
+    pub optimum: ReadSignal<Option<f64>>,
+
     /// Optional accessible value text override for `aria-valuetext`.
     #[props(default)]
     pub aria_valuetext: ReadSignal<Option<String>>,
@@ -41,6 +53,53 @@ pub struct RootProps {
 
     /// Meter parts (`Label`, `Value`, `Track`, `Indicator`).
     pub children: Element,
+}
+
+fn finite_or_zero(v: f64) -> f64 {
+    if v.is_finite() {
+        v
+    } else {
+        0.0
+    }
+}
+
+fn compute_optimum_state(
+    value: f64,
+    min: f64,
+    max: f64,
+    low: Option<f64>,
+    high: Option<f64>,
+    optimum: Option<f64>,
+) -> Option<&'static str> {
+    if !min.is_finite() || !max.is_finite() || max <= min || !value.is_finite() {
+        return None;
+    }
+    let opt = optimum.filter(|v| v.is_finite())?;
+    let lo = low.filter(|v| v.is_finite()).unwrap_or(min).clamp(min, max);
+    let hi = high.filter(|v| v.is_finite()).unwrap_or(max).clamp(lo, max);
+    let val = value.clamp(min, max);
+
+    if opt < lo {
+        if val < lo {
+            Some("optimum")
+        } else if val <= hi {
+            Some("suboptimum")
+        } else {
+            Some("even-less-good")
+        }
+    } else if opt > hi {
+        if val > hi {
+            Some("optimum")
+        } else if val >= lo {
+            Some("suboptimum")
+        } else {
+            Some("even-less-good")
+        }
+    } else if val >= lo && val <= hi {
+        Some("optimum")
+    } else {
+        Some("suboptimum")
+    }
 }
 
 /// Graphical display of a numeric value within a known range (`role="meter"`).
@@ -70,13 +129,14 @@ pub fn Root(props: RootProps) -> Element {
     let has_label = use_signal(|| false);
 
     let percentage = use_memo(move || {
-        let min = (props.min)();
-        let max = (props.max)();
+        let min = finite_or_zero((props.min)());
+        let max = finite_or_zero((props.max)());
+        let val = finite_or_zero((props.value)());
         let span = max - min;
-        if span <= 0.0 {
+        if !span.is_finite() || span <= 0.0 {
             0.0
         } else {
-            (((props.value)() - min) / span).clamp(0.0, 1.0) * 100.0
+            ((val - min) / span).clamp(0.0, 1.0) * 100.0
         }
     });
 
@@ -89,10 +149,18 @@ pub fn Root(props: RootProps) -> Element {
         has_label,
     });
 
-    let val = (props.value)();
-    let min = (props.min)();
-    let max = (props.max)();
+    let val = finite_or_zero((props.value)());
+    let min = finite_or_zero((props.min)());
+    let max = finite_or_zero((props.max)());
     let pct = percentage();
+    let optimum_state = compute_optimum_state(
+        val,
+        min,
+        max,
+        (props.low)(),
+        (props.high)(),
+        (props.optimum)(),
+    );
     let valuetext = (props.aria_valuetext)().unwrap_or_else(|| format!("{}%", pct.round() as i64));
 
     rsx! {
@@ -106,6 +174,7 @@ pub fn Root(props: RootProps) -> Element {
             "data-value": "{val}",
             "data-min": "{min}",
             "data-max": "{max}",
+            "data-optimum": optimum_state,
             ..props.attributes,
             {props.children}
         }

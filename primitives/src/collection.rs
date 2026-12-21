@@ -228,9 +228,6 @@ impl CollectionState {
         if !self.is_available(index) {
             return "-1";
         }
-        if !self.loops() {
-            return "0";
-        }
         // The roving anchor: the most recently focused item, else the selected
         // item, else the first available one. Mirrors React Aria's
         // `focusedKey ?? firstSelectedKey ?? firstKey`.

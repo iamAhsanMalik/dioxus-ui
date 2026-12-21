@@ -2,7 +2,9 @@
 //! `NavItem`, `Content`, `Section`, `Group`, `Item`, `ItemTitle`, `ItemDescription`,
 //! `ItemControl`) with live search filtering and category navigation.
 
-use crate::{data_flag, use_controlled};
+use std::collections::BTreeSet;
+
+use crate::{data_flag, use_controlled, use_unique_id};
 use dioxus_core::prelude::*;
 
 #[derive(Clone, Copy)]
@@ -10,6 +12,11 @@ struct SettingsContext {
     active_section: Memo<String>,
     set_active_section: Callback<String>,
     query: Signal<String>,
+}
+
+#[derive(Clone, Copy)]
+struct SectionContext {
+    matched_items: Signal<BTreeSet<String>>,
 }
 
 /// Props for [`Root`].
@@ -236,16 +243,22 @@ pub struct SectionProps {
 #[component]
 pub fn Section(props: SectionProps) -> Element {
     let ctx: SettingsContext = use_context();
+    let matched_items = use_signal(BTreeSet::<String>::new);
+    use_context_provider(|| SectionContext { matched_items });
+
     let searching = !(ctx.query)().trim().is_empty();
     let active = (ctx.active_section)() == props.id;
+    let is_empty_search = searching && matched_items.read().is_empty();
     if !searching && !active {
         return rsx! {};
     }
 
     rsx! {
         section {
+            hidden: is_empty_search,
             "data-settings-section": "",
             "data-section-id": "{props.id}",
+            "data-empty": data_flag(is_empty_search),
             ..props.attributes,
             {props.children}
         }
@@ -283,6 +296,14 @@ pub struct ItemProps {
     #[props(default)]
     pub keywords: String,
 
+    /// Optional searchable title text matched case-insensitively against [`Search`].
+    #[props(default)]
+    pub title: String,
+
+    /// Optional searchable description text matched case-insensitively against [`Search`].
+    #[props(default)]
+    pub description: String,
+
     /// Additional HTML attributes applied to the setting row.
     #[props(extends = GlobalAttributes)]
     pub attributes: Vec<Attribute>,
@@ -295,8 +316,43 @@ pub struct ItemProps {
 #[component]
 pub fn Item(props: ItemProps) -> Element {
     let ctx: SettingsContext = use_context();
+    let section_ctx = try_use_context::<SectionContext>();
+    let item_id = use_unique_id();
+
+    let keywords = props.keywords.to_lowercase();
+    let title = props.title.to_lowercase();
+    let description = props.description.to_lowercase();
     let q = (ctx.query)().trim().to_lowercase();
-    if !q.is_empty() && !props.keywords.to_lowercase().contains(&q) {
+    let matches =
+        q.is_empty() || keywords.contains(&q) || title.contains(&q) || description.contains(&q);
+
+    use_effect(move || {
+        let q_now = (ctx.query)().trim().to_lowercase();
+        let is_match = q_now.is_empty()
+            || keywords.contains(&q_now)
+            || title.contains(&q_now)
+            || description.contains(&q_now);
+        if let Some(mut sctx) = section_ctx {
+            let id = item_id();
+            let already = sctx.matched_items.read().contains(&id);
+            if is_match && !already {
+                sctx.matched_items.write().insert(id);
+            } else if !is_match && already {
+                sctx.matched_items.write().remove(&id);
+            }
+        }
+    });
+
+    use_drop(move || {
+        if let Some(mut sctx) = section_ctx {
+            let id = item_id();
+            if let Ok(mut set) = sctx.matched_items.try_write() {
+                set.remove(&id);
+            }
+        }
+    });
+
+    if !matches {
         return rsx! {};
     }
 

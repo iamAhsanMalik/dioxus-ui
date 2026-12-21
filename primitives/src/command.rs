@@ -10,6 +10,7 @@ struct CommandItemEntry {
     search_text: String,
     disabled: bool,
     dom_id: String,
+    on_select: Callback<String>,
 }
 
 #[derive(Clone, Copy)]
@@ -19,10 +20,16 @@ struct CommandCtx {
     active_value: Signal<Option<String>>,
     items: Signal<Vec<CommandItemEntry>>,
     on_select: Callback<String>,
+    on_query_change: Callback<String>,
     loop_navigation: ReadSignal<bool>,
 }
 
 impl CommandCtx {
+    fn set_query(&mut self, next: String) {
+        self.query.set(next.clone());
+        self.on_query_change.call(next);
+    }
+
     fn matches(&self, search_text: &str) -> bool {
         let q = (self.query)();
         let q = q.trim();
@@ -88,12 +95,14 @@ impl CommandCtx {
 
     fn select_active(&self) {
         if let Some(active) = (self.active_value)() {
-            let is_valid = self
+            let item_on_select = self
                 .items
                 .read()
                 .iter()
-                .any(|it| it.value == active && !it.disabled && self.matches(&it.search_text));
-            if is_valid {
+                .find(|it| it.value == active && !it.disabled && self.matches(&it.search_text))
+                .map(|it| it.on_select);
+            if let Some(cb) = item_on_select {
+                cb.call(active.clone());
                 self.on_select.call(active);
             }
         }
@@ -168,6 +177,7 @@ pub fn Root(props: RootProps) -> Element {
         active_value,
         items,
         on_select: props.on_select,
+        on_query_change: props.on_query_change,
         loop_navigation: props.loop_navigation,
     });
 
@@ -255,7 +265,7 @@ pub fn Input(props: InputProps) -> Element {
             "data-command-input": "true",
             oninput: move |evt| {
                 let next = evt.value();
-                ctx.query.set(next.clone());
+                ctx.set_query(next.clone());
                 props.on_value_change.call(next);
             },
             ..props.attributes,
@@ -414,6 +424,7 @@ pub fn Item(props: ItemProps) -> Element {
         search_text: search_text.clone(),
         disabled,
         dom_id: dom_id(),
+        on_select: props.on_select,
     };
 
     // register synchronously on first render so SSR & Empty state see items immediately

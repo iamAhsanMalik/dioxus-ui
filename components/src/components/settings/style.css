@@ -16,7 +16,7 @@
   border-radius: 0.5rem;
   background: var(--primary-color-2);
   color: var(--secondary-color-1);
-  font-size: 0.875rem;
+  font-size: max(16px, 1rem);
 }
 
 .dx-settings-sidebar {
@@ -88,4 +88,25 @@
 
 .dx-settings-item-control {
   flex-shrink: 0;
+}
+
+@media (width <= 40rem) {
+  .dx-settings-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+  }
+
+  .dx-settings-sidebar {
+    flex-direction: column;
+  }
+}
+
+@media (pointer: coarse) {
+  .dx-settings-nav-item {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+  }
 }

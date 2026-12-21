@@ -172,13 +172,14 @@ pub fn Button(props: ButtonProps) -> Element {
     let mut ctx: ToolbarCtx = use_context();
 
     let disabled = move || (ctx.disabled)() || (props.disabled)();
-    let onmounted =
-        use_item(collection_item(ctx.focus, props.index).disabled(disabled)).onmounted();
+    let item = use_item(collection_item(ctx.focus, props.index).disabled(disabled));
+    let onmounted = item.onmounted();
+    let tabindex = item.tabindex;
 
     rsx! {
         button {
-            type: "button",
-            tabindex: "0",
+            r#type: "button",
+            tabindex,
             disabled: disabled(),
             "data-disabled": disabled(),
 
@@ -197,30 +198,22 @@ pub fn Button(props: ButtonProps) -> Element {
                 let mut prevent_default = true;
                 match key {
                     Key::Named(NamedKey::ArrowUp) if !horizontal => {
-                        let index = (props.index)();
-                        if index > 0 {
-                            ctx.set_focus(Some(index - 1));
-                        }
+                        ctx.focus.focus_prev();
                     }
                     Key::Named(NamedKey::ArrowDown) if !horizontal => {
-                        let index = (props.index)();
-                        ctx.set_focus(Some(index + 1));
+                        ctx.focus.focus_next();
                     }
                     Key::Named(NamedKey::ArrowLeft) if horizontal => {
-                        let index = (props.index)();
-                        if index > 0 {
-                            ctx.set_focus(Some(index - 1));
-                        }
+                        ctx.focus.focus_prev();
                     }
                     Key::Named(NamedKey::ArrowRight) if horizontal => {
-                        let index = (props.index)();
-                        ctx.set_focus(Some(index + 1));
+                        ctx.focus.focus_next();
                     }
                     Key::Named(NamedKey::Home) => {
-                        ctx.set_focus(Some(0));
+                        ctx.focus.focus_first();
                     }
                     Key::Named(NamedKey::End) => {
-                        ctx.set_focus(Some(100));
+                        ctx.focus.focus_last();
                     }
                     _ => prevent_default = false,
                 };

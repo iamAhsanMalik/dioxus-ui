@@ -147,7 +147,7 @@ pub fn Input(props: InputProps) -> Element {
             },
             onkeydown,
             onblur: move |_| {
-                if open() {
+                if open() && !(ctx.popup_interacting)() {
                     ctx.set_open(false);
                 }
             },

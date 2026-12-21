@@ -11,13 +11,21 @@ struct RatingContext {
     hovered: Signal<Option<f64>>,
     max: usize,
     step: f64,
+    allow_clear: bool,
     disabled: ReadSignal<bool>,
     read_only: ReadSignal<bool>,
 }
 
 /// Clamp and snap a rating value to the nearest `step` within `0.0..=max`.
 pub(crate) fn clamp_rating(value: f64, max: usize, step: f64) -> f64 {
-    let step = if step > 0.0 { step } else { 1.0 };
+    if !value.is_finite() {
+        return 0.0;
+    }
+    let step = if step.is_finite() && step > 0.0 {
+        step
+    } else {
+        1.0
+    };
     let max_f = max as f64;
     let clamped = value.clamp(0.0, max_f);
     ((clamped / step).round() * step).clamp(0.0, max_f)
@@ -45,6 +53,10 @@ pub struct RootProps {
     /// Increment step (`1.0` for whole stars, `0.5` for half stars).
     #[props(default = 1.0)]
     pub step: f64,
+
+    /// Clicking the currently selected rating resets it to `0.0`.
+    #[props(default)]
+    pub allow_clear: bool,
 
     /// Prevent user interaction while keeping focusable display.
     #[props(default)]
@@ -100,6 +112,7 @@ pub fn Root(props: RootProps) -> Element {
         hovered,
         max,
         step,
+        allow_clear: props.allow_clear,
         disabled: props.disabled,
         read_only: props.read_only,
     });
@@ -149,12 +162,15 @@ pub fn Item(props: ItemProps) -> Element {
     let is_filled = preview >= props.value;
     let is_half = !is_filled && preview + 0.5 >= props.value && preview > props.value - 1.0;
     let is_checked = (current - props.value).abs() < f64::EPSILON;
+    let is_tab_stop = !is_disabled
+        && (is_checked || (current == 0.0 && (props.value - 1.0).abs() < f64::EPSILON));
     let has_children = props.children != VNode::empty();
 
     rsx! {
         button {
             r#type: "button",
             role: "radio",
+            tabindex: if is_tab_stop { "0" } else { "-1" },
             aria_checked: if is_checked { "true" } else { "false" },
             aria_label: "{props.value} of {ctx.max}",
             disabled: is_disabled,
@@ -174,7 +190,11 @@ pub fn Item(props: ItemProps) -> Element {
                     return;
                 }
                 let next = clamp_rating(props.value, ctx.max, ctx.step);
-                ctx.set_value.call(next);
+                if ctx.allow_clear && ((ctx.value)() - next).abs() < f64::EPSILON {
+                    ctx.set_value.call(0.0);
+                } else {
+                    ctx.set_value.call(next);
+                }
             },
             onkeydown: move |evt| {
                 if is_disabled || is_read_only {

@@ -9,7 +9,7 @@ use std::rc::Rc;
 use serde::{Deserialize, Serialize};
 
 /// A typed cell value used for sorting, filtering, and aggregation.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub enum CellValue {
     /// Empty or missing cell (always sorts first).
     Empty,
@@ -66,6 +66,12 @@ impl CellValue {
             Self::Int(_) | Self::Number(_) => 2,
             Self::Text(_) => 3,
         }
+    }
+}
+
+impl PartialEq for CellValue {
+    fn eq(&self, other: &Self) -> bool {
+        self.total_cmp(other) == Ordering::Equal
     }
 }
 
@@ -471,7 +477,9 @@ impl AggValue {
         match *self {
             Self::Count(n) => n.to_string(),
             Self::Number(f) => {
-                if (f - f.round()).abs() < 1e-9 {
+                if !f.is_finite() {
+                    "—".to_string()
+                } else if (f - f.round()).abs() < 1e-9 && f.abs() <= (i64::MAX as f64) {
                     format!("{}", f.round() as i64)
                 } else {
                     format!("{f:.2}")

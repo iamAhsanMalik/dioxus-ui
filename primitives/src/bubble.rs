@@ -192,6 +192,7 @@ pub fn Content(props: ContentProps) -> Element {
 
     rsx! {
         div {
+            aria_live: streaming.then_some("polite"),
             "data-bubble-content": "",
             "data-placement": placement.as_str(),
             "data-variant": variant.as_str(),

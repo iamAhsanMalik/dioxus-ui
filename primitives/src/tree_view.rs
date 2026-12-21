@@ -2,6 +2,8 @@
 //! `Indicator`) with WAI-ARIA `role="tree"` / `role="treeitem"` / `role="group"` semantics and
 //! zero `document::eval`.
 
+use std::rc::Rc;
+
 use crate::{data_flag, use_controlled};
 use dioxus_core::prelude::*;
 use dioxus_html::input_data::keyboard_types::{Key, NamedKey};
@@ -13,13 +15,14 @@ struct TreeContext {
     selected: Memo<Vec<String>>,
     set_selected: Callback<Vec<String>>,
     multi_select: ReadSignal<bool>,
+    item_refs: Signal<Vec<(String, Rc<MountedData>)>>,
 }
 
-#[derive(Clone)]
+#[derive(Clone, Copy)]
 struct TreeItemContext {
-    value: String,
+    value: ReadSignal<String>,
     level: usize,
-    disabled: bool,
+    disabled: ReadSignal<bool>,
     has_children: Signal<bool>,
 }
 
@@ -109,12 +112,15 @@ pub fn Root(props: RootProps) -> Element {
         props.on_selected_change,
     );
 
+    let item_refs = use_signal(Vec::new);
+
     use_context_provider(|| TreeContext {
         expanded,
         set_expanded,
         selected,
         set_selected,
         multi_select: props.multi_select,
+        item_refs,
     });
 
     rsx! {
@@ -155,15 +161,25 @@ pub fn Item(props: ItemProps) -> Element {
     let level = parent_level + 1;
     let has_children = use_signal(|| false);
 
+    let mut value_sig = use_signal(|| props.value.clone());
+    if *value_sig.peek() != props.value {
+        value_sig.set(props.value.clone());
+    }
+    let mut disabled_sig = use_signal(|| props.disabled);
+    if *disabled_sig.peek() != props.disabled {
+        disabled_sig.set(props.disabled);
+    }
+
     use_context_provider(|| TreeItemContext {
-        value: props.value.clone(),
+        value: value_sig.into(),
         level,
-        disabled: props.disabled,
+        disabled: disabled_sig.into(),
         has_children,
     });
 
-    let is_expanded = (tree.expanded)().iter().any(|v| v == &props.value);
-    let is_selected = (tree.selected)().iter().any(|v| v == &props.value);
+    let val = value_sig();
+    let is_expanded = (tree.expanded)().iter().any(|v| v == &val);
+    let is_selected = (tree.selected)().iter().any(|v| v == &val);
     let aria_expanded = if has_children() {
         Some(if is_expanded { "true" } else { "false" })
     } else {
@@ -178,7 +194,7 @@ pub fn Item(props: ItemProps) -> Element {
             aria_selected: if is_selected { "true" } else { "false" },
             aria_disabled: if props.disabled { Some("true") } else { None },
             "data-tree-item": "",
-            "data-value": "{props.value}",
+            "data-value": "{val}",
             "data-level": "{level}",
             "data-expanded": data_flag(is_expanded),
             "data-selected": data_flag(is_selected),
@@ -203,12 +219,18 @@ pub struct TriggerProps {
 /// Interactive row button that selects a node and toggles expansion when it has children.
 #[component]
 pub fn Trigger(props: TriggerProps) -> Element {
-    let tree: TreeContext = use_context();
+    let mut tree: TreeContext = use_context();
     let item: TreeItemContext = use_context();
-    let val_click = item.value.clone();
-    let val_key = item.value.clone();
-    let is_expanded = (tree.expanded)().iter().any(|v| v == &item.value);
-    let is_selected = (tree.selected)().iter().any(|v| v == &item.value);
+    let val = (item.value)();
+    let is_disabled = (item.disabled)();
+    let is_expanded = (tree.expanded)().iter().any(|v| v == &val);
+    let is_selected = (tree.selected)().iter().any(|v| v == &val);
+
+    let mut item_refs_drop = tree.item_refs;
+    use_drop(move || {
+        let drop_val = (item.value)();
+        item_refs_drop.write().retain(|(id, _)| id != &drop_val);
+    });
 
     let toggle_expand = move |value: &str, force: Option<bool>| {
         let mut next = (tree.expanded)();
@@ -236,50 +258,109 @@ pub fn Trigger(props: TriggerProps) -> Element {
         }
     };
 
+    let focus_item_at = move |target: Option<usize>| {
+        let Some(idx) = target else { return };
+        let md = tree.item_refs.read().get(idx).map(|(_, d)| d.clone());
+        if let Some(data) = md {
+            spawn(async move {
+                let _ = data.set_focus(true).await;
+            });
+        }
+    };
+
     rsx! {
         button {
             r#type: "button",
-            disabled: item.disabled,
+            disabled: is_disabled,
             "data-tree-trigger": "",
             "data-expanded": data_flag(is_expanded),
             "data-selected": data_flag(is_selected),
-            "data-disabled": data_flag(item.disabled),
+            "data-disabled": data_flag(is_disabled),
+            onmounted: move |evt| {
+                let mount_val = (item.value)();
+                let mut refs = tree.item_refs.write();
+                if let Some(entry) = refs.iter_mut().find(|(id, _)| id == &mount_val) {
+                    entry.1 = evt.data();
+                } else {
+                    refs.push((mount_val, evt.data()));
+                }
+            },
             onclick: move |_| {
-                if item.disabled {
+                if (item.disabled)() {
                     return;
                 }
-                select_item(&val_click);
+                let click_val = (item.value)();
+                select_item(&click_val);
                 if (item.has_children)() {
-                    toggle_expand(&val_click, None);
+                    toggle_expand(&click_val, None);
                 }
             },
             onkeydown: move |evt| {
-                if item.disabled {
+                if (item.disabled)() {
                     return;
                 }
+                let key_val = (item.value)();
                 match evt.key() {
+                    Key::Named(NamedKey::ArrowDown) => {
+                        let refs = tree.item_refs.read();
+                        let len = refs.len();
+                        let pos = refs.iter().position(|(id, _)| id == &key_val);
+                        drop(refs);
+                        if let Some(i) = pos {
+                            if i + 1 < len {
+                                evt.prevent_default();
+                                focus_item_at(Some(i + 1));
+                            }
+                        }
+                    }
+                    Key::Named(NamedKey::ArrowUp) => {
+                        let refs = tree.item_refs.read();
+                        let pos = refs.iter().position(|(id, _)| id == &key_val);
+                        drop(refs);
+                        if let Some(i) = pos {
+                            if i > 0 {
+                                evt.prevent_default();
+                                focus_item_at(Some(i - 1));
+                            }
+                        }
+                    }
+                    Key::Named(NamedKey::Home) => {
+                        let has_items = !tree.item_refs.read().is_empty();
+                        if has_items {
+                            evt.prevent_default();
+                            focus_item_at(Some(0));
+                        }
+                    }
+                    Key::Named(NamedKey::End) => {
+                        let len = tree.item_refs.read().len();
+                        if len > 0 {
+                            evt.prevent_default();
+                            focus_item_at(Some(len - 1));
+                        }
+                    }
                     Key::Named(NamedKey::ArrowRight) => {
                         if (item.has_children)() {
                             evt.prevent_default();
-                            toggle_expand(&val_key, Some(true));
+                            toggle_expand(&key_val, Some(true));
                         }
                     }
                     Key::Named(NamedKey::ArrowLeft) => {
-                        if (item.has_children)() && is_expanded {
+                        let currently_expanded = (tree.expanded)().iter().any(|v| v == &key_val);
+                        if (item.has_children)() && currently_expanded {
                             evt.prevent_default();
-                            toggle_expand(&val_key, Some(false));
+                            toggle_expand(&key_val, Some(false));
                         }
                     }
                     Key::Named(NamedKey::Enter) => {
                         evt.prevent_default();
-                        select_item(&val_key);
+                        select_item(&key_val);
                         if (item.has_children)() {
-                            toggle_expand(&val_key, None);
+                            toggle_expand(&key_val, None);
                         }
                     }
                     Key::Character(ref s) if s == " " => {
                         evt.prevent_default();
-                        select_item(&val_key);
+                        select_item(&key_val);
                     }
                     _ => {}
                 }
@@ -311,7 +392,8 @@ pub fn Content(props: ContentProps) -> Element {
         item.has_children.set(true);
     });
 
-    let is_expanded = (tree.expanded)().iter().any(|v| v == &item.value);
+    let val = (item.value)();
+    let is_expanded = (tree.expanded)().iter().any(|v| v == &val);
     if !is_expanded {
         return rsx! {};
     }
@@ -344,7 +426,8 @@ pub struct IndicatorProps {
 pub fn Indicator(props: IndicatorProps) -> Element {
     let tree: TreeContext = use_context();
     let item: TreeItemContext = use_context();
-    let is_expanded = (tree.expanded)().iter().any(|v| v == &item.value);
+    let val = (item.value)();
+    let is_expanded = (tree.expanded)().iter().any(|v| v == &val);
     let has_children = props.children != VNode::empty();
 
     rsx! {

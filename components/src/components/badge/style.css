@@ -10,14 +10,11 @@
   height: 20px;
   align-items: center;
   justify-content: center;
+  padding: 0 0.5rem;
   border-radius: 10px;
   box-shadow: 0 0 0 1px var(--primary-color-2);
   font-size: 12px;
-  gap: 4px
-}
-
-.dx-badge[padding="true"] {
-  padding: 0 8px;
+  gap: 4px;
 }
 
 .dx-badge[data-style="primary"] {
@@ -39,4 +36,121 @@
 .dx-badge[data-style="destructive"] {
   background-color: var(--primary-error-color);
   color: var(--contrast-error-color);
+}
+
+.dx-badge[data-size="sm"] {
+  padding: 0.1rem 0.4rem;
+  font-size: 0.6875rem;
+}
+
+.dx-badge[data-size="lg"] {
+  padding: 0.28rem 0.7rem;
+  font-size: 0.8125rem;
+}
+
+.dx-badge[data-style="success"] {
+  background: var(--primary-success-color, #10b981);
+  color: #fff;
+}
+
+.dx-badge[data-style="warning"] {
+  background: var(--primary-warning-color, #f59e0b);
+  color: #0f172a;
+}
+
+.dx-badge[data-style="info"] {
+  background: var(--primary-info-color, #3b82f6);
+  color: #fff;
+}
+
+.dx-badge[data-surface="soft"][data-style="primary"] {
+  background: var(--dx-subtle-overlay);
+  color: var(--secondary-color-2);
+}
+
+.dx-badge[data-surface="soft"][data-style="secondary"] {
+  background: var(--dx-primary-5-50);
+  color: var(--secondary-color-1);
+}
+
+.dx-badge[data-surface="soft"][data-style="success"] {
+  background: rgb(16 185 129 / 15%);
+  color: #10b981;
+}
+
+.dx-badge[data-surface="soft"][data-style="warning"] {
+  background: rgb(245 158 11 / 16%);
+  color: #f59e0b;
+}
+
+.dx-badge[data-surface="soft"][data-style="destructive"] {
+  background: rgb(239 68 68 / 15%);
+  color: #ef4444;
+}
+
+.dx-badge[data-surface="soft"][data-style="info"] {
+  background: rgb(59 130 246 / 15%);
+  color: #3b82f6;
+}
+
+.dx-badge[data-surface="outline"] {
+  border: 1px solid currentcolor;
+  background: transparent;
+}
+
+.dx-badge-dot {
+  display: inline-block;
+  width: 0.42rem;
+  height: 0.42rem;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background: currentcolor;
+}
+
+.dx-badge-dot[data-pulse="true"] {
+  animation: dx-badge-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes dx-badge-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.45;
+    transform: scale(1.25);
+  }
+}
+
+.dx-badge-remove {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.08rem;
+  border: none;
+  border-radius: 9999px;
+  margin-left: 0.15rem;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.78;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.dx-badge-remove:hover {
+  background: rgb(0 0 0 / 12%);
+  opacity: 1;
+}
+
+/* Touch-friendly expanded hit area on coarse pointers */
+
+@media (pointer: coarse) {
+  .dx-badge-remove::after {
+    position: absolute;
+    content: "";
+    inset: -10px;
+  }
 }

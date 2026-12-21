@@ -14,6 +14,8 @@
   gap: 0.5rem;
   line-height: 1.25rem;
   outline: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
   transition-duration: 150ms;
   transition-property: all;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
@@ -210,4 +212,92 @@
   box-shadow: 0 0 0 3px
     var(--light, var(--dx-error-20))
     var(--dark, var(--dx-error-40));
+}
+
+.dx-button[data-full-width="true"] {
+  width: 100%;
+}
+
+.dx-button[data-pill="true"] {
+  border-radius: 9999px;
+}
+
+.dx-button[data-loading="true"],
+.dx-button[data-loading="true"]:disabled {
+  cursor: progress;
+  opacity: 0.82;
+}
+
+.dx-button-spinner {
+  display: inline-block;
+  width: var(--dx-btn-spinner-size, 0.875rem);
+  height: var(--dx-btn-spinner-size, 0.875rem);
+  flex-shrink: 0;
+  border: 2px solid currentcolor;
+  border-radius: 9999px;
+  border-right-color: transparent;
+  animation: dx-btn-spin 0.65s linear infinite;
+}
+
+@keyframes dx-btn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.dx-button-group {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 0.375rem;
+}
+
+.dx-button-group[data-orientation="vertical"] {
+  flex-direction: column;
+}
+
+.dx-button-group[data-attached="true"] {
+  gap: 0;
+}
+
+.dx-button-group[data-attached="true"][data-orientation="horizontal"] > .dx-button:not(:first-child) {
+  margin-left: -1px;
+  border-bottom-left-radius: 0;
+  border-top-left-radius: 0;
+}
+
+.dx-button-group[data-attached="true"][data-orientation="horizontal"] > .dx-button:not(:last-child) {
+  border-bottom-right-radius: 0;
+  border-top-right-radius: 0;
+}
+
+.dx-button-group[data-attached="true"][data-orientation="vertical"] > .dx-button:not(:first-child) {
+  margin-top: -1px;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+.dx-button-group[data-attached="true"][data-orientation="vertical"] > .dx-button:not(:last-child) {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.dx-button[data-split-trigger="true"] {
+  padding-right: 0.5rem;
+  padding-left: 0.5rem;
+  border-left: 1px solid rgb(255 255 255 / 22%);
+}
+
+/* Touch-friendly ergonomics (44px coarse pointer targets) */
+@media (pointer: coarse) {
+  .dx-button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dx-button-spinner {
+    animation-duration: 1ms;
+    animation-iteration-count: 1;
+  }
 }

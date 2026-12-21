@@ -422,26 +422,30 @@ fn build_ring_path(
     height: f64,
 ) -> String {
     let mut d = String::new();
-    let mut prev: Option<(f64, f64)> = None;
+    let mut prev: Option<(f64, f64, f64)> = None;
     let jump_limit = match projection {
         WorldMapProjection::Flat => width * 0.38,
         WorldMapProjection::Globe => globe_radius(width, height, camera.zoom) * 0.85,
     };
 
     for &(lon, lat) in ring {
+        let dlon = normalize_lon(lon as f64 - camera.longitude);
         if let Some((x, y)) =
             project_point(lon as f64, lat as f64, projection, camera, width, height)
         {
             let move_cmd = match prev {
                 None => true,
-                Some((px, py)) => (x - px).hypot(y - py) > jump_limit,
+                Some((prev_dlon, px, py)) => {
+                    (projection == WorldMapProjection::Flat && (dlon - prev_dlon).abs() > 180.0)
+                        || (x - px).hypot(y - py) > jump_limit
+                }
             };
             if move_cmd {
                 d.push_str(&format!("M{x:.1},{y:.1}"));
             } else {
                 d.push_str(&format!("L{x:.1},{y:.1}"));
             }
-            prev = Some((x, y));
+            prev = Some((dlon, x, y));
         } else {
             prev = None;
         }
@@ -460,24 +464,28 @@ fn build_polyline_path(
     height: f64,
 ) -> String {
     let mut d = String::new();
-    let mut prev: Option<(f64, f64)> = None;
+    let mut prev: Option<(f64, f64, f64)> = None;
     let jump_limit = match projection {
         WorldMapProjection::Flat => width * 0.35,
         WorldMapProjection::Globe => globe_radius(width, height, camera.zoom) * 0.7,
     };
 
     for &(lon, lat) in pts {
+        let dlon = normalize_lon(lon - camera.longitude);
         if let Some((x, y)) = project_point(lon, lat, projection, camera, width, height) {
             let move_cmd = match prev {
                 None => true,
-                Some((px, py)) => (x - px).hypot(y - py) > jump_limit,
+                Some((prev_dlon, px, py)) => {
+                    (projection == WorldMapProjection::Flat && (dlon - prev_dlon).abs() > 180.0)
+                        || (x - px).hypot(y - py) > jump_limit
+                }
             };
             if move_cmd {
                 d.push_str(&format!("M{x:.1},{y:.1}"));
             } else {
                 d.push_str(&format!("L{x:.1},{y:.1}"));
             }
-            prev = Some((x, y));
+            prev = Some((dlon, x, y));
         } else {
             prev = None;
         }
@@ -517,6 +525,9 @@ fn build_graticule_path(
 
 /// Computes a choropleth tint color for a normalized `0.0..=1.0` ratio.
 fn choropleth_fill(t: f64) -> String {
+    if !t.is_finite() {
+        return "#94a3b8".to_string();
+    }
     let t = t.clamp(0.0, 1.0);
     // Interpolate from soft slate-blue (#94a3b8) toward vibrant indigo/accent (#4f46e5)
     let r = (148.0 + (79.0 - 148.0) * t).round() as u8;
@@ -636,8 +647,16 @@ pub fn Root(props: RootProps) -> Element {
         projection: props.projection,
         renderer: props.renderer,
         camera,
-        width: props.width,
-        height: props.height,
+        width: if props.width.is_finite() {
+            props.width.clamp(100.0, 8192.0)
+        } else {
+            800.0
+        },
+        height: if props.height.is_finite() {
+            props.height.clamp(80.0, 8192.0)
+        } else {
+            420.0
+        },
         routes: props.routes,
         country_values: props.country_values,
         selected_country: props.selected_country,
@@ -900,15 +919,19 @@ fn draw_world_map_canvas(ctx: &WorldMapContext) {
         };
         let stroke_curve = |pts: &[(f64, f64)]| {
             c2d.begin_path();
-            let mut prev: Option<(f64, f64)> = None;
+            let mut prev: Option<(f64, f64, f64)> = None;
             for &(lon, lat) in pts {
+                let dlon = normalize_lon(lon - camera.longitude);
                 if let Some((x, y)) = project_point(lon, lat, projection, camera, w, h) {
-                    if prev.is_none_or(|(px, py)| (x - px).hypot(y - py) > jump_limit) {
+                    if prev.is_none_or(|(prev_dlon, px, py)| {
+                        (projection == WorldMapProjection::Flat && (dlon - prev_dlon).abs() > 180.0)
+                            || (x - px).hypot(y - py) > jump_limit
+                    }) {
                         c2d.move_to(x, y);
                     } else {
                         c2d.line_to(x, y);
                     }
-                    prev = Some((x, y));
+                    prev = Some((dlon, x, y));
                 } else {
                     prev = None;
                 }
@@ -955,17 +978,21 @@ fn draw_world_map_canvas(ctx: &WorldMapContext) {
         c2d.set_fill_style_str(&fill);
         c2d.begin_path();
         for ring in country.rings {
-            let mut prev: Option<(f64, f64)> = None;
+            let mut prev: Option<(f64, f64, f64)> = None;
             for &(lon, lat) in *ring {
+                let dlon = normalize_lon(lon as f64 - camera.longitude);
                 if let Some((x, y)) =
                     project_point(lon as f64, lat as f64, projection, camera, w, h)
                 {
-                    if prev.is_none_or(|(px, py)| (x - px).hypot(y - py) > jump_limit) {
+                    if prev.is_none_or(|(prev_dlon, px, py)| {
+                        (projection == WorldMapProjection::Flat && (dlon - prev_dlon).abs() > 180.0)
+                            || (x - px).hypot(y - py) > jump_limit
+                    }) {
                         c2d.move_to(x, y);
                     } else {
                         c2d.line_to(x, y);
                     }
-                    prev = Some((x, y));
+                    prev = Some((dlon, x, y));
                 } else {
                     prev = None;
                 }
@@ -1024,15 +1051,19 @@ fn draw_world_map_canvas(ctx: &WorldMapContext) {
         c2d.set_stroke_style_str(&col);
         c2d.set_line_width(2.5);
         c2d.begin_path();
-        let mut prev: Option<(f64, f64)> = None;
+        let mut prev: Option<(f64, f64, f64)> = None;
         for &(lon, lat) in &pts {
+            let dlon = normalize_lon(lon - camera.longitude);
             if let Some((x, y)) = project_point(lon, lat, projection, camera, w, h) {
-                if prev.is_none_or(|(px, py)| (x - px).hypot(y - py) > jump_limit) {
+                if prev.is_none_or(|(prev_dlon, px, py)| {
+                    (projection == WorldMapProjection::Flat && (dlon - prev_dlon).abs() > 180.0)
+                        || (x - px).hypot(y - py) > jump_limit
+                }) {
                     c2d.move_to(x, y);
                 } else {
                     c2d.line_to(x, y);
                 }
-                prev = Some((x, y));
+                prev = Some((dlon, x, y));
             } else {
                 prev = None;
             }
@@ -1095,12 +1126,13 @@ pub fn Canvas(props: CanvasProps) -> Element {
         .fold(0.0f64, f64::max);
 
     use_effect(move || {
-        // Subscribe to reactive state so canvas redraws on every camera/mode/route change
+        // Subscribe to reactive state so canvas redraws on every camera/mode/route/selection change
         let _ = (ctx.projection)();
         let _ = (ctx.camera)();
         let _ = (ctx.routes)();
         let _ = (ctx.country_values)();
         let _ = (ctx.selected_country)();
+        let _ = (ctx.hovered_country)();
         let _ = (ctx.colors)();
         if (ctx.renderer)().resolve() == "canvas" {
             draw_world_map_canvas(&ctx);
@@ -1470,9 +1502,10 @@ pub struct TooltipProps {
 pub fn Tooltip(props: TooltipProps) -> Element {
     let ctx = use_context::<WorldMapContext>();
     let hovered = (ctx.hovered_country)();
+    let selected = (ctx.selected_country)();
     let values = (ctx.country_values)();
 
-    let Some(country) = hovered else {
+    let Some(country) = hovered.or(selected) else {
         return rsx! {};
     };
     let metric = values.get(&country).copied();

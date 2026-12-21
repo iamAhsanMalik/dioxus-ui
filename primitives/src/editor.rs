@@ -135,13 +135,66 @@ pub struct ToolbarProps {
     pub children: Element,
 }
 
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
+fn move_toolbar_focus(direction: isize) {
+    use wasm_bindgen::JsCast;
+    let Some(win) = web_sys::window() else { return };
+    let Some(doc) = win.document() else { return };
+    let Some(active) = doc.active_element() else {
+        return;
+    };
+    let Ok(Some(toolbar)) = active.closest("[data-editor-toolbar]") else {
+        return;
+    };
+    let Ok(nodes) =
+        toolbar.query_selector_all("button:not([disabled]), [tabindex]:not([tabindex=\"-1\"])")
+    else {
+        return;
+    };
+    let mut items = Vec::new();
+    for i in 0..nodes.length() {
+        if let Some(el) = nodes
+            .get(i)
+            .and_then(|n| n.dyn_into::<web_sys::HtmlElement>().ok())
+        {
+            items.push(el);
+        }
+    }
+    if items.is_empty() {
+        return;
+    }
+    let current = items
+        .iter()
+        .position(|el| el.is_same_node(Some(&active)))
+        .unwrap_or(0);
+    let next = (current as isize + direction).rem_euclid(items.len() as isize) as usize;
+    let _ = items[next].focus();
+}
+
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
+fn move_toolbar_focus(_direction: isize) {}
+
 /// Optional header toolbar above [`Body`].
 #[component]
 pub fn Toolbar(props: ToolbarProps) -> Element {
     rsx! {
         div {
             role: "toolbar",
+            aria_label: "Editor toolbar",
             "data-editor-toolbar": "",
+            onkeydown: move |evt| {
+                match evt.key() {
+                    Key::Named(NamedKey::ArrowRight) => {
+                        evt.prevent_default();
+                        move_toolbar_focus(1);
+                    }
+                    Key::Named(NamedKey::ArrowLeft) => {
+                        evt.prevent_default();
+                        move_toolbar_focus(-1);
+                    }
+                    _ => {}
+                }
+            },
             ..props.attributes,
             {props.children}
         }
@@ -255,7 +308,8 @@ pub fn Input(props: InputProps) -> Element {
     let mut ctx: EditorContext = use_context();
     let read_only = (ctx.read_only)();
     let code = (ctx.value)();
-    let tab_spaces = " ".repeat(props.tab_size.max(1));
+    let tab_size = props.tab_size.max(1);
+    let tab_spaces = " ".repeat(tab_size);
 
     rsx! {
         textarea {
@@ -271,12 +325,27 @@ pub fn Input(props: InputProps) -> Element {
                 ctx.set_value.call(next);
             },
             onkeydown: move |evt| {
-                if !read_only && evt.key() == Key::Named(NamedKey::Tab) {
-                    evt.prevent_default();
-                    let mut next = (ctx.value)();
-                    next.push_str(&tab_spaces);
-                    ctx.set_value.call(next);
+                if read_only || evt.key() != Key::Named(NamedKey::Tab) {
+                    return;
                 }
+                evt.prevent_default();
+                let mut next = (ctx.value)();
+                if evt.modifiers().shift() {
+                    let line_start = next.rfind('\n').map(|i| i + 1).unwrap_or(0);
+                    let leading = next[line_start..]
+                        .bytes()
+                        .take(tab_size)
+                        .take_while(|&b| b == b' ')
+                        .count();
+                    if leading > 0 {
+                        next.drain(line_start..line_start + leading);
+                    }
+                } else {
+                    next.push_str(&tab_spaces);
+                }
+                let (ln, _) = end_line_col(&next);
+                ctx.active_line.set(ln);
+                ctx.set_value.call(next);
             },
             ..props.attributes,
         }
@@ -291,12 +360,14 @@ pub struct StatusProps {
     pub attributes: Vec<Attribute>,
 }
 
-/// Footer status bar showing language, line count, and active fold count.
+/// Footer status bar showing language, line/column, word/character count, and active fold count.
 #[component]
 pub fn Status(props: StatusProps) -> Element {
     let ctx: EditorContext = use_context();
     let code = (ctx.value)();
     let (lines, col) = end_line_col(&code);
+    let chars = code.chars().count();
+    let words = code.split_whitespace().count();
     let lang = (ctx.language)();
     let folded_count = (ctx.folded)().len();
 
@@ -304,10 +375,13 @@ pub fn Status(props: StatusProps) -> Element {
         div {
             "data-editor-status": "",
             "data-lines": "{lines}",
+            "data-words": "{words}",
+            "data-chars": "{chars}",
             "data-folded-count": "{folded_count}",
             ..props.attributes,
             span { "{lang}" }
             span { "Ln {lines}, Col {col}" }
+            span { "{words} words, {chars} chars" }
             if folded_count > 0 {
                 span { "{folded_count} folded" }
             }

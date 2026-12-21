@@ -11,6 +11,7 @@ pub fn Fieldset(props: FieldsetPrimitive::RootProps) -> Element {
             class: Styles::dx_fieldset,
             legend_id: props.legend_id,
             disabled: props.disabled,
+            invalid: props.invalid,
             attributes: props.attributes,
             {props.children}
         }

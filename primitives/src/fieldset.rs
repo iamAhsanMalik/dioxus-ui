@@ -21,6 +21,10 @@ pub struct RootProps {
     #[props(default)]
     pub disabled: ReadSignal<bool>,
 
+    /// Whether the fieldset is in an invalid state (`aria-invalid="true"`).
+    #[props(default)]
+    pub invalid: ReadSignal<bool>,
+
     /// Additional attributes applied to the `<fieldset>` element.
     #[props(extends = GlobalAttributes)]
     pub attributes: Vec<Attribute>,
@@ -61,6 +65,7 @@ pub fn Root(props: RootProps) -> Element {
     });
 
     let disabled = (props.disabled)();
+    let invalid = (props.invalid)();
     let labelledby = if (props.legend_id)().is_some() || has_legend() {
         Some(legend_id())
     } else {
@@ -71,7 +76,9 @@ pub fn Root(props: RootProps) -> Element {
         fieldset {
             disabled,
             aria_labelledby: labelledby,
+            aria_invalid: invalid.then_some("true"),
             "data-disabled": data_flag(disabled),
+            "data-invalid": data_flag(invalid),
             ..props.attributes,
             {props.children}
         }
@@ -96,6 +103,9 @@ pub fn Legend(props: LegendProps) -> Element {
 
     use_effect(move || {
         ctx.has_legend.set(true);
+    });
+    use_drop(move || {
+        ctx.has_legend.set(false);
     });
 
     rsx! {

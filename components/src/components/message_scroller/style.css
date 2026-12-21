@@ -11,6 +11,7 @@
   max-height: 20rem;
   padding: 0.75rem;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .dx-message-scroller-list {
@@ -22,7 +23,7 @@
 .dx-message-scroller-jump {
   position: absolute;
   right: 1rem;
-  bottom: 0.75rem;
+  bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
   padding: 0.375rem 0.75rem;
   border: 1px solid var(--primary-color-6);
   border-radius: 9999px;
@@ -32,4 +33,11 @@
   cursor: pointer;
   font-size: 0.75rem;
   font-weight: 500;
+}
+
+@media (pointer: coarse) {
+  .dx-message-scroller-jump {
+    min-width: 44px;
+    min-height: 44px;
+  }
 }

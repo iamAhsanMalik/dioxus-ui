@@ -102,6 +102,10 @@ struct TimeFieldContext {
     hour_cycle_24: ReadSignal<bool>,
     disabled: ReadSignal<bool>,
     read_only: ReadSignal<bool>,
+    invalid: ReadSignal<bool>,
+    hour_ref: Signal<Option<std::rc::Rc<MountedData>>>,
+    minute_ref: Signal<Option<std::rc::Rc<MountedData>>>,
+    second_ref: Signal<Option<std::rc::Rc<MountedData>>>,
 }
 
 /// Props for [`Root`].
@@ -130,6 +134,10 @@ pub struct RootProps {
     /// Make segments read-only.
     #[props(default)]
     pub read_only: ReadSignal<bool>,
+
+    /// Mark the time field as invalid (`aria-invalid="true"`).
+    #[props(default)]
+    pub invalid: ReadSignal<bool>,
 
     /// Accessible label for the time field group.
     #[props(default = "Time".to_string())]
@@ -166,6 +174,9 @@ pub struct RootProps {
 pub fn Root(props: RootProps) -> Element {
     let (value, set_value) =
         use_controlled(props.value, props.default_value, props.on_value_change);
+    let hour_ref = use_signal(|| None);
+    let minute_ref = use_signal(|| None);
+    let second_ref = use_signal(|| None);
 
     use_context_provider(|| TimeFieldContext {
         value,
@@ -173,15 +184,23 @@ pub fn Root(props: RootProps) -> Element {
         hour_cycle_24: props.hour_cycle_24,
         disabled: props.disabled,
         read_only: props.read_only,
+        invalid: props.invalid,
+        hour_ref,
+        minute_ref,
+        second_ref,
     });
+
+    let is_invalid = (props.invalid)();
 
     rsx! {
         div {
             role: "group",
             aria_label: "{props.aria_label}",
+            aria_invalid: is_invalid.then_some("true"),
             "data-time-field-root": "",
             "data-disabled": data_flag((props.disabled)()),
             "data-readonly": data_flag((props.read_only)()),
+            "data-invalid": data_flag(is_invalid),
             ..props.attributes,
             {props.children}
         }
@@ -199,14 +218,15 @@ pub struct SegmentProps {
     pub attributes: Vec<Attribute>,
 }
 
-/// Focusable numeric time segment (`role="spinbutton"`) supporting ArrowUp/Down and digit entry.
+/// Focusable numeric time segment (`role="spinbutton"`) supporting ArrowUp/Down/Left/Right and digit entry.
 #[component]
 pub fn Segment(props: SegmentProps) -> Element {
-    let ctx: TimeFieldContext = use_context();
+    let mut ctx: TimeFieldContext = use_context();
     let val = (ctx.value)();
     let is_24 = (ctx.hour_cycle_24)();
     let is_disabled = (ctx.disabled)();
     let is_read_only = (ctx.read_only)();
+    let is_invalid = (ctx.invalid)();
 
     let (num, min, max) = match props.kind {
         TimeSegmentKind::Hour => {
@@ -232,9 +252,48 @@ pub fn Segment(props: SegmentProps) -> Element {
             aria_valuemax: "{max}",
             aria_disabled: if is_disabled { Some("true") } else { None },
             aria_readonly: if is_read_only { Some("true") } else { None },
+            aria_invalid: is_invalid.then_some("true"),
             "data-time-segment": props.kind.as_str(),
             "data-disabled": data_flag(is_disabled),
+            onmounted: move |evt| {
+                match props.kind {
+                    TimeSegmentKind::Hour => ctx.hour_ref.set(Some(evt.data())),
+                    TimeSegmentKind::Minute => ctx.minute_ref.set(Some(evt.data())),
+                    TimeSegmentKind::Second => ctx.second_ref.set(Some(evt.data())),
+                }
+            },
             onkeydown: move |evt| {
+                match evt.key() {
+                    Key::Named(NamedKey::ArrowLeft) => {
+                        let target = match props.kind {
+                            TimeSegmentKind::Hour => None,
+                            TimeSegmentKind::Minute => (ctx.hour_ref)(),
+                            TimeSegmentKind::Second => (ctx.minute_ref)(),
+                        };
+                        if let Some(node) = target {
+                            evt.prevent_default();
+                            spawn(async move {
+                                let _ = node.set_focus(true).await;
+                            });
+                        }
+                        return;
+                    }
+                    Key::Named(NamedKey::ArrowRight) => {
+                        let target = match props.kind {
+                            TimeSegmentKind::Hour => (ctx.minute_ref)(),
+                            TimeSegmentKind::Minute => (ctx.second_ref)(),
+                            TimeSegmentKind::Second => None,
+                        };
+                        if let Some(node) = target {
+                            evt.prevent_default();
+                            spawn(async move {
+                                let _ = node.set_focus(true).await;
+                            });
+                        }
+                        return;
+                    }
+                    _ => {}
+                }
                 if is_disabled || is_read_only {
                     return;
                 }
@@ -255,8 +314,26 @@ pub fn Segment(props: SegmentProps) -> Element {
                             let d = d as u8;
                             match props.kind {
                                 TimeSegmentKind::Hour => {
-                                    let combined = (cur.hour % 10) * 10 + d;
-                                    let h = if combined < 24 { combined } else { d };
+                                    let h = if is_24 {
+                                        let combined = (cur.hour % 10) * 10 + d;
+                                        if combined < 24 { combined } else { d }
+                                    } else {
+                                        let cur_12 = cur.hour_12();
+                                        let combined = (cur_12 % 10) * 10 + d;
+                                        let h12 = if (1..=12).contains(&combined) {
+                                            combined
+                                        } else if d == 0 {
+                                            12
+                                        } else {
+                                            d
+                                        };
+                                        match (cur.is_pm(), h12) {
+                                            (false, 12) => 0,
+                                            (false, h) => h,
+                                            (true, 12) => 12,
+                                            (true, h) => h + 12,
+                                        }
+                                    };
                                     TimeValue { hour: h, ..cur }
                                 }
                                 TimeSegmentKind::Minute => {
