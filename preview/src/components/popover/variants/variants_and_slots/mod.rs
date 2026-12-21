@@ -9,9 +9,7 @@ pub fn Demo() -> Element {
     rsx! {
         div { style: "display: flex; flex-wrap: wrap; gap: 0.75rem;",
             PopoverRoot {
-                PopoverTrigger {
-                    Button { variant: ButtonVariant::Outline, "Elevated + Arrow + Slots" }
-                }
+                PopoverTrigger { "Elevated + Arrow + Slots" }
                 PopoverContent {
                     variant: PopoverVariant::Elevated,
                     size: PopoverSize::Md,
@@ -29,17 +27,13 @@ pub fn Demo() -> Element {
                         Button { variant: ButtonVariant::Ghost, size: ButtonSize::Xs, onclick: move |_| loading.toggle(),
                             if loading() { "Stop Loading" } else { "Preview Loading" }
                         }
-                        PopoverClose {
-                            Button { variant: ButtonVariant::Primary, size: ButtonSize::Xs, "Insert" }
-                        }
+                        PopoverClose { "Insert" }
                     }
                 }
             }
 
             PopoverRoot {
-                PopoverTrigger {
-                    Button { variant: ButtonVariant::Secondary, "Glass Popover" }
-                }
+                PopoverTrigger { "Glass Popover" }
                 PopoverContent {
                     variant: PopoverVariant::Glass,
                     size: PopoverSize::Sm,

@@ -20,24 +20,26 @@ pub fn Demo() -> Element {
                 on_value_change: move |v| active.set(v),
                 variant: TabsVariant::Enclosed,
                 scrollable: true,
-                TabList {
-                    for (idx, (id, title, pinned, badge)) in tabs.read().clone().into_iter().enumerate() {
-                        TabTrigger {
-                            key: "{id}",
-                            value: id.clone(),
-                            index: idx,
-                            pinned,
-                            badge,
-                            closable: !pinned,
-                            on_close: Some(Callback::new(move |closed_id: String| {
-                                tabs.write().retain(|t| t.0 != closed_id);
-                                if active() == closed_id {
-                                    if let Some(first) = tabs.read().first() {
-                                        active.set(first.0.clone());
+                div { style: "display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;",
+                    TabList {
+                        for (idx, (id, title, pinned, badge)) in tabs.read().clone().into_iter().enumerate() {
+                            TabTrigger {
+                                key: "{id}",
+                                value: id.clone(),
+                                index: idx,
+                                pinned,
+                                badge,
+                                closable: !pinned,
+                                on_close: Some(Callback::new(move |closed_id: String| {
+                                    tabs.write().retain(|t| t.0 != closed_id);
+                                    if active() == closed_id {
+                                        if let Some(first) = tabs.read().first() {
+                                            active.set(first.0.clone());
+                                        }
                                     }
-                                }
-                            })),
-                            "{title}"
+                                })),
+                                "{title}"
+                            }
                         }
                     }
                     TabActions {

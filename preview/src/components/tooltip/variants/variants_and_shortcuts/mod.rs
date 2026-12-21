@@ -1,5 +1,4 @@
 use dioxus::prelude::*;
-use dioxus_components::button::{Button, ButtonSize, ButtonVariant};
 use dioxus_components::tooltip::*;
 
 #[component]
@@ -15,7 +14,8 @@ pub fn Demo() -> Element {
             ] {
                 Tooltip {
                     TooltipTrigger {
-                        Button { variant: ButtonVariant::Outline, size: ButtonSize::Sm, "{label}" }
+                        class: "inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-3 py-1.5 text-sm font-medium text-foreground",
+                        "{label}"
                     }
                     TooltipContent {
                         variant,

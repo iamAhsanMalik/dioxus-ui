@@ -15,12 +15,14 @@ pub fn Demo() -> Element {
                 clearable: true,
                 on_clear: Some(EventHandler::new(move |_| query.set(String::new()))),
                 placeholder: "Search components...",
+                aria_label: "Search components",
                 leading: rsx! { Search { size: "15" } },
             }
             Input {
                 value: domain(),
                 oninput: move |e: FormEvent| domain.set(e.value()),
                 placeholder: "username",
+                aria_label: "Workspace subdomain",
                 leading: rsx! { span { style: "font-size: 0.8rem; color: var(--secondary-color-5);", "https://" } },
                 trailing: rsx! { span { style: "font-size: 0.8rem; color: var(--secondary-color-5);", ".selfima.com" } },
             }
