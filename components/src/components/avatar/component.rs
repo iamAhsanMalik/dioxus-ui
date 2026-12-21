@@ -252,7 +252,7 @@ pub fn Avatar(props: AvatarProps) -> Element {
                 if is_activate {
                     evt.prevent_default();
                     if let Some(cb) = &on_click {
-                        cb.call(crate::synthetic_mouse_event());
+                        cb.call(synthetic_mouse_event());
                     }
                 }
             },
@@ -527,7 +527,7 @@ pub fn AvatarProfile(
                 if is_activate {
                     evt.prevent_default();
                     if let Some(cb) = &onclick {
-                        cb.call(crate::synthetic_mouse_event());
+                        cb.call(synthetic_mouse_event());
                     }
                 }
             },
@@ -549,4 +549,63 @@ pub fn AvatarProfile(
             }
         }
     }
+}
+
+fn synthetic_mouse_event() -> dioxus::prelude::MouseEvent {
+    use dioxus::html::{
+        geometry::{ClientPoint, Coordinates, ElementPoint, PagePoint, ScreenPoint},
+        input_data::{MouseButton, MouseButtonSet},
+        HasMouseData, InteractionLocation, ModifiersInteraction, MouseData, PointerInteraction,
+    };
+
+    struct KeyboardClickData;
+
+    impl HasMouseData for KeyboardClickData {
+        fn as_any(&self) -> &dyn std::any::Any {
+            self
+        }
+    }
+
+    impl InteractionLocation for KeyboardClickData {
+        fn client_coordinates(&self) -> ClientPoint {
+            ClientPoint::zero()
+        }
+        fn screen_coordinates(&self) -> ScreenPoint {
+            ScreenPoint::zero()
+        }
+        fn page_coordinates(&self) -> PagePoint {
+            PagePoint::zero()
+        }
+    }
+
+    impl dioxus::html::InteractionElementOffset for KeyboardClickData {
+        fn element_coordinates(&self) -> ElementPoint {
+            ElementPoint::zero()
+        }
+        fn coordinates(&self) -> Coordinates {
+            Coordinates::new(
+                ScreenPoint::zero(),
+                ClientPoint::zero(),
+                ElementPoint::zero(),
+                PagePoint::zero(),
+            )
+        }
+    }
+
+    impl ModifiersInteraction for KeyboardClickData {
+        fn modifiers(&self) -> dioxus::prelude::Modifiers {
+            dioxus::prelude::Modifiers::empty()
+        }
+    }
+
+    impl PointerInteraction for KeyboardClickData {
+        fn trigger_button(&self) -> Option<MouseButton> {
+            Some(MouseButton::Primary)
+        }
+        fn held_buttons(&self) -> MouseButtonSet {
+            MouseButtonSet::empty()
+        }
+    }
+
+    dioxus::prelude::MouseEvent::new(std::rc::Rc::new(MouseData::new(KeyboardClickData)), true)
 }

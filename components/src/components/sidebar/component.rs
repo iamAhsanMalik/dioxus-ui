@@ -226,14 +226,14 @@ pub fn Sidebar(
     let ctx = use_sidebar();
     let mut ctx_side = ctx.side;
     let mut ctx_variant = ctx.variant;
-    use_effect(move || {
+    use_effect(use_reactive((&side, &variant), move |(side, variant)| {
         if *ctx_side.peek() != side {
             ctx_side.set(side);
         }
         if *ctx_variant.peek() != variant {
             ctx_variant.set(variant);
         }
-    });
+    }));
 
     let is_mobile = ctx.is_mobile;
     let state = ctx.state;

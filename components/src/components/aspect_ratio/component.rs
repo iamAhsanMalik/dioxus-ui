@@ -11,13 +11,17 @@ pub fn AspectRatio(
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
-    let fit_style = object_fit
-        .as_deref()
-        .map(|fit| format!("object-fit: {fit};"));
-    let base = attributes!(div {
-        class: Styles::dx_aspect_ratio_container,
-        style: fit_style,
-    });
+    let base = if let Some(fit) = object_fit.as_deref() {
+        let style = format!("position: absolute; inset: 0; object-fit: {fit};");
+        attributes!(div {
+            class: Styles::dx_aspect_ratio_container,
+            style,
+        })
+    } else {
+        attributes!(div {
+            class: Styles::dx_aspect_ratio_container,
+        })
+    };
     let merged = merge_attributes(vec![base, attributes]);
 
     rsx! {
