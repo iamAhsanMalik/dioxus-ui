@@ -211,8 +211,37 @@
   box-shadow: 0 14px 36px rgb(0 0 0 / 22%);
 }
 
+.dx-combobox-list[data-state="open"] {
+  animation: dx-picker-in 150ms ease-out forwards;
+}
+
 .dx-combobox-list[data-state="closed"] {
-  display: none;
+  animation: dx-picker-out 100ms ease-in forwards;
+  pointer-events: none;
+}
+
+@keyframes dx-picker-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(-2px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes dx-picker-out {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(0.95) translateY(-2px);
+  }
 }
 
 .dx-combobox-popup-header {

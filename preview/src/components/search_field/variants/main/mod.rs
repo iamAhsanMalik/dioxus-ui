@@ -41,6 +41,10 @@ pub fn Demo() -> Element {
             SearchField::Root {
                 value: Some(query()),
                 on_value_change: move |v| query.set(v),
+                SearchField::Control {
+                    SearchField::Input { placeholder: "Search components..." }
+                    SearchField::Clear {}
+                }
             }
             ul { class: "flex flex-col divide-y divide-border rounded-lg border border-border bg-surface text-sm",
                 if matches.is_empty() {

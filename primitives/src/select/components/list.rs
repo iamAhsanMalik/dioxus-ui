@@ -137,6 +137,9 @@ pub fn Popup(props: PopupProps) -> Element {
                 event.prevent_default();
                 event.stop_propagation();
             }
+            Key::Named(NamedKey::Tab) => {
+                ctx.set_open(false);
+            }
             _ => {}
         }
     };

@@ -156,9 +156,10 @@ pub fn Select<T: Clone + PartialEq + 'static>(props: StyledSelectProps<T>) -> El
                             span { class: Styles::dx_select_leading_icon, aria_hidden: "true", {icon} }
                         }
                         span { class: Styles::dx_select_value_wrap,
-                            Select::Value {}
                             if let Some(ph) = props.placeholder.clone() {
-                                span { class: Styles::dx_select_placeholder, aria_hidden: "true", {ph} }
+                                Select::Value { placeholder: ph }
+                            } else {
+                                Select::Value {}
                             }
                         }
                     }
@@ -306,9 +307,10 @@ pub fn SelectMulti<T: Clone + PartialEq + 'static>(props: StyledSelectMultiProps
                                 span { class: Styles::dx_select_leading_icon, aria_hidden: "true", {icon} }
                             }
                             span { class: Styles::dx_select_value_wrap,
-                                Select::Value {}
                                 if let Some(ph) = props.placeholder.clone() {
-                                    span { class: Styles::dx_select_placeholder, aria_hidden: "true", {ph} }
+                                    Select::Value { placeholder: ph }
+                                } else {
+                                    Select::Value {}
                                 }
                             }
                         }

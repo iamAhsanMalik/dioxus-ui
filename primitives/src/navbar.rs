@@ -8,7 +8,7 @@ use crate::{
     use_animated_open, use_id_or, use_unique_id,
 };
 use dioxus_core::prelude::*;
-use dioxus_router::{Link, NavigationTarget, Navigator};
+use dioxus_router::{navigator, root_router, Link, NavigationTarget, RouterContext};
 
 #[derive(Clone, Copy)]
 struct NavbarContext {
@@ -758,8 +758,10 @@ pub fn Item(props: ItemProps) -> Element {
                     if !disabled() {
                         props.on_select.call(value.clone());
                         ctx.set_open_nav.call(None);
-                        if let Some(navigator) = try_consume_context::<Navigator>() {
-                            navigator.push(to.clone());
+                        if try_consume_context::<RouterContext>().is_some()
+                            || root_router().is_some()
+                        {
+                            navigator().push(to.clone());
                         }
                     }
                     event.prevent_default();
