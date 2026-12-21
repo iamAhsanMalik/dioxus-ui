@@ -3,7 +3,7 @@
 use crate::components::{
     self,
     avatar::{AvatarImageSize, ImageAvatar},
-    badge::{Badge, BadgeVariant, VerifiedIcon},
+    badge::{Badge, BadgeStyle, BadgeVariant, VerifiedIcon},
     button::{Button, ButtonVariant},
     checkbox::Checkbox,
     color_picker::ColorPicker,
@@ -182,8 +182,8 @@ fn BlockStats() -> Element {
                     "24,815"
                 }
                 Badge {
-                    variant: BadgeVariant::Secondary,
-                    style: "background-color: rgba(34, 197, 94, 0.18); color: rgb(21, 128, 61);",
+                    variant: BadgeVariant::Success,
+                    surface: BadgeStyle::Soft,
                     "+12.4%"
                 }
             }
