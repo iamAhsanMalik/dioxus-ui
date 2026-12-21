@@ -37,7 +37,6 @@
 }
 
 .dx-window-frame {
-  overflow: hidden;
   width: 100%;
   padding: 0;
   border: 1px solid var(--primary-color-6);
@@ -68,7 +67,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 0.75rem;
-  border-radius: 0;
+  border-radius: 0.625rem 0.625rem 0 0;
   border-bottom: 1px solid var(--primary-color-5);
   background-color: var(--primary-color-1);
   gap: 0.65rem;
@@ -115,7 +114,7 @@
 
 .dx-window-code-panel .dx-preview-code-theme {
   border: none;
-  border-radius: 0;
+  border-radius: 0 0 0.625rem 0.625rem;
   background-color: var(--primary-color-1);
 }
 
@@ -156,6 +155,7 @@
   align-items: center;
   justify-content: center;
   padding: 2.25rem 1.75rem;
+  border-radius: 0 0 0.625rem 0.625rem;
   background-color: var(--primary-color);
   background-image: radial-gradient(
     circle,
