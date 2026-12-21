@@ -5,7 +5,8 @@ const LOAD_TIMEOUT = 20 * 60 * 1000;
 
 async function loadAccordion(page: Page) {
   await page.goto(URL, { timeout: LOAD_TIMEOUT, waitUntil: 'networkidle' });
-  const accordionItems = page.locator("[data-open]").filter({ has: page.getByRole("button") });
+  const frame = page.locator("#component-preview-frame");
+  const accordionItems = frame.locator("[data-open]").filter({ has: frame.getByRole("button") });
   await expect(accordionItems.first()).toHaveAttribute("data-disabled", "false", {
     timeout: 30000,
   });

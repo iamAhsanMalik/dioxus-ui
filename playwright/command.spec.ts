@@ -8,10 +8,11 @@ test("Command filters items, navigates with arrows, and selects on Enter", async
     waitUntil: "networkidle",
   });
 
-  const input = page.locator('[data-command-input="true"]');
+  const frame = page.locator("#component-preview-frame");
+  const input = frame.locator('[data-command-input="true"]');
   await expect(input).toBeVisible();
 
-  const options = page.getByRole("option");
+  const options = frame.getByRole("option");
   await expect(options).toHaveCount(5);
 
   // Navigate with ArrowDown and select via Enter.

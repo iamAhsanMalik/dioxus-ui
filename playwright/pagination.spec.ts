@@ -7,7 +7,8 @@ test("Pagination renders navigation landmark and active page state", async ({
     timeout: 20 * 60 * 1000,
   });
 
-  const nav = page.getByRole("navigation", { name: "pagination" });
+  const frame = page.locator("#component-preview-frame");
+  const nav = frame.getByRole("navigation", { name: "pagination" });
   await expect(nav).toBeVisible();
   await expect(nav.locator('[aria-current="page"]')).toHaveText("2");
   await expect(nav.getByRole("link", { name: /Previous/i })).toBeVisible();

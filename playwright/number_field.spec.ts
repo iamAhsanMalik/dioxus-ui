@@ -7,9 +7,10 @@ test("NumberField supports +/- steppers, min/max clamping, and arrow keys", asyn
     timeout: 20 * 60 * 1000,
   });
 
-  const input = page.getByRole("spinbutton", { name: "Quantity" });
-  const inc = page.getByRole("button", { name: "Increase" });
-  const dec = page.getByRole("button", { name: "Decrease" });
+  const frame = page.locator("#component-preview-frame");
+  const input = frame.getByRole("spinbutton", { name: "Quantity" });
+  const inc = frame.getByRole("button", { name: "Increase" });
+  const dec = frame.getByRole("button", { name: "Decrease" });
 
   await expect(input).toHaveValue("5");
 

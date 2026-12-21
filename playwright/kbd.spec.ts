@@ -5,7 +5,8 @@ test("Kbd renders semantic keyboard elements", async ({ page }) => {
     timeout: 20 * 60 * 1000,
   });
 
-  const keys = page.locator("[data-kbd-group] > kbd");
+  const frame = page.locator("#component-preview-frame");
+  const keys = frame.locator("[data-kbd-group] > kbd");
   await expect(keys).toHaveCount(3);
   await expect(keys.nth(0)).toHaveText("Ctrl");
   await expect(keys.nth(2)).toHaveText("P");

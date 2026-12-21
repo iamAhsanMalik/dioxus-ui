@@ -5,7 +5,8 @@ test("Breadcrumb renders navigation landmark and current page", async ({ page })
     timeout: 20 * 60 * 1000,
   });
 
-  const nav = page.getByRole("navigation", { name: "Breadcrumb" });
+  const frame = page.locator("#component-preview-frame");
+  const nav = frame.getByRole("navigation", { name: "Breadcrumb" });
   await expect(nav).toBeVisible();
   await expect(nav.locator('[aria-current="page"]')).toHaveText("Breadcrumb");
 });
