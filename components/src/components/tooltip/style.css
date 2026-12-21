@@ -6,26 +6,26 @@
 
 .dx-tooltip-trigger {
   display: inline-block;
-  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 .dx-tooltip-content {
   position: absolute;
   z-index: 1550;
   display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
   max-width: 16rem;
+  align-items: center;
   padding: 0.45rem 0.7rem;
   border-radius: 0.5rem;
   animation: dx-tooltip-fade-in 150ms ease-out;
   background-color: var(--secondary-color-4);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 24%);
   color: var(--primary-color);
   font-size: 0.8125rem;
+  gap: 0.45rem;
   line-height: 1.35;
   pointer-events: none;
-  box-shadow: 0 6px 18px rgb(0 0 0 / 24%);
 }
 
 .dx-tooltip-content[data-interactive="true"] {
@@ -206,8 +206,8 @@
 
 .dx-tooltip-content[data-state="closed"] {
   opacity: 0;
-  visibility: hidden;
   pointer-events: none;
+  visibility: hidden;
 }
 
 .dx-tooltip-content[data-state="open"] {

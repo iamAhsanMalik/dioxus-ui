@@ -6,8 +6,8 @@
 }
 
 .dx-scroll-area-always-show {
-  scrollbar-width: thin;
   scrollbar-color: var(--primary-color-7, #a1a1aa) transparent;
+  scrollbar-width: thin;
 }
 
 .dx-scroll-area-always-show::-webkit-scrollbar {
@@ -25,8 +25,8 @@
 }
 
 .dx-scroll-area-auto-hide {
-  scrollbar-width: thin;
   scrollbar-color: transparent transparent;
+  scrollbar-width: thin;
 }
 
 .dx-scroll-area-auto-hide:hover,

@@ -60,8 +60,8 @@
   color: var(--secondary-color-4, #3f3f46);
   cursor: pointer;
   font-size: 0.8125rem;
-  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 .dx-dock-tab:focus-visible,
@@ -87,8 +87,8 @@
   color: var(--secondary-color-3, #52525b);
   cursor: pointer;
   font-size: 0.75rem;
-  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 .dx-dock-panel {

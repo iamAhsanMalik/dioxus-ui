@@ -31,8 +31,8 @@
 }
 
 .dx-carousel-slide {
-  flex: 0 0 100%;
   min-width: 0;
+  flex: 0 0 100%;
   scroll-snap-align: start;
 }
 
@@ -41,20 +41,20 @@
   z-index: 10;
   top: 50%;
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
   width: 2.25rem;
   height: 2.25rem;
+  align-items: center;
+  justify-content: center;
   padding: 0;
   border: 1px solid var(--primary-color-6);
   border-radius: 9999px;
   background: var(--dx-surface-translucent);
   color: var(--secondary-color-1);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
   transform: translateY(-50%);
   transition: background-color 140ms ease, opacity 140ms ease;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
 }
 
 .dx-carousel-nav[data-dir="prev"] { left: 0.65rem; }
@@ -84,9 +84,9 @@
   border-radius: 9999px;
   background: var(--primary-color-6);
   cursor: pointer;
-  transition: width 180ms ease, background-color 150ms ease;
-  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: width 180ms ease, background-color 150ms ease;
 }
 
 .dx-carousel-indicator[aria-selected="true"],
@@ -116,8 +116,8 @@
   }
 
   .dx-carousel-indicator::after {
-    content: "";
     position: absolute;
+    content: "";
     inset: -0.75rem;
   }
 }

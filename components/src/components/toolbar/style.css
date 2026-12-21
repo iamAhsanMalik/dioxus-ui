@@ -26,8 +26,8 @@
     color: var(--secondary-color-4);
     cursor: pointer;
     gap: .25rem;
-    touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
 }
 
 .dx-toolbar button:hover:not([disabled]),

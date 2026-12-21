@@ -46,9 +46,9 @@
 
 @media (pointer: coarse) {
     .dx-resizable-handle::after {
-        content: "";
         position: absolute;
         z-index: 1;
+        content: "";
     }
 
     .dx-resizable-group[data-orientation="horizontal"] > .dx-resizable-handle::after {
@@ -60,9 +60,9 @@
     }
 
     .dx-resizable-group[data-orientation="vertical"] > .dx-resizable-handle::after {
-        left: 0;
-        right: 0;
         top: 50%;
+        right: 0;
+        left: 0;
         height: 44px;
         transform: translateY(-50%);
     }

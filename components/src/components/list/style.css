@@ -75,8 +75,8 @@
 
 @media (pointer: coarse) {
   .dx-list-item {
-    min-height: 44px;
     display: flex;
+    min-height: 44px;
     align-items: center;
   }
 

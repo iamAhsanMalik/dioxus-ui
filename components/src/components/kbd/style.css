@@ -38,9 +38,9 @@
 }
 
 .dx-kbd-group[data-has-separator="true"] > .dx-kbd + .dx-kbd::before {
-    content: var(--dx-kbd-separator);
     margin-right: 0.25rem;
     color: var(--secondary-color-5);
+    content: var(--dx-kbd-separator);
     font-weight: 400;
 }
 

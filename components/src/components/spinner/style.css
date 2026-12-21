@@ -23,21 +23,21 @@
 .dx-spinner[data-variant="dots"] {
     border: none;
     border-radius: 0;
-    background:
-        radial-gradient(circle, currentColor 55%, transparent 56%) 0 50% / 28% 28% no-repeat,
-        radial-gradient(circle, currentColor 55%, transparent 56%) 50% 50% / 28% 28% no-repeat,
-        radial-gradient(circle, currentColor 55%, transparent 56%) 100% 50% / 28% 28% no-repeat;
     animation: dx-spinner-pulse 900ms ease-in-out infinite;
+    background:
+        radial-gradient(circle, currentcolor 55%, transparent 56%) 0 50% / 28% 28% no-repeat,
+        radial-gradient(circle, currentcolor 55%, transparent 56%) 50% 50% / 28% 28% no-repeat,
+        radial-gradient(circle, currentcolor 55%, transparent 56%) 100% 50% / 28% 28% no-repeat;
 }
 
 .dx-spinner[data-variant="bars"] {
     border: none;
     border-radius: 0;
-    background:
-        linear-gradient(currentColor, currentColor) 0 50% / 20% 85% no-repeat,
-        linear-gradient(currentColor, currentColor) 50% 50% / 20% 100% no-repeat,
-        linear-gradient(currentColor, currentColor) 100% 50% / 20% 65% no-repeat;
     animation: dx-spinner-pulse 800ms ease-in-out infinite;
+    background:
+        linear-gradient(currentcolor, currentcolor) 0 50% / 20% 85% no-repeat,
+        linear-gradient(currentcolor, currentcolor) 50% 50% / 20% 100% no-repeat,
+        linear-gradient(currentcolor, currentcolor) 100% 50% / 20% 65% no-repeat;
 }
 
 @keyframes dx-spin {
@@ -50,6 +50,7 @@
     0%, 100% {
         opacity: 1;
     }
+
     50% {
         opacity: 0.35;
     }

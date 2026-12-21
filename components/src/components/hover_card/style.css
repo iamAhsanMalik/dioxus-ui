@@ -115,8 +115,8 @@
 
 .dx-hover-card-content[data-state="closed"] {
   opacity: 0;
-  visibility: hidden;
   pointer-events: none;
+  visibility: hidden;
 }
 
 .dx-hover-card-content[data-state="open"] {

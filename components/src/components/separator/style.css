@@ -25,8 +25,8 @@
 
 .dx-separator[data-orientation="horizontal"]:not(:empty)::before,
 .dx-separator[data-orientation="horizontal"]:not(:empty)::after {
-  content: "";
-  flex: 1;
   height: 1px;
+  flex: 1;
   background-color: var(--light, var(--primary-color-6)) var(--dark, var(--primary-color-7));
+  content: "";
 }

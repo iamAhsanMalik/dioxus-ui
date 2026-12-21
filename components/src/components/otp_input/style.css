@@ -56,18 +56,18 @@
 
 .dx-otp-slot {
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
   width: var(--dx-otp-slot-size);
   height: var(--dx-otp-slot-size);
+  align-items: center;
+  justify-content: center;
   border: 1.5px solid var(--primary-color-6);
   border-radius: 0.55rem;
   background: var(--light, var(--primary-color)) var(--dark, var(--primary-color-3));
   color: var(--secondary-color-1);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: var(--dx-otp-font-size);
-  font-weight: 600;
   font-variant-numeric: tabular-nums;
+  font-weight: 600;
   transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
 }
 
@@ -78,21 +78,21 @@
 
 .dx-otp-root[data-variant="connected"] .dx-otp-slot:first-child {
   margin-left: 0;
-  border-top-left-radius: 0.55rem;
   border-bottom-left-radius: 0.55rem;
+  border-top-left-radius: 0.55rem;
 }
 
 .dx-otp-root[data-variant="connected"] .dx-otp-slot:last-child {
-  border-top-right-radius: 0.55rem;
   border-bottom-right-radius: 0.55rem;
+  border-top-right-radius: 0.55rem;
 }
 
 .dx-otp-root[data-variant="underline"] .dx-otp-slot {
+  border-radius: 0;
   border-top: none;
   border-right: none;
-  border-left: none;
   border-bottom-width: 2px;
-  border-radius: 0;
+  border-left: none;
   background: transparent;
 }
 
@@ -128,8 +128,8 @@
   width: 1.125rem;
   height: 1.125rem;
   border: 2px solid var(--primary-color-6);
-  border-top-color: var(--focused-border-color);
   border-radius: 9999px;
+  border-top-color: var(--focused-border-color);
   animation: dx-otp-spin 0.7s linear infinite;
 }
 
@@ -168,6 +168,7 @@
   .dx-otp-root {
     --dx-otp-slot-size: min(2.75rem, 11.5vw);
     --dx-otp-font-size: clamp(0.95rem, 4vw, 1.125rem);
+
     gap: 0.35rem;
   }
 

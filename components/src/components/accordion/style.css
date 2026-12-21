@@ -9,9 +9,9 @@
 }
 
 .dx-accordion[data-variant="bordered"] {
+  overflow: hidden;
   border: 1px solid var(--primary-color-6);
   border-radius: 0.75rem;
-  overflow: hidden;
   background: var(--light, var(--primary-color)) var(--dark, var(--primary-color-3));
 }
 
@@ -41,15 +41,15 @@
 }
 
 .dx-accordion[data-variant="separated"] .dx-accordion-item {
-  margin-top: 0;
   border: 1px solid var(--primary-color-6);
   border-radius: 0.75rem;
+  margin-top: 0;
   background: var(--light, var(--primary-color)) var(--dark, var(--primary-color-3));
 }
 
 .dx-accordion[data-variant="ghost"] .dx-accordion-item {
-  border-bottom: none;
   border-radius: 0.625rem;
+  border-bottom: none;
 }
 
 .dx-accordion-trigger {
@@ -59,18 +59,18 @@
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
   padding: 1rem 0;
   border: none;
   background-color: transparent;
   color: var(--secondary-color-4);
   font-size: 0.9375rem;
   font-weight: 500;
+  gap: 0.75rem;
   outline: none;
-  text-align: left;
-  transition: background-color 150ms ease, color 150ms ease;
-  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+  text-align: left;
+  touch-action: manipulation;
+  transition: background-color 150ms ease, color 150ms ease;
 }
 
 .dx-accordion[data-variant="bordered"] .dx-accordion-trigger,
@@ -106,13 +106,13 @@
 }
 
 .dx-accordion-trigger:hover:not(:disabled) {
-  cursor: pointer;
   color: var(--secondary-color-1);
+  cursor: pointer;
 }
 
 .dx-accordion[data-variant="ghost"] .dx-accordion-trigger:hover:not(:disabled) {
-  background-color: var(--primary-color-4);
   border-radius: 0.625rem;
+  background-color: var(--primary-color-4);
 }
 
 .dx-accordion-trigger:disabled {
@@ -123,24 +123,24 @@
 
 .dx-accordion-trigger-main {
   display: flex;
-  flex: 1;
   min-width: 0;
+  flex: 1;
   align-items: center;
   gap: 0.65rem;
 }
 
 .dx-accordion-leading-icon {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
   color: var(--secondary-color-3);
 }
 
 .dx-accordion-trigger-text {
   display: flex;
-  flex-direction: column;
   min-width: 0;
+  flex-direction: column;
   gap: 0.15rem;
 }
 
@@ -157,9 +157,9 @@
 
 .dx-accordion-badge {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
   padding: 0.1rem 0.5rem;
   border-radius: 9999px;
   background: var(--primary-color-5);
@@ -223,9 +223,9 @@
 
 .dx-accordion-expand-icon {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
   transition: rotate 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 

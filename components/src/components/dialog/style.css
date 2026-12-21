@@ -63,14 +63,11 @@
 }
 
 .dx-dialog[data-placement="bottom-sheet"] {
-  top: auto;
-  right: 0;
-  bottom: 0;
-  left: 0;
   max-width: 100%;
   max-height: 90dvh;
-  border-radius: 1rem 1rem 0 0;
   padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+  border-radius: 1rem 1rem 0 0;
+  inset: auto 0 0;
   transform: none;
 }
 
@@ -80,6 +77,7 @@
   .dx-dialog[data-size="md"] { max-width: 32rem; }
   .dx-dialog[data-size="lg"] { max-width: 42rem; }
   .dx-dialog[data-size="xl"] { max-width: 56rem; }
+
   .dx-dialog[data-size="full"] {
     max-width: calc(100vw - 2rem);
     height: calc(100dvh - 2rem);
@@ -106,6 +104,7 @@
     opacity: 0;
     scale: 0.96;
   }
+
   to {
     opacity: 1;
     scale: 1;
@@ -117,6 +116,7 @@
     opacity: 1;
     scale: 1;
   }
+
   to {
     opacity: 0;
     scale: 0.96;
@@ -129,8 +129,8 @@
   top: 0;
   right: 0;
   left: 0;
-  height: 3px;
   overflow: hidden;
+  height: 3px;
   background: var(--dx-accent-soft);
 }
 
@@ -143,8 +143,8 @@
 .dx-dialog-progress-indeterminate {
   width: 42%;
   height: 100%;
-  background: var(--focused-border-color);
   animation: dx-dialog-indeterminate 1.2s ease-in-out infinite;
+  background: var(--focused-border-color);
 }
 
 @keyframes dx-dialog-indeterminate {
@@ -155,9 +155,9 @@
 /* Window Controls (Maximize + Close) */
 .dx-dialog-window-controls {
   position: absolute;
+  z-index: 2;
   top: 0.875rem;
   right: 0.875rem;
-  z-index: 2;
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
@@ -166,19 +166,19 @@
 .dx-dialog-icon-btn,
 .dx-dialog-close {
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
   width: 2rem;
   height: 2rem;
+  align-items: center;
+  justify-content: center;
   padding: 0;
   border: none;
   border-radius: 0.5rem;
   background: transparent;
   color: var(--secondary-color-3);
   cursor: pointer;
-  transition: background-color 150ms ease, color 150ms ease;
-  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: background-color 150ms ease, color 150ms ease;
 }
 
 .dx-dialog-icon-btn:hover:not(:disabled),
@@ -196,28 +196,28 @@
 .dx-dialog-header {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
   flex-shrink: 0;
   padding-right: 4.5rem;
+  gap: 0.35rem;
 }
 
 .dx-dialog-body {
-  flex: 1 1 auto;
   min-height: 0;
+  flex: 1 1 auto;
+  -webkit-overflow-scrolling: touch;
   overflow-y: auto;
   overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
 }
 
 .dx-dialog-footer {
   display: flex;
-  flex-wrap: wrap;
   flex-shrink: 0;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 0.625rem;
   padding-top: 0.75rem;
   border-top: 1px solid var(--primary-color-6);
+  gap: 0.625rem;
 }
 
 .dx-dialog-footer[data-align="start"] { justify-content: flex-start; }
@@ -243,21 +243,21 @@
 .dx-dialog-loading-overlay {
   position: absolute;
   z-index: 5;
-  inset: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.65rem;
   background: var(--dx-surface-translucent);
+  gap: 0.65rem;
+  inset: 0;
 }
 
 .dx-dialog-spinner {
   width: 2rem;
   height: 2rem;
   border: 3px solid var(--dx-focus-ring);
-  border-top-color: var(--focused-border-color);
   border-radius: 9999px;
+  border-top-color: var(--focused-border-color);
   animation: dx-dialog-spin 0.75s linear infinite;
 }
 

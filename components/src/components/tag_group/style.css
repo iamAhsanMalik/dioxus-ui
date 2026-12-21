@@ -84,8 +84,8 @@
 
 .dx-tag,
 .dx-remove-button {
-  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 @media (pointer: coarse) {

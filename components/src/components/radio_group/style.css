@@ -5,20 +5,18 @@
 }
 
 .dx-radio-group[data-orientation="horizontal"] {
-  flex-direction: row;
-  flex-wrap: wrap;
+  flex-flow: row wrap;
 }
 
 /* Segmented Control Variant */
 .dx-radio-group[data-variant="segmented"] {
   display: inline-flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
-  gap: 0.2rem;
+  flex-flow: row nowrap;
   padding: 0.2rem;
   border: 1px solid var(--primary-color-6);
   border-radius: 0.625rem;
   background: var(--primary-color-3);
+  gap: 0.2rem;
 }
 
 .dx-radio-group[data-variant="segmented"] .dx-radio-item {
@@ -41,8 +39,8 @@
 .dx-radio-group[data-variant="segmented"] .dx-radio-item[data-state="checked"] {
   border-color: var(--primary-color-6);
   background: var(--primary-color);
-  color: var(--secondary-color-1);
   box-shadow: 0 1px 3px rgb(0 0 0 / 18%);
+  color: var(--secondary-color-1);
 }
 
 /* Standard Item */
@@ -50,7 +48,6 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.625rem;
   padding: 0.25rem 0.15rem;
   border: none;
   border-radius: 0.5rem;
@@ -58,21 +55,22 @@
   color: var(--secondary-color-1);
   cursor: pointer;
   font-size: 0.9375rem;
-  text-align: left;
-  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
-  touch-action: manipulation;
+  gap: 0.625rem;
   -webkit-tap-highlight-color: transparent;
+  text-align: left;
+  touch-action: manipulation;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
 }
 
 .dx-radio-item::before {
-  content: "";
-  flex-shrink: 0;
   width: 1.125rem;
   height: 1.125rem;
+  box-sizing: border-box;
+  flex-shrink: 0;
   border: 1.5px solid var(--primary-color-7);
   border-radius: 9999px;
   background: var(--primary-color);
-  box-sizing: border-box;
+  content: "";
   transition: border-color 140ms ease, box-shadow 140ms ease;
 }
 
@@ -86,8 +84,8 @@
 }
 
 .dx-radio-item:focus-visible {
-  outline: none;
   box-shadow: 0 0 0 2px var(--focused-border-color);
+  outline: none;
 }
 
 .dx-radio-item[data-disabled="true"],
@@ -126,10 +124,10 @@
 /* Rich content inside RadioItem */
 .dx-radio-item-rich {
   display: flex;
+  min-width: 0;
   flex: 1;
   align-items: center;
   gap: 0.75rem;
-  min-width: 0;
 }
 
 .dx-radio-item-icon {
@@ -142,20 +140,20 @@
 
 .dx-radio-item-copy {
   display: flex;
+  min-width: 0;
   flex: 1;
   flex-direction: column;
   gap: 0.15rem;
-  min-width: 0;
 }
 
 .dx-radio-item-label {
-  font-weight: 600;
   color: var(--secondary-color-1);
+  font-weight: 600;
 }
 
 .dx-radio-item-desc {
-  font-size: 0.8125rem;
   color: var(--secondary-color-5);
+  font-size: 0.8125rem;
   line-height: 1.35;
 }
 

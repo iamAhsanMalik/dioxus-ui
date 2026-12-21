@@ -1,8 +1,8 @@
 .dx-textarea-wrap {
   display: flex;
-  flex-direction: column;
   width: 100%;
   box-sizing: border-box;
+  flex-direction: column;
   border: 1px solid var(--primary-color-6);
   border-radius: 0.625rem;
   background: var(--light, var(--primary-color)) var(--dark, var(--primary-color-3));
@@ -70,8 +70,8 @@
 .dx-textarea[data-resize="horizontal"] { resize: horizontal; }
 
 .dx-textarea[data-auto-grow="true"] {
-  field-sizing: content;
   max-height: 24rem;
+  field-sizing: content;
 }
 
 .dx-textarea[data-auto-grow="true"][data-resize="vertical"] {
@@ -83,18 +83,18 @@
 }
 
 .dx-textarea[data-style="fade"] {
-  background: var(--primary-color-4);
   border-color: transparent;
+  background: var(--primary-color-4);
 }
 
 .dx-textarea[data-style="outline"] {
-  background: transparent;
   border-color: var(--primary-color-7);
+  background: transparent;
 }
 
 .dx-textarea[data-style="ghost"] {
-  background: transparent;
   border-color: transparent;
+  background: transparent;
 }
 
 .dx-textarea:focus-visible {
@@ -120,18 +120,18 @@
   top: 0.5rem;
   right: 0.5rem;
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
   width: 1.75rem;
   height: 1.75rem;
+  align-items: center;
+  justify-content: center;
   padding: 0;
   border: none;
   border-radius: 0.375rem;
   background: var(--primary-color-4);
   color: var(--secondary-color-4);
   cursor: pointer;
-  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 .dx-textarea-clear:hover {
@@ -146,8 +146,8 @@
   width: 1rem;
   height: 1rem;
   border: 2px solid var(--primary-color-6);
-  border-top-color: var(--focused-border-color);
   border-radius: 9999px;
+  border-top-color: var(--focused-border-color);
   animation: dx-textarea-spin 0.7s linear infinite;
 }
 
@@ -156,16 +156,16 @@
 }
 
 .dx-textarea-footer {
-  border-bottom-left-radius: 0.625rem;
-  border-bottom-right-radius: 0.625rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
   padding: 0.45rem 0.75rem;
   border-top: 1px solid var(--primary-color-6);
   background: var(--dx-surface-translucent);
+  border-bottom-left-radius: 0.625rem;
+  border-bottom-right-radius: 0.625rem;
+  gap: 0.5rem;
 }
 
 .dx-textarea-footer-slot {
@@ -183,6 +183,7 @@
 }
 
 .dx-textarea-count[data-state="warning"] { color: var(--secondary-warning-color); }
+
 .dx-textarea-count[data-state="error"] {
   color: var(--primary-error-color);
   font-weight: 600;

@@ -1,7 +1,7 @@
 .dx-pdf-viewer {
   display: flex;
-  flex-direction: column;
   overflow: hidden;
+  flex-direction: column;
   border: 1px solid var(--primary-color-6);
   border-radius: 0.85rem;
   background: var(--light, var(--primary-color)) var(--dark, var(--primary-color-3));
@@ -13,10 +13,10 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
   padding: 0.55rem 0.75rem;
   border-bottom: 1px solid var(--primary-color-6);
   background: var(--primary-color-2);
+  gap: 0.5rem;
 }
 
 .dx-pdf-group {
@@ -26,28 +26,28 @@
 }
 
 .dx-pdf-title {
+  overflow: hidden;
+  max-width: 14rem;
   font-size: 0.84rem;
   font-weight: 600;
-  max-width: 14rem;
-  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .dx-pdf-meta {
+  min-width: 3rem;
+  color: var(--secondary-color-5);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.76rem;
-  color: var(--secondary-color-5);
-  min-width: 3rem;
   text-align: center;
 }
 
 .dx-pdf-btn {
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
   min-width: 2rem;
   min-height: 2rem;
+  align-items: center;
+  justify-content: center;
   padding: 0.25rem;
   border: 1px solid var(--primary-color-6);
   border-radius: 0.45rem;
@@ -58,8 +58,8 @@
 }
 
 .dx-pdf-btn:disabled {
-  opacity: 0.45;
   cursor: not-allowed;
+  opacity: 0.45;
 }
 
 .dx-pdf-body {
@@ -69,14 +69,14 @@
 }
 
 .dx-pdf-sidebar {
+  display: flex;
   width: 9rem;
-  overflow-y: auto;
+  flex-direction: column;
   padding: 0.5rem;
   border-right: 1px solid var(--primary-color-6);
   background: var(--primary-color-2);
-  display: flex;
-  flex-direction: column;
   gap: 0.35rem;
+  overflow-y: auto;
 }
 
 .dx-pdf-page-input {
@@ -98,9 +98,9 @@
   border-radius: 0.45rem;
   background: transparent;
   color: inherit;
+  cursor: pointer;
   font-size: 0.78rem;
   text-align: left;
-  cursor: pointer;
   touch-action: manipulation;
 }
 
@@ -111,9 +111,9 @@
 }
 
 .dx-pdf-frame {
-  flex: 1 1 auto;
   width: 100%;
   height: 100%;
+  flex: 1 1 auto;
   border: 0;
   transition: transform 180ms ease;
 }
@@ -136,11 +136,10 @@
   }
 
   .dx-pdf-sidebar {
+    overflow: auto hidden;
     width: 100%;
     max-height: 9rem;
     flex-direction: row;
-    overflow-x: auto;
-    overflow-y: hidden;
     border-right: 0;
     border-bottom: 1px solid var(--primary-color-6);
   }

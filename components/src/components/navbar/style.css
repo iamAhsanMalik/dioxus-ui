@@ -137,15 +137,15 @@
 
 .dx-navbar-trigger,
 .dx-navbar-item {
-  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 @media (pointer: coarse) {
   .dx-navbar-trigger,
   .dx-navbar-item {
-    min-height: 44px;
     display: flex;
+    min-height: 44px;
     align-items: center;
   }
 }

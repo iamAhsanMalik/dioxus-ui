@@ -50,7 +50,7 @@
 
 .dx-badge[data-style="success"] {
   background: var(--primary-success-color, #10b981);
-  color: #ffffff;
+  color: #fff;
 }
 
 .dx-badge[data-style="warning"] {
@@ -60,7 +60,7 @@
 
 .dx-badge[data-style="info"] {
   background: var(--primary-info-color, #3b82f6);
-  color: #ffffff;
+  color: #fff;
 }
 
 .dx-badge[data-surface="soft"][data-style="primary"] {
@@ -94,17 +94,17 @@
 }
 
 .dx-badge[data-surface="outline"] {
+  border: 1px solid currentcolor;
   background: transparent;
-  border: 1px solid currentColor;
 }
 
 .dx-badge-dot {
   display: inline-block;
   width: 0.42rem;
   height: 0.42rem;
-  border-radius: 9999px;
-  background: currentColor;
   flex-shrink: 0;
+  border-radius: 9999px;
+  background: currentcolor;
 }
 
 .dx-badge-dot[data-pulse="true"] {
@@ -116,6 +116,7 @@
     opacity: 1;
     transform: scale(1);
   }
+
   50% {
     opacity: 0.45;
     transform: scale(1.25);
@@ -127,29 +128,29 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-left: 0.15rem;
   padding: 0.08rem;
   border: none;
   border-radius: 9999px;
+  margin-left: 0.15rem;
   background: transparent;
   color: inherit;
   cursor: pointer;
   opacity: 0.78;
-  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 .dx-badge-remove:hover {
-  opacity: 1;
   background: rgb(0 0 0 / 12%);
+  opacity: 1;
 }
 
 /* Touch-friendly expanded hit area on coarse pointers */
 
 @media (pointer: coarse) {
   .dx-badge-remove::after {
-    content: "";
     position: absolute;
+    content: "";
     inset: -10px;
   }
 }

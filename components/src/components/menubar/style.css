@@ -124,15 +124,15 @@
 
 .dx-menubar-trigger,
 .dx-menubar-item {
-  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 @media (pointer: coarse) {
   .dx-menubar-trigger,
   .dx-menubar-item {
-    min-height: 44px;
     display: flex;
+    min-height: 44px;
     align-items: center;
   }
 }

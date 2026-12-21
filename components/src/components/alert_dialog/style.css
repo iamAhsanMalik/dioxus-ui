@@ -38,7 +38,6 @@
   width: 100%;
   max-width: calc(100% - 2rem);
   max-height: calc(100dvh - 2rem);
-  overflow-y: auto;
   box-sizing: border-box;
   flex-direction: column;
   padding: 1.5rem;
@@ -50,6 +49,7 @@
   color: var(--secondary-color-4);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   gap: 1rem;
+  overflow-y: auto;
   text-align: center;
   transform: translate(-50%, -50%);
 }
@@ -69,11 +69,11 @@
 
 .dx-alert-dialog-icon {
   display: inline-flex;
+  width: 2.5rem;
+  height: 2.5rem;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
   border-radius: 9999px;
   background: var(--dx-error-soft);
   color: var(--primary-error-color);
@@ -162,8 +162,8 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
   padding-top: 0.25rem;
+  gap: 0.75rem;
 }
 
 .dx-alert-dialog-actions {
@@ -173,8 +173,8 @@
 }
 
 .dx-alert-dialog-actions[data-layout="stacked"] {
-  flex-direction: column;
   width: 100%;
+  flex-direction: column;
 }
 
 .dx-alert-dialog-actions[data-layout="stacked"] > * {
@@ -221,9 +221,9 @@
   cursor: pointer;
   font-size: 0.9375rem;
   font-weight: 500;
-  transition: background-color 150ms ease;
-  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: background-color 150ms ease;
 }
 
 .dx-alert-dialog-cancel:hover {
@@ -231,15 +231,14 @@
 }
 
 .dx-alert-dialog-cancel:focus-visible {
-  outline: none;
   box-shadow: 0 0 0 2px var(--focused-border-color);
+  outline: none;
 }
 
 .dx-alert-dialog-action {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
   padding: 0.55rem 1.125rem;
   border: 1px solid var(--primary-error-color);
   border-radius: 0.5rem;
@@ -248,9 +247,10 @@
   cursor: pointer;
   font-size: 0.9375rem;
   font-weight: 600;
-  transition: background-color 150ms ease, opacity 150ms ease;
-  touch-action: manipulation;
+  gap: 0.45rem;
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: background-color 150ms ease, opacity 150ms ease;
 }
 
 .dx-alert-dialog-backdrop[data-intent="warning"] .dx-alert-dialog-action {
@@ -282,16 +282,16 @@
 }
 
 .dx-alert-dialog-action:focus-visible {
-  outline: none;
   box-shadow: 0 0 0 2px var(--focused-border-color);
+  outline: none;
 }
 
 .dx-alert-dialog-spinner {
   width: 0.9rem;
   height: 0.9rem;
-  border: 2px solid currentColor;
-  border-right-color: transparent;
+  border: 2px solid currentcolor;
   border-radius: 9999px;
+  border-right-color: transparent;
   animation: dx-alert-spin 0.7s linear infinite;
 }
 
@@ -320,8 +320,8 @@
 
   .dx-alert-dialog-footer,
   .dx-alert-dialog-actions {
-    flex-direction: column-reverse;
     width: 100%;
+    flex-direction: column-reverse;
   }
 
   .dx-alert-dialog-cancel,

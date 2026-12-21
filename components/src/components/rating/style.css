@@ -27,7 +27,6 @@
 
 .dx-rating-item[data-half] {
     background: linear-gradient(90deg, var(--secondary-warning-color) 50%, var(--secondary-color-5) 50%);
-    -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
 }

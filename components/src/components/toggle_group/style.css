@@ -3,8 +3,6 @@
 }
 
 .dx-toggle-item {
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
   min-width: 35px;
   padding: 10px;
   border: none;
@@ -13,6 +11,8 @@
   color: var(--secondary-color-4);
   font-size: 14px;
   outline: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
   transition: background-color 200ms ease, border 200ms ease, outline-color 150ms;
 }
 

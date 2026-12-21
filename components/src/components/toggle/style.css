@@ -1,6 +1,4 @@
 .dx-toggle {
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
   display: inline-flex;
   width: fit-content;
   min-width: 2rem;
@@ -15,6 +13,8 @@
   color: var(--secondary-color-4);
   font-size: 14px;
   outline: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
   transition: background-color 150ms, color 150ms, outline-color 150ms;
 }
 

@@ -1,7 +1,7 @@
 .dx-video-player {
   display: flex;
-  flex-direction: column;
   overflow: hidden;
+  flex-direction: column;
   border: 1px solid var(--primary-color-6);
   border-radius: 0.85rem;
   background: #0b0f19;
@@ -10,8 +10,8 @@
 
 .dx-video-player[data-variant="theater"] {
   border-radius: 0;
-  border-left: 0;
   border-right: 0;
+  border-left: 0;
 }
 
 .dx-video-stage {
@@ -31,8 +31,8 @@
 .dx-video-title-bar {
   position: absolute;
   top: 0;
-  left: 0;
   right: 0;
+  left: 0;
   padding: 0.75rem 1rem;
   background: linear-gradient(180deg, rgb(2 6 23 / 78%), transparent);
   font-size: 0.88rem;
@@ -42,10 +42,10 @@
 .dx-video-controls {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
   padding: 0.65rem calc(0.85rem + env(safe-area-inset-right, 0px)) calc(0.8rem + env(safe-area-inset-bottom, 0px)) calc(0.85rem + env(safe-area-inset-left, 0px));
-  background: #0f172a;
   border-top: 1px solid rgb(148 163 184 / 16%);
+  background: #0f172a;
+  gap: 0.5rem;
 }
 
 .dx-video-timeline {
@@ -75,9 +75,9 @@
   border-radius: 9999px;
   background: rgb(30 41 59 / 80%);
   color: #cbd5e1;
+  cursor: pointer;
   font-size: 0.7rem;
   font-weight: 600;
-  cursor: pointer;
   touch-action: manipulation;
 }
 
@@ -97,32 +97,33 @@
 
 .dx-video-btn {
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
   min-width: 2rem;
   min-height: 2rem;
+  align-items: center;
+  justify-content: center;
   padding: 0.28rem 0.5rem;
   border: 1px solid transparent;
   border-radius: 0.45rem;
   background: transparent;
   color: #f8fafc;
+  cursor: pointer;
   font-size: 0.75rem;
   font-weight: 600;
-  cursor: pointer;
   touch-action: manipulation;
 }
 
 .dx-video-btn:hover { background: rgb(148 163 184 / 16%); }
+
 .dx-video-btn[data-active="true"] {
   border-color: #f97316;
   color: #fdba74;
 }
 
 .dx-video-time {
+  padding: 0 0.25rem;
+  color: #cbd5e1;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.76rem;
-  color: #cbd5e1;
-  padding: 0 0.25rem;
 }
 
 .dx-video-badge {
@@ -131,9 +132,9 @@
   border-radius: 0.35rem;
   background: rgb(249 115 22 / 20%);
   color: #fdba74;
+  cursor: pointer;
   font-size: 0.7rem;
   font-weight: 700;
-  cursor: pointer;
 }
 
 @media (pointer: coarse) {
@@ -143,8 +144,8 @@
   }
 
   .dx-video-chapter-chip {
-    min-height: 44px;
     min-width: 44px;
+    min-height: 44px;
     padding: 0.35rem 0.85rem;
   }
 }

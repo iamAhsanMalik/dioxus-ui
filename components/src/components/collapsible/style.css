@@ -13,9 +13,9 @@
   background-color: transparent;
   color: var(--secondary-color-4);
   outline: none;
+  -webkit-tap-highlight-color: transparent;
   text-align: left;
   touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
 }
 
 .dx-collapsible-trigger svg {
