@@ -37,13 +37,13 @@
 }
 
 .dx-window-frame {
-  overflow: hidden;
   width: 100%;
   padding: 0;
   border: 1px solid var(--primary-color-6);
   border-radius: 0.625rem;
   background-color: var(--primary-color);
   box-shadow: var(--light, 0 1px 3px rgb(0 0 0 / 5%)) var(--dark, none);
+  overflow: hidden;
 }
 
 .dx-window-frame .dx-window-tab-panel {
@@ -84,9 +84,9 @@
   display: inline-flex;
   align-items: center;
   padding: 0.18rem;
-  margin: 0;
   border: 1px solid var(--primary-color-5);
   border-radius: 0.45rem;
+  margin: 0;
   background-color: var(--primary-color-2);
   gap: 0.15rem;
 }
@@ -109,8 +109,8 @@
 .dx-window-chrome-left [role="tab"][aria-selected="true"] {
   border-color: var(--primary-color-5);
   background-color: var(--primary-color);
-  color: var(--secondary-color-1);
   box-shadow: var(--light, 0 1px 2px rgb(0 0 0 / 6%)) var(--dark, none);
+  color: var(--secondary-color-1);
 }
 
 .dx-window-code-panel .dx-preview-code-theme {
@@ -120,10 +120,10 @@
 }
 
 .dx-window-code-panel .dx-code-block {
-  overflow: auto;
   max-width: 100%;
   max-height: 30rem;
   border-radius: 0;
+  overflow: auto;
 }
 
 .dx-code-block .dx-copy-button,
@@ -171,16 +171,16 @@
 }
 
 .dx-skill-source {
-  overflow-x: auto;
   padding: 1.25rem 1.4rem;
-  margin: 1.5rem 0 0;
   border: 1px solid var(--primary-color-6);
   border-radius: 0.625rem;
+  margin: 1.5rem 0 0;
   background-color: var(--primary-color-1);
   color: var(--secondary-color-2);
   font-family: "Geist Mono", ui-monospace, monospace;
   font-size: 0.78rem;
   line-height: 1.6;
+  overflow-x: auto;
   white-space: pre-wrap;
 }
 

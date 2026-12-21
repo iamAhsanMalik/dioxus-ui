@@ -86,9 +86,9 @@
 .dx-tabs[data-variant="pill"] .dx-tabs-list,
 .dx-tabs[data-variant="soft"] .dx-tabs-list,
 .dx-tabs[data-variant="ghost"] .dx-tabs-list {
-    gap: 0.25rem;
     padding: 0;
     background: transparent;
+    gap: 0.25rem;
 }
 
 .dx-tabs[data-variant="ghost"] .dx-tabs-trigger:hover:not([data-disabled="true"]) {
