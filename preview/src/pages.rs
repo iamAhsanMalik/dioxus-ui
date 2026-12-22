@@ -447,32 +447,16 @@ fn ComponentHighlight(demo: ComponentDemoData) -> Element {
                         },
                     }
                 }
-                section { id: "installation", class: "dx-component-section",
-                    div { class: "dx-component-section-heading",
-                        h2 { "Installation" }
-                        p { "Use the CLI command for the common path, or copy the component files manually." }
-                    }
-                    details { class: "dx-component-manual-install dx-component-manual-install-code",
-                        summary { "Manual installation files" }
-                        ManualComponentInstallation { component, style }
-                    }
-                }
-                section { id: "usage-notes", class: "dx-component-section dx-docs-prose",
-                    div { class: "dx-component-section-heading",
-                        h2 { "Usage notes" }
-                    }
-                    div { class: "dx-component-description",
-                        div { dangerous_inner_html: docs }
-                    }
-                }
                 if !variants.is_empty() {
                     section { id: "variants", class: "dx-component-section",
                         div { class: "dx-component-section-heading",
-                            h2 { "Variants" }
-                            p { "Alternative examples for common configurations." }
+                            h2 { "Examples & Slots" }
+                            p { "Interactive configurations showcasing variants, sizes, states, and compound slots." }
                         }
                         for variant in variants {
-                            div { class: "dx-component-variant",
+                            div {
+                                id: "variant-{variant.name}",
+                                class: "dx-component-variant",
                                 match r#type {
                                     ComponentType::Normal => rsx! {
                                         ComponentVariantHighlight {
@@ -488,6 +472,24 @@ fn ComponentHighlight(demo: ComponentDemoData) -> Element {
                                 }
                             }
                         }
+                    }
+                }
+                section { id: "installation", class: "dx-component-section",
+                    div { class: "dx-component-section-heading",
+                        h2 { "Installation" }
+                        p { "Use the CLI command above, or expand below to copy the component source manually." }
+                    }
+                    details { class: "dx-component-manual-install dx-component-manual-install-code",
+                        summary { "Manual installation files" }
+                        ManualComponentInstallation { component, style }
+                    }
+                }
+                section { id: "usage-notes", class: "dx-component-section dx-docs-prose",
+                    div { class: "dx-component-section-heading",
+                        h2 { "API & Usage notes" }
+                    }
+                    div { class: "dx-component-description",
+                        div { dangerous_inner_html: docs }
                     }
                 }
                 shell::ComponentPager { current_name: raw_name }
@@ -587,19 +589,22 @@ fn ComponentVariantHighlight(
     let mut active_tab = use_signal(|| "Demo".to_string());
     let mut fullscreen = use_signal(|| false);
     let mut reset_key = use_signal(|| 0u32);
-    let chrome_label = match window_title {
-        Some(title) => format!("{} — Dioxus Ui", title_case_slug(&title)),
-        None => format!("{} — Dioxus Ui", title_case_slug(name)),
-    };
+    let _ = window_title;
+    let display_name = title_case_slug(name);
     let wrapper_class = if fullscreen() {
         "dx-preview-shell dx-preview-fullscreen"
     } else {
         "dx-preview-shell"
     };
+    let canvas_class = if main_variant {
+        "dx-window-canvas"
+    } else {
+        "dx-window-canvas dx-window-canvas-compact"
+    };
 
     rsx! {
         if !main_variant {
-            h3 { class: "dx-component-variant-title", "{name}" }
+            h3 { class: "dx-component-variant-title", "{display_name}" }
         }
         div {
             class: "{wrapper_class}",
@@ -612,25 +617,16 @@ fn ComponentVariantHighlight(
                 value: active_tab(),
                 on_value_change: move |v: String| active_tab.set(v),
                 default_value: "Demo",
-                border_bottom_left_radius: "0.5rem",
-                border_bottom_right_radius: "0.5rem",
                 horizontal: true,
-                width: "100%",
                 variant: TabsVariant::Ghost,
                 div { class: "dx-window-frame",
                     div { class: "dx-window-chrome",
                         div { class: "dx-window-chrome-left",
-                            div { class: "dx-window-dots", aria_hidden: "true",
-                                span { class: "dx-window-dot dx-window-dot-red" }
-                                span { class: "dx-window-dot dx-window-dot-amber" }
-                                span { class: "dx-window-dot dx-window-dot-green" }
-                            }
                             TabList {
-                                TabTrigger { value: "Demo", index: 0usize, "DEMO" }
-                                TabTrigger { value: "Code", index: 1usize, "CODE" }
+                                TabTrigger { value: "Demo", index: 0usize, "Preview" }
+                                TabTrigger { value: "Code", index: 1usize, "Code" }
                             }
                         }
-                        span { class: "dx-window-title", "{chrome_label}" }
                         div { class: "dx-window-chrome-actions",
                             if active_tab() == "Demo" {
                                 button {
@@ -658,20 +654,12 @@ fn ComponentVariantHighlight(
                     }
                     div {
                         class: "dx-preview-body",
-                        width: "100%",
-                        height: "100%",
-                        display: "flex",
-                        flex_direction: "column",
-                        justify_content: "center",
-                        align_items: "center",
                         TabContent {
                             index: 0usize,
                             class: "dx-component-preview-frame dx-window-tab-panel",
                             id: if main_variant { Some("component-preview-frame".to_string()) } else { None },
                             value: "Demo",
-                            width: "100%",
-                            position: "relative",
-                            div { class: "dx-window-canvas",
+                            div { class: "{canvas_class}",
                                 div { key: "{reset_key()}", class: "dx-stage-inner",
                                     Comp {}
                                 }
@@ -679,10 +667,8 @@ fn ComponentVariantHighlight(
                         }
                         TabContent {
                             index: 1usize,
-                            class: "dx-component-preview-frame dx-window-tab-panel",
+                            class: "dx-component-preview-frame dx-window-tab-panel dx-window-code-panel",
                             value: "Code",
-                            width: "100%",
-                            position: "relative",
                             CodeBlock { source: highlighted }
                         }
                     }
@@ -746,9 +732,11 @@ fn BlockComponentVariantHighlight(
         "dx-preview-shell"
     };
 
+    let _ = chrome_label;
+    let display_name = title_case_slug(name);
     rsx! {
         if !main_variant {
-            h3 { class: "dx-component-variant-title", "{name}" }
+            h3 { class: "dx-component-variant-title", "{display_name}" }
         }
         div {
             class: "{wrapper_class}",
@@ -761,25 +749,16 @@ fn BlockComponentVariantHighlight(
                 value: active_tab(),
                 on_value_change: move |v: String| active_tab.set(v),
                 default_value: "Demo",
-                border_bottom_left_radius: "0.5rem",
-                border_bottom_right_radius: "0.5rem",
                 horizontal: true,
-                width: "100%",
                 variant: TabsVariant::Ghost,
                 div { class: "dx-window-frame",
                     div { class: "dx-window-chrome",
                         div { class: "dx-window-chrome-left",
-                            div { class: "dx-window-dots", aria_hidden: "true",
-                                span { class: "dx-window-dot dx-window-dot-red" }
-                                span { class: "dx-window-dot dx-window-dot-amber" }
-                                span { class: "dx-window-dot dx-window-dot-green" }
-                            }
                             TabList {
-                                TabTrigger { value: "Demo", index: 0usize, "DEMO" }
-                                TabTrigger { value: "Code", index: 1usize, "CODE" }
+                                TabTrigger { value: "Demo", index: 0usize, "Preview" }
+                                TabTrigger { value: "Code", index: 1usize, "Code" }
                             }
                         }
-                        span { class: "dx-window-title", "{chrome_label}" }
                         div { class: "dx-window-chrome-actions",
                             if active_tab() == "Demo" {
                                 div {
@@ -1030,29 +1009,38 @@ pub fn Skill(dark_mode: Option<bool>) -> Element {
     let prefix = router().prefix().unwrap_or_default();
     let raw_skill_url = format!("{prefix}/SKILL.md");
 
+    let shell = shell::use_shell_state();
+    let layout_class = if (shell.compact_sidebar)() {
+        "dx-docs-layout dx-docs-layout-compact"
+    } else {
+        "dx-docs-layout"
+    };
+
     rsx! {
-        div { class: "dx-docs-article",
-            div { class: "dx-component-header",
-                div { class: "dx-component-header-main",
-                    h1 { class: "dx-component-title", "SKILL.md" }
-                    p { class: "dx-component-lead",
+        div { class: "{layout_class}",
+            DocsSidebar { active_component: None, catalog_active: false }
+            main { class: "dx-docs-page",
+                header { class: "dx-docs-page-header",
+                    p { class: "dx-docs-eyebrow", "Agent Reference" }
+                    div { class: "dx-component-page-title-row",
+                        h1 { "SKILL.md" }
+                        div { class: "dx-component-header-actions",
+                            CopyMarkdownButton { markdown: SKILL_MD_SOURCE }
+                            a {
+                                href: "{raw_skill_url}",
+                                download: "SKILL.md",
+                                class: "dx-copy-md-btn",
+                                "Download raw"
+                            }
+                        }
+                    }
+                    p {
                         "Coding-agent skill instructions for building with Dioxus Ui (compound API, theming, Blitz-safe CSS, and Playwright conventions)."
                     }
                 }
-                div { class: "dx-component-header-actions",
-                    CopyMarkdownButton { markdown: SKILL_MD_SOURCE }
-                    a {
-                        href: "{raw_skill_url}",
-                        download: "SKILL.md",
-                        class: "dx-copy-md-btn",
-                        "Download raw"
-                    }
-                }
+                pre { class: "dx-skill-source", "{SKILL_MD_SOURCE}" }
             }
-            pre {
-                class: "overflow-x-auto rounded-xl border border-border bg-surface-subtle p-4 font-mono text-xs leading-relaxed text-foreground whitespace-pre-wrap",
-                "{SKILL_MD_SOURCE}"
-            }
+            shell::DocsRightPanel { mode: shell::RightPanelMode::Docs }
         }
     }
 }

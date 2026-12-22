@@ -4,7 +4,7 @@ test('sheet basic interactions', async ({ page }) => {
   await page.goto('http://127.0.0.1:8080/component/?name=sheet&', { timeout: 20 * 60 * 1000 });
 
   // Open sheet from Right button
-  await page.getByRole('button', { name: 'Right', exact: true }).click();
+  await page.locator('#component-preview-frame').getByRole('button', { name: 'Right', exact: true }).click();
 
   // Assert the sheet is open
   const sheet = page.locator('[data-slot="sheet-root"]');
@@ -41,7 +41,7 @@ test('sheet basic interactions', async ({ page }) => {
   await expect(sheet).toHaveCount(0);
 
   // Reopen the sheet
-  await page.getByRole('button', { name: 'Right', exact: true }).click();
+  await page.locator('#component-preview-frame').getByRole('button', { name: 'Right', exact: true }).click();
   await expect(sheet).toHaveAttribute('data-state', 'open');
 
   // Click the close button
@@ -56,21 +56,21 @@ test('sheet opens from different sides', async ({ page }) => {
   const sheetContent = page.locator('[data-slot="sheet-content"]');
 
   // Test Top
-  await page.getByRole('button', { name: 'Top', exact: true }).click();
+  await page.locator('#component-preview-frame').getByRole('button', { name: 'Top', exact: true }).click();
   await expect(sheet).toHaveAttribute('data-state', 'open');
   await expect(sheetContent).toHaveAttribute('data-side', 'top');
   await page.keyboard.press('Escape');
   await expect(sheet).toHaveCount(0);
 
   // Test Bottom
-  await page.getByRole('button', { name: 'Bottom', exact: true }).click();
+  await page.locator('#component-preview-frame').getByRole('button', { name: 'Bottom', exact: true }).click();
   await expect(sheet).toHaveAttribute('data-state', 'open');
   await expect(sheetContent).toHaveAttribute('data-side', 'bottom');
   await page.keyboard.press('Escape');
   await expect(sheet).toHaveCount(0);
 
   // Test Left
-  await page.getByRole('button', { name: 'Left', exact: true }).click();
+  await page.locator('#component-preview-frame').getByRole('button', { name: 'Left', exact: true }).click();
   await expect(sheet).toHaveAttribute('data-state', 'open');
   await expect(sheetContent).toHaveAttribute('data-side', 'left');
   await page.keyboard.press('Escape');

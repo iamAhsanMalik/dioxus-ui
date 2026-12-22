@@ -5,30 +5,26 @@ on:
     branches:
       - main
     paths:
-      - /**
       - playwright/**
-      - preview/**/*.css
-      - preview/**/*.rs
-      - preview/**/Cargo.toml
-      - primitives/**/*.rs
-      - primitives/**/Cargo.toml
-      - .github/**
+      - preview/**
+      - components/**
+      - primitives/**
+      - .github/workflows/playwright.yml
       - Cargo.toml
+      - Cargo.lock
 
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     branches:
       - main
     paths:
-      - /**
       - playwright/**
-      - preview/**/*.css
-      - preview/**/*.rs
-      - preview/**/Cargo.toml
-      - primitives/**/*.rs
-      - primitives/**/Cargo.toml
-      - .github/**
+      - preview/**
+      - components/**
+      - primitives/**
+      - .github/workflows/playwright.yml
       - Cargo.toml
+      - Cargo.lock
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -46,7 +42,14 @@ jobs:
           toolchain: 1.98.1
           targets: x86_64-unknown-linux-gnu,wasm32-unknown-unknown
           cache-on-failure: "true"
-      - uses: DioxusLabs/dioxus-ci/actions/install-dioxus-cli@v0.1.0
+      - name: Cache dioxus-cli binary
+        id: cache-dx
+        uses: actions/cache@v4
+        with:
+          path: ~/.cargo/bin/dx
+          key: dx-cli-0.7.9-${{ runner.os }}-${{ runner.arch }}
+      - if: steps.cache-dx.outputs.cache-hit != 'true'
+        uses: DioxusLabs/dioxus-ci/actions/install-dioxus-cli@v0.1.0
         with:
           version: 0.7.9
       - name: Build preview web bundle once
@@ -90,14 +93,35 @@ jobs:
         with:
           name: preview-web-dist
           path: dist-preview
+      - name: Cache Playwright node_modules
+        id: cache-playwright-npm
+        uses: actions/cache@v4
+        with:
+          path: |
+            playwright/node_modules
+            ~/.npm
+          key: playwright-npm-${{ runner.os }}-${{ hashFiles('playwright/package.json') }}
+          restore-keys: |
+            playwright-npm-${{ runner.os }}-
       - name: Install dependencies
+        if: steps.cache-playwright-npm.outputs.cache-hit != 'true'
         run: cd ./playwright && npm install
-      - name: Install Playwright Browsers
+      - name: Cache Playwright browsers
+        id: cache-playwright-browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-browsers-${{ runner.os }}-${{ hashFiles('playwright/package.json') }}
+      - name: Install Playwright Browsers (cache miss)
+        if: steps.cache-playwright-browsers.outputs.cache-hit != 'true'
         run: cd ./playwright && npx playwright install --with-deps
+      - name: Install Playwright OS dependencies (cache hit)
+        if: steps.cache-playwright-browsers.outputs.cache-hit == 'true'
+        run: cd ./playwright && npx playwright install-deps
       - name: Run Playwright tests
         env:
           PLAYWRIGHT_STATIC_DIR: ${{ github.workspace }}/dist-preview
-        run: cd ./playwright && npx playwright test --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }}
+        run: cd ./playwright && npx playwright test --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }} --reporter=github,list
       - name: Upload blob report to GitHub Actions Artifacts
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4

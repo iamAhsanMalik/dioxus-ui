@@ -7,7 +7,8 @@ test("OtpInput supports digit entry, Backspace, and multi-digit paste", async ({
     timeout: 20 * 60 * 1000,
   });
 
-  const root = page.locator("[data-otp-root]");
+  const frame = page.locator("#component-preview-frame");
+  const root = frame.locator("[data-otp-root]");
   const input = root.locator('input[autocomplete="one-time-code"]');
   const slots = root.locator("[data-otp-slot]");
 

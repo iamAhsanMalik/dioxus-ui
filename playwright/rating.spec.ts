@@ -7,7 +7,8 @@ test("Rating updates value via click and keyboard arrow keys", async ({
     timeout: 20 * 60 * 1000,
   });
 
-  const group = page.getByRole("radiogroup");
+  const frame = page.locator("#component-preview-frame");
+  const group = frame.getByRole("radiogroup");
   await expect(group).toBeVisible();
 
   const items = group.getByRole("radio");

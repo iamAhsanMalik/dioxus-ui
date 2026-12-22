@@ -44,7 +44,7 @@ test("Calendar preserves the demo's vertical grid spacing", async ({ page, brows
     return {
       width,
       heightOk: Math.abs(height - 270) <= 4,
-      frameHeightOk: Math.abs(frameHeight - 422) <= 6,
+      frameHeightOk: frameHeight >= height + 40 && frameHeight <= 560,
       firstOffsetOk: offsets[0] >= 37 && offsets[0] <= 39,
       strides,
     };

@@ -45,24 +45,24 @@ html[data-theme="light"] [class~="dxc-system"] {
 }
 
 :root {
-  /* Primary colors */
+  /* Primary colors (strictly monotonic elevation scale) */
   --primary-color: var(--dark, #09090b) var(--light, #fff);
-  --primary-color-1: var(--dark, #101013) var(--light, #fafafa);
-  --primary-color-2: var(--dark, #0d0d10) var(--light, #fff);
-  --primary-color-3: var(--dark, #141418) var(--light, #f6f6f8);
-  --primary-color-4: var(--dark, #1b1b20) var(--light, #f2f2f5);
-  --primary-color-5: var(--dark, #24242b) var(--light, #ececef);
-  --primary-color-6: var(--dark, #232329) var(--light, #e4e4e7);
-  --primary-color-7: var(--dark, #383842) var(--light, #c8c8d0);
+  --primary-color-1: var(--dark, #0e0e11) var(--light, #fafafa);
+  --primary-color-2: var(--dark, #141418) var(--light, #f4f4f5);
+  --primary-color-3: var(--dark, #18181d) var(--light, #efefef);
+  --primary-color-4: var(--dark, #1f1f26) var(--light, #e8e8ec);
+  --primary-color-5: var(--dark, #27272f) var(--light, #e4e4e7);
+  --primary-color-6: var(--dark, #2e2e38) var(--light, #d4d4d8);
+  --primary-color-7: var(--dark, #3f3f4a) var(--light, #a1a1aa);
 
-  /* Secondary colors */
+  /* Secondary colors (WCAG AA >= 4.5:1 on muted labels) */
   --secondary-color: var(--dark, #fff) var(--light, #09090b);
   --secondary-color-1: var(--dark, #fafafa) var(--light, #09090b);
   --secondary-color-2: var(--dark, #ececef) var(--light, #141418);
   --secondary-color-3: var(--dark, #e4e4e7) var(--light, #18181b);
   --secondary-color-4: var(--dark, #d4d4d8) var(--light, #27272a);
-  --secondary-color-5: var(--dark, #8b8b96) var(--light, #666672);
-  --secondary-color-6: var(--dark, #5a5a66) var(--light, #a1a1aa);
+  --secondary-color-5: var(--dark, #a1a1aa) var(--light, #52525b);
+  --secondary-color-6: var(--dark, #8b8b96) var(--light, #71717a);
 
   /* Accent & highlight colors */
   --dx-accent: var(--dark, #5e6ad2) var(--light, #4f46e5);

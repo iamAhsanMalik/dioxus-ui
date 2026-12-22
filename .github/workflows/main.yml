@@ -79,9 +79,6 @@ jobs:
           toolchain: 1.96.1
           components: rustfmt
           cache: "false"
-      - uses: Swatinem/rust-cache@v2.9.3
-        with:
-          cache-all-crates: "true"
       - run: cargo fmt --all -- --check
 
   docs:

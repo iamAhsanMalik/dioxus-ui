@@ -1,0 +1,198 @@
+/* ==========================================================================
+   Docs Shell & Preview Frame Polish
+   Refines reading width, preview toolbar chrome, segmented Preview/Code tabs,
+   dot-grid stage canvas, flush code panels, and skill source viewer.
+   ========================================================================== */
+
+.dx-docs-page,
+.dx-component-page {
+  width: 100%;
+  min-width: 0;
+  max-width: 960px;
+  box-sizing: border-box;
+  padding: 2rem 2.25rem 4.5rem;
+  margin: 0 auto;
+}
+
+.dx-catalog-page {
+  width: 100%;
+  min-width: 0;
+  max-width: 1200px;
+  box-sizing: border-box;
+  padding: 2rem 2.25rem 4.5rem;
+  margin: 0 auto;
+}
+
+.dx-docs-page-header,
+.dx-component-page-header,
+#hero.dx-docs-page-header {
+  display: flex;
+  width: 100%;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0 0 1.5rem;
+  border-bottom: 1px solid var(--primary-color-6);
+  gap: 0.75rem;
+}
+
+.dx-window-frame {
+  width: 100%;
+  padding: 0;
+  border: 1px solid var(--primary-color-6);
+  border-radius: 0.625rem;
+  background-color: var(--primary-color);
+  box-shadow: var(--light, 0 1px 3px rgb(0 0 0 / 5%)) var(--dark, none);
+}
+
+.dx-window-frame .dx-window-tab-panel {
+  position: relative;
+  width: 100%;
+  min-height: 0;
+  background: transparent;
+}
+
+.dx-preview-body {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.dx-window-chrome {
+  display: flex;
+  width: 100%;
+  height: 44px;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.75rem;
+  border-radius: 0.625rem 0.625rem 0 0;
+  border-bottom: 1px solid var(--primary-color-5);
+  background-color: var(--primary-color-1);
+  gap: 0.65rem;
+}
+
+.dx-window-chrome-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.dx-window-chrome-left .dx-tabs-list {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem;
+  border: 1px solid var(--primary-color-5);
+  border-radius: 0.45rem;
+  margin: 0;
+  background-color: var(--primary-color-2);
+  gap: 0.15rem;
+}
+
+.dx-window-chrome-left [role="tab"] {
+  padding: 0.24rem 0.68rem;
+  border: 1px solid transparent;
+  border-radius: 0.32rem;
+  background: transparent;
+  color: var(--secondary-color-5);
+  font-size: 0.76rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.dx-window-chrome-left [role="tab"]:hover {
+  color: var(--secondary-color-1);
+}
+
+.dx-window-chrome-left [role="tab"][aria-selected="true"] {
+  border-color: var(--primary-color-5);
+  background-color: var(--primary-color);
+  box-shadow: var(--light, 0 1px 2px rgb(0 0 0 / 6%)) var(--dark, none);
+  color: var(--secondary-color-1);
+}
+
+.dx-window-code-panel .dx-preview-code-theme {
+  border: none;
+  border-radius: 0 0 0.625rem 0.625rem;
+  background-color: var(--primary-color-1);
+}
+
+.dx-window-code-panel .dx-code-block {
+  overflow: auto;
+  max-width: 100%;
+  max-height: 30rem;
+  border-radius: 0;
+}
+
+.dx-code-block .dx-copy-button,
+.dx-window-code-panel .dx-copy-button {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--primary-color-6);
+  border-radius: 0.4rem;
+  background-color: var(--primary-color-2);
+  color: var(--secondary-color-4);
+}
+
+.dx-code-block .dx-copy-button:hover,
+.dx-window-code-panel .dx-copy-button:hover {
+  border-color: var(--primary-color-7);
+  background-color: var(--primary-color-3);
+  color: var(--secondary-color-1);
+}
+
+.dx-window-canvas {
+  display: flex;
+  width: 100%;
+  min-height: 13.5rem;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2.25rem 1.75rem;
+  border-radius: 0 0 0.625rem 0.625rem;
+  background-color: var(--primary-color);
+  background-image: radial-gradient(
+    circle,
+    var(--dark, rgb(255 255 255 / 6%)) var(--light, rgb(9 9 11 / 7%)) 1px,
+    transparent 1px
+  );
+  background-size: 18px 18px;
+}
+
+.dx-window-canvas-compact {
+  min-height: 10rem;
+  padding: 1.85rem 1.5rem;
+}
+
+.dx-skill-source {
+  padding: 1.25rem 1.4rem;
+  border: 1px solid var(--primary-color-6);
+  border-radius: 0.625rem;
+  margin: 1.5rem 0 0;
+  background-color: var(--primary-color-1);
+  color: var(--secondary-color-2);
+  font-family: "Geist Mono", ui-monospace, monospace;
+  font-size: 0.78rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.dx-component-section-heading h2 {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.dx-component-variant-title {
+  margin: 0 0 0.65rem;
+  color: var(--secondary-color-1);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}

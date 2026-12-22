@@ -7,7 +7,8 @@ test("Carousel cycles slides with Next/Previous buttons and indicator tabs", asy
     timeout: 20 * 60 * 1000,
   });
 
-  const root = page.locator('[aria-roledescription="carousel"]');
+  const frame = page.locator("#component-preview-frame");
+  const root = frame.locator('[aria-roledescription="carousel"]');
   await expect(root).toBeVisible();
   await expect(page.locator("[data-carousel-demo-index]")).toContainText("Active slide: 1");
 

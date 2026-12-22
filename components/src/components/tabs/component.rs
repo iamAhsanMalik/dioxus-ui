@@ -255,30 +255,28 @@ pub fn TabTrigger(props: TabTriggerProps) -> Element {
     let on_close_cb = props.on_close;
     let close_aria = props.close_label.unwrap_or_else(|| "Close tab".to_string());
 
-    if effective_closable {
-        return rsx! {
-            div { class: Styles::dx_tab_item,
-                Tabs::Tab {
-                    class: None,
-                    id: props.id,
-                    value: props.value,
-                    index: props.index,
-                    disabled: props.disabled,
-                    closable: true,
-                    on_close: props.on_close,
-                    attributes: merged,
-                    if let Some(icon) = props.icon {
-                        span { class: Styles::dx_tabs_icon, aria_hidden: "true", {icon} }
-                    }
-                    span { class: Styles::dx_tabs_label, {props.children} }
-                    if let Some(badge) = props.badge {
-                        span { class: Styles::dx_tabs_badge, "{badge}" }
-                    }
-                }
-                button {
-                    r#type: "button",
+    rsx! {
+        Tabs::Tab {
+            class: None,
+            id: props.id,
+            value: props.value,
+            index: props.index,
+            disabled: props.disabled,
+            closable: effective_closable,
+            on_close: if effective_closable { props.on_close } else { None },
+            attributes: merged,
+            if let Some(icon) = props.icon {
+                span { class: Styles::dx_tabs_icon, aria_hidden: "true", {icon} }
+            }
+            span { class: Styles::dx_tabs_label, {props.children} }
+            if let Some(badge) = props.badge {
+                span { class: Styles::dx_tabs_badge, "{badge}" }
+            }
+            if effective_closable {
+                span {
                     class: Styles::dx_tabs_close,
-                    aria_label: close_aria,
+                    aria_hidden: "true",
+                    title: close_aria,
                     onclick: move |evt: MouseEvent| {
                         evt.stop_propagation();
                         if let Some(cb) = &on_close_cb {
@@ -287,26 +285,6 @@ pub fn TabTrigger(props: TabTriggerProps) -> Element {
                     },
                     X { size: "0.75rem" }
                 }
-            }
-        };
-    }
-
-    rsx! {
-        Tabs::Tab {
-            class: None,
-            id: props.id,
-            value: props.value,
-            index: props.index,
-            disabled: props.disabled,
-            closable: false,
-            on_close: None,
-            attributes: merged,
-            if let Some(icon) = props.icon {
-                span { class: Styles::dx_tabs_icon, aria_hidden: "true", {icon} }
-            }
-            span { class: Styles::dx_tabs_label, {props.children} }
-            if let Some(badge) = props.badge {
-                span { class: Styles::dx_tabs_badge, "{badge}" }
             }
         }
     }
