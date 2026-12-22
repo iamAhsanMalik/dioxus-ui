@@ -180,7 +180,7 @@
   font-family: "Geist Mono", ui-monospace, monospace;
   font-size: 0.78rem;
   line-height: 1.6;
-  overflow-x: auto;
+  overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
 

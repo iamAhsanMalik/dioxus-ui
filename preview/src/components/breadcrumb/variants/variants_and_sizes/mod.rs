@@ -12,7 +12,7 @@ pub fn Demo() -> Element {
             ] {
                 div { style: "display: flex; flex-direction: column; gap: 0.3rem;",
                     span { style: "font-size: 0.75rem; color: var(--secondary-color-5);", "{label}" }
-                    Breadcrumb { variant, size,
+                    Breadcrumb { variant, size, aria_label: format!("Breadcrumb {label}"),
                         BreadcrumbList {
                             BreadcrumbItem { BreadcrumbLink { href: "#home", "Workspace" } }
                             BreadcrumbSeparator {}

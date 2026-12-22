@@ -13,6 +13,7 @@ pub fn Demo() -> Element {
                 variant: SelectVariant::Outline,
                 size: SelectSize::Md,
                 full_width: true,
+                aria_label: Some("Workspace role".to_string()),
                 placeholder: Some("Select role...".to_string()),
                 helper_text: Some("Supports option descriptions, badges, and footer actions.".to_string()),
                 footer: Some(rsx! {
@@ -28,6 +29,7 @@ pub fn Demo() -> Element {
                 variant: SelectVariant::Filled,
                 size: SelectSize::Sm,
                 invalid: true,
+                aria_label: Some("Deployment region".to_string()),
                 error_message: Some("Please choose a deployment region.".to_string()),
                 placeholder: Some("Invalid select state...".to_string()),
                 full_width: true,
