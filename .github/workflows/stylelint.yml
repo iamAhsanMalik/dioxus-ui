@@ -5,38 +5,22 @@ on:
     branches:
       - main
     paths:
-      - /**
       - preview/**/*.css
       - components/**/*.css
-      - components/**/*.rs
-      - components/**/Cargo.toml
-      - preview/**/*.rs
-      - preview/**/Cargo.toml
-      - primitives/**/*.rs
-      - primitives/**/Cargo.toml
-      - .github/**
+      - .github/workflows/stylelint.yml
       - package.json
       - .stylelintrc.json
-      - Cargo.toml
 
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     branches:
       - main
     paths:
-      - /**
       - preview/**/*.css
       - components/**/*.css
-      - components/**/*.rs
-      - components/**/Cargo.toml
-      - preview/**/*.rs
-      - preview/**/Cargo.toml
-      - primitives/**/*.rs
-      - primitives/**/Cargo.toml
-      - .github/**
+      - .github/workflows/stylelint.yml
       - package.json
       - .stylelintrc.json
-      - Cargo.toml
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -45,14 +29,25 @@ concurrency:
 jobs:
   stylelint:
     if: github.event.pull_request.draft == false
-    timeout-minutes: 30
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
+      - name: Cache Stylelint node_modules
+        id: cache-stylelint-npm
+        uses: actions/cache@v4
+        with:
+          path: |
+            node_modules
+            ~/.npm
+          key: stylelint-npm-${{ runner.os }}-${{ hashFiles('package.json') }}
+          restore-keys: |
+            stylelint-npm-${{ runner.os }}-
       - name: Install dependencies
+        if: steps.cache-stylelint-npm.outputs.cache-hit != 'true'
         run: npm install --no-package-lock
       - name: Stylelint
         run: npx stylelint "preview/**/*.css" "components/**/*.css" --max-warnings=0
