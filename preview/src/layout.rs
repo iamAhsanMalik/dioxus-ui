@@ -284,6 +284,25 @@ pub(crate) fn NavigationLayout() -> Element {
 
     let cur_ver = *active_version.read();
     let cur_loc = *active_locale.read();
+    let footer = (layout_mode == ShellMode::Landing).then(|| {
+        rsx! {
+            DocsFooter {
+                brand_name: "Dioxus Ui",
+                tagline: "Accessible, zero-eval compound UI primitives and styled components for Dioxus 0.8.",
+                columns: FOOTER_COLUMNS,
+                copyright: "MIT OR Apache-2.0 · Powered by dx-docs-kit",
+                logo: Some(rsx! {
+                    img {
+                        src: asset!("/assets/dioxus_color.svg"),
+                        alt: "Dioxus Logo",
+                        width: "18",
+                        height: "18",
+                    }
+                }),
+                on_select: navigate_to,
+            }
+        }
+    });
 
     rsx! {
         DocsShell {
@@ -318,23 +337,7 @@ pub(crate) fn NavigationLayout() -> Element {
             on_select: navigate_to,
             toc_items,
             snapshot_stats: shell::snapshot_stats(),
-            footer: Some(rsx! {
-                DocsFooter {
-                    brand_name: "Dioxus Ui",
-                    tagline: "Accessible, zero-eval compound UI primitives and styled components for Dioxus 0.8.",
-                    columns: FOOTER_COLUMNS,
-                    copyright: "MIT OR Apache-2.0 · Powered by dx-docs-kit",
-                    logo: Some(rsx! {
-                        img {
-                            src: asset!("/assets/dioxus_color.svg"),
-                            alt: "Dioxus Logo",
-                            width: "18",
-                            height: "18",
-                        }
-                    }),
-                    on_select: navigate_to,
-                }
-            }),
+            footer,
             div { class: "dx-route-outlet",
                 Outlet::<Route> {}
             }
