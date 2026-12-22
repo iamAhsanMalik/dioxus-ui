@@ -83,8 +83,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shardIndex: [1, 2, 3, 4]
-        shardTotal: [4]
+        shardIndex: [1, 2, 3, 4, 5, 6]
+        shardTotal: [6]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -105,36 +105,21 @@ jobs:
         if: steps.cache-playwright-npm.outputs.cache-hit != 'true'
         working-directory: playwright
         run: npm install --no-audit --no-fund
-      - name: Cache Playwright Chromium browser (PR fast path)
-        if: github.event_name == 'pull_request'
-        id: cache-pw-chromium
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: pw-chromium-${{ runner.os }}-${{ hashFiles('playwright/package.json') }}
-      - name: Install Playwright Chromium (PR cache miss only)
-        if: github.event_name == 'pull_request' && steps.cache-pw-chromium.outputs.cache-hit != 'true'
-        working-directory: playwright
-        run: npx playwright install chromium --with-deps
-      - name: Cache all Playwright browsers (main / dispatch)
-        if: github.event_name != 'pull_request'
+      - name: Cache all Playwright browsers
         id: cache-pw-all
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
           key: pw-all-${{ runner.os }}-${{ hashFiles('playwright/package.json') }}
-      - name: Install all Playwright browsers (main cache miss only)
-        if: github.event_name != 'pull_request' && steps.cache-pw-all.outputs.cache-hit != 'true'
+      - name: Install all Playwright browsers (cache miss only)
+        if: steps.cache-pw-all.outputs.cache-hit != 'true'
         working-directory: playwright
         run: npx playwright install --with-deps
-      - name: Run Playwright tests (Chromium on PR)
-        if: github.event_name == 'pull_request'
+      - name: Install Playwright OS dependencies (cache hit)
+        if: steps.cache-pw-all.outputs.cache-hit == 'true'
         working-directory: playwright
-        env:
-          PLAYWRIGHT_STATIC_DIR: ${{ github.workspace }}/dist-preview
-        run: npx playwright test --project=chromium --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }} --reporter=github,list
-      - name: Run Playwright tests (full cross-browser on main)
-        if: github.event_name != 'pull_request'
+        run: npx playwright install-deps
+      - name: Run Playwright tests (all browsers)
         working-directory: playwright
         env:
           PLAYWRIGHT_STATIC_DIR: ${{ github.workspace }}/dist-preview
