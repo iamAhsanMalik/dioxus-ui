@@ -21,7 +21,8 @@ pub fn nav_groups() -> &'static [&'static str] {
 pub fn nav_items() -> &'static [NavEntry] {
     static ITEMS: OnceLock<&'static [NavEntry]> = OnceLock::new();
     ITEMS.get_or_init(|| {
-        let count_badge: &'static str = Box::leak(components::DEMOS.len().to_string().into_boxed_str());
+        let count_badge: &'static str =
+            Box::leak(components::DEMOS.len().to_string().into_boxed_str());
         let mut out = vec![
             NavEntry {
                 id: "docs",
@@ -175,7 +176,8 @@ pub fn component_toc(name: &str) -> &'static [TocEntry] {
                     });
                 }
             }
-            out.insert(demo.name, Box::leak(entries.into_boxed_slice()) as &'static [TocEntry]);
+            let leaked: &'static [TocEntry] = Box::leak(entries.into_boxed_slice());
+            out.insert(demo.name, leaked);
         }
         out
     });
@@ -299,7 +301,13 @@ pub fn CatalogCardThumb(name: &'static str) -> Element {
                         for idx in 0..14 {
                             span {
                                 key: "{idx}",
-                                class: if idx == 4 { "dx-thumb-cal-cell dx-thumb-cal-active" } else if idx == 5 || idx == 6 { "dx-thumb-cal-cell dx-thumb-cal-range" } else { "dx-thumb-cal-cell" },
+                                class: if idx == 4 {
+                                    "dx-thumb-cal-cell dx-thumb-cal-active"
+                                } else if idx == 5 || idx == 6 {
+                                    "dx-thumb-cal-cell dx-thumb-cal-range"
+                                } else {
+                                    "dx-thumb-cal-cell"
+                                },
                             }
                         }
                     }
@@ -364,7 +372,7 @@ pub fn CatalogCardThumb(name: &'static str) -> Element {
     }
 }
 
-pub fn extract_doc_headings(html: &str) -> Vec<(String, String)> {
+fn extract_doc_headings(html: &str) -> Vec<(String, String)> {
     let mut out = Vec::new();
     let mut rest = html;
     while let Some(start) = rest.find("<h2 id=\"") {

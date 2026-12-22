@@ -9,7 +9,6 @@ use unic_langid::langid;
 
 mod components;
 mod dashboard;
-mod icons;
 mod layout;
 mod pages;
 mod shell;

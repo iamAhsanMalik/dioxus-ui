@@ -14,8 +14,8 @@
 
 .dx-app-shell .dx-preview-navbar {
   position: sticky;
-  z-index: 60;
   top: 0;
+  z-index: 60;
   width: 100%;
   height: 54px;
   padding: 0;
@@ -25,13 +25,13 @@
 
 .dx-app-shell .dx-docs-layout {
   display: grid;
+  grid-template-columns: 256px minmax(0, 1fr) 244px;
+  gap: 0;
   width: 100%;
   max-width: 100%;
   min-height: calc(100dvh - 54px);
-  margin: 0;
   padding: 0;
-  gap: 0;
-  grid-template-columns: 256px minmax(0, 1fr) 244px;
+  margin: 0;
 }
 
 .dx-app-shell .dx-docs-layout.dx-docs-layout-compact {
@@ -41,8 +41,8 @@
 .dx-app-shell .dx-component-page {
   width: 100%;
   max-width: none;
-  margin: 0;
   padding: 0;
+  margin: 0;
 }
 
 .dx-app-shell .dx-catalog-grid {

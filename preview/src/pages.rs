@@ -19,6 +19,9 @@ use dx_docs_kit::prelude::{
     Steps,
 };
 
+const CARGO_PRIMITIVES_SNIPPET: &str =
+    r#"dioxus-primitives = { git = "https://github.com/iamAhsanMalik/dioxus-ui" }"#;
+
 const LANDING_METRICS: &[MetricItem] = &[
     MetricItem {
         value: "80+",
@@ -69,7 +72,9 @@ pub(crate) fn Home(iframe: Option<bool>, dark_mode: Option<bool>) -> Element {
 
         section { id: "how-it-works", class: "dx-doc-section",
             h2 { "Two clean layers" }
-            p { "Use the unstyled WAI-ARIA primitives directly or copy styled, theme-ready components into your source tree with one command." }
+            p {
+                "Use the unstyled WAI-ARIA primitives directly or copy styled, theme-ready components into your source tree with one command."
+            }
             CardGrid {
                 FeatureCard {
                     eyebrow: "Layer 1",
@@ -92,7 +97,9 @@ pub(crate) fn Home(iframe: Option<bool>, dark_mode: Option<bool>) -> Element {
 
         section { id: "showcase", class: "dx-doc-section",
             h2 { "Interactive showcase" }
-            p { "Live UI blocks composed directly from Dioxus Ui primitives. Test keyboard navigation, sliders, and theme presets right here." }
+            p {
+                "Live UI blocks composed directly from Dioxus Ui primitives. Test keyboard navigation, sliders, and theme presets right here."
+            }
             div { class: "dx-widget-masonry", "data-dx-demo-boundary": "",
                 for entry in BLOCKS {
                     MasonryCard { component: entry.component, popout: entry.popout }
@@ -189,7 +196,11 @@ pub(crate) fn Catalog(dark_mode: Option<bool>) -> Element {
                     }
                     div { class: "kit-showcase-tabs", role: "tablist", aria_label: "Filter by category",
                         button {
-                            class: if selected_category().is_none() { "kit-showcase-tab kit-showcase-tab--active" } else { "kit-showcase-tab" },
+                            class: if selected_category().is_none() {
+                                "kit-showcase-tab kit-showcase-tab--active"
+                            } else {
+                                "kit-showcase-tab"
+                            },
                             r#type: "button",
                             role: "tab",
                             aria_selected: selected_category().is_none(),
@@ -199,7 +210,11 @@ pub(crate) fn Catalog(dark_mode: Option<bool>) -> Element {
                         for cat in components::ComponentCategory::ALL.iter().copied() {
                             button {
                                 key: "{cat.label()}",
-                                class: if selected_category() == Some(cat) { "kit-showcase-tab kit-showcase-tab--active" } else { "kit-showcase-tab" },
+                                class: if selected_category() == Some(cat) {
+                                    "kit-showcase-tab kit-showcase-tab--active"
+                                } else {
+                                    "kit-showcase-tab"
+                                },
                                 r#type: "button",
                                 role: "tab",
                                 aria_selected: selected_category() == Some(cat),
@@ -265,7 +280,7 @@ pub(crate) fn Docs(dark_mode: Option<bool>) -> Element {
                 }
                 dx_docs_kit::tables::CodeBlock {
                     title: "Cargo.toml",
-                    code: r#"dioxus-primitives = { git = "https://github.com/iamAhsanMalik/dioxus-ui" }"#,
+                    code: CARGO_PRIMITIVES_SNIPPET,
                 }
                 p {
                     "The styled components live in this same repository as a registry. To see everything that's available:"
@@ -561,7 +576,12 @@ fn ComponentHighlight(demo: ComponentDemoData) -> Element {
                         }
                     },
                     ComponentType::Block => rsx! {
-                        BlockComponentVariantHighlight { variant: main.clone(), main_variant: true, component_name: raw_name, show_install: false }
+                        BlockComponentVariantHighlight {
+                            variant: main.clone(),
+                            main_variant: true,
+                            component_name: raw_name,
+                            show_install: false,
+                        }
                     },
                 }
             }
@@ -585,7 +605,12 @@ fn ComponentHighlight(demo: ComponentDemoData) -> Element {
                                     }
                                 },
                                 ComponentType::Block => rsx! {
-                                    BlockComponentVariantHighlight { variant: variant.clone(), main_variant: false, component_name: raw_name, show_install: false }
+                                    BlockComponentVariantHighlight {
+                                        variant: variant.clone(),
+                                        main_variant: false,
+                                        component_name: raw_name,
+                                        show_install: false,
+                                    }
                                 },
                             }
                         }
@@ -752,8 +777,16 @@ fn ComponentVariantHighlight(
                             button {
                                 class: "dx-window-zoom-btn",
                                 r#type: "button",
-                                title: if fullscreen() { "Exit fullscreen (Esc)" } else { "Expand preview fullscreen" },
-                                aria_label: if fullscreen() { "Exit fullscreen" } else { "Fullscreen preview" },
+                                title: if fullscreen() {
+                                    "Exit fullscreen (Esc)"
+                                } else {
+                                    "Expand preview fullscreen"
+                                },
+                                aria_label: if fullscreen() {
+                                    "Exit fullscreen"
+                                } else {
+                                    "Fullscreen preview"
+                                },
                                 onclick: move |_| fullscreen.toggle(),
                                 if fullscreen() {
                                     Minimize2 { size: "13" }
@@ -763,15 +796,21 @@ fn ComponentVariantHighlight(
                             }
                         }
                     }
-                    div {
-                        class: "dx-preview-body",
+                    div { class: "dx-preview-body",
                         TabContent {
                             index: 0usize,
                             class: "dx-component-preview-frame dx-window-tab-panel",
-                            id: if main_variant { Some("component-preview-frame".to_string()) } else { None },
+                            id: if main_variant {
+                                Some("component-preview-frame".to_string())
+                            } else {
+                                None
+                            },
                             value: "Demo",
                             div { class: "{canvas_class}",
-                                div { key: "{reset_key()}", class: "dx-stage-inner", "data-dx-demo-boundary": "",
+                                div {
+                                    key: "{reset_key()}",
+                                    class: "dx-stage-inner",
+                                    "data-dx-demo-boundary": "",
                                     Comp {}
                                 }
                             }
@@ -867,19 +906,31 @@ fn BlockComponentVariantHighlight(
                                     role: "group",
                                     aria_label: "Preview viewport width",
                                     button {
-                                        class: if viewport() == "desktop" { "dx-viewport-btn dx-viewport-btn-active" } else { "dx-viewport-btn" },
+                                        class: if viewport() == "desktop" {
+                                            "dx-viewport-btn dx-viewport-btn-active"
+                                        } else {
+                                            "dx-viewport-btn"
+                                        },
                                         r#type: "button",
                                         onclick: move |_| viewport.set("desktop"),
                                         "Desktop"
                                     }
                                     button {
-                                        class: if viewport() == "tablet" { "dx-viewport-btn dx-viewport-btn-active" } else { "dx-viewport-btn" },
+                                        class: if viewport() == "tablet" {
+                                            "dx-viewport-btn dx-viewport-btn-active"
+                                        } else {
+                                            "dx-viewport-btn"
+                                        },
                                         r#type: "button",
                                         onclick: move |_| viewport.set("tablet"),
                                         "Tablet"
                                     }
                                     button {
-                                        class: if viewport() == "mobile" { "dx-viewport-btn dx-viewport-btn-active" } else { "dx-viewport-btn" },
+                                        class: if viewport() == "mobile" {
+                                            "dx-viewport-btn dx-viewport-btn-active"
+                                        } else {
+                                            "dx-viewport-btn"
+                                        },
                                         r#type: "button",
                                         onclick: move |_| viewport.set("mobile"),
                                         "Mobile"
@@ -905,8 +956,16 @@ fn BlockComponentVariantHighlight(
                             button {
                                 class: "dx-window-zoom-btn",
                                 r#type: "button",
-                                title: if fullscreen() { "Exit fullscreen (Esc)" } else { "Expand preview fullscreen" },
-                                aria_label: if fullscreen() { "Exit fullscreen" } else { "Fullscreen preview" },
+                                title: if fullscreen() {
+                                    "Exit fullscreen (Esc)"
+                                } else {
+                                    "Expand preview fullscreen"
+                                },
+                                aria_label: if fullscreen() {
+                                    "Exit fullscreen"
+                                } else {
+                                    "Fullscreen preview"
+                                },
                                 onclick: move |_| fullscreen.toggle(),
                                 if fullscreen() {
                                     Minimize2 { size: "13" }
@@ -927,12 +986,19 @@ fn BlockComponentVariantHighlight(
                         TabContent {
                             index: 0usize,
                             class: "dx-component-preview-frame dx-window-tab-panel dx-component-preview-frame-block",
-                            id: if main_variant { Some("component-preview-frame".to_string()) } else { None },
+                            id: if main_variant {
+                                Some("component-preview-frame".to_string())
+                            } else {
+                                None
+                            },
                             value: "Demo",
                             width: "100%",
                             position: "relative",
                             div { class: "dx-block-canvas",
-                                div { key: "{reset_key()}", class: "{stage_class}", "data-dx-demo-boundary": "",
+                                div {
+                                    key: "{reset_key()}",
+                                    class: "{stage_class}",
+                                    "data-dx-demo-boundary": "",
                                     iframe {
                                         class: "dx-component-block-iframe",
                                         src: "{iframe_src}",
