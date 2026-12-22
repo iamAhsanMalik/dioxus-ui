@@ -26,6 +26,8 @@ on:
       - Cargo.toml
       - Cargo.lock
 
+  workflow_dispatch:
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
@@ -76,7 +78,7 @@ jobs:
   playwright-tests:
     needs: build
     if: github.event.pull_request.draft != true
-    timeout-minutes: 20
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -87,7 +89,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: lts/*
+          node-version: "22"
       - name: Download prebuilt preview bundle
         uses: actions/download-artifact@v4
         with:
@@ -97,35 +99,50 @@ jobs:
         id: cache-playwright-npm
         uses: actions/cache@v4
         with:
-          path: |
-            playwright/node_modules
-            ~/.npm
-          key: playwright-npm-${{ runner.os }}-${{ hashFiles('playwright/package.json') }}
-          restore-keys: |
-            playwright-npm-${{ runner.os }}-
-      - name: Install dependencies
+          path: playwright/node_modules
+          key: pw-deps-${{ runner.os }}-${{ hashFiles('playwright/package.json') }}
+      - name: Install Playwright npm dependencies (cache miss only)
         if: steps.cache-playwright-npm.outputs.cache-hit != 'true'
-        run: cd ./playwright && npm install
-      - name: Cache Playwright browsers
-        id: cache-playwright-browsers
+        working-directory: playwright
+        run: npm install --no-audit --no-fund
+      - name: Cache Playwright Chromium browser (PR fast path)
+        if: github.event_name == 'pull_request'
+        id: cache-pw-chromium
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-browsers-${{ runner.os }}-${{ hashFiles('playwright/package.json') }}
-      - name: Install Playwright Browsers (cache miss)
-        if: steps.cache-playwright-browsers.outputs.cache-hit != 'true'
-        run: cd ./playwright && npx playwright install --with-deps
-      - name: Install Playwright OS dependencies (cache hit)
-        if: steps.cache-playwright-browsers.outputs.cache-hit == 'true'
-        run: cd ./playwright && npx playwright install-deps
-      - name: Run Playwright tests
+          key: pw-chromium-${{ runner.os }}-${{ hashFiles('playwright/package.json') }}
+      - name: Install Playwright Chromium (PR cache miss only)
+        if: github.event_name == 'pull_request' && steps.cache-pw-chromium.outputs.cache-hit != 'true'
+        working-directory: playwright
+        run: npx playwright install chromium --with-deps
+      - name: Cache all Playwright browsers (main / dispatch)
+        if: github.event_name != 'pull_request'
+        id: cache-pw-all
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-all-${{ runner.os }}-${{ hashFiles('playwright/package.json') }}
+      - name: Install all Playwright browsers (main cache miss only)
+        if: github.event_name != 'pull_request' && steps.cache-pw-all.outputs.cache-hit != 'true'
+        working-directory: playwright
+        run: npx playwright install --with-deps
+      - name: Run Playwright tests (Chromium on PR)
+        if: github.event_name == 'pull_request'
+        working-directory: playwright
         env:
           PLAYWRIGHT_STATIC_DIR: ${{ github.workspace }}/dist-preview
-        run: cd ./playwright && npx playwright test --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }} --reporter=github,list
-      - name: Upload blob report to GitHub Actions Artifacts
-        if: ${{ !cancelled() }}
+        run: npx playwright test --project=chromium --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }} --reporter=github,list
+      - name: Run Playwright tests (full cross-browser on main)
+        if: github.event_name != 'pull_request'
+        working-directory: playwright
+        env:
+          PLAYWRIGHT_STATIC_DIR: ${{ github.workspace }}/dist-preview
+        run: npx playwright test --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }} --reporter=github,list
+      - name: Upload Playwright report on failure
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: blob-report-${{ matrix.shardIndex }}
-          path: blob-report
-          retention-days: 1
+          name: playwright-report-shard-${{ matrix.shardIndex }}
+          path: playwright/playwright-report/
+          retention-days: 3
