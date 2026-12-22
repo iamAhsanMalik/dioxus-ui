@@ -1,15 +1,165 @@
 use crate::components;
-use crate::icons::ComponentIcon;
 use crate::shell;
 use crate::theme;
 use crate::Route;
 use dioxus::prelude::*;
-use dioxus_icons::lucide::{
-    BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, LayoutGrid, Menu, PanelLeft,
-    Search, X,
+use dioxus_icons::lucide::{Check, ChevronLeft, Copy};
+use dx_docs_kit::browser;
+use dx_docs_kit::prelude::*;
+
+const VERSIONS: &[VersionOption] = &[
+    VersionOption {
+        id: "v0.8",
+        label: "v0.8",
+        badge: Some("Latest"),
+    },
+    VersionOption {
+        id: "v0.9",
+        label: "v0.9",
+        badge: Some("Next"),
+    },
+    VersionOption {
+        id: "v0.7",
+        label: "v0.7",
+        badge: Some("Legacy"),
+    },
+];
+
+const LOCALES: &[LocaleOption] = &[
+    LocaleOption {
+        code: "en",
+        label: "EN",
+        native_label: "English",
+        rtl: false,
+    },
+    LocaleOption {
+        code: "fr",
+        label: "FR",
+        native_label: "Français",
+        rtl: false,
+    },
+    LocaleOption {
+        code: "es",
+        label: "ES",
+        native_label: "Español",
+        rtl: false,
+    },
+    LocaleOption {
+        code: "de",
+        label: "DE",
+        native_label: "Deutsch",
+        rtl: false,
+    },
+];
+
+const RAIL_PROMO: RailPromo = RailPromo {
+    eyebrow: "DOCS ENGINE",
+    title: "Powered by dx-docs-kit",
+    description: "Conflict-free Linear/Geist docs & landing engine for Rust & Dioxus 0.8.",
+    cta_label: "Explore dx-docs-kit →",
+    href: "https://iamahsanmalik.github.io/docs-kit/",
 };
-use strum::{Display, EnumIter, EnumString, IntoEnumIterator};
-use unic_langid::{langid, LanguageIdentifier};
+
+const FOOTER_COLUMNS: &[FooterColumn] = &[
+    FooterColumn {
+        title: "Documentation",
+        links: &[
+            FooterLink {
+                label: "Introduction",
+                href: None,
+                page_id: Some("docs"),
+            },
+            FooterLink {
+                label: "Component Catalog",
+                href: None,
+                page_id: Some("catalog"),
+            },
+            FooterLink {
+                label: "Demo Apps",
+                href: None,
+                page_id: Some("demos"),
+            },
+            FooterLink {
+                label: "SKILL.md",
+                href: None,
+                page_id: Some("skill"),
+            },
+        ],
+    },
+    FooterColumn {
+        title: "AI & LLM",
+        links: &[
+            FooterLink {
+                label: "llms.txt ↗",
+                href: Some("./llms.txt"),
+                page_id: None,
+            },
+            FooterLink {
+                label: "llms-full.txt ↗",
+                href: Some("./llms-full.txt"),
+                page_id: None,
+            },
+            FooterLink {
+                label: "AI Skill (SKILL.md) ↗",
+                href: Some("./SKILL.md"),
+                page_id: None,
+            },
+        ],
+    },
+    FooterColumn {
+        title: "Ecosystem",
+        links: &[
+            FooterLink {
+                label: "GitHub Repository ↗",
+                href: Some("https://github.com/iamAhsanMalik/dioxus-ui"),
+                page_id: None,
+            },
+            FooterLink {
+                label: "dx-docs-kit ↗",
+                href: Some("https://iamahsanmalik.github.io/docs-kit/"),
+                page_id: None,
+            },
+            FooterLink {
+                label: "dioxus-charts ↗",
+                href: Some("https://iamahsanmalik.github.io/dioxus-charts/"),
+                page_id: None,
+            },
+        ],
+    },
+];
+
+const HOME_TOC: &[TocEntry] = &[
+    TocEntry {
+        id: "hero",
+        label: "Introduction",
+    },
+    TocEntry {
+        id: "how-it-works",
+        label: "Two clean layers",
+    },
+    TocEntry {
+        id: "showcase",
+        label: "Interactive showcase",
+    },
+];
+
+const DOCS_TOC: &[TocEntry] = &[
+    TocEntry {
+        id: "how-it-works",
+        label: "How it works",
+    },
+    TocEntry {
+        id: "add-a-component",
+        label: "Add a component",
+    },
+    TocEntry {
+        id: "recommended-workflow",
+        label: "Recommended workflow",
+    },
+];
+
+const AI_SKILL_CMD: &str =
+    "curl -fsSL https://iamahsanmalik.github.io/dioxus-ui/SKILL.md -o SKILL.md";
 
 #[component]
 pub(crate) fn AppLayout() -> Element {
@@ -28,6 +178,9 @@ pub(crate) fn AppLayout() -> Element {
 #[component]
 pub(crate) fn NavigationLayout() -> Element {
     let mut initial_route = use_hook(|| CopyValue::new(true));
+    let mut active_version = use_signal(|| "v0.8");
+    let mut active_locale = use_signal(|| "en");
+
     use_effect(move || {
         let route: Route = router().current();
         if initial_route() || !Route::in_iframe().unwrap_or_default() {
@@ -41,13 +194,147 @@ pub(crate) fn NavigationLayout() -> Element {
         let _ = eval.send(route.to_string());
     });
 
-    use_context_provider(shell::ShellState::new);
     let in_iframe = Route::in_iframe().unwrap_or_default();
+    if in_iframe {
+        return rsx! {
+            div { class: "dx-app-shell",
+                Navbar {}
+                div { class: "dx-route-outlet",
+                    Outlet::<Route> {}
+                }
+            }
+        };
+    }
+
+    let route = router().current::<Route>();
+    let nav = navigator();
+
+    let (layout_mode, active_id, page_title, toc_items, quick_install) = match &route {
+        Route::Home { .. } => (
+            ShellMode::Landing,
+            "home",
+            "Dioxus Ui — Accessible Dioxus 0.8 Component Library",
+            HOME_TOC,
+            "dx components list",
+        ),
+        Route::Docs { .. } => (
+            ShellMode::Docs,
+            "docs",
+            "Docs — Dioxus Ui",
+            DOCS_TOC,
+            "dx components list",
+        ),
+        Route::Catalog { .. } => (
+            ShellMode::Docs,
+            "catalog",
+            "Component Catalog — Dioxus Ui",
+            &[][..],
+            "dx components list",
+        ),
+        Route::Demos { .. } => (
+            ShellMode::Docs,
+            "demos",
+            "Demo Apps — Dioxus Ui",
+            &[][..],
+            "dx components list",
+        ),
+        Route::Skill { .. } => (
+            ShellMode::Docs,
+            "skill",
+            "SKILL.md — Dioxus Ui",
+            &[][..],
+            "dx components list",
+        ),
+        Route::ComponentDemo { name, .. } => {
+            let static_name = components::DEMOS
+                .iter()
+                .find(|d| d.name == name)
+                .map(|d| d.name)
+                .unwrap_or("docs");
+            (
+                ShellMode::Docs,
+                static_name,
+                shell::component_page_title(static_name),
+                shell::component_toc(static_name),
+                shell::component_install_cmd(static_name),
+            )
+        }
+        _ => (
+            ShellMode::Docs,
+            "docs",
+            "Dioxus Ui",
+            DOCS_TOC,
+            "dx components list",
+        ),
+    };
+
+    let navigate_to = move |id: &'static str| {
+        let target = match id {
+            "home" => Route::home(),
+            "docs" => Route::docs(),
+            "catalog" => Route::catalog(),
+            "demos" => Route::demos(),
+            "skill" => Route::Skill {
+                dark_mode: Route::in_dark_mode(),
+            },
+            slug => Route::component(slug),
+        };
+        let _ = nav.push(target);
+    };
+
+    let cur_ver = *active_version.read();
+    let cur_loc = *active_locale.read();
 
     rsx! {
-        div { class: "dx-app-shell",
-            Navbar {}
-            shell::ShellOverlays { in_iframe }
+        DocsShell {
+            brand_name: "Dioxus Ui",
+            version: cur_ver,
+            layout_mode,
+            page_title: Some(page_title),
+            meta_description: Some("80+ accessible, zero-eval, compound UI components for Dioxus 0.8."),
+            logo: Some(rsx! {
+                img {
+                    src: asset!("/assets/dioxus_color.svg"),
+                    alt: "Dioxus Logo",
+                    width: "18",
+                    height: "18",
+                }
+            }),
+            top_nav: shell::top_nav(),
+            versions: VERSIONS,
+            active_version: Some(cur_ver),
+            on_version_change: move |v| active_version.set(v),
+            locales: LOCALES,
+            active_locale: Some(cur_loc),
+            on_locale_change: move |code| active_locale.set(code),
+            github_url: "https://github.com/iamAhsanMalik/dioxus-ui",
+            quick_install,
+            ai_skill_cmd: Some(AI_SKILL_CMD),
+            llms_txt_url: Some("./llms.txt"),
+            rail_promo: Some(RAIL_PROMO),
+            nav_groups: shell::nav_groups(),
+            nav_items: shell::nav_items(),
+            active_id,
+            on_select: navigate_to,
+            toc_items,
+            snapshot_stats: shell::snapshot_stats(),
+            footer: Some(rsx! {
+                DocsFooter {
+                    brand_name: "Dioxus Ui",
+                    tagline: "Accessible, zero-eval compound UI primitives and styled components for Dioxus 0.8.",
+                    columns: FOOTER_COLUMNS,
+                    copyright: "MIT OR Apache-2.0 · Powered by dx-docs-kit",
+                    logo: Some(rsx! {
+                        img {
+                            src: asset!("/assets/dioxus_color.svg"),
+                            alt: "Dioxus Logo",
+                            width: "18",
+                            height: "18",
+                        }
+                    }),
+                    on_select: navigate_to,
+                }
+            }),
             div { class: "dx-route-outlet",
                 Outlet::<Route> {}
             }
@@ -55,6 +342,7 @@ pub(crate) fn NavigationLayout() -> Element {
     }
 }
 
+/// Minimal navbar used only by embedded iframe routes and the standalone Email Client demo.
 #[component]
 pub(crate) fn Navbar() -> Element {
     let in_iframe = Route::in_iframe().unwrap_or_default();
@@ -82,16 +370,6 @@ pub(crate) fn Navbar() -> Element {
         };
     }
 
-    let mut shell = shell::use_shell_state();
-    let route = router().current::<Route>();
-    let on_docs = matches!(
-        route,
-        Route::Home { .. } | Route::Docs { .. } | Route::Skill { .. } | Route::ComponentDemo { .. }
-    );
-    let on_catalog = matches!(route, Route::Catalog { .. });
-    let on_demos = matches!(route, Route::Demos { .. });
-    let total_components = components::DEMOS.len();
-
     rsx! {
         nav { class: "dx-preview-navbar", aria_label: "Primary",
             div { class: "dx-navbar-inner",
@@ -105,343 +383,12 @@ pub(crate) fn Navbar() -> Element {
                         }
                         span { "Dioxus Ui" }
                     }
-                    shell::VersionDropdown {}
-                    div { class: "dx-navbar-nav",
-                        Link {
-                            to: Route::docs(),
-                            class: if on_docs { "dx-navbar-link dx-navbar-link-active" } else { "dx-navbar-link" },
-                            "Docs"
-                        }
-                        Link {
-                            to: Route::catalog(),
-                            class: if on_catalog { "dx-navbar-link dx-navbar-link-active" } else { "dx-navbar-link" },
-                            "Catalog"
-                        }
-                        Link {
-                            to: Route::demos(),
-                            class: if on_demos { "dx-navbar-link dx-navbar-link-active" } else { "dx-navbar-link" },
-                            "Demos"
-                        }
-                        {
-                            let prefix = router().prefix().unwrap_or_default();
-                            let llms_href = format!("{prefix}/llms.txt");
-                            rsx! {
-                                a {
-                                    href: "{llms_href}",
-                                    target: "_blank",
-                                    rel: "noopener noreferrer",
-                                    class: "dx-navbar-link",
-                                    "llms.txt"
-                                }
-                            }
-                        }
-                    }
+                    Link { to: Route::demos(), class: "dx-navbar-link", "← Back to Demos" }
                 }
                 div { class: "dx-navbar-utilities",
-                    button {
-                        class: "dx-search-trigger",
-                        r#type: "button",
-                        onclick: move |_| {
-                            shell.browse_sheet_open.set(false);
-                            shell.theme_sheet_open.set(false);
-                            shell.search_open.set(true);
-                        },
-                        span { class: "dx-search-trigger-left",
-                            Search { size: "14px" }
-                            span { "Search {total_components} components..." }
-                        }
-                        span { class: "dx-kbd", "aria-hidden": "true", "⌘K" }
-                    }
-                    shell::AccentPicker {}
-                    Link {
-                        to: "https://github.com/iamAhsanMalik/dioxus-ui",
-                        class: "dx-icon-btn",
-                        aria_label: "GitHub repository",
-                        img {
-                            class: "dx-light-mode-only",
-                            src: asset!("/assets/github-mark/github-mark.svg"),
-                            alt: "GitHub",
-                            width: "16",
-                            height: "16",
-                        }
-                        img {
-                            class: "dx-dark-mode-only",
-                            src: asset!("/assets/github-mark/github-mark-white.svg"),
-                            alt: "GitHub",
-                            width: "16",
-                            height: "16",
-                        }
-                    }
                     theme::DarkModeToggle {}
-                    LanguageSelect {}
                 }
             }
-        }
-    }
-}
-
-#[derive(Copy, Clone, PartialEq, Eq, Display, EnumIter, EnumString)]
-enum Language {
-    English,
-    French,
-    Spanish,
-    German,
-}
-
-impl Language {
-    const fn id(self) -> LanguageIdentifier {
-        match self {
-            Language::English => langid!("en-US"),
-            Language::French => langid!("fr-FR"),
-            Language::Spanish => langid!("es-ES"),
-            Language::German => langid!("de-DE"),
-        }
-    }
-
-    const fn code(self) -> &'static str {
-        match self {
-            Language::English => "EN",
-            Language::French => "FR",
-            Language::Spanish => "ES",
-            Language::German => "DE",
-        }
-    }
-
-    const fn localize_name(self) -> &'static str {
-        match self {
-            Language::English => "English",
-            Language::French => "Français",
-            Language::Spanish => "Español",
-            Language::German => "Deutsch",
-        }
-    }
-}
-
-#[component]
-fn LanguageSelect() -> Element {
-    let mut current_lang = use_signal(|| Language::English);
-    let mut open = use_signal(|| false);
-    let active = current_lang();
-
-    rsx! {
-        div { class: "dx-language-container",
-            button {
-                class: "dx-language-select-value",
-                r#type: "button",
-                aria_label: "{active.code()} — Select language",
-                aria_haspopup: "menu",
-                aria_expanded: open(),
-                onclick: move |_| open.toggle(),
-                span { "{active.code()}" }
-                ChevronDown { size: "13px" }
-            }
-            if open() {
-                div { class: "dx-lang-menu", role: "menu", aria_label: "Languages",
-                    for lang in Language::iter() {
-                        button {
-                            key: "{lang.code()}",
-                            class: if active == lang { "dx-version-option dx-version-option-active" } else { "dx-version-option" },
-                            r#type: "button",
-                            role: "menuitem",
-                            onclick: move |_| {
-                                current_lang.set(lang);
-                                open.set(false);
-                                let id = lang.id();
-                                tracing::info!("Current lang: {id}");
-                            },
-                            span { "{lang.localize_name()}" }
-                            span { class: "dx-version-badge", "{lang.code()}" }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-#[component]
-pub(crate) fn DocsSidebar(
-    active_component: Option<&'static str>,
-    #[props(default = false)] catalog_active: bool,
-) -> Element {
-    let mut shell = shell::use_shell_state();
-    let mut open = use_signal(|| false);
-    let mut filter = use_signal(String::new);
-    let mut expanded = use_signal(move || {
-        active_component
-            .map(|name| vec![components::category_of(name).label()])
-            .unwrap_or_default()
-    });
-    use_effect(move || {
-        if let Some(name) = active_component {
-            let cat = components::category_of(name).label();
-            if !expanded.peek().contains(&cat) {
-                expanded.with_mut(|list| list.push(cat));
-            }
-        }
-    });
-    let close = move |_| open.set(false);
-    let compact = (shell.compact_sidebar)();
-    let q = filter().trim().to_lowercase();
-    let total_count = components::DEMOS.len();
-    let any_matches = q.is_empty()
-        || components::DEMOS
-            .iter()
-            .any(|c| c.name.replace('_', " ").to_lowercase().contains(&q));
-
-    rsx! {
-        aside {
-            id: "dx-docs-sidebar-nav",
-            aria_label: "Component navigation",
-            class: if open() { "dx-docs-sidebar dx-docs-sidebar-open" } else { "dx-docs-sidebar" },
-            div { class: "dx-sidebar-toolbar",
-                input {
-                    class: "dx-sidebar-filter",
-                    r#type: "search",
-                    placeholder: "Filter...",
-                    aria_label: "Filter sidebar components",
-                    value: "{filter}",
-                    oninput: move |e| filter.set(e.value()),
-                }
-                button {
-                    class: "dx-sidebar-compact-btn",
-                    r#type: "button",
-                    aria_label: if compact { "Expand sidebar" } else { "Collapse sidebar to icons" },
-                    title: if compact { "Expand sidebar" } else { "Compact icon rail" },
-                    onclick: move |_| shell.compact_sidebar.toggle(),
-                    PanelLeft { size: "15px" }
-                }
-                if open() {
-                    button {
-                        class: "dx-docs-sidebar-close",
-                        r#type: "button",
-                        aria_label: "Close navigation",
-                        onclick: close,
-                        X { size: "16" }
-                    }
-                }
-            }
-            div { class: "dx-docs-sidebar-scroll",
-                if q.is_empty() {
-                    div { class: "dx-docs-sidebar-section dx-docs-sidebar-getting-started",
-                        p { class: "dx-docs-sidebar-heading", "Getting Started" }
-                        Link {
-                            to: Route::home(),
-                            class: if active_component.is_none() && !catalog_active {
-                                "dx-docs-sidebar-link dx-docs-sidebar-link-active"
-                            } else {
-                                "dx-docs-sidebar-link"
-                            },
-                            onclick: close,
-                            span { class: "dx-sidebar-link-main",
-                                BookOpen { size: "14px", class: "dx-sidebar-item-icon" }
-                                span { class: "dx-sidebar-link-label", "Introduction" }
-                            }
-                        }
-                        Link {
-                            to: Route::catalog(),
-                            class: if catalog_active {
-                                "dx-docs-sidebar-link dx-docs-sidebar-link-active"
-                            } else {
-                                "dx-docs-sidebar-link"
-                            },
-                            onclick: close,
-                            span { class: "dx-sidebar-link-main",
-                                LayoutGrid { size: "14px", class: "dx-sidebar-item-icon" }
-                                span { class: "dx-sidebar-link-label", "Component Catalog" }
-                            }
-                            span { class: "dx-sidebar-count-pill", "{total_count}" }
-                        }
-                    }
-                }
-                if !any_matches {
-                    div { class: "dx-docs-sidebar-section",
-                        p { class: "dx-docs-sidebar-heading", "No components found" }
-                    }
-                }
-                for category in components::ComponentCategory::ALL {
-                    {
-                        let cat_label = category.label();
-                        let is_expanded =
-                            compact || !q.is_empty() || expanded().contains(&cat_label);
-                        let items: Vec<_> = components::DEMOS
-                            .iter()
-                            .filter(|c| components::category_of(c.name) == *category)
-                            .filter(|c| {
-                                q.is_empty()
-                                    || c.name.replace('_', " ").to_lowercase().contains(&q)
-                            })
-                            .collect();
-                        let item_count = items.len();
-                        if items.is_empty() {
-                            rsx! {}
-                        } else {
-                            rsx! {
-                                div { key: "{cat_label}", class: "dx-docs-sidebar-section",
-                                    button {
-                                        class: "dx-sidebar-cat-btn",
-                                        r#type: "button",
-                                        aria_expanded: is_expanded,
-                                        onclick: move |_| {
-                                            expanded.with_mut(|list| {
-                                                if let Some(pos) = list.iter().position(|c| *c == cat_label) {
-                                                    list.remove(pos);
-                                                } else {
-                                                    list.push(cat_label);
-                                                }
-                                            });
-                                        },
-                                        span { "{cat_label}" }
-                                        span { class: "dx-sidebar-cat-meta",
-                                            span { class: "dx-sidebar-cat-count", "{item_count}" }
-                                            span { class: "dx-sidebar-cat-toggle",
-                                                if is_expanded {
-                                                    ChevronDown { size: "13px" }
-                                                } else {
-                                                    ChevronRight { size: "13px" }
-                                                }
-                                            }
-                                        }
-                                    }
-                                    if is_expanded {
-                                        div { class: "dx-sidebar-cat-items",
-                                            for item in items {
-                                                Link {
-                                                    key: "{item.name}",
-                                                    to: Route::component(item.name),
-                                                    class: if active_component == Some(item.name) {
-                                                        "dx-docs-sidebar-link dx-docs-sidebar-link-active"
-                                                    } else {
-                                                        "dx-docs-sidebar-link"
-                                                    },
-                                                    title: item.name.replace('_', " "),
-                                                    onclick: close,
-                                                    span { class: "dx-sidebar-link-main",
-                                                        ComponentIcon { name: item.name }
-                                                        span { class: "dx-sidebar-link-label",
-                                                            {item.name.replace('_', " ")}
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        button {
-            class: "dx-docs-sidebar-toggle",
-            r#type: "button",
-            aria_label: "Open navigation",
-            aria_expanded: open(),
-            aria_controls: "dx-docs-sidebar-nav",
-            onclick: move |_| open.set(true),
-            Menu { size: "18" }
-            span { "Menu" }
         }
     }
 }
@@ -475,6 +422,7 @@ pub(crate) fn CopyCommandButton(
 ) -> Element {
     let mut copied = use_signal(|| false);
     let aria_label = label.unwrap_or_else(|| format!("Copy command {command}"));
+    let cmd_for_click = command.clone();
 
     rsx! {
         button {
@@ -483,8 +431,10 @@ pub(crate) fn CopyCommandButton(
             aria_label: "{aria_label}",
             "data-copied": copied,
             "data-copy-text": "{command}",
-            "onclick": "navigator.clipboard.writeText(this.dataset.copyText);",
-            onclick: move |_| copied.set(true),
+            onclick: move |_| {
+                browser::copy_text(&cmd_for_click);
+                copied.set(true);
+            },
             if copied() {
                 Check { width: "14px", height: "14px" }
             } else {
