@@ -11,8 +11,12 @@ pub fn Demo() -> Element {
         div { style: "display: flex; flex-direction: column; gap: 1.15rem; align-items: center; width: 100%;",
             Pagination { variant: PaginationVariant::Pill, size: PaginationSize::Md,
                 PaginationContent {
-                    PaginationFirst { disabled: page() <= 1, onclick: move |_| page.set(1) }
-                    PaginationPrevious { disabled: page() <= 1, onclick: move |_| page.set(page().saturating_sub(1).max(1)) }
+                    PaginationItem {
+                        PaginationFirst { disabled: page() <= 1, onclick: move |_| page.set(1) }
+                    }
+                    PaginationItem {
+                        PaginationPrevious { disabled: page() <= 1, onclick: move |_| page.set(page().saturating_sub(1).max(1)) }
+                    }
                     for token in compute_page_range(page(), total_pages, 1, 1) {
                         match token {
                             PaginationToken::Page(p) => rsx! {
@@ -29,8 +33,12 @@ pub fn Demo() -> Element {
                             },
                         }
                     }
-                    PaginationNext { disabled: page() >= total_pages, onclick: move |_| page.set((page() + 1).min(total_pages)) }
-                    PaginationLast { disabled: page() >= total_pages, onclick: move |_| page.set(total_pages) }
+                    PaginationItem {
+                        PaginationNext { disabled: page() >= total_pages, onclick: move |_| page.set((page() + 1).min(total_pages)) }
+                    }
+                    PaginationItem {
+                        PaginationLast { disabled: page() >= total_pages, onclick: move |_| page.set(total_pages) }
+                    }
                 }
             }
             div { style: "display: flex; flex-wrap: wrap; align-items: center; gap: 1rem;",
