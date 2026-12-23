@@ -19,9 +19,9 @@
 
 .dx-app-shell .dx-window-canvas {
   display: flex;
-  justify-content: center;
   width: 100%;
   min-width: 0;
+  justify-content: center;
   padding: 28px 20px;
 }
 
@@ -31,11 +31,11 @@
 
 .dx-app-shell .dx-stage-inner {
   display: flex;
+  width: 100%;
+  min-width: 0;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 100%;
-  min-width: 0;
 }
 
 .dx-app-shell .dx-preview-navbar {
