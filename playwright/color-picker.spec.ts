@@ -149,9 +149,12 @@ test('clicking outside closes the color picker popover', async ({ page }) => {
 });
 
 test('clicking the color area updates saturation and value', async ({ page }) => {
+  // Keep the popover color area inside the viewport (Firefox ignores mouse clicks below 720px).
+  await page.setViewportSize({ width: 1280, height: 1080 });
   await openPicker(page);
 
   const area = page.locator('[role="group"]').filter({ has: page.getByLabel('Color area') }).last();
+  await area.scrollIntoViewIfNeeded();
   const sInput = page.locator('input[aria-label="Saturation"]');
   const vInput = page.locator('input[aria-label="Value"]');
 
