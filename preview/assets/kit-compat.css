@@ -12,7 +12,7 @@
   min-width: 0;
 }
 
-.dx-app-shell .kit-rail-cmd-text {
+.dx-app-shell [class~="kit-rail-cmd-text"] {
   overflow: hidden;
   text-overflow: ellipsis;
 }
