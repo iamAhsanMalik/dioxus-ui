@@ -7,8 +7,9 @@ async function openPicker(page: Page) {
   await page.goto(PAGE_URL, { timeout: PAGE_TIMEOUT });
   await page.waitForLoadState('networkidle');
 
-  // The color picker button's aria-label contains the current hex.
-  const button = page.getByRole('button', { name: /Color picker/i }).first();
+  // Scope to the preview frame so we don't match the sidebar's "Color Picker" button.
+  const frame = page.locator('#component-preview-frame');
+  const button = frame.getByRole('button', { name: /Color picker/i }).first();
   await expect(button).toBeVisible();
   await button.click();
   await expect(button).toHaveAttribute('aria-expanded', 'true');
