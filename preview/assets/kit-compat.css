@@ -12,6 +12,32 @@
   min-width: 0;
 }
 
+.dx-app-shell .kit-rail-cmd-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dx-app-shell .dx-window-canvas {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  padding: 28px 20px;
+}
+
+.dx-app-shell .dx-window-canvas-compact {
+  padding: 20px 16px;
+}
+
+.dx-app-shell .dx-stage-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+}
+
 .dx-app-shell .dx-preview-navbar {
   position: sticky;
   z-index: 60;
