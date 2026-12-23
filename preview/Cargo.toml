@@ -12,6 +12,7 @@ dioxus-icons.workspace = true
 dioxus-primitives.workspace = true
 dioxus-i18n.workspace = true
 dioxus-timers.workspace = true
+dx-docs-kit = { git = "https://github.com/iamAhsanMalik/docs-kit", rev = "e909b57e17e5f7f343be40f34a4a78bd02af4484", default-features = false }
 fastrand = { version = "2", features = ["js"] }
 palette = "0.7.6"
 unic-langid = { version = "0.9", features = ["macros"] }

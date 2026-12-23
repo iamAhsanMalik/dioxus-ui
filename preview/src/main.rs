@@ -9,7 +9,6 @@ use unic_langid::langid;
 
 mod components;
 mod dashboard;
-mod icons;
 mod layout;
 mod pages;
 mod shell;
@@ -107,9 +106,8 @@ pub fn App() -> Element {
         document::Link { rel: "stylesheet", href: asset!("/assets/tailwind.css") }
         document::Link { rel: "stylesheet", href: asset!("/assets/main.css") }
         document::Link { rel: "stylesheet", href: dioxus_components::THEME }
-        document::Link { rel: "stylesheet", href: asset!("/assets/linear-shell.css") }
         document::Link { rel: "stylesheet", href: asset!("/assets/docs-polish.css") }
-        document::Link { rel: "stylesheet", href: asset!("/assets/language-select.css") }
+        document::Link { rel: "stylesheet", href: asset!("/assets/kit-compat.css") }
         Router::<Route> {}
     }
 }

@@ -1,0 +1,103 @@
+/* Bridge dioxus-ui semantic tokens with dx-docs-kit's live accent/theme tokens
+   and ensure legacy unlayered layout rules in main.css do not fight DocsShell. */
+
+.dx-app-shell {
+  --dx-accent: var(--kit-accent);
+  --dx-accent-soft: var(--kit-accent-soft);
+  --dx-accent-fg: var(--kit-accent-fg);
+}
+
+.dx-app-shell .dx-route-outlet {
+  width: 100%;
+  min-width: 0;
+}
+
+.dx-app-shell [class~="kit-rail-cmd-text"] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dx-app-shell .dx-window-canvas {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  justify-content: center;
+  padding: 28px 20px;
+}
+
+.dx-app-shell .dx-window-canvas-compact {
+  padding: 20px 16px;
+}
+
+.dx-app-shell .dx-stage-inner {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.dx-app-shell .dx-preview-navbar {
+  position: sticky;
+  z-index: 60;
+  top: 0;
+  width: 100%;
+  height: 54px;
+  padding: 0;
+  border-bottom: 1px solid var(--kit-border);
+  background: var(--kit-navbar-bg);
+}
+
+.dx-app-shell .dx-docs-layout {
+  display: grid;
+  width: 100%;
+  max-width: 100%;
+  min-height: calc(100dvh - 54px);
+  padding: 0;
+  margin: 0;
+  gap: 0;
+  grid-template-columns: 256px minmax(0, 1fr) 244px;
+}
+
+.dx-app-shell .dx-docs-layout.dx-docs-layout-compact {
+  grid-template-columns: 58px minmax(0, 1fr) 244px;
+}
+
+.dx-app-shell .dx-component-page {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  margin: 0;
+}
+
+.dx-app-shell .dx-catalog-grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (width <= 1180px) {
+  .dx-app-shell .dx-docs-layout {
+    grid-template-columns: 236px minmax(0, 1fr);
+  }
+
+  .dx-app-shell .dx-docs-layout.dx-docs-layout-compact {
+    grid-template-columns: 58px minmax(0, 1fr);
+  }
+
+  .dx-app-shell .dx-catalog-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width <= 820px) {
+  .dx-app-shell .dx-docs-layout,
+  .dx-app-shell .dx-docs-layout.dx-docs-layout-compact {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dx-app-shell .dx-catalog-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
