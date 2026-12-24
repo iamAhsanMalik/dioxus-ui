@@ -29,7 +29,12 @@ dioxus-primitives = { git = "https://github.com/iamAhsanMalik/dioxus-ui" }
 dioxus-components = { git = "https://github.com/iamAhsanMalik/dioxus-ui" }"#;
 
 const HERO_PREVIEW_CODE: &str = r#"use dioxus::prelude::*;
-use dioxus_components::{Badge, Button, Progress, Switch};
+use dioxus_components::{
+    badge::{Badge, BadgeStyle, BadgeVariant},
+    button::Button,
+    progress::Progress,
+    switch::Switch,
+};
 
 #[component]
 pub fn ReleaseReadinessCard() -> Element {
@@ -77,7 +82,7 @@ pub fn ReleaseReadinessCard() -> Element {
 const QUICKSTART_TABS: &[CodeTab] = &[
     CodeTab {
         label: "CLI",
-        code: r#"# List all 82 styled components in the registry
+        code: r#"# List all 89 styled components in the registry
 dx components list
 
 # Copy compound components + CSS directly into your crate
@@ -93,14 +98,20 @@ dioxus-components = { git = "https://github.com/iamAhsanMalik/dioxus-ui" }"#,
     CodeTab {
         label: "dialog.rs",
         code: r#"use dioxus::prelude::*;
-use dioxus_components::{Button, Dialog};
+use dioxus_components::{
+    button::Button,
+    compound::Dialog,
+};
 
 #[component]
 fn App() -> Element {
+    let mut open = use_signal(|| false);
     rsx! {
         document::Link { rel: "stylesheet", href: dioxus_components::THEME }
+        Button { onclick: move |_| open.set(true), "Open Dialog" }
         Dialog::Root {
-            Dialog::Trigger { Button { "Open Dialog" } }
+            open: open(),
+            on_open_change: move |v| open.set(v),
             Dialog::Content {
                 Dialog::Title { "Welcome to Dioxus Ui" }
                 Dialog::Description {
@@ -114,10 +125,10 @@ fn App() -> Element {
     CodeTab {
         label: "theming.css",
         code: r#"/* Toggle light/dark & accent presets on <html> */
-:root[data-theme="dark"][data-accent="ocean"] {
-  --dx-accent: #38bdf8;
-  --dx-accent-fg: #082f49;
-  --dx-focus-ring: rgb(56 189 248 / 38%);
+html[data-theme="dark"][data-accent="ocean"] {
+  --dx-accent: #5e6ad2;
+  --dx-accent-fg: #ffffff;
+  --dx-focus-ring: rgb(94 106 210 / 50%);
 }"#,
     },
 ];
@@ -131,12 +142,12 @@ document::Link { rel: "stylesheet", href: dioxus_components::THEME }
 
 const LANDING_METRICS: &[MetricItem] = &[
     MetricItem {
-        value: "82",
+        value: "89",
         label: "Styled Components",
         detail: Some("Compound API + CSS tokens"),
     },
     MetricItem {
-        value: "76",
+        value: "78",
         label: "Headless Primitives",
         detail: Some("Unstyled WAI-ARIA behavior"),
     },
@@ -241,9 +252,9 @@ pub(crate) fn Home(iframe: Option<bool>, dark_mode: Option<bool>) -> Element {
             LandingHero {
                 eyebrow: Some("Dioxus 0.8 · Zero document::eval · Compound API"),
                 title: "Build modern interfaces with Dioxus Ui.",
-                description: "82 styled compound components and 76 headless WAI-ARIA primitives for Dioxus 0.8. Browse visually, switch Light/Dark & accent themes live, and ship to Web, Desktop, Mobile, and Blitz.",
+                description: "89 styled compound components and 78 headless WAI-ARIA primitives for Dioxus 0.8. Browse visually, switch Light/Dark & accent themes live, and ship to Web, Desktop, Mobile, and Blitz.",
                 command: Some("dx components list"),
-                primary_label: "Explore 82 Components →",
+                primary_label: "Explore 89 Components →",
                 on_primary: move |_| {
                     let _ = nav.push(Route::catalog());
                 },
@@ -275,7 +286,7 @@ pub(crate) fn Home(iframe: Option<bool>, dark_mode: Option<bool>) -> Element {
             div { class: "kit-bento-grid",
                 FeatureCard {
                     eyebrow: "Layer 1",
-                    title: "76 Headless Primitives",
+                    title: "78 Headless Primitives",
                     description: "dioxus-primitives provides unstyled WAI-ARIA behavior, roving tabindex, focus traps, and reactive signals with zero document::eval.",
                     on_click: move |_| {
                         let _ = nav.push(Route::docs());
@@ -283,7 +294,7 @@ pub(crate) fn Home(iframe: Option<bool>, dark_mode: Option<bool>) -> Element {
                 }
                 FeatureCard {
                     eyebrow: "Layer 2",
-                    title: "82 Styled Compound Components",
+                    title: "89 Styled Compound Components",
                     description: "Clean namespaced APIs (Dialog::Root, DataGrid::Root, Form::Root, Tabs::Root) copied into your tree via dx components add.",
                     on_click: move |_| {
                         let _ = nav.push(Route::catalog());
@@ -352,7 +363,7 @@ pub(crate) fn Home(iframe: Option<bool>, dark_mode: Option<bool>) -> Element {
                         p { "Mount dioxus_components::THEME at your App root for instant Light/Dark and accent token support." }
                     }
                     Step { number: "3", title: "Compose compound primitives in RSX",
-                        p { "Use Dialog::Root, DataGrid::Root, Tabs::Root, and 79 more accessible components with full ownership of every CSS rule." }
+                        p { "Use Dialog::Root, DataGrid::Root, Tabs::Root, and 86 more accessible components with full ownership of every CSS rule." }
                     }
                 }
                 CodeTabs { tabs: QUICKSTART_TABS }
@@ -518,7 +529,7 @@ pub(crate) fn Docs(dark_mode: Option<bool>) -> Element {
                 eyebrow: "Docs / Introduction",
                 badge: Some("Dioxus 0.8"),
                 title: "Build with Dioxus Ui",
-                description: "Dioxus Ui ships 76 headless WAI-ARIA primitives and 82 styled compound components with zero document::eval calls. Use the CLI for full source ownership or depend on the crates directly.",
+                description: "Dioxus Ui ships 78 headless WAI-ARIA primitives and 89 styled compound components with zero document::eval calls. Use the CLI for full source ownership or depend on the crates directly.",
             }
             section { id: "how-it-works", class: "dx-doc-section",
                 h2 { "How it works" }
