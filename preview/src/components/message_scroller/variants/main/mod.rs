@@ -1,4 +1,5 @@
 use dioxus::prelude::*;
+use dioxus_components::button::{Button, ButtonSize, ButtonVariant};
 use dioxus_components::MessageScroller;
 
 #[component]
@@ -11,18 +12,7 @@ pub fn Demo() -> Element {
     let mut unread = use_signal(|| 2usize);
 
     rsx! {
-        div { class: "w-full max-w-lg rounded-xl border border-border bg-surface p-5 shadow-sm",
-            div { class: "mb-3 flex items-center justify-between gap-3",
-                div {
-                    h3 { class: "text-sm font-semibold text-foreground", "Live Stream Viewport" }
-                    p { class: "mt-0.5 text-xs text-foreground-muted",
-                        "Auto-scrolling message log with unread jump-to-bottom pill."
-                    }
-                }
-                span { class: "rounded-full border border-border bg-surface-subtle px-2.5 py-0.5 font-mono text-[11px] font-medium text-foreground-muted",
-                    "{messages().len()} msgs"
-                }
-            }
+        div { class: "flex w-full max-w-md flex-col gap-3",
             MessageScroller::Root {
                 item_count: messages().len(),
                 unread_count: unread(),
@@ -38,17 +28,18 @@ pub fn Demo() -> Element {
                 }
                 MessageScroller::JumpToBottom {}
             }
-            div { class: "mt-3 flex items-center justify-between border-t border-border pt-3",
-                span { class: "text-xs text-foreground-muted",
+            div { class: "flex items-center justify-between gap-3",
+                span { class: "font-mono text-xs tabular-nums text-foreground-muted",
                     if unread() > 0 {
-                        "{unread()} unread below"
+                        "{unread()} unread · {messages().len()} total"
                     } else {
-                        "Caught up"
+                        "Caught up · {messages().len()} total"
                     }
                 }
-                button {
+                Button {
                     r#type: "button",
-                    class: "rounded-md border border-border bg-surface-subtle px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-surface-hover",
+                    variant: ButtonVariant::Outline,
+                    size: ButtonSize::Sm,
                     onclick: move |_| {
                         let next = messages().len() + 1;
                         messages.with_mut(|list| list.push(format!("Message #{next}: New reply")));
