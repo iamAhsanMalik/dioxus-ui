@@ -62,10 +62,15 @@ pub fn Demo() -> Element {
                     }
                 }
             }
-
-            if let Some(item) = selected_item() {
-                span { class: "rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-foreground-muted",
-                    "Selected: {item}"
+            div { class: "flex min-h-7 items-center justify-center",
+                if let Some(item) = selected_item() {
+                    span { class: "rounded-full border border-border bg-surface px-3 py-0.5 text-xs font-medium text-foreground-muted",
+                        "Selected: {item}"
+                    }
+                } else {
+                    span { class: "text-xs text-foreground-subtle",
+                        "Right-click the target area to open actions."
+                    }
                 }
             }
         }

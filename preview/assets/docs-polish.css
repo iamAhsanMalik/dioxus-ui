@@ -283,8 +283,8 @@
   width: 1.35rem;
   height: 1.35rem;
   border: 2px solid var(--primary-color-6);
-  border-top-color: var(--secondary-color-2);
   border-radius: 9999px;
+  border-top-color: var(--secondary-color-2);
   animation: dx-demo-spin 0.7s linear infinite;
 }
 
