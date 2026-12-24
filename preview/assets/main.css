@@ -1025,9 +1025,9 @@
 
 .dx-thumb-forms {
   display: flex;
+  width: 82%;
   flex-direction: column;
   gap: 5px;
-  width: 82%;
 }
 
 .dx-thumb-field-label {
@@ -1071,17 +1071,17 @@
 
 .dx-thumb-media {
   display: flex;
+  width: 82%;
   align-items: center;
   gap: 8px;
-  width: 82%;
 }
 
 .dx-thumb-play-dot {
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
   width: 22px;
   height: 22px;
+  align-items: center;
+  justify-content: center;
   border-radius: 999px;
   background-color: var(--dx-accent);
   color: var(--dx-accent-fg);
@@ -1090,17 +1090,17 @@
 
 .dx-thumb-disclosure {
   display: flex;
+  width: 82%;
   flex-direction: column;
   gap: 6px;
-  width: 82%;
 }
 
 .dx-thumb-disclosure-row {
   display: flex;
   align-items: center;
-  gap: 6px;
   color: var(--secondary-color-5);
   font-size: 0.65rem;
+  gap: 6px;
 }
 
 .dx-thumb-disclosure-open {
@@ -1109,29 +1109,29 @@
 
 .dx-thumb-modal-backdrop {
   display: flex;
-  align-items: center;
-  justify-content: center;
   width: 100%;
   height: 100%;
+  align-items: center;
+  justify-content: center;
   border-radius: 8px;
   background-color: rgb(0 0 0 / 18%);
 }
 
 .dx-thumb-modal-card {
   display: flex;
-  flex-direction: column;
-  gap: 5px;
   width: 78%;
+  flex-direction: column;
   padding: 7px 9px;
   border: 1px solid var(--primary-color-6);
   border-radius: 7px;
   background-color: var(--primary-color-2);
   box-shadow: 0 6px 16px rgb(0 0 0 / 28%);
+  gap: 5px;
 }
 
 .dx-thumb-modal-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 5px;
   margin-top: 2px;
+  gap: 5px;
 }
