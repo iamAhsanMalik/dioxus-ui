@@ -150,7 +150,7 @@ html[data-accent="ocean"] {
 
 html[data-accent="emerald"] {
   --dx-accent: var(--dark, #10b981) var(--light, #059669);
-  --dx-accent-fg: #fff;
+  --dx-accent-fg: var(--dark, #052e16) var(--light, #fff);
   --dx-accent-soft: var(--dark, rgb(16 185 129 / 18%)) var(--light, rgb(5 150 105 / 11%));
   --focused-border-color: var(--dark, #10b981) var(--light, #059669);
   --dx-focus-ring: var(--dark, rgb(16 185 129 / 50%)) var(--light, rgb(5 150 105 / 50%));
