@@ -504,28 +504,28 @@ pub fn Demo() -> Element {
 
             // Live KPI summary strip
             div { class: "grid grid-cols-2 gap-3 sm:grid-cols-4",
-                div { class: "rounded-lg border border-border bg-surface-subtle p-3",
-                    span { class: "text-[11px] font-medium text-foreground-muted", "Visible Rows" }
-                    div { class: "mt-1 font-mono text-lg font-semibold tabular-nums text-foreground",
+                div { class: "min-w-0 rounded-lg border border-border bg-surface-subtle p-3",
+                    span { class: "text-[11px] font-medium text-foreground-muted", style: "white-space: nowrap;", "Visible Rows" }
+                    div { class: "mt-1 font-mono text-base font-semibold tabular-nums text-foreground", style: "white-space: nowrap;",
                         "{visible_count} · {active_members} active"
                     }
                 }
-                div { class: "rounded-lg border border-border bg-surface-subtle p-3",
-                    span { class: "text-[11px] font-medium text-foreground-muted", "Avg Rating" }
-                    div { class: "mt-1 flex items-center gap-1.5 font-mono text-lg font-semibold tabular-nums text-foreground",
+                div { class: "min-w-0 rounded-lg border border-border bg-surface-subtle p-3",
+                    span { class: "text-[11px] font-medium text-foreground-muted", style: "white-space: nowrap;", "Avg Rating" }
+                    div { class: "mt-1 flex items-center gap-1.5 font-mono text-base font-semibold tabular-nums text-foreground", style: "white-space: nowrap;",
                         "{avg_rating:.1} / 5"
                         span { class: "text-amber-500", Star { size: "14" } }
                     }
                 }
-                div { class: "rounded-lg border border-border bg-surface-subtle p-3",
-                    span { class: "text-[11px] font-medium text-foreground-muted", "Avg Capacity" }
-                    div { class: "mt-1 font-mono text-lg font-semibold tabular-nums text-foreground",
+                div { class: "min-w-0 rounded-lg border border-border bg-surface-subtle p-3",
+                    span { class: "text-[11px] font-medium text-foreground-muted", style: "white-space: nowrap;", "Avg Capacity" }
+                    div { class: "mt-1 font-mono text-base font-semibold tabular-nums text-foreground", style: "white-space: nowrap;",
                         "{avg_util:.0}%"
                     }
                 }
-                div { class: "rounded-lg border border-border bg-surface-subtle p-3",
-                    span { class: "text-[11px] font-medium text-foreground-muted", "Score (Avg · Sum)" }
-                    div { class: "mt-1 font-mono text-lg font-semibold tabular-nums text-foreground",
+                div { class: "min-w-0 rounded-lg border border-border bg-surface-subtle p-3",
+                    span { class: "text-[11px] font-medium text-foreground-muted", style: "white-space: nowrap;", "Score (Avg · Sum)" }
+                    div { class: "mt-1 font-mono text-base font-semibold tabular-nums text-foreground", style: "white-space: nowrap;",
                         "{avg_score:.1} · {total_score}"
                     }
                 }
@@ -912,7 +912,7 @@ pub fn Demo() -> Element {
                     search_text: Some((|r: &TeamMember| {
                         format!("{} {} {} {} {}", r.name, r.role, r.department, r.status, r.location)
                     }) as fn(&TeamMember) -> String),
-                    search_placeholder: "Search by name, role, department, status, location...".to_string(),
+                    search_placeholder: "Search name, role, dept, status, location...".to_string(),
                     on_cell_edit: move |(row_id, col_id, value): (String, &'static str, String)| {
                         last_edit.set(format!("{row_id}:{col_id}={value}"));
                         event_log.set(format!("Inline edited row #{row_id} ({col_id}) → {value}"));
