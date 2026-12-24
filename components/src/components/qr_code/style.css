@@ -6,6 +6,18 @@
   gap: 0.5rem;
 }
 
+.dx-qr-code[data-size="sm"] {
+  --dx-qr-size: 128px;
+}
+
+.dx-qr-code[data-size="md"] {
+  --dx-qr-size: 192px;
+}
+
+.dx-qr-code[data-size="lg"] {
+  --dx-qr-size: 256px;
+}
+
 .dx-qr-code[data-variant="card"] {
   padding: 1rem;
   border: 1px solid var(--light, var(--primary-color-6)) var(--dark, var(--primary-color-7));
@@ -36,7 +48,7 @@
 
 .dx-qr-overlay {
   position: absolute;
-  top: 50%;
+  top: calc(var(--dx-qr-size, 192px) / 2);
   left: 50%;
   display: inline-flex;
   min-width: 2.25rem;
