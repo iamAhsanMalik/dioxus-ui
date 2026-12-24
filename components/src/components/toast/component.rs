@@ -2,8 +2,8 @@ use dioxus::prelude::*;
 use dioxus_icons::lucide::{CircleAlert, CircleCheck, Info, TriangleAlert};
 use dioxus_primitives::Toast;
 pub use dioxus_primitives::Toast::{
-    ToastAction, ToastOptions, ToastPosition, ToastProgressKind, ToastType, ToastUpdate,
-    ToastVariant,
+    use_toast, ToastAction, ToastOptions, ToastPosition, ToastProgressKind, ToastType, ToastUpdate,
+    ToastVariant, Toasts,
 };
 use std::time::Duration;
 

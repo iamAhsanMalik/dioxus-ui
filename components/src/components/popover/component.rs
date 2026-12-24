@@ -150,6 +150,14 @@ pub struct PopoverContentProps {
     #[props(default)]
     pub loading_text: Option<String>,
 
+    /// Whether pressing Escape closes the popover. Defaults to `true`.
+    #[props(default = true)]
+    pub close_on_escape: bool,
+
+    /// Whether clicking outside the popover closes it. Defaults to `true`.
+    #[props(default = true)]
+    pub close_on_outside_click: bool,
+
     /// Additional HTML attributes.
     #[props(extends = GlobalAttributes)]
     pub attributes: Vec<Attribute>,
@@ -180,6 +188,8 @@ pub fn PopoverContent(props: PopoverContentProps) -> Element {
             id: props.id,
             side: props.side,
             align: props.align,
+            close_on_escape: props.close_on_escape,
+            close_on_outside_click: props.close_on_outside_click,
             attributes: merged,
             {props.children}
             if props.loading {
@@ -194,6 +204,38 @@ pub fn PopoverContent(props: PopoverContentProps) -> Element {
                     }
                 }
             }
+        }
+    }
+}
+
+/// Accessible title heading slot inside [`PopoverContent()`].
+#[component]
+pub fn PopoverTitle(props: Popover::TitleProps) -> Element {
+    let base = attributes!(h2 {
+        class: Styles::dx_popover_title,
+    });
+    let merged = merge_attributes(vec![base, props.attributes]);
+    rsx! {
+        Popover::Title {
+            id: props.id,
+            attributes: merged,
+            {props.children}
+        }
+    }
+}
+
+/// Accessible description slot inside [`PopoverContent()`].
+#[component]
+pub fn PopoverDescription(props: Popover::DescriptionProps) -> Element {
+    let base = attributes!(p {
+        class: Styles::dx_popover_description,
+    });
+    let merged = merge_attributes(vec![base, props.attributes]);
+    rsx! {
+        Popover::Description {
+            id: props.id,
+            attributes: merged,
+            {props.children}
         }
     }
 }
@@ -242,6 +284,7 @@ pub fn PopoverFooter(
 /// Close button slot inside [`PopoverContent()`].
 #[component]
 pub fn PopoverClose(
+    #[props(default)] disabled: ReadSignal<bool>,
     #[props(default)] on_click: Option<EventHandler<MouseEvent>>,
     #[props(extends = GlobalAttributes)]
     #[props(extends = button)]
@@ -261,6 +304,7 @@ pub fn PopoverClose(
 
     rsx! {
         Popover::Close {
+            disabled,
             onclick,
             attributes: merged,
             if has_children {

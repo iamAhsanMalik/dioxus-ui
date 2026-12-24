@@ -121,6 +121,18 @@ pub struct OtpInputProps {
     #[props(default)]
     pub helper_text: Option<String>,
 
+    /// Optional form field name submitted with the hidden input.
+    #[props(default)]
+    pub name: ReadSignal<Option<String>>,
+
+    /// Whether the OTP input is required for native form validation.
+    #[props(default)]
+    pub required: ReadSignal<bool>,
+
+    /// Whether the OTP input is read-only.
+    #[props(default)]
+    pub read_only: ReadSignal<bool>,
+
     /// Additional HTML attributes.
     #[props(extends = GlobalAttributes)]
     pub attributes: Vec<Attribute>,
@@ -158,6 +170,9 @@ pub fn OtpInput(props: OtpInputProps) -> Element {
                     disabled: is_disabled,
                     invalid: props.invalid,
                     aria_label: props.aria_label,
+                    name: props.name,
+                    required: props.required,
+                    read_only: props.read_only,
                     attributes: merged,
                     {props.children}
                 }
