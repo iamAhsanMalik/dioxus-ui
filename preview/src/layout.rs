@@ -38,7 +38,7 @@ const LOCALES: &[LocaleOption] = &[
 
 const ANNOUNCEMENT: Announcement = Announcement {
     badge: Some("Dioxus 0.8"),
-    text: "82 styled compound components & 76 headless WAI-ARIA primitives — zero document::eval, Blitz-ready.",
+    text: "89 styled compound components & 78 headless WAI-ARIA primitives — zero document::eval, Blitz-ready.",
     link_label: Some("Browse Catalog →"),
     href: None,
     page_id: Some("catalog"),
@@ -83,17 +83,17 @@ const FOOTER_COLUMNS: &[FooterColumn] = &[
         links: &[
             FooterLink {
                 label: "llms.txt ↗",
-                href: Some("./llms.txt"),
+                href: Some("https://iamahsanmalik.github.io/dioxus-ui/llms.txt"),
                 page_id: None,
             },
             FooterLink {
                 label: "llms-full.txt ↗",
-                href: Some("./llms-full.txt"),
+                href: Some("https://iamahsanmalik.github.io/dioxus-ui/llms-full.txt"),
                 page_id: None,
             },
             FooterLink {
                 label: "AI Skill (SKILL.md) ↗",
-                href: Some("./SKILL.md"),
+                href: Some("https://iamahsanmalik.github.io/dioxus-ui/SKILL.md"),
                 page_id: None,
             },
         ],
@@ -194,11 +194,7 @@ pub(crate) fn NavigationLayout() -> Element {
             initial_route.set(false);
             return;
         }
-        let eval = document::eval(
-            "let route = await dioxus.recv();
-            window.top.postMessage({ 'route': route }, '*');",
-        );
-        let _ = eval.send(route.to_string());
+        post_iframe_route(&route.to_string());
     });
 
     let in_iframe = Route::in_iframe().unwrap_or_default();
@@ -314,7 +310,7 @@ pub(crate) fn NavigationLayout() -> Element {
             version: "v0.8",
             layout_mode,
             page_title: Some(page_title),
-            meta_description: Some("82 accessible, zero-eval, compound UI components and 76 headless primitives for Dioxus 0.8."),
+            meta_description: Some("89 accessible, zero-eval, compound UI components and 78 headless primitives for Dioxus 0.8."),
             logo: Some(rsx! {
                 img {
                     src: asset!("/assets/dioxus_color.svg"),
@@ -340,10 +336,12 @@ pub(crate) fn NavigationLayout() -> Element {
             github_url: "https://github.com/iamAhsanMalik/dioxus-ui",
             quick_install,
             ai_skill_cmd: Some(AI_SKILL_CMD),
-            llms_txt_url: Some("./llms.txt"),
+            llms_txt_url: Some("https://iamahsanmalik.github.io/dioxus-ui/llms.txt"),
             rail_promo: Some(RAIL_PROMO),
             nav_groups: shell::nav_groups(),
             nav_items: shell::nav_items(),
+            nav_icons: shell::nav_icons(),
+            nav_group_icons: shell::nav_group_icons(),
             active_id,
             on_select: navigate_to,
             toc_items,
@@ -407,6 +405,54 @@ pub(crate) fn Navbar() -> Element {
     }
 }
 
+#[cfg(target_arch = "wasm32")]
+fn post_iframe_route(route: &str) {
+    if let Some(win) = web_sys::window() {
+        if let Ok(Some(top)) = win.top() {
+            let payload = wasm_bindgen::JsValue::from_str(&format!(
+                r#"{{"route":"{}"}}"#,
+                route.replace('\"', "\\\"")
+            ));
+            let _ = top.post_message(&payload, "*");
+        }
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn post_iframe_route(_route: &str) {}
+
+#[cfg(target_arch = "wasm32")]
+fn copy_parent_code_block() {
+    use wasm_bindgen::JsCast;
+    let Some(doc) = web_sys::window().and_then(|w| w.document()) else {
+        return;
+    };
+    let Some(active) = doc.active_element() else {
+        return;
+    };
+    let Some(parent) = active.parent_element() else {
+        return;
+    };
+    if let Ok(Some(pre)) = parent.query_selector("pre") {
+        if let Ok(el) = pre.dyn_into::<web_sys::HtmlElement>() {
+            let text = el.inner_text();
+            if !text.is_empty() {
+                browser::copy_text(&text);
+                return;
+            }
+        }
+    }
+    if let Some(text) = parent.text_content() {
+        let trimmed = text.trim();
+        if !trimmed.is_empty() {
+            browser::copy_text(trimmed);
+        }
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn copy_parent_code_block() {}
+
 #[component]
 pub(crate) fn CopyButton(#[props(extends=GlobalAttributes)] attributes: Vec<Attribute>) -> Element {
     let mut copied = use_signal(|| false);
@@ -417,8 +463,10 @@ pub(crate) fn CopyButton(#[props(extends=GlobalAttributes)] attributes: Vec<Attr
             r#type: "button",
             aria_label: "Copy code",
             "data-copied": copied,
-            "onclick": "const visiblePre = Array.from(this.parentNode.querySelectorAll('pre')).find((pre) => pre.offsetParent !== null); navigator.clipboard.writeText(visiblePre ? visiblePre.innerText : Array.from(this.parentNode.childNodes).filter((node) => node !== this).map((node) => node.textContent).join('').trim());",
-            onclick: move |_| copied.set(true),
+            onclick: move |_| {
+                copy_parent_code_block();
+                copied.set(true);
+            },
             ..attributes,
             if copied() {
                 Check { width: "16px", height: "16px" }
