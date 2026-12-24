@@ -28,7 +28,7 @@ pub fn Demo() -> Element {
     let mut text_align = use_signal(|| "left".to_string());
 
     rsx! {
-        div { class: "dx-toolbar-demo flex w-full max-w-lg flex-col gap-3 rounded-xl border border-border bg-surface-subtle p-5",
+        div { class: "dx-toolbar-demo flex w-full max-w-lg flex-col gap-3",
             Toolbar::Root { aria_label: "Text formatting",
                 Toolbar::Group {
                     ToggleToolbarButton {
@@ -73,7 +73,7 @@ pub fn Demo() -> Element {
                 }
             }
             p {
-                class: "m-0 rounded-lg border border-border bg-surface p-4 text-sm leading-relaxed text-foreground",
+                class: "m-0 min-h-20 rounded-lg border border-border bg-surface-subtle p-4 text-sm leading-relaxed text-foreground",
                 text_align: "{text_align}",
                 font_weight: if is_bold() { "bold" } else { "normal" },
                 font_style: if is_italic() { "italic" } else { "normal" },

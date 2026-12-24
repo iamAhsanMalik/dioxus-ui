@@ -21,13 +21,7 @@ pub fn Demo() -> Element {
     ];
 
     rsx! {
-        div { class: "flex w-full max-w-2xl flex-col gap-3 rounded-xl border border-border bg-surface-subtle p-5",
-            div { class: "flex flex-col gap-0.5",
-                span { class: "text-sm font-semibold text-foreground", "Release Walkthrough Player" }
-                span { class: "text-xs text-foreground-subtle",
-                    "Supports chapter jumps, quality switching, and Space / J / L / M / F shortcuts."
-                }
-            }
+        div { class: "w-full max-w-2xl",
             VideoPlayer::Root {
                 src: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4".to_string(),
                 title: Some("Dioxus UI Overview".to_string()),

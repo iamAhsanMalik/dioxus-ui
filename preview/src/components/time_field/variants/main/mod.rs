@@ -7,13 +7,7 @@ pub fn Demo() -> Element {
     let mut time = use_signal(|| TimeValue::new(9, 30, 0));
 
     rsx! {
-        div { class: "flex w-full max-w-xs flex-col gap-3 rounded-xl border border-border bg-surface-subtle p-5",
-            div { class: "flex flex-col gap-0.5",
-                span { class: "text-sm font-semibold text-foreground", "Daily standup" }
-                span { class: "text-xs text-foreground-subtle",
-                    "Type digits or use Up/Down arrows on each segment."
-                }
-            }
+        div { class: "flex flex-col items-center gap-3",
             TimeField::Root {
                 value: time(),
                 on_value_change: move |next| time.set(next),
@@ -23,7 +17,7 @@ pub fn Demo() -> Element {
                 TimeField::Period {}
             }
             p {
-                class: "m-0 text-xs font-medium tabular-nums text-foreground-muted",
+                class: "m-0 h-5 font-mono text-xs tabular-nums text-foreground-muted",
                 "data-time-demo-value": "{time().hour:02}:{time().minute:02}",
                 "Selected: {time().hour:02}:{time().minute:02}"
             }
