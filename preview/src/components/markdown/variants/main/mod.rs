@@ -1,4 +1,5 @@
 use dioxus::prelude::*;
+use dioxus_components::button::{Button, ButtonSize, ButtonVariant};
 use dioxus_components::Markdown;
 
 const SAMPLE_RFC: &str = r##"# Release 0.8 Migration Notes
@@ -34,19 +35,18 @@ pub fn Demo() -> Element {
     let mut show_toc = use_signal(|| true);
 
     rsx! {
-        div { class: "flex w-full max-w-2xl flex-col gap-3 rounded-xl border border-border bg-surface-subtle p-5",
-            div { class: "flex items-center justify-between gap-2",
-                div { class: "flex flex-col gap-0.5",
-                    span { class: "text-sm font-semibold text-foreground", "Technical Document Renderer" }
-                    span { class: "text-xs text-foreground-subtle",
-                        "Includes callouts, task lists, code copy button, and safe anchor links."
-                    }
-                }
-                button {
+        div { class: "flex w-full max-w-2xl flex-col gap-3",
+            div { class: "flex items-center justify-end",
+                Button {
                     r#type: "button",
-                    class: "rounded-md border border-border bg-surface px-2.5 py-1 text-xs font-medium text-foreground hover:bg-surface-hover",
+                    variant: ButtonVariant::Outline,
+                    size: ButtonSize::Sm,
                     onclick: move |_| show_toc.toggle(),
-                    if show_toc() { "Hide TOC" } else { "Show TOC" }
+                    if show_toc() {
+                        "Hide TOC"
+                    } else {
+                        "Show TOC"
+                    }
                 }
             }
             Markdown::Root {
