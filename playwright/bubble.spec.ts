@@ -7,10 +7,11 @@ test("Bubble renders start/end placement, streaming state, and typing indicator"
     timeout: 20 * 60 * 1000,
   });
 
-  const bubbles = page.locator("[data-bubble-root]");
+  const frame = page.locator("#component-preview-frame").first();
+  const bubbles = frame.locator("[data-bubble-root]");
   await expect(bubbles).toHaveCount(2);
   await expect(bubbles.nth(0)).toHaveAttribute("data-placement", "end");
   await expect(bubbles.nth(1)).toHaveAttribute("data-placement", "start");
   await expect(bubbles.nth(1)).toHaveAttribute("aria-busy", "true");
-  await expect(page.getByRole("status", { name: "Assistant is typing" })).toBeVisible();
+  await expect(frame.getByRole("status", { name: "Assistant is typing" })).toBeVisible();
 });

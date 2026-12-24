@@ -7,8 +7,9 @@ test("Field binds label, description, error, and aria-invalid to control", async
     timeout: 20 * 60 * 1000,
   });
 
-  const input = page.getByLabel("Work email");
+  const frame = page.locator("#component-preview-frame").first();
+  const input = frame.getByLabel("Work email");
   await expect(input).toBeVisible();
   await expect(input).toHaveAttribute("aria-invalid", "true");
-  await expect(page.getByRole("alert")).toContainText("Please enter a valid work email.");
+  await expect(frame.getByRole("alert")).toContainText("Please enter a valid work email.");
 });

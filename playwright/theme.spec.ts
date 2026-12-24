@@ -8,8 +8,9 @@ test("ThemeProvider toggles theme mode and updates data-theme attribute", async 
     waitUntil: "networkidle",
   });
 
-  const provider = page.locator("[data-theme][data-theme-mode]").first();
-  const toggle = page.locator("[data-theme-toggle]");
+  const frame = page.locator("#component-preview-frame").first();
+  const provider = frame.locator("[data-theme][data-theme-mode]").first();
+  const toggle = frame.locator("[data-theme-toggle]");
 
   await expect(provider).toHaveAttribute("data-theme", "light");
   await expect(async () => {

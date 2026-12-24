@@ -7,13 +7,14 @@ test("Diff renders stats and toggles between Unified and Split modes", async ({
     timeout: 20 * 60 * 1000,
   });
 
-  const root = page.locator("[data-diff-root]");
+  const frame = page.locator("#component-preview-frame").first();
+  const root = frame.locator("[data-diff-root]");
   await expect(root).toHaveAttribute("data-mode", "unified");
-  await expect(page.locator("[data-diff-stats]")).toContainText("+2");
-  await expect(page.locator("[data-diff-stats]")).toContainText("-2");
+  await expect(frame.locator("[data-diff-stats]")).toContainText("+2");
+  await expect(frame.locator("[data-diff-stats]")).toContainText("-2");
 
-  const toggle = page.locator("[data-diff-mode-toggle]");
+  const toggle = frame.locator("[data-diff-mode-toggle]");
   await toggle.click();
   await expect(root).toHaveAttribute("data-mode", "split");
-  await expect(page.locator("[data-diff-split-row]").first()).toBeVisible();
+  await expect(frame.locator("[data-diff-split-row]").first()).toBeVisible();
 });
