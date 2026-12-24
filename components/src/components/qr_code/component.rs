@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 pub use dioxus_primitives::QrCode::{
-    encode_code128_bars, encode_qr_matrix, QrErrorCorrection, QrMatrix, QrPayload, QrShape,
-    QrStatus, QrTimerStyle,
+    encode_code128_bars, encode_qr_matrix, render_code128_svg, render_qr_svg, QrErrorCorrection,
+    QrMatrix, QrPayload, QrShape, QrStatus, QrTimerStyle,
 };
 use dioxus_primitives::{dioxus_attributes::attributes, merge_attributes, QrCode as Primitive};
 
@@ -158,6 +158,8 @@ pub fn QrCodeStatusOverlay(props: Primitive::StatusOverlayProps) -> Element {
     rsx! {
         Primitive::StatusOverlay {
             refresh_label: props.refresh_label,
+            passcode_placeholder: props.passcode_placeholder,
+            unlock_label: props.unlock_label,
             attributes: merged,
             children: props.children,
         }

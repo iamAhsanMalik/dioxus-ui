@@ -234,7 +234,7 @@ examples!(
     pdf_viewer[sidebar_and_controls],
     popover[variants_and_slots],
     progress[tones_and_circular],
-    qr_code[variants_and_secret, payloads_and_states],
+    qr_code[pay_and_receive, totp_authenticator, passcode_locked, scan_and_share, payloads_and_states, variants_and_secret],
     questionnaire[multi_step_and_validation],
     radio_group[cards_and_segmented],
     rating[variants_and_sizes],
