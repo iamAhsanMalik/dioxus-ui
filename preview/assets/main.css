@@ -509,8 +509,8 @@
 .dx-demos-card-cta {
   display: inline-flex;
   align-items: center;
-  margin-top: auto;
   padding-top: 0.5rem;
+  margin-top: auto;
   color: var(--dx-accent);
   font-size: 0.82rem;
   font-weight: 600;
@@ -869,13 +869,13 @@
 }
 
 .dx-preview-code-theme {
-  overflow-x: auto;
   border: 1px solid var(--primary-color-6);
   border-radius: 0.5rem;
   background-color: var(--primary-color-2);
   font-family: "Geist Mono", ui-monospace, monospace;
   font-size: 0.82rem;
   line-height: 1.6;
+  overflow-x: auto;
 }
 
 /* stylelint-disable-next-line selector-class-pattern */
