@@ -258,6 +258,75 @@ impl QrMatrix {
             .copied()
             .unwrap_or(false)
     }
+
+    /// Serializes this QR matrix to a standalone `<svg>` document string for export or download.
+    pub fn to_svg(
+        &self,
+        size_px: u32,
+        quiet_zone: u32,
+        shape: QrShape,
+        fg_color: &str,
+        bg_color: &str,
+    ) -> String {
+        let qz = (quiet_zone as usize).min(16);
+        let total = self.size + qz * 2;
+        let rx = match shape {
+            QrShape::Square => "0",
+            QrShape::Rounded => "0.3",
+            QrShape::Dots => "0.5",
+        };
+        let rendering = if shape == QrShape::Square {
+            "crispEdges"
+        } else {
+            "geometricPrecision"
+        };
+        let mut svg = format!(
+            r#"<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR code" width="{size_px}" height="{size_px}" viewBox="0 0 {total} {total}" shape-rendering="{rendering}"><rect x="0" y="0" width="{total}" height="{total}" fill="{bg_color}"/>"#
+        );
+        for y in 0..self.size {
+            for x in 0..self.size {
+                if self.get(x, y) {
+                    svg.push_str(&format!(
+                        r#"<rect x="{}" y="{}" width="1" height="1" rx="{rx}" fill="{fg_color}"/>"#,
+                        x + qz,
+                        y + qz
+                    ));
+                }
+            }
+        }
+        svg.push_str("</svg>");
+        svg
+    }
+}
+
+/// Encodes `value` and returns a standalone `<svg>` QR code string ready for download or export.
+pub fn render_qr_svg(
+    value: &str,
+    level: QrErrorCorrection,
+    size_px: u32,
+    quiet_zone: u32,
+    shape: QrShape,
+    fg_color: &str,
+    bg_color: &str,
+) -> String {
+    let matrix = encode_qr_matrix(value.as_bytes(), level);
+    matrix.to_svg(size_px, quiet_zone, shape, fg_color, bg_color)
+}
+
+/// Encodes an ASCII string into a standalone ISO/IEC 15417 Code 128-B `<svg>` barcode string.
+pub fn render_code128_svg(input: &str, height: u32, fg_color: &str, bg_color: &str) -> String {
+    let (total_w, bars) = encode_code128_bars(input);
+    let h = height.max(1);
+    let mut svg = format!(
+        r#"<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Code128 Barcode" width="100%" height="{h}" viewBox="0 0 {total_w} {h}" preserveAspectRatio="none" shape-rendering="crispEdges"><rect x="0" y="0" width="{total_w}" height="{h}" fill="{bg_color}"/>"#
+    );
+    for (bx, bw) in bars {
+        svg.push_str(&format!(
+            r#"<rect x="{bx}" y="0" width="{bw}" height="{h}" fill="{fg_color}"/>"#
+        ));
+    }
+    svg.push_str("</svg>");
+    svg
 }
 
 // Single-block Byte-mode capacity table for Versions 1..=6 (total_codewords, ec_codewords_per_block, blocks).
@@ -606,7 +675,7 @@ struct QrCtx {
     shape: ReadSignal<QrShape>,
     status: ReadSignal<QrStatus>,
     remaining_secs: ReadSignal<Option<u32>>,
-    total_secs: u32,
+    total_secs: Signal<u32>,
     on_refresh: Callback<()>,
     on_unlock: Callback<String>,
     fg_color: ReadSignal<String>,
@@ -688,6 +757,12 @@ pub fn Root(props: RootProps) -> Element {
             (props.status)()
         };
 
+    let mut total_secs_sig = use_signal(|| props.total_secs.max(1));
+    let target_total = props.total_secs.max(1);
+    if *total_secs_sig.peek() != target_total {
+        total_secs_sig.set(target_total);
+    }
+
     use_context_provider(|| QrCtx {
         value: props.value,
         matrix,
@@ -696,7 +771,7 @@ pub fn Root(props: RootProps) -> Element {
         shape: props.shape,
         status: props.status,
         remaining_secs: props.expires_in_secs,
-        total_secs: props.total_secs.max(1),
+        total_secs: total_secs_sig,
         on_refresh: props.on_refresh,
         on_unlock: props.on_unlock,
         fg_color: props.fg_color,
@@ -830,6 +905,12 @@ pub struct StatusOverlayProps {
     /// Label for the refresh button shown when expired. Defaults to `"Refresh QR"`.
     #[props(default = "Refresh QR".to_string())]
     pub refresh_label: String,
+    /// Placeholder text for the passcode input when locked. Defaults to `"Enter passcode"`.
+    #[props(default = "Enter passcode".to_string())]
+    pub passcode_placeholder: String,
+    /// Label for the unlock button when locked. Defaults to `"Unlock"`.
+    #[props(default = "Unlock".to_string())]
+    pub unlock_label: String,
     /// Additional attributes on the status overlay container.
     #[props(extends = GlobalAttributes)]
     pub attributes: Vec<Attribute>,
@@ -875,16 +956,22 @@ pub fn StatusOverlay(props: StatusOverlayProps) -> Element {
                 input {
                     r#type: "password",
                     inputmode: "numeric",
-                    placeholder: "Enter passcode",
+                    placeholder: "{props.passcode_placeholder}",
+                    aria_label: "{props.passcode_placeholder}",
                     value: "{pin}",
                     oninput: move |e: FormEvent| pin.set(e.value()),
+                    onkeydown: move |e: KeyboardEvent| {
+                        if e.key() == Key::Named(NamedKey::Enter) {
+                            ctx.on_unlock.call(pin());
+                        }
+                    },
                     "data-qr-passcode-input": "true",
                 }
                 button {
                     r#type: "button",
                     "data-qr-unlock": "true",
                     onclick: move |_| ctx.on_unlock.call(pin()),
-                    "Unlock"
+                    "{props.unlock_label}"
                 }
             }
         },
@@ -937,8 +1024,10 @@ pub fn Timer(props: TimerProps) -> Element {
         return rsx! {};
     };
     let expired = secs == 0;
+    let low = secs > 0 && secs <= 10;
+    let total = (ctx.total_secs)().max(1);
     let circ = 113.1_f64;
-    let frac = (secs as f64 / ctx.total_secs as f64).clamp(0.0, 1.0);
+    let frac = (secs as f64 / total as f64).clamp(0.0, 1.0);
     let dashoffset = circ * (1.0 - frac);
     let inline_style = props
         .radius
@@ -999,6 +1088,7 @@ pub fn Timer(props: TimerProps) -> Element {
             "data-qr-timer": "true",
             "data-timer-style": props.style.as_str(),
             "data-expired": expired.then_some("true"),
+            "data-low": low.then_some("true"),
             style: inline_style,
             ..props.attributes,
             {body}
@@ -1213,5 +1303,48 @@ mod tests {
         assert!(html.contains(r#"data-qr-barcode="true""#));
         assert!(html.contains("6204981204451908"));
         assert!(html.contains(r#"data-qr-secret-key="true""#));
+    }
+
+    #[test]
+    fn qr_svg_export_and_low_timer_attributes_work() {
+        let qr_svg = render_qr_svg(
+            "https://github.com/iamAhsanMalik/dioxus-ui",
+            QrErrorCorrection::High,
+            196,
+            2,
+            QrShape::Rounded,
+            "#0f172a",
+            "#ffffff",
+        );
+        assert!(qr_svg.starts_with(r#"<svg xmlns="http://www.w3.org/2000/svg""#));
+        assert!(qr_svg.contains(r#"rx="0.3""#));
+        assert!(qr_svg.ends_with("</svg>"));
+
+        let bc_svg = render_code128_svg("6204981204451908", 52, "#0f172a", "#ffffff");
+        assert!(bc_svg.contains("Code128 Barcode"));
+        assert!(bc_svg.ends_with("</svg>"));
+
+        #[component]
+        fn App() -> Element {
+            rsx! {
+                Root {
+                    value: "duitnow://pay?token=6204981204451908".to_string(),
+                    status: QrStatus::Locked,
+                    expires_in_secs: Some(8),
+                    total_secs: 60,
+                    Frame {}
+                    StatusOverlay {
+                        passcode_placeholder: "PIN (1234)".to_string(),
+                        unlock_label: "Verify".to_string(),
+                    }
+                    Timer { style: QrTimerStyle::FloatingBadge }
+                }
+            }
+        }
+
+        let html = dioxus_ssr::render_element(rsx! { App {} });
+        assert!(html.contains(r#"data-low="true""#));
+        assert!(html.contains("PIN (1234)"));
+        assert!(html.contains("Verify"));
     }
 }
