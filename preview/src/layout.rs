@@ -3,27 +3,11 @@ use crate::shell;
 use crate::theme;
 use crate::Route;
 use dioxus::prelude::*;
+use dioxus_i18n::prelude::i18n;
 use dioxus_icons::lucide::{Check, ChevronLeft, Copy};
 use dx_docs_kit::browser;
 use dx_docs_kit::prelude::*;
-
-const VERSIONS: &[VersionOption] = &[
-    VersionOption {
-        id: "v0.8",
-        label: "v0.8",
-        badge: Some("Latest"),
-    },
-    VersionOption {
-        id: "v0.9",
-        label: "v0.9",
-        badge: Some("Next"),
-    },
-    VersionOption {
-        id: "v0.7",
-        label: "v0.7",
-        badge: Some("Legacy"),
-    },
-];
+use unic_langid::langid;
 
 const LOCALES: &[LocaleOption] = &[
     LocaleOption {
@@ -52,11 +36,19 @@ const LOCALES: &[LocaleOption] = &[
     },
 ];
 
+const ANNOUNCEMENT: Announcement = Announcement {
+    badge: Some("Dioxus 0.8"),
+    text: "82 styled compound components & 76 headless WAI-ARIA primitives — zero document::eval, Blitz-ready.",
+    link_label: Some("Browse Catalog →"),
+    href: None,
+    page_id: Some("catalog"),
+};
+
 const RAIL_PROMO: RailPromo = RailPromo {
-    eyebrow: "DOCS ENGINE",
-    title: "Powered by dx-docs-kit",
-    description: "Conflict-free Linear/Geist docs & landing engine for Rust & Dioxus 0.8.",
-    cta_label: "Explore dx-docs-kit →",
+    eyebrow: "ADOREKA ECOSYSTEM",
+    title: "Built with dx-docs-kit",
+    description: "Zero-eval Dioxus 0.8 docs & landing shell paired with adoreka-charts.",
+    cta_label: "Explore docs-kit →",
     href: "https://iamahsanmalik.github.io/docs-kit/",
 };
 
@@ -115,13 +107,13 @@ const FOOTER_COLUMNS: &[FooterColumn] = &[
                 page_id: None,
             },
             FooterLink {
-                label: "dx-docs-kit ↗",
-                href: Some("https://iamahsanmalik.github.io/docs-kit/"),
+                label: "adoreka-charts ↗",
+                href: Some("https://iamahsanmalik.github.io/adoreka-charts/"),
                 page_id: None,
             },
             FooterLink {
-                label: "dioxus-charts ↗",
-                href: Some("https://iamahsanmalik.github.io/dioxus-charts/"),
+                label: "dx-docs-kit ↗",
+                href: Some("https://iamahsanmalik.github.io/docs-kit/"),
                 page_id: None,
             },
         ],
@@ -135,11 +127,15 @@ const HOME_TOC: &[TocEntry] = &[
     },
     TocEntry {
         id: "how-it-works",
-        label: "Two clean layers",
+        label: "Highlights",
     },
     TocEntry {
         id: "showcase",
         label: "Interactive showcase",
+    },
+    TocEntry {
+        id: "quickstart",
+        label: "Quickstart",
     },
 ];
 
@@ -151,6 +147,18 @@ const DOCS_TOC: &[TocEntry] = &[
     TocEntry {
         id: "add-a-component",
         label: "Add a component",
+    },
+    TocEntry {
+        id: "theming",
+        label: "Theming & Accents",
+    },
+    TocEntry {
+        id: "architecture",
+        label: "Architecture & Blitz",
+    },
+    TocEntry {
+        id: "accessibility",
+        label: "Accessibility & ARIA",
     },
     TocEntry {
         id: "recommended-workflow",
@@ -178,7 +186,6 @@ pub(crate) fn AppLayout() -> Element {
 #[component]
 pub(crate) fn NavigationLayout() -> Element {
     let mut initial_route = use_hook(|| CopyValue::new(true));
-    let mut active_version = use_signal(|| "v0.8");
     let mut active_locale = use_signal(|| "en");
 
     use_effect(move || {
@@ -282,35 +289,32 @@ pub(crate) fn NavigationLayout() -> Element {
         let _ = nav.push(target);
     };
 
-    let cur_ver = *active_version.read();
     let cur_loc = *active_locale.read();
-    let footer = (layout_mode == ShellMode::Landing).then(|| {
-        rsx! {
-            DocsFooter {
-                brand_name: "Dioxus Ui",
-                tagline: "Accessible, zero-eval compound UI primitives and styled components for Dioxus 0.8.",
-                columns: FOOTER_COLUMNS,
-                copyright: "MIT OR Apache-2.0 · Powered by dx-docs-kit",
-                logo: Some(rsx! {
-                    img {
-                        src: asset!("/assets/dioxus_color.svg"),
-                        alt: "Dioxus Logo",
-                        width: "18",
-                        height: "18",
-                    }
-                }),
-                on_select: navigate_to,
-            }
+    let footer = Some(rsx! {
+        DocsFooter {
+            brand_name: "Dioxus Ui",
+            tagline: "Accessible, zero-eval compound UI primitives and styled components for Dioxus 0.8.",
+            columns: FOOTER_COLUMNS,
+            copyright: "MIT OR Apache-2.0 · Built with dx-docs-kit",
+            logo: Some(rsx! {
+                img {
+                    src: asset!("/assets/dioxus_color.svg"),
+                    alt: "Dioxus Logo",
+                    width: "18",
+                    height: "18",
+                }
+            }),
+            on_select: navigate_to,
         }
     });
 
     rsx! {
         DocsShell {
             brand_name: "Dioxus Ui",
-            version: cur_ver,
+            version: "v0.8",
             layout_mode,
             page_title: Some(page_title),
-            meta_description: Some("80+ accessible, zero-eval, compound UI components for Dioxus 0.8."),
+            meta_description: Some("82 accessible, zero-eval, compound UI components and 76 headless primitives for Dioxus 0.8."),
             logo: Some(rsx! {
                 img {
                     src: asset!("/assets/dioxus_color.svg"),
@@ -320,12 +324,19 @@ pub(crate) fn NavigationLayout() -> Element {
                 }
             }),
             top_nav: shell::top_nav(),
-            versions: VERSIONS,
-            active_version: Some(cur_ver),
-            on_version_change: move |v| active_version.set(v),
+            announcement: Some(ANNOUNCEMENT),
             locales: LOCALES,
             active_locale: Some(cur_loc),
-            on_locale_change: move |code| active_locale.set(code),
+            on_locale_change: move |code: &'static str| {
+                active_locale.set(code);
+                let lang = match code {
+                    "fr" => langid!("fr-FR"),
+                    "es" => langid!("es-ES"),
+                    "de" => langid!("de-DE"),
+                    _ => langid!("en-US"),
+                };
+                i18n().set_language(lang);
+            },
             github_url: "https://github.com/iamAhsanMalik/dioxus-ui",
             quick_install,
             ai_skill_cmd: Some(AI_SKILL_CMD),

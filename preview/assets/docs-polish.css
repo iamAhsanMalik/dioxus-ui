@@ -1,7 +1,7 @@
 /* ==========================================================================
    Docs Shell & Preview Frame Polish
    Refines reading width, preview toolbar chrome, segmented Preview/Code tabs,
-   dot-grid stage canvas, flush code panels, and skill source viewer.
+   dot-grid stage canvas, flush code panels, hero preview card, and skill viewer.
    ========================================================================== */
 
 .dx-docs-page,
@@ -21,6 +21,93 @@
   box-sizing: border-box;
   padding: 2rem 2.25rem 4.5rem;
   margin: 0 auto;
+}
+
+.dx-hero-preview-stage {
+  display: flex;
+  width: 100%;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 0.5rem;
+}
+
+.dx-hero-preview-card {
+  display: flex;
+  width: 100%;
+  max-width: 420px;
+  box-sizing: border-box;
+  flex-direction: column;
+  padding: 1.15rem 1.25rem;
+  border: 1px solid var(--primary-color-6);
+  border-radius: 0.75rem;
+  background-color: var(--primary-color);
+  box-shadow: var(--light, 0 4px 16px rgb(0 0 0 / 6%)) var(--dark, none);
+  gap: 0.9rem;
+}
+
+.dx-hero-preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.dx-hero-preview-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.dx-hero-preview-title {
+  color: var(--secondary-color-1);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.dx-hero-preview-subtitle {
+  color: var(--secondary-color-5);
+  font-size: 0.76rem;
+  line-height: 1.3;
+}
+
+.dx-hero-preview-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.dx-hero-preview-progress-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--secondary-color-4);
+  font-size: 0.78rem;
+}
+
+.dx-hero-preview-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--primary-color-5);
+  border-radius: 0.5rem;
+  background-color: var(--primary-color-1);
+  gap: 0.75rem;
+}
+
+.dx-hero-preview-label {
+  color: var(--secondary-color-2);
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.dx-hero-preview-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
 }
 
 .dx-docs-page-header,

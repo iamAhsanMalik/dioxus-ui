@@ -106,12 +106,6 @@ pub fn top_nav() -> &'static [TopNavItem] {
                 href: None,
                 active_ids: &["demos"],
             },
-            TopNavItem {
-                id: "llms",
-                label: "llms.txt",
-                href: Some("./llms.txt"),
-                active_ids: &[],
-            },
         ]))
     })
 }
@@ -136,7 +130,7 @@ pub fn snapshot_stats() -> &'static [SnapshotStat] {
             },
             SnapshotStat {
                 label: "WCAG",
-                value: "2.1 AA",
+                value: "2.2 AA",
             },
         ]))
     })
