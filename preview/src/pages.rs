@@ -1498,6 +1498,7 @@ pub fn Skill(dark_mode: Option<bool>) -> Element {
                     "Coding-agent skill instructions for building with Dioxus Ui (compound API, theming, Blitz-safe CSS, and Playwright conventions)."
                 }
             }
+            h2 { class: "dx-component-variant-title", "Skill source" }
             pre { class: "dx-skill-source", "{SKILL_MD_SOURCE}" }
         }
     }
