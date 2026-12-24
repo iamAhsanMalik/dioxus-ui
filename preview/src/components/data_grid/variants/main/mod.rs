@@ -548,7 +548,7 @@ pub fn Demo() -> Element {
                         Funnel { size: "13" }
                         "Filters"
                         if active_filter_count > 0 {
-                            span { class: "rounded-full bg-foreground px-1.5 py-0.2 font-mono text-[10px] text-surface",
+                            span { class: "rounded-full bg-foreground px-1.5 py-0.5 font-mono text-[10px] text-surface",
                                 "{active_filter_count}"
                             }
                         }
