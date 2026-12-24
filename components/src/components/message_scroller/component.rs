@@ -1,4 +1,5 @@
 use dioxus::prelude::*;
+pub use dioxus_primitives::MessageScroller::{is_at_bottom, DEFAULT_FOLLOW_THRESHOLD_PX};
 use dioxus_primitives::{
     dioxus_attributes::attributes, merge_attributes, MessageScroller as ScrollerPrimitive,
 };

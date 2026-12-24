@@ -1,5 +1,6 @@
 use dioxus::prelude::*;
 use dioxus_primitives::ScrollArea;
+pub use dioxus_primitives::ScrollArea::{ScrollDirection, ScrollType};
 
 #[component]
 pub fn ScrollArea(props: ScrollArea::RootProps) -> Element {

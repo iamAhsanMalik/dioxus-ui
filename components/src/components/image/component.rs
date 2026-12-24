@@ -24,6 +24,7 @@ pub fn ImageImg(props: ImagePrimitive::ImgProps) -> Element {
             class: Styles::dx_image_img,
             src: props.src,
             alt: props.alt,
+            lazy: props.lazy,
             attributes: props.attributes,
         }
     }

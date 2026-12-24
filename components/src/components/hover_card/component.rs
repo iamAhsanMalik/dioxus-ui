@@ -39,6 +39,7 @@ pub fn HoverCardContent(props: HoverCard::PopupProps) -> Element {
             align: props.align,
             id: props.id,
             force_mount: props.force_mount,
+            close_on_escape: props.close_on_escape,
             attributes: props.attributes,
             {props.children}
         }

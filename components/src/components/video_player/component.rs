@@ -6,13 +6,13 @@ use dioxus_primitives::{
     dioxus_attributes::attributes,
     merge_attributes,
     Sound::{play_sound, SoundEvent},
-    VideoPlayer::{
-        self as VideoPlayerPrimitive, use_video_player, VideoChapter, VideoQuality,
-        VideoSubtitleTrack,
-    },
+    VideoPlayer::{self as VideoPlayerPrimitive},
 };
 
-pub use dioxus_primitives::VideoPlayer::{format_media_time, VideoPlayerContext};
+pub use dioxus_primitives::VideoPlayer::{
+    format_media_time, use_video_player, VideoChapter, VideoPlayerContext, VideoQuality,
+    VideoSubtitleTrack,
+};
 
 #[css_module("/src/components/video_player/style.css")]
 pub struct Styles;

@@ -2,18 +2,21 @@ use dioxus::prelude::*;
 use dioxus_icons::lucide::{ChevronLeft, ChevronRight, PanelLeft, RotateCw, ZoomIn, ZoomOut};
 use dioxus_primitives::{
     dioxus_attributes::attributes,
-    merge_attributes,
-    PdfViewer::{self as PdfViewerPrimitive, sanitize_pdf_url, use_pdf_viewer},
+    merge_attributes, PdfViewer as PdfViewerPrimitive,
     Sound::{play_sound, SoundEvent},
 };
 
-pub use dioxus_primitives::PdfViewer::{PdfFitMode, PdfViewMode, PdfViewerContext};
+pub use dioxus_primitives::PdfViewer::{
+    print_document, sanitize_pdf_url, use_pdf_viewer, NextPageTrigger, PdfFitMode, PdfViewMode,
+    PdfViewerContext, PrevPageTrigger, Root as PdfViewerRoot, RotateTrigger, SidebarToggle,
+    TriggerProps, Viewport, ViewportProps, ZoomInTrigger, ZoomOutTrigger,
+};
 
 #[css_module("/src/components/pdf_viewer/style.css")]
 pub struct Styles;
 
 fn trigger_print() {
-    PdfViewerPrimitive::print_document();
+    print_document();
 }
 
 /// Styled responsive PDF Viewer with page navigation, zoom, rotation, print/download, and thumbnail sidebar.
@@ -23,6 +26,9 @@ pub fn PdfViewer(
     #[props(default = "Document.pdf".to_string())] title: String,
     #[props(default = 1)] total_pages: usize,
     #[props(default = 1)] default_page: usize,
+    #[props(default = 1.0)] default_zoom: f32,
+    #[props(default = false)] default_sidebar_open: bool,
+    #[props(default = "PDF document viewer".to_string())] aria_label: String,
     #[props(default = "520px".to_string())] height: String,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
@@ -36,6 +42,9 @@ pub fn PdfViewer(
             src,
             total_pages,
             default_page,
+            default_zoom,
+            default_sidebar_open,
+            aria_label,
             attributes: merged,
             PdfViewerToolbar { title: title.clone() }
             div { class: Styles::dx_pdf_body, style: "height: {height};",
