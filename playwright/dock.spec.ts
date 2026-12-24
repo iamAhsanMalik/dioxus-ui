@@ -5,22 +5,23 @@ test("Dock switches tabs, zooms panes, and closes tabs", async ({ page }) => {
     timeout: 20 * 60 * 1000,
     waitUntil: "networkidle",
   });
+  const frame = page.locator("#component-preview-frame").first();
 
-  await expect(page.locator('[data-dock-panel="files"]')).toBeVisible();
+  await expect(frame.locator('[data-dock-panel="files"]')).toBeVisible();
   await expect(async () => {
-    await page.getByRole("tab", { name: "Outline" }).click();
-    await expect(page.locator('[data-dock-panel="outline"]')).toBeVisible({ timeout: 1500 });
+    await frame.getByRole("tab", { name: "Outline" }).click();
+    await expect(frame.locator('[data-dock-panel="outline"]')).toBeVisible({ timeout: 1500 });
   }).toPass({ timeout: 15000 });
 
-  await page.getByRole("button", { name: "Zoom editor pane" }).click();
-  await expect(page.locator('[data-dock-pane="editor"]')).toHaveAttribute("data-zoomed", "true");
-  await expect(page.locator('[data-dock-pane="explorer"]')).toBeHidden();
+  await frame.getByRole("button", { name: "Zoom editor pane" }).click();
+  await expect(frame.locator('[data-dock-pane="editor"]')).toHaveAttribute("data-zoomed", "true");
+  await expect(frame.locator('[data-dock-pane="explorer"]')).toBeHidden();
 
-  await page.getByRole("button", { name: "Zoom editor pane" }).click();
-  await expect(page.locator('[data-dock-pane="explorer"]')).toBeVisible();
+  await frame.getByRole("button", { name: "Zoom editor pane" }).click();
+  await expect(frame.locator('[data-dock-pane="explorer"]')).toBeVisible();
 
-  await page.getByRole("button", { name: "Close notes tab" }).click();
-  await expect(page.getByRole("tab", { name: "notes.md" })).toHaveCount(0);
+  await frame.getByRole("button", { name: "Close notes tab" }).click();
+  await expect(frame.getByRole("tab", { name: "notes.md" })).toHaveCount(0);
 });
 
 test("Dock supports WAI-ARIA keyboard navigation across tabs", async ({ page }) => {
@@ -28,9 +29,10 @@ test("Dock supports WAI-ARIA keyboard navigation across tabs", async ({ page }) 
     timeout: 20 * 60 * 1000,
     waitUntil: "networkidle",
   });
+  const frame = page.locator("#component-preview-frame").first();
 
-  const filesTab = page.getByRole("tab", { name: "Files" });
-  const outlineTab = page.getByRole("tab", { name: "Outline" });
+  const filesTab = frame.getByRole("tab", { name: "Files" });
+  const outlineTab = frame.getByRole("tab", { name: "Outline" });
 
   await expect(filesTab).toHaveAttribute("aria-selected", "true");
   await expect(filesTab).toHaveAttribute("tabindex", "0");
@@ -40,7 +42,7 @@ test("Dock supports WAI-ARIA keyboard navigation across tabs", async ({ page }) 
   await page.keyboard.press("ArrowRight");
   await expect(outlineTab).toBeFocused();
   await expect(outlineTab).toHaveAttribute("aria-selected", "true");
-  await expect(page.locator('[data-dock-panel="outline"]')).toBeVisible();
+  await expect(frame.locator('[data-dock-panel="outline"]')).toBeVisible();
 
   await page.keyboard.press("ArrowLeft");
   await expect(filesTab).toBeFocused();

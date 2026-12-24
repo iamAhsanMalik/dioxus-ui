@@ -6,33 +6,35 @@ test("Questionnaire navigates multi-step single and multi-select choices and sub
   await page.goto("http://127.0.0.1:8080/component/?name=questionnaire&", {
     timeout: 20 * 60 * 1000,
   });
+  const frame = page.locator("#component-preview-frame").first();
 
-  await expect(page.locator("[data-questionnaire-progress]")).toHaveText("Step 1 of 2");
-  const webOpt = page.getByRole("radio", { name: "Web (WASM)" });
+  await expect(frame.locator("[data-questionnaire-progress]")).toHaveText("Step 1 of 2");
+  const webOpt = frame.getByRole("radio", { name: "Web (WASM)" });
   await webOpt.click();
   await expect(webOpt).toHaveAttribute("aria-checked", "true");
 
-  await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.locator("[data-questionnaire-progress]")).toHaveText("Step 2 of 2");
+  await frame.getByRole("button", { name: "Continue" }).click();
+  await expect(frame.locator("[data-questionnaire-progress]")).toHaveText("Step 2 of 2");
 
-  const authOpt = page.getByRole("checkbox", { name: "Authentication" });
-  const chartsOpt = page.getByRole("checkbox", { name: "Charts" });
+  const authOpt = frame.getByRole("checkbox", { name: "Authentication" });
+  const chartsOpt = frame.getByRole("checkbox", { name: "Charts" });
   await authOpt.click();
   await chartsOpt.click();
   await expect(authOpt).toHaveAttribute("aria-checked", "true");
   await expect(chartsOpt).toHaveAttribute("aria-checked", "true");
 
-  await page.getByRole("button", { name: "Finish" }).click();
-  await expect(page.locator("[data-questionnaire-submitted]")).toContainText("features=auth,charts;target=web");
+  await frame.getByRole("button", { name: "Finish" }).click();
+  await expect(frame.locator("[data-questionnaire-submitted]")).toContainText("features=auth,charts;target=web");
 });
 
 test("Questionnaire supports WAI-ARIA radiogroup keyboard navigation", async ({ page }) => {
   await page.goto("http://127.0.0.1:8080/component/?name=questionnaire&", {
     timeout: 20 * 60 * 1000,
   });
+  const frame = page.locator("#component-preview-frame").first();
 
-  const webOpt = page.getByRole("radio", { name: "Web (WASM)" });
-  const desktopOpt = page.getByRole("radio", { name: "Desktop" });
+  const webOpt = frame.getByRole("radio", { name: "Web (WASM)" });
+  const desktopOpt = frame.getByRole("radio", { name: "Desktop" });
 
   await webOpt.focus();
   await page.keyboard.press("ArrowDown");

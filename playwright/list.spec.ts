@@ -4,16 +4,17 @@ test("List filters sectioned items and updates selection", async ({ page }) => {
   await page.goto("http://127.0.0.1:8080/component/?name=list&", {
     timeout: 20 * 60 * 1000,
   });
+  const frame = page.locator("#component-preview-frame").first();
 
-  await expect(page.locator("[data-list-item]")).toHaveCount(3);
+  await expect(frame.locator("[data-list-item]")).toHaveCount(3);
 
-  const search = page.getByRole("searchbox", { name: "Filter list" });
+  const search = frame.getByRole("searchbox", { name: "Filter list" });
   await search.fill("manifest");
-  await expect(page.locator("[data-list-item]")).toHaveCount(1);
-  await expect(page.locator('[data-list-item="Cargo.toml"]')).toBeVisible();
+  await expect(frame.locator("[data-list-item]")).toHaveCount(1);
+  await expect(frame.locator('[data-list-item="Cargo.toml"]')).toBeVisible();
 
-  await page.locator('[data-list-item="Cargo.toml"]').click();
-  await expect(page.locator("[data-list-selected]")).toHaveAttribute("data-list-selected", "Cargo.toml");
+  await frame.locator('[data-list-item="Cargo.toml"]').click();
+  await expect(frame.locator("[data-list-selected]")).toHaveAttribute("data-list-selected", "Cargo.toml");
 });
 
 test("List supports ArrowDown, ArrowUp, Home, End keyboard navigation and Enter selection", async ({
@@ -22,10 +23,11 @@ test("List supports ArrowDown, ArrowUp, Home, End keyboard navigation and Enter 
   await page.goto("http://127.0.0.1:8080/component/?name=list&", {
     timeout: 20 * 60 * 1000,
   });
+  const frame = page.locator("#component-preview-frame").first();
 
-  const mainItem = page.locator('[data-list-item="main.rs"]');
-  const libItem = page.locator('[data-list-item="lib.rs"]');
-  const cargoItem = page.locator('[data-list-item="Cargo.toml"]');
+  const mainItem = frame.locator('[data-list-item="main.rs"]');
+  const libItem = frame.locator('[data-list-item="lib.rs"]');
+  const cargoItem = frame.locator('[data-list-item="Cargo.toml"]');
 
   await mainItem.focus();
   await page.keyboard.press("ArrowDown");
@@ -35,7 +37,7 @@ test("List supports ArrowDown, ArrowUp, Home, End keyboard navigation and Enter 
   await expect(cargoItem).toBeFocused();
 
   await page.keyboard.press("Enter");
-  await expect(page.locator("[data-list-selected]")).toHaveAttribute(
+  await expect(frame.locator("[data-list-selected]")).toHaveAttribute(
     "data-list-selected",
     "Cargo.toml",
   );
