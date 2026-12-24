@@ -1,6 +1,6 @@
 {
   "name": "textarea",
-  "description": "a textarea component used to allow users to enter multi-line text input",
+  "description": "A textarea component used to allow users to enter multi-line text input.",
   "authors": [
     "zhiyanzhaijie"
   ],

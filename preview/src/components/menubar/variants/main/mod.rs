@@ -6,7 +6,7 @@ pub fn Demo() -> Element {
     let mut last_action = use_signal(|| None::<String>);
 
     rsx! {
-        div { class: "flex w-full max-w-md flex-col gap-3 rounded-xl border border-border bg-surface-subtle p-5",
+        div { class: "flex w-full max-w-md flex-col justify-between gap-3 rounded-xl border border-border bg-surface-subtle p-5", style: "min-height: 220px;",
             Menubar::Root {
                 Menubar::Menu { index: 0usize,
                     Menubar::Trigger { "File" }

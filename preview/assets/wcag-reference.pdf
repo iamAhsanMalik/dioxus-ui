@@ -1,0 +1,113 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R 6 0 R 8 0 R 10 0 R] /Count 4 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 375 >>
+stream
+BT
+/F1 18 Tf
+54 730 Td
+(Dioxus UI - WCAG 2.2 AA Reference \(Page 1 of 4\)) Tj
+/F1 11 Tf
+0 -28 Td
+(1. Perceivable: Text contrast >= 4.5:1 \(normal\) and >= 3:1 \(large text / UI\).) Tj
+0 -18 Td
+(2. Non-text icons, focus rings, and interactive borders meet 3:1 contrast.) Tj
+0 -18 Td
+(3. All primitives emit semantic roles, states, and ARIA attributes natively.) Tj
+0 -18 Td
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 374 >>
+stream
+BT
+/F1 18 Tf
+54 730 Td
+(Dioxus UI - Keyboard & Focus Management \(Page 2 of 4\)) Tj
+/F1 11 Tf
+0 -28 Td
+(1. Full keyboard navigation with Arrow keys, Home/End, Escape, Enter, Space.) Tj
+0 -18 Td
+(2. Focus traps inside modal dialogs, alert dialogs, sheets, and drawers.) Tj
+0 -18 Td
+(3. Visible focus indicators \(:focus-visible\) across light and dark themes.) Tj
+0 -18 Td
+ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 371 >>
+stream
+BT
+/F1 18 Tf
+54 730 Td
+(Dioxus UI - Zero document::eval Architecture \(Page 3 of 4\)) Tj
+/F1 11 Tf
+0 -28 Td
+(1. Pure Rust state management compatible with Web, Desktop, Mobile, and Blitz.) Tj
+0 -18 Td
+(2. Safe URL sanitization for Markdown links, images, and PDF viewports.) Tj
+0 -18 Td
+(3. Deterministic SVG rendering for Charts, World Map, and QR Codes.) Tj
+0 -18 Td
+ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 11 0 R >>
+endobj
+11 0 obj
+<< /Length 373 >>
+stream
+BT
+/F1 18 Tf
+54 730 Td
+(Dioxus UI - Component Verification Checklist \(Page 4 of 4\)) Tj
+/F1 11 Tf
+0 -28 Td
+(1. Every component ships with headless primitive + styled compound wrapper.) Tj
+0 -18 Td
+(2. Automated stylelint idiomatic property ordering and Playwright checks.) Tj
+0 -18 Td
+(3. Verified same-origin static PDF asset for reliable offline preview.) Tj
+0 -18 Td
+ET
+endstream
+endobj
+xref
+0 12
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000134 00000 n 
+0000000204 00000 n 
+0000000330 00000 n 
+0000000756 00000 n 
+0000000882 00000 n 
+0000001307 00000 n 
+0000001433 00000 n 
+0000001855 00000 n 
+0000001983 00000 n 
+trailer
+<< /Size 12 /Root 1 0 R >>
+startxref
+2408
+%%EOF

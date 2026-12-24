@@ -12,7 +12,7 @@ pub fn Demo() -> Element {
                 }
             }
             PdfViewer::Root {
-                src: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf".to_string(),
+                src: asset!("/assets/wcag-reference.pdf").to_string(),
                 title: "WCAG-2.2-Reference.pdf".to_string(),
                 total_pages: 4usize,
                 height: "360px".to_string(),

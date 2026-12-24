@@ -5,7 +5,7 @@ use dioxus_components::Navbar;
 #[component]
 pub fn Demo() -> Element {
     rsx! {
-        div { class: "flex w-full max-w-xl flex-col items-center gap-3 rounded-xl border border-border bg-surface-subtle p-5",
+        div { class: "flex w-full max-w-xl flex-col items-center justify-between gap-3 rounded-xl border border-border bg-surface-subtle p-5", style: "min-height: 290px;",
             Navbar::Root { aria_label: "Components",
                 Navbar::Nav { index: 0usize,
                     Navbar::Trigger { "Inputs" }

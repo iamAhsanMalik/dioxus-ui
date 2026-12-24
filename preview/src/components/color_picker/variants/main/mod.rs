@@ -10,7 +10,7 @@ pub fn Demo() -> Element {
     });
 
     rsx! {
-        div { class: "flex flex-col items-center gap-3 rounded-xl border border-border bg-surface-subtle p-5",
+        div { class: "flex flex-col items-center gap-3 rounded-xl border border-border bg-surface-subtle p-5", style: "min-height: 340px;",
             div { class: "flex w-full items-center justify-between gap-2",
                 span { class: "text-sm font-semibold text-foreground", "Brand Accent" }
                 span { class: "text-xs text-foreground-subtle", "HSV / sRGB" }

@@ -1,6 +1,6 @@
 {
   "name": "slider",
-  "description": "An accessable slider component.",
+  "description": "An accessible slider component.",
   "authors": ["Evan Almloff"],
   "exclude": ["component.json"],
   "cargoDependencies": [
