@@ -6,8 +6,9 @@ test("TreeView supports expand/collapse, keyboard arrows, and selection", async 
   await page.goto("http://127.0.0.1:8080/component/?name=tree_view&", {
     timeout: 20 * 60 * 1000,
   });
+  const frame = page.locator("#component-preview-frame").first();
 
-  const tree = page.getByRole("tree");
+  const tree = frame.getByRole("tree");
   await expect(tree).toBeVisible();
 
   // "src" starts expanded, "docs" starts collapsed.
@@ -29,5 +30,5 @@ test("TreeView supports expand/collapse, keyboard arrows, and selection", async 
   // Click leaf node "main.rs" selects it.
   const mainTrigger = tree.locator('[data-tree-item][data-value="src/main.rs"] > [data-tree-trigger]');
   await mainTrigger.click();
-  await expect(page.locator("[data-tree-selected]")).toContainText("src/main.rs");
+  await expect(frame.locator("[data-tree-selected]")).toContainText("src/main.rs");
 });

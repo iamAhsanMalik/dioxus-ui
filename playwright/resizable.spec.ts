@@ -7,8 +7,9 @@ test("Resizable resizes panels via keyboard arrows and pointer drag", async ({
     timeout: 20 * 60 * 1000,
     waitUntil: "networkidle",
   });
+  const frame = page.locator("#component-preview-frame").first();
 
-  const handle = page.locator('[data-panel-handle][role="separator"]');
+  const handle = frame.locator('[data-panel-handle][role="separator"]');
   await expect(handle).toBeVisible();
   const initial = Number(await handle.getAttribute("aria-valuenow"));
   expect(initial).toBe(50);

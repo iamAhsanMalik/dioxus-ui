@@ -2,10 +2,11 @@ import { test, expect } from '@playwright/test';
 
 test('test', async ({ page }) => {
   await page.goto('http://127.0.0.1:8080/component/?name=toast&');
+  const frame = page.locator('#component-preview-frame').first();
   // Create a toast
-  await page.getByRole('button', { name: 'Info (60s)' }).click();
+  await frame.getByRole('button', { name: 'Info (60s)' }).click();
   // Create another toast
-  await page.getByRole('button', { name: 'Info (60s)' }).click();
+  await frame.getByRole('button', { name: 'Info (60s)' }).click();
   const toast_close_buttons = page.getByRole('button', { name: 'close' });
   // Hover and close the first toast
   await toast_close_buttons.first().hover();
