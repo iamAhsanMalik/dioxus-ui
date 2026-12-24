@@ -57,9 +57,15 @@ pub fn Demo() -> Element {
                         }
                     }
                 }
-                if let Some(msg) = status() {
-                    p { class: "mt-3 rounded-md border border-border bg-surface-subtle px-3 py-2 text-xs text-foreground-muted",
-                        "{msg}"
+                div { class: "mt-3 flex min-h-8 items-center",
+                    if let Some(msg) = status() {
+                        p { class: "m-0 w-full rounded-md border border-border bg-surface-subtle px-3 py-1.5 text-xs text-foreground-muted",
+                            "{msg}"
+                        }
+                    } else {
+                        p { class: "m-0 text-xs text-foreground-subtle",
+                            "Use your work email or sign in with GitHub."
+                        }
                     }
                 }
             }
