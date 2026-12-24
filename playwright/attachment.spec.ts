@@ -7,11 +7,12 @@ test("Attachment renders file items, upload progress, and removes an item", asyn
     timeout: 20 * 60 * 1000,
   });
 
-  const list = page.getByRole("list", { name: "Attachments" });
+  const frame = page.locator("#component-preview-frame").first();
+  const list = frame.getByRole("list", { name: "Attachments" });
   const items = list.getByRole("listitem");
   await expect(items).toHaveCount(2);
   await expect(list.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "65");
 
-  await page.getByRole("button", { name: "Remove architecture.pdf" }).click();
+  await frame.getByRole("button", { name: "Remove architecture.pdf" }).click();
   await expect(items).toHaveCount(1);
 });

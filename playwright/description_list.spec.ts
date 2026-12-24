@@ -5,7 +5,8 @@ test("DescriptionList renders structured dt/dd key-value pairs", async ({ page }
     timeout: 20 * 60 * 1000,
   });
 
-  const list = page.locator("[data-dl-root]");
+  const frame = page.locator("#component-preview-frame").first();
+  const list = frame.locator("[data-dl-root]");
   await expect(list).toBeVisible();
   await expect(list.locator("dt")).toHaveCount(4);
   await expect(list.locator("dd").first()).toHaveText("Dioxus 0.8");

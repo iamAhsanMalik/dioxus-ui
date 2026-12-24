@@ -5,6 +5,7 @@ test("Fieldset renders accessible group with legend", async ({ page }) => {
     timeout: 20 * 60 * 1000,
   });
 
-  const group = page.getByRole("group", { name: "Shipping Address" });
+  const frame = page.locator("#component-preview-frame").first();
+  const group = frame.getByRole("group", { name: "Shipping Address" });
   await expect(group).toBeVisible();
 });
