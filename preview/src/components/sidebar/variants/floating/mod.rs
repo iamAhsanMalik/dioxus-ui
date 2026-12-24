@@ -162,6 +162,7 @@ const PROJECTS: &[Project] = &[
 pub fn Demo() -> Element {
     let side = use_signal(|| SidebarSide::Left);
     let collapsible = use_signal(|| SidebarCollapsible::Offcanvas);
+    let last_action = use_signal(|| "None".to_string());
 
     rsx! {
         Sidebar::Provider {
@@ -170,13 +171,13 @@ pub fn Demo() -> Element {
                 collapsible: collapsible(),
                 side: side(),
                 Sidebar::Header {
-                    TeamSwitcher { teams: TEAMS }
+                    TeamSwitcher { teams: TEAMS, last_action }
                 }
                 Sidebar::Content {
                     NavMain { items: NAV_MAIN }
-                    NavProjects { projects: PROJECTS }
+                    NavProjects { projects: PROJECTS, last_action }
                 }
-                Sidebar::Footer { NavUser {} }
+                Sidebar::Footer { NavUser { last_action } }
                 Sidebar::Rail {}
             }
             Sidebar::Inset {
@@ -188,7 +189,7 @@ pub fn Demo() -> Element {
                     }
                 }
                 div { style: "display:flex; flex:1; flex-direction:column; gap:1.5rem; padding:1.5rem; min-height:0; overflow-y:auto; overflow-x:hidden;",
-                    DemoSettingControls { side, collapsible }
+                    DemoSettingControls { side, collapsible, last_action }
                     Skeleton { style: "height: 10rem; width: 100%; flex-shrink:0;" }
                     Skeleton { style: "height: 20rem; width: 100%; flex-shrink:0;" }
                 }
@@ -198,7 +199,7 @@ pub fn Demo() -> Element {
 }
 
 #[component]
-fn TeamSwitcher(teams: &'static [Team]) -> Element {
+fn TeamSwitcher(teams: &'static [Team], mut last_action: Signal<String>) -> Element {
     let mut active_team = use_signal(|| 0usize);
 
     rsx! {
@@ -239,7 +240,7 @@ fn TeamSwitcher(teams: &'static [Team]) -> Element {
                         DropdownMenu::Item {
                             index: teams.len(),
                             value: 999usize,
-                            on_select: move |_: usize| {},
+                            on_select: move |_: usize| last_action.set("Add team".to_string()),
                             DemoIcon {}
                             div { style: "opacity:0.7; font-weight:500;", "Add team" }
                         }
@@ -300,7 +301,7 @@ fn NavMain(items: &'static [NavMainItem]) -> Element {
 }
 
 #[component]
-fn NavProjects(projects: &'static [Project]) -> Element {
+fn NavProjects(projects: &'static [Project], mut last_action: Signal<String>) -> Element {
     rsx! {
         Sidebar::Group { class: DemoStyles::dx_sidebar_hide_on_collapse,
             Sidebar::GroupLabel { "Projects" }
@@ -328,14 +329,14 @@ fn NavProjects(projects: &'static [Project]) -> Element {
                                 DropdownMenu::Item {
                                     index: 0usize,
                                     value: "view".to_string(),
-                                    on_select: move |_: String| {},
+                                    on_select: move |action: String| last_action.set(action),
                                     DemoIcon {}
                                     span { "View Project" }
                                 }
                                 DropdownMenu::Item {
                                     index: 1usize,
                                     value: "share".to_string(),
-                                    on_select: move |_: String| {},
+                                    on_select: move |action: String| last_action.set(action),
                                     DemoIcon {}
                                     span { "Share Project" }
                                 }
@@ -343,7 +344,7 @@ fn NavProjects(projects: &'static [Project]) -> Element {
                                 DropdownMenu::Item {
                                     index: 2usize,
                                     value: "delete".to_string(),
-                                    on_select: move |_: String| {},
+                                    on_select: move |action: String| last_action.set(action),
                                     DemoIcon {}
                                     span { "Delete Project" }
                                 }
@@ -364,7 +365,7 @@ fn NavProjects(projects: &'static [Project]) -> Element {
 }
 
 #[component]
-fn NavUser() -> Element {
+fn NavUser(mut last_action: Signal<String>) -> Element {
     rsx! {
         Sidebar::Menu {
             Sidebar::MenuItem {
@@ -405,7 +406,7 @@ fn NavUser() -> Element {
                         DropdownMenu::Item {
                             index: 0usize,
                             value: "upgrade".to_string(),
-                            on_select: move |_: String| {},
+                            on_select: move |action: String| last_action.set(action),
                             DemoIcon {}
                             "Upgrade to Pro"
                         }
@@ -413,21 +414,21 @@ fn NavUser() -> Element {
                         DropdownMenu::Item {
                             index: 1usize,
                             value: "account".to_string(),
-                            on_select: move |_: String| {},
+                            on_select: move |action: String| last_action.set(action),
                             DemoIcon {}
                             "Account"
                         }
                         DropdownMenu::Item {
                             index: 2usize,
                             value: "billing".to_string(),
-                            on_select: move |_: String| {},
+                            on_select: move |action: String| last_action.set(action),
                             DemoIcon {}
                             "Billing"
                         }
                         DropdownMenu::Item {
                             index: 3usize,
                             value: "notifications".to_string(),
-                            on_select: move |_: String| {},
+                            on_select: move |action: String| last_action.set(action),
                             DemoIcon {}
                             "Notifications"
                         }
@@ -435,7 +436,7 @@ fn NavUser() -> Element {
                         DropdownMenu::Item {
                             index: 4usize,
                             value: "logout".to_string(),
-                            on_select: move |_: String| {},
+                            on_select: move |action: String| last_action.set(action),
                             DemoIcon {}
                             "Log out"
                         }
@@ -450,6 +451,7 @@ fn NavUser() -> Element {
 fn DemoSettingControls(
     side: Signal<SidebarSide>,
     collapsible: Signal<SidebarCollapsible>,
+    last_action: Signal<String>,
 ) -> Element {
     rsx! {
         div { style: "display: flex; flex-direction: column; gap: 0.75rem; padding: 0.75rem; border: 1px solid var(--dx-sidebar-border); border-radius: 0.75rem; background: var(--primary-color-2);",
@@ -495,6 +497,14 @@ fn DemoSettingControls(
                         style: "padding: 0.4rem 0.6rem; font-size: 0.75rem;",
                         "None"
                     }
+                }
+            }
+            div { style: "display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;",
+                span { style: "font-size: 0.75rem; font-weight: 600; color: var(--secondary-color-4);",
+                    "Last Action"
+                }
+                span { style: "font-size: 0.75rem; color: var(--secondary-color-4);",
+                    "{last_action()}"
                 }
             }
         }
