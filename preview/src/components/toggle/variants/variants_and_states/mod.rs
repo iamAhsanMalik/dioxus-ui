@@ -65,7 +65,6 @@ pub fn Demo() -> Element {
                 Toggle {
                     default_pressed: true,
                     on_pressed_change: move |v| pinned.set(v),
-                    aria_label: "Toggle pin",
                     style: "height: 2.25rem; padding: 0 0.75rem; font-size: 0.75rem;",
                     if pinned() { "Pinned" } else { "Pin" }
                 }
