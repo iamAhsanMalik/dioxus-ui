@@ -86,7 +86,14 @@ fn oklch_hue(lightness: f64, chroma: f64, hue: f64) -> (String, f64) {
         return ("gray".to_string(), lightness);
     }
 
-    let hue = hue.rem_euclid(360.0);
+    if !hue.is_finite() {
+        return ("gray".to_string(), lightness);
+    }
+
+    let mut hue = hue.rem_euclid(360.0);
+    if hue >= 360.0 {
+        hue = 0.0;
+    }
 
     match (hue, lightness) {
         (0.0..=7.5, _) | (349.0..360.0, _) => ("pink".to_string(), lightness),
@@ -118,6 +125,6 @@ fn oklch_hue(lightness: f64, chroma: f64, hue: f64) -> (String, f64) {
         (302.0..320.0, _) => ("purple magenta".to_string(), lightness),
         (320.0..=334.5, _) => ("magenta".to_string(), lightness),
         (334.5..349.0, _) => ("magenta pink".to_string(), lightness),
-        _ => unreachable!("Unexpected hue"),
+        _ => ("pink".to_string(), lightness),
     }
 }

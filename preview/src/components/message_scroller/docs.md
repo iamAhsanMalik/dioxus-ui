@@ -28,10 +28,10 @@ MessageScroller::Root {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `MessageScroller::Root` | `ScrollerPrimitive::RootProps` | `MessageScroller::Root` sub-component. |
-| `MessageScroller::Viewport` | `ScrollerPrimitive::ViewportProps` | `MessageScroller::Viewport` sub-component. |
-| `MessageScroller::List` | `ScrollerPrimitive::ListProps` | `MessageScroller::List` sub-component. |
-| `MessageScroller::JumpToBottom` | `ScrollerPrimitive::JumpToBottomProps` | `MessageScroller::JumpToBottom` sub-component. |
+| `MessageScroller::Root` | `dioxus_primitives::MessageScroller::RootProps` | `MessageScroller::Root` sub-component. |
+| `MessageScroller::Viewport` | `dioxus_primitives::MessageScroller::ViewportProps` | `MessageScroller::Viewport` sub-component. |
+| `MessageScroller::List` | `dioxus_primitives::MessageScroller::ListProps` | `MessageScroller::List` sub-component. |
+| `MessageScroller::JumpToBottom` | `dioxus_primitives::MessageScroller::JumpToBottomProps` | `MessageScroller::JumpToBottom` sub-component. |
 
 ## Props & API Reference
 

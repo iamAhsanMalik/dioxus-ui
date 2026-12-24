@@ -29,13 +29,13 @@ Attachment::List {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Attachment::List` | `AttachmentPrimitive::ListProps` | `Attachment::List` sub-component. |
-| `Attachment::Item` | `AttachmentPrimitive::ItemProps` | `Attachment::Item` sub-component. |
-| `Attachment::Preview` | `AttachmentPrimitive::PreviewProps` | `Attachment::Preview` sub-component. |
-| `Attachment::Name` | `AttachmentPrimitive::NameProps` | `Attachment::Name` sub-component. |
-| `Attachment::Meta` | `AttachmentPrimitive::MetaProps` | `Attachment::Meta` sub-component. |
-| `Attachment::Progress` | `AttachmentPrimitive::ProgressProps` | `Attachment::Progress` sub-component. |
-| `Attachment::Remove` | `AttachmentPrimitive::RemoveProps` | `Attachment::Remove` sub-component. |
+| `Attachment::List` | `dioxus_primitives::Attachment::ListProps` | `Attachment::List` sub-component. |
+| `Attachment::Item` | `dioxus_primitives::Attachment::ItemProps` | `Attachment::Item` sub-component. |
+| `Attachment::Preview` | `dioxus_primitives::Attachment::PreviewProps` | `Attachment::Preview` sub-component. |
+| `Attachment::Name` | `dioxus_primitives::Attachment::NameProps` | `Attachment::Name` sub-component. |
+| `Attachment::Meta` | `dioxus_primitives::Attachment::MetaProps` | `Attachment::Meta` sub-component. |
+| `Attachment::Progress` | `dioxus_primitives::Attachment::ProgressProps` | `Attachment::Progress` sub-component. |
+| `Attachment::Remove` | `dioxus_primitives::Attachment::RemoveProps` | `Attachment::Remove` sub-component. |
 
 ## Props & API Reference
 

@@ -27,10 +27,10 @@ TimeField::Root {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `TimeField::Root` | `TimeFieldPrimitive::RootProps` | `TimeField::Root` sub-component. |
-| `TimeField::Segment` | `TimeFieldPrimitive::SegmentProps` | `TimeField::Segment` sub-component. |
-| `TimeField::Separator` | `TimeFieldPrimitive::SeparatorProps` | `TimeField::Separator` sub-component. |
-| `TimeField::Period` | `TimeFieldPrimitive::PeriodProps` | `TimeField::Period` sub-component. |
+| `TimeField::Root` | `dioxus_primitives::TimeField::RootProps` | `TimeField::Root` sub-component. |
+| `TimeField::Segment` | `dioxus_primitives::TimeField::SegmentProps` | `TimeField::Segment` sub-component. |
+| `TimeField::Separator` | `dioxus_primitives::TimeField::SeparatorProps` | `TimeField::Separator` sub-component. |
+| `TimeField::Period` | `dioxus_primitives::TimeField::PeriodProps` | `TimeField::Period` sub-component. |
 
 ## Props & API Reference
 

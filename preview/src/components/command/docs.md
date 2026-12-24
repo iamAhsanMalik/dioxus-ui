@@ -29,14 +29,14 @@ Command::Root {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Command::Root` | `CommandPrimitive::RootProps` | `Command::Root` sub-component. |
-| `Command::Input` | `CommandPrimitive::InputProps` | `Command::Input` sub-component. |
-| `Command::List` | `CommandPrimitive::ListProps` | `Command::List` sub-component. |
-| `Command::Empty` | `CommandPrimitive::EmptyProps` | `Command::Empty` sub-component. |
-| `Command::Group` | `CommandPrimitive::GroupProps` | `Command::Group` sub-component. |
-| `Command::GroupLabel` | `CommandPrimitive::GroupLabelProps` | `Command::GroupLabel` sub-component. |
-| `Command::Item` | `CommandPrimitive::ItemProps` | `Command::Item` sub-component. |
-| `Command::Separator` | `CommandPrimitive::SeparatorProps` | `Command::Separator` sub-component. |
+| `Command::Root` | `dioxus_primitives::Command::RootProps` | `Command::Root` sub-component. |
+| `Command::Input` | `dioxus_primitives::Command::InputProps` | `Command::Input` sub-component. |
+| `Command::List` | `dioxus_primitives::Command::ListProps` | `Command::List` sub-component. |
+| `Command::Empty` | `dioxus_primitives::Command::EmptyProps` | `Command::Empty` sub-component. |
+| `Command::Group` | `dioxus_primitives::Command::GroupProps` | `Command::Group` sub-component. |
+| `Command::GroupLabel` | `dioxus_primitives::Command::GroupLabelProps` | `Command::GroupLabel` sub-component. |
+| `Command::Item` | `dioxus_primitives::Command::ItemProps` | `Command::Item` sub-component. |
+| `Command::Separator` | `dioxus_primitives::Command::SeparatorProps` | `Command::Separator` sub-component. |
 
 ## Props & API Reference
 

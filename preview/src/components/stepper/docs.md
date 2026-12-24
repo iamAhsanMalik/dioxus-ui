@@ -31,13 +31,13 @@ Stepper::Root {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Stepper::Root` | `StepperPrimitive::RootProps` | `Stepper::Root` sub-component. |
-| `Stepper::Item` | `StepperPrimitive::ItemProps` | `Stepper::Item` sub-component. |
-| `Stepper::Trigger` | `StepperPrimitive::TriggerProps` | `Stepper::Trigger` sub-component. |
-| `Stepper::Indicator` | `StepperPrimitive::IndicatorProps` | `Stepper::Indicator` sub-component. |
-| `Stepper::Title` | `StepperPrimitive::TitleProps` | `Stepper::Title` sub-component. |
-| `Stepper::Description` | `StepperPrimitive::DescriptionProps` | `Stepper::Description` sub-component. |
-| `Stepper::Separator` | `StepperPrimitive::SeparatorProps` | `Stepper::Separator` sub-component. |
+| `Stepper::Root` | `dioxus_primitives::Stepper::RootProps` | `Stepper::Root` sub-component. |
+| `Stepper::Item` | `dioxus_primitives::Stepper::ItemProps` | `Stepper::Item` sub-component. |
+| `Stepper::Trigger` | `dioxus_primitives::Stepper::TriggerProps` | `Stepper::Trigger` sub-component. |
+| `Stepper::Indicator` | `dioxus_primitives::Stepper::IndicatorProps` | `Stepper::Indicator` sub-component. |
+| `Stepper::Title` | `dioxus_primitives::Stepper::TitleProps` | `Stepper::Title` sub-component. |
+| `Stepper::Description` | `dioxus_primitives::Stepper::DescriptionProps` | `Stepper::Description` sub-component. |
+| `Stepper::Separator` | `dioxus_primitives::Stepper::SeparatorProps` | `Stepper::Separator` sub-component. |
 
 ## Props & API Reference
 

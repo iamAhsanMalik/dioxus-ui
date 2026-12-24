@@ -3,7 +3,127 @@ use std::sync::OnceLock;
 
 use crate::components;
 use dioxus::prelude::*;
-use dx_docs_kit::prelude::{NavEntry, SnapshotStat, TocEntry, TopNavItem};
+use dx_docs_kit::prelude::{NavEntry, NavIcon, SnapshotStat, TocEntry, TopNavItem};
+
+/// Semantic icons for every sidebar group header.
+pub fn nav_group_icons() -> &'static [(&'static str, NavIcon)] {
+    &[
+        ("Getting Started", NavIcon::Terminal),
+        ("Forms", NavIcon::ClipboardList),
+        ("Navigation", NavIcon::Compass),
+        ("Overlays", NavIcon::Window),
+        ("Feedback", NavIcon::Bell),
+        ("Disclosure", NavIcon::SquareStack),
+        ("Data display", NavIcon::Table),
+    ]
+}
+
+/// Explicit per-entry icons for all 93 sidebar & `⌘K` items (zero generic 4-square fallbacks).
+pub fn nav_icons() -> &'static [(&'static str, NavIcon)] {
+    &[
+        // Getting Started
+        ("home", NavIcon::Home),
+        ("docs", NavIcon::FileText),
+        ("catalog", NavIcon::Grid),
+        ("demos", NavIcon::Layout),
+        ("skill", NavIcon::Sparkles),
+        // Forms
+        ("button", NavIcon::MousePointerClick),
+        ("calendar", NavIcon::Calendar),
+        ("checkbox", NavIcon::CheckSquare),
+        ("color_picker", NavIcon::Pipette),
+        ("combobox", NavIcon::Search),
+        ("date_picker", NavIcon::Calendar),
+        ("field", NavIcon::Type),
+        ("fieldset", NavIcon::ClipboardList),
+        ("form", NavIcon::ClipboardList),
+        ("input", NavIcon::Type),
+        ("label", NavIcon::Tag),
+        ("number_field", NavIcon::Hash),
+        ("otp_input", NavIcon::KeyRound),
+        ("questionnaire", NavIcon::ClipboardList),
+        ("radio_group", NavIcon::CircleDot),
+        ("rating", NavIcon::Star),
+        ("search_field", NavIcon::Search),
+        ("select", NavIcon::ChevronDown),
+        ("slider", NavIcon::Sliders),
+        ("switch", NavIcon::ToggleLeft),
+        ("textarea", NavIcon::FileText),
+        ("time_field", NavIcon::Clock),
+        ("toggle", NavIcon::ToggleLeft),
+        ("toggle_group", NavIcon::Sliders),
+        // Navigation
+        ("breadcrumb", NavIcon::MoreHorizontal),
+        ("command", NavIcon::Search),
+        ("dropdown_menu", NavIcon::ChevronDown),
+        ("menubar", NavIcon::Menu),
+        ("navbar", NavIcon::Menu),
+        ("pagination", NavIcon::MoreHorizontal),
+        ("sidebar", NavIcon::PanelLeft),
+        ("stepper", NavIcon::GitBranch),
+        ("tabs", NavIcon::SquareStack),
+        ("toolbar", NavIcon::Wrench),
+        // Overlays
+        ("alert_dialog", NavIcon::AlertTriangle),
+        ("context_menu", NavIcon::Menu),
+        ("dialog", NavIcon::Window),
+        ("drawer", NavIcon::PanelRight),
+        ("hover_card", NavIcon::Info),
+        ("popover", NavIcon::MessageSquare),
+        ("sheet", NavIcon::PanelRight),
+        ("tooltip", NavIcon::Info),
+        // Feedback
+        ("alert", NavIcon::Bell),
+        ("meter", NavIcon::Gauge),
+        ("progress", NavIcon::Gauge),
+        ("skeleton", NavIcon::Loader),
+        ("spinner", NavIcon::Loader),
+        ("toast", NavIcon::Bell),
+        // Disclosure
+        ("accordion", NavIcon::SquareStack),
+        ("collapsible", NavIcon::ChevronDown),
+        ("tree_view", NavIcon::FolderTree),
+        // Data display & workspace
+        ("aspect_ratio", NavIcon::Maximize),
+        ("attachment", NavIcon::Upload),
+        ("audio_player", NavIcon::Volume2),
+        ("avatar", NavIcon::User),
+        ("badge", NavIcon::Tag),
+        ("bubble", NavIcon::Bot),
+        ("card", NavIcon::Window),
+        ("carousel", NavIcon::Image),
+        ("chart", NavIcon::BarChart),
+        ("data_grid", NavIcon::Table),
+        ("description_list", NavIcon::Rows),
+        ("diff", NavIcon::Code),
+        ("dock", NavIcon::Compass),
+        ("drag_and_drop_list", NavIcon::Move),
+        ("editor", NavIcon::Code),
+        ("grid_layout", NavIcon::Layout),
+        ("image", NavIcon::Image),
+        ("item", NavIcon::Rows),
+        ("kbd", NavIcon::Keyboard),
+        ("list", NavIcon::Rows),
+        ("markdown", NavIcon::Markdown),
+        ("marker", NavIcon::Tag),
+        ("message", NavIcon::MessageSquare),
+        ("message_scroller", NavIcon::MessageSquare),
+        ("pdf_viewer", NavIcon::FileText),
+        ("qr_code", NavIcon::QrCode),
+        ("resizable", NavIcon::Columns),
+        ("scroll_area", NavIcon::Scroll),
+        ("separator", NavIcon::Separator),
+        ("settings", NavIcon::Settings),
+        ("sound", NavIcon::Volume2),
+        ("status_bar", NavIcon::Activity),
+        ("tag_group", NavIcon::Tag),
+        ("text_view", NavIcon::FileText),
+        ("theme", NavIcon::Palette),
+        ("video_player", NavIcon::Play),
+        ("virtual_list", NavIcon::Rows),
+        ("world_map", NavIcon::Globe),
+    ]
+}
 
 /// Static sidebar group list derived once from `ComponentCategory::ALL`.
 pub fn nav_groups() -> &'static [&'static str] {
@@ -226,23 +346,37 @@ fn title_case_component(raw: &str) -> String {
 
 #[component]
 pub fn CatalogCardThumb(name: &'static str) -> Element {
-    let kind = match name {
-        "chart" | "world_map" => "chart",
-        "data_grid" | "virtual_list" | "drag_and_drop_list" | "list" => "table",
-        "calendar" | "date_picker" | "time_field" => "calendar",
-        "bubble" | "message" | "message_scroller" => "chat",
-        "command" => "command",
-        "dock" | "resizable" | "grid_layout" | "sidebar" => "dock",
-        "tabs" | "navbar" | "menubar" | "toolbar" | "breadcrumb" | "pagination" | "stepper" => {
-            "tabs"
-        }
-        "switch" | "checkbox" | "radio_group" | "slider" | "toggle" | "toggle_group" => "controls",
-        "dialog" | "alert_dialog" | "sheet" | "drawer" | "popover" | "tooltip" | "hover_card" => {
-            "modal"
-        }
-        "alert" | "toast" | "progress" | "meter" | "spinner" | "skeleton" | "badge" => "feedback",
-        _ => "surface",
-    };
+    let kind =
+        match name {
+            "chart" => "chart",
+            "world_map" => "globe",
+            "data_grid" | "virtual_list" | "drag_and_drop_list" | "list" | "description_list"
+            | "item" => "table",
+            "calendar" | "date_picker" | "time_field" => "calendar",
+            "bubble" | "message" | "message_scroller" => "chat",
+            "command" | "search_field" => "command",
+            "dock" | "resizable" | "grid_layout" | "sidebar" => "dock",
+            "tabs" | "navbar" | "menubar" | "toolbar" | "breadcrumb" | "pagination" | "stepper" => {
+                "tabs"
+            }
+            "switch" | "checkbox" | "radio_group" | "slider" | "toggle" | "toggle_group"
+            | "rating" => "controls",
+            "input" | "textarea" | "select" | "combobox" | "number_field" | "otp_input"
+            | "color_picker" | "field" | "fieldset" | "form" | "label" | "questionnaire" => "forms",
+            "button" | "kbd" | "tag_group" | "marker" => "buttons",
+            "audio_player" | "video_player" | "sound" | "image" | "carousel" | "avatar"
+            | "aspect_ratio" | "qr_code" | "pdf_viewer" => "media",
+            "accordion" | "collapsible" | "tree_view" | "dropdown_menu" | "context_menu" => {
+                "disclosure"
+            }
+            "dialog" | "alert_dialog" | "sheet" | "drawer" | "popover" | "tooltip"
+            | "hover_card" => "modal",
+            "alert" | "toast" | "progress" | "meter" | "spinner" | "skeleton" | "badge"
+            | "status_bar" => "feedback",
+            _ => "surface",
+        };
+    let grad_id = format!("dx-thumb-chart-grad-{name}");
+    let grad_url = format!("url(#{grad_id})");
 
     rsx! {
         div { class: "dx-catalog-thumb",
@@ -254,14 +388,14 @@ pub fn CatalogCardThumb(name: &'static str) -> Element {
                         fill: "none",
                         "aria-hidden": "true",
                         defs {
-                            linearGradient { id: "dx-thumb-chart-grad", x1: "0", y1: "0", x2: "0", y2: "1",
+                            linearGradient { id: "{grad_id}", x1: "0", y1: "0", x2: "0", y2: "1",
                                 stop { offset: "0%", stop_color: "var(--dx-accent)", stop_opacity: "0.38" }
                                 stop { offset: "100%", stop_color: "var(--dx-accent)", stop_opacity: "0" }
                             }
                         }
                         path {
                             d: "M12 52 C 36 44, 48 26, 72 30 C 96 34, 114 22, 134 18 C 150 15, 160 12, 168 10 L 168 62 L 12 62 Z",
-                            fill: "url(#dx-thumb-chart-grad)",
+                            fill: "{grad_url}",
                         }
                         path {
                             d: "M12 52 C 36 44, 48 26, 72 30 C 96 34, 114 22, 134 18 C 150 15, 160 12, 168 10",
@@ -269,6 +403,19 @@ pub fn CatalogCardThumb(name: &'static str) -> Element {
                             stroke_width: "2.2",
                             stroke_linecap: "round",
                         }
+                    }
+                },
+                "globe" => rsx! {
+                    svg {
+                        class: "dx-thumb-svg",
+                        view_box: "0 0 180 68",
+                        fill: "none",
+                        "aria-hidden": "true",
+                        circle { cx: "90", cy: "34", r: "24", stroke: "var(--dx-accent)", stroke_width: "1.6", opacity: "0.85" }
+                        ellipse { cx: "90", cy: "34", rx: "11", ry: "24", stroke: "var(--dx-accent)", stroke_width: "1.2", opacity: "0.55" }
+                        line { x1: "66", y1: "34", x2: "114", y2: "34", stroke: "var(--dx-accent)", stroke_width: "1.2", opacity: "0.55" }
+                        circle { cx: "82", cy: "26", r: "2.5", fill: "var(--dx-accent)" }
+                        circle { cx: "101", cy: "38", r: "2.5", fill: "var(--dx-accent)" }
                     }
                 },
                 "table" => rsx! {
@@ -341,11 +488,48 @@ pub fn CatalogCardThumb(name: &'static str) -> Element {
                         }
                     }
                 },
+                "forms" => rsx! {
+                    div { class: "dx-thumb-forms",
+                        div { class: "dx-thumb-field-label" }
+                        div { class: "dx-thumb-input", "hello@dioxus.dev" }
+                    }
+                },
+                "buttons" => rsx! {
+                    div { class: "dx-thumb-buttons",
+                        span { class: "dx-thumb-btn-primary", "Deploy" }
+                        span { class: "dx-thumb-btn-outline", "Cancel" }
+                    }
+                },
+                "media" => rsx! {
+                    div { class: "dx-thumb-media",
+                        span { class: "dx-thumb-play-dot", "▶" }
+                        div { class: "dx-thumb-slider",
+                            span { class: "dx-thumb-slider-fill" }
+                        }
+                    }
+                },
+                "disclosure" => rsx! {
+                    div { class: "dx-thumb-disclosure",
+                        div { class: "dx-thumb-disclosure-row dx-thumb-disclosure-open",
+                            span { "▾" }
+                            div { class: "dx-thumb-bar-lg" }
+                        }
+                        div { class: "dx-thumb-disclosure-row",
+                            span { "▸" }
+                            div { class: "dx-thumb-bar-sm" }
+                        }
+                    }
+                },
                 "modal" => rsx! {
-                    div { class: "dx-thumb-modal",
-                        div { class: "dx-thumb-bar-lg" }
-                        div { class: "dx-thumb-bar-sm" }
-                        div { class: "dx-thumb-pill" }
+                    div { class: "dx-thumb-modal-backdrop",
+                        div { class: "dx-thumb-modal-card",
+                            div { class: "dx-thumb-bar-lg" }
+                            div { class: "dx-thumb-bar-sm" }
+                            div { class: "dx-thumb-modal-actions",
+                                span { class: "dx-thumb-btn-outline", "Close" }
+                                span { class: "dx-thumb-btn-primary", "Save" }
+                            }
+                        }
                     }
                 },
                 "feedback" => rsx! {

@@ -193,10 +193,10 @@
 }
 
 .dx-window-chrome-left [role="tab"][aria-selected="true"] {
-  border-color: var(--primary-color-5);
-  background-color: var(--primary-color);
+  border-color: var(--dx-accent);
+  background-color: var(--dx-accent-soft);
   box-shadow: var(--light, 0 1px 2px rgb(0 0 0 / 6%)) var(--dark, none);
-  color: var(--secondary-color-1);
+  color: var(--dx-accent);
 }
 
 .dx-window-code-panel .dx-preview-code-theme {

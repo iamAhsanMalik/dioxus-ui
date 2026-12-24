@@ -27,10 +27,10 @@ rsx! {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `GridLayout::Root` | `GridLayoutPrimitive::RootProps` | `GridLayout::Root` sub-component. |
-| `GridLayout::Item` | `GridLayoutPrimitive::ItemProps` | `GridLayout::Item` sub-component. |
-| `GridLayout::Handle` | `GridLayoutPrimitive::HandleProps` | `GridLayout::Handle` sub-component. |
-| `GridLayout::ResizeHandle` | `GridLayoutPrimitive::ResizeHandleProps` | `GridLayout::ResizeHandle` sub-component. |
+| `GridLayout::Root` | `dioxus_primitives::GridLayout::RootProps` | `GridLayout::Root` sub-component. |
+| `GridLayout::Item` | `dioxus_primitives::GridLayout::ItemProps` | `GridLayout::Item` sub-component. |
+| `GridLayout::Handle` | `dioxus_primitives::GridLayout::HandleProps` | `GridLayout::Handle` sub-component. |
+| `GridLayout::ResizeHandle` | `dioxus_primitives::GridLayout::ResizeHandleProps` | `GridLayout::ResizeHandle` sub-component. |
 
 ## Props & API Reference
 

@@ -28,14 +28,14 @@ rsx! {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `List::Root` | `ListPrimitive::RootProps` | `List::Root` sub-component. |
-| `List::Search` | `ListPrimitive::SearchProps` | `List::Search` sub-component. |
-| `List::Content` | `ListPrimitive::ContentProps` | `List::Content` sub-component. |
-| `List::Section` | `ListPrimitive::SectionProps` | `List::Section` sub-component. |
-| `List::SectionHeader` | `ListPrimitive::SectionHeaderProps` | `List::SectionHeader` sub-component. |
-| `List::SectionFooter` | `ListPrimitive::SectionFooterProps` | `List::SectionFooter` sub-component. |
-| `List::Item` | `ListPrimitive::ItemProps` | `List::Item` sub-component. |
-| `List::Empty` | `ListPrimitive::EmptyProps` | `List::Empty` sub-component. |
+| `List::Root` | `dioxus_primitives::List::RootProps` | `List::Root` sub-component. |
+| `List::Search` | `dioxus_primitives::List::SearchProps` | `List::Search` sub-component. |
+| `List::Content` | `dioxus_primitives::List::ContentProps` | `List::Content` sub-component. |
+| `List::Section` | `dioxus_primitives::List::SectionProps` | `List::Section` sub-component. |
+| `List::SectionHeader` | `dioxus_primitives::List::SectionHeaderProps` | `List::SectionHeader` sub-component. |
+| `List::SectionFooter` | `dioxus_primitives::List::SectionFooterProps` | `List::SectionFooter` sub-component. |
+| `List::Item` | `dioxus_primitives::List::ItemProps` | `List::Item` sub-component. |
+| `List::Empty` | `dioxus_primitives::List::EmptyProps` | `List::Empty` sub-component. |
 
 ## Props & API Reference
 

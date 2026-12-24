@@ -32,12 +32,12 @@ Editor::Root {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Editor::Root` | `EditorPrimitive::RootProps` | `Editor::Root` sub-component. |
-| `Editor::Toolbar` | `EditorPrimitive::ToolbarProps` | `Editor::Toolbar` sub-component. |
-| `Editor::Body` | `EditorPrimitive::BodyProps` | `Editor::Body` sub-component. |
-| `Editor::Gutter` | `EditorPrimitive::GutterProps` | `Editor::Gutter` sub-component. |
-| `Editor::Input` | `EditorPrimitive::InputProps` | `Editor::Input` sub-component. |
-| `Editor::Status` | `EditorPrimitive::StatusProps` | `Editor::Status` sub-component. |
+| `Editor::Root` | `dioxus_primitives::Editor::RootProps` | `Editor::Root` sub-component. |
+| `Editor::Toolbar` | `dioxus_primitives::Editor::ToolbarProps` | `Editor::Toolbar` sub-component. |
+| `Editor::Body` | `dioxus_primitives::Editor::BodyProps` | `Editor::Body` sub-component. |
+| `Editor::Gutter` | `dioxus_primitives::Editor::GutterProps` | `Editor::Gutter` sub-component. |
+| `Editor::Input` | `dioxus_primitives::Editor::InputProps` | `Editor::Input` sub-component. |
+| `Editor::Status` | `dioxus_primitives::Editor::StatusProps` | `Editor::Status` sub-component. |
 
 ## Props & API Reference
 

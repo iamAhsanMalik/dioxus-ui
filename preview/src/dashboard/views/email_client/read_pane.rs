@@ -32,19 +32,6 @@ pub(super) fn ReadPane(
     let toasts = use_toast();
     let mut reply_draft = use_signal(String::new);
     let mut reply_box_ref: Signal<Option<Rc<MountedData>>> = use_signal(|| None);
-    let Some(selected_uid_value) = selected_uid.read().clone() else {
-        return rsx! {};
-    };
-    let Some(selected) = state.messages().get(selected_uid_value.clone()) else {
-        return rsx! {};
-    };
-    let selected: Store<MessageState> = selected.into();
-    let selected_static = lookup_message(selected.source_index().cloned());
-    let selected_tags = selected.tags().cloned();
-    let selected_starred = selected.starred().cloned();
-    let selected_flagged = selected.flagged().cloned();
-    let counter = format!("{} of {}", selected_index.read(), total_count.read());
-
     use_effect(move || {
         let is_open = state.read_open().cloned();
         let selected_uid = selected_uid.read().clone();
@@ -58,6 +45,19 @@ pub(super) fn ReadPane(
             });
         }
     });
+
+    let Some(selected_uid_value) = selected_uid.read().clone() else {
+        return rsx! {};
+    };
+    let Some(selected) = state.messages().get(selected_uid_value.clone()) else {
+        return rsx! {};
+    };
+    let selected: Store<MessageState> = selected.into();
+    let selected_static = lookup_message(selected.source_index().cloned());
+    let selected_tags = selected.tags().cloned();
+    let selected_starred = selected.starred().cloned();
+    let selected_flagged = selected.flagged().cloned();
+    let counter = format!("{} of {}", selected_index.read(), total_count.read());
 
     let archive_uid = selected_uid_value.clone();
     let archive_selected = move |_| {

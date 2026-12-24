@@ -31,14 +31,14 @@ Drawer::Root {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Drawer::Root` | `DrawerPrimitive::RootProps` | `Drawer::Root` sub-component. |
-| `Drawer::Trigger` | `DrawerPrimitive::TriggerProps` | `Drawer::Trigger` sub-component. |
-| `Drawer::Backdrop` | `DrawerPrimitive::BackdropProps` | `Drawer::Backdrop` sub-component. |
-| `Drawer::Content` | `DrawerPrimitive::PopupProps` | `Drawer::Content` sub-component. |
-| `Drawer::Handle` | `DrawerPrimitive::HandleProps` | `Drawer::Handle` sub-component. |
-| `Drawer::Title` | `DrawerPrimitive::TitleProps` | `Drawer::Title` sub-component. |
-| `Drawer::Description` | `DrawerPrimitive::DescriptionProps` | `Drawer::Description` sub-component. |
-| `Drawer::Close` | `DrawerPrimitive::CloseProps` | `Drawer::Close` sub-component. |
+| `Drawer::Root` | `dioxus_primitives::Drawer::RootProps` | `Drawer::Root` sub-component. |
+| `Drawer::Trigger` | `dioxus_primitives::Drawer::TriggerProps` | `Drawer::Trigger` sub-component. |
+| `Drawer::Backdrop` | `dioxus_primitives::Drawer::BackdropProps` | `Drawer::Backdrop` sub-component. |
+| `Drawer::Content` | `dioxus_primitives::Drawer::PopupProps` | `Drawer::Content` sub-component. |
+| `Drawer::Handle` | `dioxus_primitives::Drawer::HandleProps` | `Drawer::Handle` sub-component. |
+| `Drawer::Title` | `dioxus_primitives::Drawer::TitleProps` | `Drawer::Title` sub-component. |
+| `Drawer::Description` | `dioxus_primitives::Drawer::DescriptionProps` | `Drawer::Description` sub-component. |
+| `Drawer::Close` | `dioxus_primitives::Drawer::CloseProps` | `Drawer::Close` sub-component. |
 
 ## Props & API Reference
 

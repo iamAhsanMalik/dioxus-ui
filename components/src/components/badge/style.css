@@ -49,17 +49,17 @@
 }
 
 .dx-badge[data-style="success"] {
-  background: var(--primary-success-color, #10b981);
-  color: #fff;
+  background: var(--light, #059669) var(--dark, #10b981);
+  color: var(--light, #fff) var(--dark, #052e16);
 }
 
 .dx-badge[data-style="warning"] {
-  background: var(--primary-warning-color, #f59e0b);
-  color: #0f172a;
+  background: var(--light, #d97706) var(--dark, #f59e0b);
+  color: var(--light, #fff) var(--dark, #1c1917);
 }
 
 .dx-badge[data-style="info"] {
-  background: var(--primary-info-color, #3b82f6);
+  background: var(--light, #2563eb) var(--dark, #3b82f6);
   color: #fff;
 }
 

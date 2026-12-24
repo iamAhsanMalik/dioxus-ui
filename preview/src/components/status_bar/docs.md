@@ -32,10 +32,10 @@ StatusBar::Root {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `StatusBar::Root` | `StatusBarPrimitive::RootProps` | `StatusBar::Root` sub-component. |
-| `StatusBar::Section` | `StatusBarPrimitive::SectionProps` | `StatusBar::Section` sub-component. |
-| `StatusBar::Item` | `StatusBarPrimitive::ItemProps` | `StatusBar::Item` sub-component. |
-| `StatusBar::Separator` | `StatusBarPrimitive::SeparatorProps` | `StatusBar::Separator` sub-component. |
+| `StatusBar::Root` | `dioxus_primitives::StatusBar::RootProps` | `StatusBar::Root` sub-component. |
+| `StatusBar::Section` | `dioxus_primitives::StatusBar::SectionProps` | `StatusBar::Section` sub-component. |
+| `StatusBar::Item` | `dioxus_primitives::StatusBar::ItemProps` | `StatusBar::Item` sub-component. |
+| `StatusBar::Separator` | `dioxus_primitives::StatusBar::SeparatorProps` | `StatusBar::Separator` sub-component. |
 
 ## Props & API Reference
 

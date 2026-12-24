@@ -1,15 +1,34 @@
-An accessible HTML5 audio player with playlist management, seek bar, volume and mute controls, shuffle, repeat modes, and a compact mini-bar variant.
+# Audio Player
 
-## Import
+Accessible inline audio playback widget with play/pause, seek scrub bar, mute toggle, and time display.
+
+## Installation
+
+```bash
+dx components add audio_player
+```
+
+## Usage
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::AudioPlayer;
-use dioxus_primitives::AudioPlayer::AudioTrack;
+use dioxus_components::audio_player::AudioPlayer;
+
+#[component]
+fn Example() -> Element {
+    rsx! {
+        AudioPlayer {}
+    }
+}
 ```
 
 ## Features
 
-- Real `<audio>` element synchronization for play/pause, seek, mute, volume, and playback rate
-- Shuffle and `RepeatMode::One` / `RepeatMode::All` / `RepeatMode::Off` playlist traversal
-- Accessible button-based playlist rows with `aria-pressed` and 44px touch targets
+- Zero `document::eval` — works cleanly across Web (WASM), Desktop, and Blitz renderers.
+- Theme-aware CSS custom properties (`--dx-accent`, `--primary-color-*`, `--secondary-color-*`) for light, dark, and accent presets.
+- Keyboard navigable controls with clear focus rings and semantic ARIA attributes.
+
+## Accessibility
+
+- Uses native interactive elements and `aria-label` / `aria-pressed` / `role` attributes so screen readers announce control state accurately.
+- Respects `prefers-reduced-motion` and supports full keyboard operation via `Tab`, `Enter`, and `Space`.

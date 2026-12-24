@@ -35,10 +35,10 @@ OtpInput::Root {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `OtpInput::Root` | `OtpInputPrimitive::RootProps` | `OtpInput::Root` sub-component. |
-| `OtpInput::Group` | `OtpInputPrimitive::GroupProps` | `OtpInput::Group` sub-component. |
-| `OtpInput::Slot` | `OtpInputPrimitive::SlotProps` | `OtpInput::Slot` sub-component. |
-| `OtpInput::Separator` | `OtpInputPrimitive::SeparatorProps` | `OtpInput::Separator` sub-component. |
+| `OtpInput::Root` | `dioxus_primitives::OtpInput::RootProps` | `OtpInput::Root` sub-component. |
+| `OtpInput::Group` | `dioxus_primitives::OtpInput::GroupProps` | `OtpInput::Group` sub-component. |
+| `OtpInput::Slot` | `dioxus_primitives::OtpInput::SlotProps` | `OtpInput::Slot` sub-component. |
+| `OtpInput::Separator` | `dioxus_primitives::OtpInput::SeparatorProps` | `OtpInput::Separator` sub-component. |
 
 ## Props & API Reference
 

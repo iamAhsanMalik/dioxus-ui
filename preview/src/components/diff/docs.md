@@ -31,12 +31,12 @@ Diff::Root {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Diff::Root` | `DiffPrimitive::RootProps` | `Diff::Root` sub-component. |
-| `Diff::Header` | `DiffPrimitive::HeaderProps` | `Diff::Header` sub-component. |
-| `Diff::Title` | `DiffPrimitive::TitleProps` | `Diff::Title` sub-component. |
-| `Diff::Stats` | `DiffPrimitive::StatsProps` | `Diff::Stats` sub-component. |
-| `Diff::ModeToggle` | `DiffPrimitive::ModeToggleProps` | `Diff::ModeToggle` sub-component. |
-| `Diff::Body` | `DiffPrimitive::BodyProps` | `Diff::Body` sub-component. |
+| `Diff::Root` | `dioxus_primitives::Diff::RootProps` | `Diff::Root` sub-component. |
+| `Diff::Header` | `dioxus_primitives::Diff::HeaderProps` | `Diff::Header` sub-component. |
+| `Diff::Title` | `dioxus_primitives::Diff::TitleProps` | `Diff::Title` sub-component. |
+| `Diff::Stats` | `dioxus_primitives::Diff::StatsProps` | `Diff::Stats` sub-component. |
+| `Diff::ModeToggle` | `dioxus_primitives::Diff::ModeToggleProps` | `Diff::ModeToggle` sub-component. |
+| `Diff::Body` | `dioxus_primitives::Diff::BodyProps` | `Diff::Body` sub-component. |
 
 ## Props & API Reference
 

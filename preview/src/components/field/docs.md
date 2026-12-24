@@ -27,11 +27,11 @@ Field::Root {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Field::Root` | `FieldPrimitive::RootProps` | `Field::Root` sub-component. |
-| `Field::Label` | `FieldPrimitive::LabelProps` | `Field::Label` sub-component. |
-| `Field::Control` | `FieldPrimitive::ControlProps` | `Field::Control` sub-component. |
-| `Field::Description` | `FieldPrimitive::DescriptionProps` | `Field::Description` sub-component. |
-| `Field::Error` | `FieldPrimitive::ErrorProps` | `Field::Error` sub-component. |
+| `Field::Root` | `dioxus_primitives::Field::RootProps` | `Field::Root` sub-component. |
+| `Field::Label` | `dioxus_primitives::Field::LabelProps` | `Field::Label` sub-component. |
+| `Field::Control` | `dioxus_primitives::Field::ControlProps` | `Field::Control` sub-component. |
+| `Field::Description` | `dioxus_primitives::Field::DescriptionProps` | `Field::Description` sub-component. |
+| `Field::Error` | `dioxus_primitives::Field::ErrorProps` | `Field::Error` sub-component. |
 
 ## Props & API Reference
 

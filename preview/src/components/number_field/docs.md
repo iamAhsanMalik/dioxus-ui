@@ -31,11 +31,11 @@ NumberField::Root {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `NumberField::Root` | `NumberFieldPrimitive::RootProps` | `NumberField::Root` sub-component. |
-| `NumberField::Group` | `NumberFieldPrimitive::GroupProps` | `NumberField::Group` sub-component. |
-| `NumberField::Input` | `NumberFieldPrimitive::InputProps` | `NumberField::Input` sub-component. |
-| `NumberField::Decrement` | `NumberFieldPrimitive::DecrementProps` | `NumberField::Decrement` sub-component. |
-| `NumberField::Increment` | `NumberFieldPrimitive::IncrementProps` | `NumberField::Increment` sub-component. |
+| `NumberField::Root` | `dioxus_primitives::NumberField::RootProps` | `NumberField::Root` sub-component. |
+| `NumberField::Group` | `dioxus_primitives::NumberField::GroupProps` | `NumberField::Group` sub-component. |
+| `NumberField::Input` | `dioxus_primitives::NumberField::InputProps` | `NumberField::Input` sub-component. |
+| `NumberField::Decrement` | `dioxus_primitives::NumberField::DecrementProps` | `NumberField::Decrement` sub-component. |
+| `NumberField::Increment` | `dioxus_primitives::NumberField::IncrementProps` | `NumberField::Increment` sub-component. |
 
 ## Props & API Reference
 

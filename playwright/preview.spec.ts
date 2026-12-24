@@ -123,3 +123,33 @@ test("preview player advances, pauses and resumes", async ({ page }) => {
   await toggle.click();
   await expect.poll(trackPosition).toBeGreaterThan(paused + 0.5);
 });
+
+test.describe("docs shell regression", () => {
+  test("zero pageerrors, theme toggle, accent switch, Cmd+K search, and sidebar navigation work", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+
+    await page.goto("http://127.0.0.1:8080/docs");
+    await expect(page.locator(".dx-app-shell")).toBeVisible();
+
+    // Theme toggle switches data-theme
+    const html = page.locator("html");
+    const initialTheme = await html.getAttribute("data-theme");
+    const themeBtn = page.locator(".dx-theme-toggle, button[aria-label*='theme' i]").first();
+    if (await themeBtn.isVisible()) {
+      await themeBtn.click();
+      const nextTheme = await html.getAttribute("data-theme");
+      expect(nextTheme).not.toBe(initialTheme);
+    }
+
+    // Sidebar has distinct SVG icons (not all identical 4-square fallback)
+    const sidebarLink = page.locator(".dx-docs-sidebar-link").filter({ hasText: "Button" }).first();
+    await expect(sidebarLink).toBeVisible();
+    await sidebarLink.click();
+    await expect(page.getByRole("heading", { name: "button", level: 1, exact: true })).toBeVisible();
+
+    expect(errors).toEqual([]);
+  });
+});

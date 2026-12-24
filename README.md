@@ -2,12 +2,12 @@
 
 <h1>Dioxus Ui</h1>
 
-<p><strong>82 styled compound components &amp; 76 accessible headless primitives for Dioxus 0.8</strong><br/>
+<p><strong>89 styled compound components &amp; 78 accessible headless primitives for Dioxus 0.8</strong><br/>
 Blitz-ready · Zero <code>document::eval</code> · Live Light/Dark &amp; Accent Theming · Web, Desktop &amp; Mobile</p>
 
 <p>
   <a href="https://iamahsanmalik.github.io/dioxus-ui/"><img src="https://img.shields.io/badge/Live_Docs-Explore_Now-5e6ad2?style=for-the-badge" alt="Live Docs"/></a>
-  <a href="https://iamahsanmalik.github.io/dioxus-ui/catalog"><img src="https://img.shields.io/badge/Catalog-82_Components-10b981?style=for-the-badge" alt="82 Components"/></a>
+  <a href="https://iamahsanmalik.github.io/dioxus-ui/catalog"><img src="https://img.shields.io/badge/Catalog-89_Components-10b981?style=for-the-badge" alt="89 Components"/></a>
   <a href="https://iamahsanmalik.github.io/dioxus-ui/demos"><img src="https://img.shields.io/badge/Interactive-Demo_Apps-f43f5e?style=for-the-badge" alt="Demo Apps"/></a>
 </p>
 
@@ -30,7 +30,7 @@ Blitz-ready · Zero <code>document::eval</code> · Live Light/Dark &amp; Accent 
 <br/>
 
 <a href="https://iamahsanmalik.github.io/dioxus-ui/">
-  <img src="assets/readme/showcase-preview.svg" alt="Dioxus Ui — 82 styled compound components, DataGrid, WorldMap, Charts, and dx-docs-kit showcase" width="100%"/>
+  <img src="assets/readme/showcase-preview.svg" alt="Dioxus Ui — 89 styled compound components, DataGrid, WorldMap, Charts, and dx-docs-kit showcase" width="100%"/>
 </a>
 
 </div>
@@ -54,7 +54,7 @@ Click any component below to test it live in the browser with **Light/Dark mode*
 | **`Sidebar` & `Dock`** | Workspace | Collapsible app shell sidebars and multi-pane IDE dock layouts | [Try Sidebar →](https://iamahsanmalik.github.io/dioxus-ui/component/?name=sidebar) |
 | **`AI Bubble` & `MessageScroller`** | AI & Chat | Auto-scrolling chat viewports, unread pills, attachments & streaming message bubbles | [Try AI Chat →](https://iamahsanmalik.github.io/dioxus-ui/component/?name=message_scroller) |
 
-> Browse all **82 components** visually in the [4-Column Component Catalog](https://iamahsanmalik.github.io/dioxus-ui/catalog) or launch full apps in [Demo Apps](https://iamahsanmalik.github.io/dioxus-ui/demos).
+> Browse all **89 components** visually in the [4-Column Component Catalog](https://iamahsanmalik.github.io/dioxus-ui/catalog) or launch full apps in [Demo Apps](https://iamahsanmalik.github.io/dioxus-ui/demos).
 
 ---
 
@@ -184,7 +184,7 @@ fn TeamGrid(rows: Rc<[Row]>) -> Element {
 
 | Project | Role | Live Site |
 | :--- | :--- | :--- |
-| **`dioxus-ui`** | 82 styled compound components & 76 headless WAI-ARIA primitives | [iamahsanmalik.github.io/dioxus-ui](https://iamahsanmalik.github.io/dioxus-ui/) |
+| **`dioxus-ui`** | 89 styled compound components & 78 headless WAI-ARIA primitives | [iamahsanmalik.github.io/dioxus-ui](https://iamahsanmalik.github.io/dioxus-ui/) |
 | **`adoreka-charts`** | 15 headless `ChartKind`s, 5M-point LTTB Canvas2D & 177-country 3D WorldMap | [iamahsanmalik.github.io/adoreka-charts](https://iamahsanmalik.github.io/adoreka-charts/) |
 | **`dx-docs-kit`** | Zero-eval Linear/Geist documentation & landing shell for Dioxus 0.8 | [iamahsanmalik.github.io/docs-kit](https://iamahsanmalik.github.io/docs-kit/) |
 
@@ -194,8 +194,8 @@ fn TeamGrid(rows: Rc<[Row]>) -> Element {
 
 | Crate / Folder | Role |
 | :--- | :--- |
-| `primitives/` | 76 unstyled, keyboard-accessible headless primitives (`dioxus-primitives`) |
-| `components/` | 82 styled compound components + Light/Dark & accent theme tokens (`dioxus-components`) |
+| `primitives/` | 78 unstyled, keyboard-accessible headless primitives (`dioxus-primitives`) |
+| `components/` | 89 styled compound components + Light/Dark & accent theme tokens (`dioxus-components`) |
 | `preview/` | Interactive `dx-docs-kit` docs site, 4-column visual catalog, live theme switcher & demo apps |
 | `playwright/` | Cross-browser E2E & WCAG 2.2 AA accessibility suite (Chromium, Firefox, WebKit) |
 

@@ -319,7 +319,9 @@ pub fn use_controlled<T: Clone + PartialEq + 'static>(
     let value = use_memo(move || prop.cloned().unwrap_or_else(&*internal_value));
 
     let set_value = use_callback(move |x: T| {
-        internal_value.set(x.clone());
+        if prop.peek().is_none() {
+            internal_value.set(x.clone());
+        }
         on_change.call(x);
     });
 

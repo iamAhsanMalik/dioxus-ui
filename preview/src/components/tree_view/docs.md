@@ -36,11 +36,11 @@ TreeView::Root {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `TreeView::Root` | `TreeViewPrimitive::RootProps` | `TreeView::Root` sub-component. |
-| `TreeView::Item` | `TreeViewPrimitive::ItemProps` | `TreeView::Item` sub-component. |
-| `TreeView::Trigger` | `TreeViewPrimitive::TriggerProps` | `TreeView::Trigger` sub-component. |
-| `TreeView::Content` | `TreeViewPrimitive::ContentProps` | `TreeView::Content` sub-component. |
-| `TreeView::Indicator` | `TreeViewPrimitive::IndicatorProps` | `TreeView::Indicator` sub-component. |
+| `TreeView::Root` | `dioxus_primitives::TreeView::RootProps` | `TreeView::Root` sub-component. |
+| `TreeView::Item` | `dioxus_primitives::TreeView::ItemProps` | `TreeView::Item` sub-component. |
+| `TreeView::Trigger` | `dioxus_primitives::TreeView::TriggerProps` | `TreeView::Trigger` sub-component. |
+| `TreeView::Content` | `dioxus_primitives::TreeView::ContentProps` | `TreeView::Content` sub-component. |
+| `TreeView::Indicator` | `dioxus_primitives::TreeView::IndicatorProps` | `TreeView::Indicator` sub-component. |
 
 ## Props & API Reference
 

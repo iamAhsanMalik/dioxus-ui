@@ -27,9 +27,9 @@ TextView::Root {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `TextView::Root` | `TextViewPrimitive::RootProps` | `TextView::Root` sub-component. |
-| `TextView::Content` | `TextViewPrimitive::ContentProps` | `TextView::Content` sub-component. |
-| `TextView::CodeBlock` | `TextViewPrimitive::CodeBlockProps` | `TextView::CodeBlock` sub-component. |
+| `TextView::Root` | `dioxus_primitives::TextView::RootProps` | `TextView::Root` sub-component. |
+| `TextView::Content` | `dioxus_primitives::TextView::ContentProps` | `TextView::Content` sub-component. |
+| `TextView::CodeBlock` | `dioxus_primitives::TextView::CodeBlockProps` | `TextView::CodeBlock` sub-component. |
 
 ## Props & API Reference
 

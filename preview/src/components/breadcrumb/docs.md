@@ -27,13 +27,13 @@ Breadcrumb::Root {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Breadcrumb::Root` | `BreadcrumbPrimitive::RootProps` | `Breadcrumb::Root` sub-component. |
-| `Breadcrumb::List` | `BreadcrumbPrimitive::ListProps` | `Breadcrumb::List` sub-component. |
-| `Breadcrumb::Item` | `BreadcrumbPrimitive::ItemProps` | `Breadcrumb::Item` sub-component. |
-| `Breadcrumb::Link` | `BreadcrumbPrimitive::LinkProps` | `Breadcrumb::Link` sub-component. |
-| `Breadcrumb::Page` | `BreadcrumbPrimitive::PageProps` | `Breadcrumb::Page` sub-component. |
-| `Breadcrumb::Separator` | `BreadcrumbPrimitive::SeparatorProps` | `Breadcrumb::Separator` sub-component. |
-| `Breadcrumb::Ellipsis` | `BreadcrumbPrimitive::EllipsisProps` | `Breadcrumb::Ellipsis` sub-component. |
+| `Breadcrumb::Root` | `dioxus_primitives::Breadcrumb::RootProps` | `Breadcrumb::Root` sub-component. |
+| `Breadcrumb::List` | `dioxus_primitives::Breadcrumb::ListProps` | `Breadcrumb::List` sub-component. |
+| `Breadcrumb::Item` | `dioxus_primitives::Breadcrumb::ItemProps` | `Breadcrumb::Item` sub-component. |
+| `Breadcrumb::Link` | `dioxus_primitives::Breadcrumb::LinkProps` | `Breadcrumb::Link` sub-component. |
+| `Breadcrumb::Page` | `dioxus_primitives::Breadcrumb::PageProps` | `Breadcrumb::Page` sub-component. |
+| `Breadcrumb::Separator` | `dioxus_primitives::Breadcrumb::SeparatorProps` | `Breadcrumb::Separator` sub-component. |
+| `Breadcrumb::Ellipsis` | `dioxus_primitives::Breadcrumb::EllipsisProps` | `Breadcrumb::Ellipsis` sub-component. |
 
 ## Props & API Reference
 

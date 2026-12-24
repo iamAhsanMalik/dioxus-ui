@@ -33,14 +33,14 @@ Carousel::Root {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Carousel::Root` | `CarouselPrimitive::RootProps` | `Carousel::Root` sub-component. |
-| `Carousel::Viewport` | `CarouselPrimitive::ViewportProps` | `Carousel::Viewport` sub-component. |
-| `Carousel::Track` | `CarouselPrimitive::TrackProps` | `Carousel::Track` sub-component. |
-| `Carousel::Slide` | `CarouselPrimitive::SlideProps` | `Carousel::Slide` sub-component. |
-| `Carousel::Previous` | `CarouselPrimitive::PreviousProps` | `Carousel::Previous` sub-component. |
-| `Carousel::Next` | `CarouselPrimitive::NextProps` | `Carousel::Next` sub-component. |
-| `Carousel::Indicators` | `CarouselPrimitive::IndicatorsProps` | `Carousel::Indicators` sub-component. |
-| `Carousel::Indicator` | `CarouselPrimitive::IndicatorProps` | `Carousel::Indicator` sub-component. |
+| `Carousel::Root` | `dioxus_primitives::Carousel::RootProps` | `Carousel::Root` sub-component. |
+| `Carousel::Viewport` | `dioxus_primitives::Carousel::ViewportProps` | `Carousel::Viewport` sub-component. |
+| `Carousel::Track` | `dioxus_primitives::Carousel::TrackProps` | `Carousel::Track` sub-component. |
+| `Carousel::Slide` | `dioxus_primitives::Carousel::SlideProps` | `Carousel::Slide` sub-component. |
+| `Carousel::Previous` | `dioxus_primitives::Carousel::PreviousProps` | `Carousel::Previous` sub-component. |
+| `Carousel::Next` | `dioxus_primitives::Carousel::NextProps` | `Carousel::Next` sub-component. |
+| `Carousel::Indicators` | `dioxus_primitives::Carousel::IndicatorsProps` | `Carousel::Indicators` sub-component. |
+| `Carousel::Indicator` | `dioxus_primitives::Carousel::IndicatorProps` | `Carousel::Indicator` sub-component. |
 
 ## Props & API Reference
 

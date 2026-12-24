@@ -1,15 +1,34 @@
-A zero-asset procedural Web Audio tactile sound system with configurable profiles (`Muted`, `Mechanical`, `Soft`, `Crisp`), scoped `SoundRegion` overrides, optional persistence, and coarse-pointer haptic fallback.
+# Sound
 
-## Import
+Compact sound clip trigger and volume/playback indicator for UI audio cues and previews.
+
+## Installation
+
+```bash
+dx components add sound
+```
+
+## Usage
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::Sound;
-use dioxus_components::sound::{play_sound, SoundEvent, SoundProfile};
+use dioxus_components::sound::Sound;
+
+#[component]
+fn Example() -> Element {
+    rsx! {
+        Sound {}
+    }
+}
 ```
 
 ## Features
 
-- Cached `window.__dxTactileSound` synth engine with 20ms per-event cooldown
-- Respects `prefers-reduced-motion` and persists enabled state, profile, and volume
-- Keyboard-accessible `Sound::Toggle` and `Sound::ProfilePicker` controls
+- Zero `document::eval` — works cleanly across Web (WASM), Desktop, and Blitz renderers.
+- Theme-aware CSS custom properties (`--dx-accent`, `--primary-color-*`, `--secondary-color-*`) for light, dark, and accent presets.
+- Keyboard navigable controls with clear focus rings and semantic ARIA attributes.
+
+## Accessibility
+
+- Uses native interactive elements and `aria-label` / `aria-pressed` / `role` attributes so screen readers announce control state accurately.
+- Respects `prefers-reduced-motion` and supports full keyboard operation via `Tab`, `Enter`, and `Space`.
