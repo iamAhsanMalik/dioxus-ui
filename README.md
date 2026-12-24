@@ -15,6 +15,7 @@ Blitz-ready · Zero <code>document::eval</code> · Live Light/Dark &amp; Accent 
   <img src="https://img.shields.io/badge/Dioxus-0.8.0--alpha.4-e96020?style=flat-square&logo=rust" alt="Dioxus 0.8"/>
   <img src="https://img.shields.io/badge/Blitz-100%25_Compatible-059669?style=flat-square" alt="Blitz Ready"/>
   <img src="https://img.shields.io/badge/document%3A%3Aeval-0-18181b?style=flat-square" alt="Zero eval"/>
+  <img src="https://img.shields.io/badge/WCAG-2.2_AA-0ea5e9?style=flat-square" alt="WCAG 2.2 AA"/>
   <img src="https://img.shields.io/badge/License-MIT%20%2F%20Apache--2.0-4f46e5?style=flat-square" alt="License"/>
 </p>
 
@@ -25,6 +26,12 @@ Blitz-ready · Zero <code>document::eval</code> · Live Light/Dark &amp; Accent 
   <a href="https://iamahsanmalik.github.io/dioxus-ui/llms.txt">llms.txt</a> ·
   <a href="https://iamahsanmalik.github.io/dioxus-ui/skill">SKILL.md</a>
 </p>
+
+<br/>
+
+<a href="https://iamahsanmalik.github.io/dioxus-ui/">
+  <img src="assets/readme/showcase-preview.svg" alt="Dioxus Ui — 82 styled compound components, DataGrid, WorldMap, Charts, and dx-docs-kit showcase" width="100%"/>
+</a>
 
 </div>
 
@@ -56,7 +63,7 @@ Click any component below to test it live in the browser with **Light/Dark mode*
 - **Ergonomic Compound API** — Clean namespaced components (`Dialog::Root`, `DataGrid::Root`, `Chart::Root`, `WorldMap::Root`, `Form::Root`, `Stepper::Root`, `Tabs::Root`) inspired by Base UI & shadcn/ui.
 - **100% Blitz & Cross-Target Safe** — Zero `document::eval`, zero unsupported CSS (`backdrop-filter`, `color-mix`, `light-dark`, `position: sticky` in component stylesheets), and automatic SVG fallbacks whenever HTML5 Canvas is unavailable on Blitz, Desktop, or SSR.
 - **Live Theme & Accent Tokens** — Switch between Light/Dark mode and `neutral`, `ocean`, `emerald`, and `rose` accents via `data-theme` and `data-accent` attributes (`--dx-accent`, `--dx-accent-fg`, `--dx-focus-ring`).
-- **AI & Coding-Agent Native** — Ships with [`llms.txt`](https://iamahsanmalik.github.io/dioxus-ui/llms.txt), [`llms-full.txt`](https://iamahsanmalik.github.io/dioxus-ui/llms-full.txt), and [`SKILL.md`](https://iamahsanmalik.github.io/dioxus-ui/skill) plus one-click Markdown doc copy on every component page.
+- **AI & Coding-Agent Native** — Powered by [`dx-docs-kit`](https://iamahsanmalik.github.io/docs-kit/) with [`llms.txt`](https://iamahsanmalik.github.io/dioxus-ui/llms.txt), [`llms-full.txt`](https://iamahsanmalik.github.io/dioxus-ui/llms-full.txt), and [`SKILL.md`](https://iamahsanmalik.github.io/dioxus-ui/skill) plus one-click Markdown doc copy on every component page.
 
 ---
 
@@ -173,13 +180,23 @@ fn TeamGrid(rows: Rc<[Row]>) -> Element {
 
 ---
 
+## Adoreka Dioxus Ecosystem
+
+| Project | Role | Live Site |
+| :--- | :--- | :--- |
+| **`dioxus-ui`** | 82 styled compound components & 76 headless WAI-ARIA primitives | [iamahsanmalik.github.io/dioxus-ui](https://iamahsanmalik.github.io/dioxus-ui/) |
+| **`adoreka-charts`** | 15 headless `ChartKind`s, 5M-point LTTB Canvas2D & 177-country 3D WorldMap | [iamahsanmalik.github.io/adoreka-charts](https://iamahsanmalik.github.io/adoreka-charts/) |
+| **`dx-docs-kit`** | Zero-eval Linear/Geist documentation & landing shell for Dioxus 0.8 | [iamahsanmalik.github.io/docs-kit](https://iamahsanmalik.github.io/docs-kit/) |
+
+---
+
 ## Workspace Architecture
 
 | Crate / Folder | Role |
 | :--- | :--- |
 | `primitives/` | 76 unstyled, keyboard-accessible headless primitives (`dioxus-primitives`) |
 | `components/` | 82 styled compound components + Light/Dark & accent theme tokens (`dioxus-components`) |
-| `preview/` | Interactive docs site, 4-column visual catalog, live theme switcher & demo apps |
+| `preview/` | Interactive `dx-docs-kit` docs site, 4-column visual catalog, live theme switcher & demo apps |
 | `playwright/` | Cross-browser E2E & WCAG 2.2 AA accessibility suite (Chromium, Firefox, WebKit) |
 
 ## Local Development & CI Checks
