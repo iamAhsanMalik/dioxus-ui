@@ -459,6 +459,7 @@ pub fn Item<T: Clone + PartialEq + 'static>(props: ItemProps<T>) -> Element {
         div {
             role: "menuitem",
             "data-disabled": disabled(),
+            aria_disabled: disabled().then_some("true"),
             "data-highlighted": focused(),
             tabindex: if focused() { "0" } else { "-1" },
 
