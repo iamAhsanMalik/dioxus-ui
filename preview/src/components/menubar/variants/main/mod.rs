@@ -6,7 +6,7 @@ pub fn Demo() -> Element {
     let mut last_action = use_signal(|| None::<String>);
 
     rsx! {
-        div { class: "flex w-full max-w-md flex-col justify-between gap-3 rounded-xl border border-border bg-surface-subtle p-5", style: "min-height: 220px;",
+        div { class: "flex w-full max-w-md flex-col items-center gap-4",
             Menubar::Root {
                 Menubar::Menu { index: 0usize,
                     Menubar::Trigger { "File" }
@@ -56,11 +56,13 @@ pub fn Demo() -> Element {
                     }
                 }
             }
-            span { class: "text-xs text-foreground-subtle",
-                if let Some(action) = last_action() {
-                    "Triggered command: {action}"
-                } else {
-                    "Click File or Edit, or navigate menus with Arrow keys."
+            div { class: "flex min-h-6 items-center",
+                span { class: "text-xs text-foreground-subtle",
+                    if let Some(action) = last_action() {
+                        "Triggered command: {action}"
+                    } else {
+                        "Click File or Edit, or navigate menus with Arrow keys."
+                    }
                 }
             }
         }

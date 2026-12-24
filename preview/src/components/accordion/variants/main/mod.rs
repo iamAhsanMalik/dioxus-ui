@@ -27,13 +27,15 @@ const ITEMS: &[(&str, &str, bool)] = &[
 #[component]
 pub fn Demo() -> Element {
     rsx! {
-        Accordion::Root { allow_multiple_open: false, horizontal: false,
-            for (i, (title, body, disabled)) in ITEMS.iter().copied().enumerate() {
-                Accordion::Item { index: i, disabled,
-                    Accordion::Trigger { "{title}" }
-                    Accordion::Content {
-                        div { padding_bottom: "1rem",
-                            p { margin: "0", "{body}" }
+        div { class: "w-full max-w-lg",
+            Accordion::Root { allow_multiple_open: false, horizontal: false,
+                for (i, (title, body, disabled)) in ITEMS.iter().copied().enumerate() {
+                    Accordion::Item { index: i, disabled,
+                        Accordion::Trigger { "{title}" }
+                        Accordion::Content {
+                            div { padding_bottom: "1rem",
+                                p { margin: "0", "{body}" }
+                            }
                         }
                     }
                 }
