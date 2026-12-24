@@ -5,7 +5,7 @@ use dioxus_components::dock::DockOrientation;
 #[component]
 pub fn Demo() -> Element {
     rsx! {
-        div { class: "w-full max-w-2xl rounded-xl border border-border bg-surface-subtle p-4",
+        div { class: "w-full max-w-2xl",
             Dock::Root {
                 Dock::Split {
                     id: "workspace".to_string(),
