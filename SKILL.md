@@ -9,7 +9,7 @@ Use this guide when building or refactoring UI in a Dioxus 0.8 application with 
 
 ## Architecture & Packages
 
-- **`dioxus-primitives` (headless default):** 81 accessible, unstyled compound components with WAI-ARIA roles, roving tabindex, focus trapping, outside-click dismissal, and animated open/close lifecycles. Zero `document::eval` calls — uses typed `web-sys` bindings on WASM and zero-cost fallbacks on SSR/native.
+- **`dioxus-primitives` (headless default):** 78 accessible, unstyled compound components with WAI-ARIA roles, roving tabindex, focus trapping, outside-click dismissal, and animated open/close lifecycles. Zero `document::eval` calls — uses typed `web-sys` bindings on WASM and zero-cost fallbacks on SSR/native.
 - **`dioxus-components` (optional styled layer):** Styled wrappers using scoped CSS modules and CSS custom property design tokens (`--primary-color-*`, `--secondary-color-*`, `--focused-border-color`).
 
 ## Installation
@@ -87,7 +87,7 @@ rsx! {
 - Always provide accessible labels (`aria_label`, `Dialog::Title`, `<label r#for=...>`) on interactive controls.
 - Respect `prefers-reduced-motion: reduce` for transitions and keyframe animations.
 
-## Component Catalog (81 Components)
+## Component Catalog (89 Components)
 
 - **Forms (23):** `button`, `input`, `textarea`, `label`, `checkbox`, `switch`, `radio_group`, `toggle`, `toggle_group`, `select`, `combobox`, `slider`, `calendar`, `date_picker`, `color_picker`, `field`, `fieldset`, `form`, `number_field`, `otp_input`, `rating`, `time_field`, `questionnaire`
 - **Navigation (11):** `navbar`, `sidebar`, `tabs`, `pagination`, `menubar`, `toolbar`, `dropdown_menu`, `breadcrumb`, `command`, `stepper`, `dock`
@@ -102,3 +102,14 @@ rsx! {
 - LLM Index: https://iamahsanmalik.github.io/dioxus-ui/llms.txt
 - Full LLM Docs: https://iamahsanmalik.github.io/dioxus-ui/llms-full.txt
 - Repository: https://github.com/iamAhsanMalik/dioxus-ui
+
+## Media, Document & Geo Components
+
+- `audio_player` (`dx components add audio_player`)
+- `markdown` (`dx components add markdown`)
+- `pdf_viewer` (`dx components add pdf_viewer`)
+- `qr_code` (`dx components add qr_code`)
+- `search_field` (`dx components add search_field`)
+- `sound` (`dx components add sound`)
+- `video_player` (`dx components add video_player`)
+- `world_map` (`dx components add world_map`)

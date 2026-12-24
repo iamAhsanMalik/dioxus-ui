@@ -1,13 +1,13 @@
 # Dioxus Ui
 
-> Accessible, headless-first UI component library (81 components) for Dioxus 0.8 with WAI-ARIA keyboard navigation, zero `document::eval`, compound APIs, and optional styled CSS modules.
+> Accessible, headless-first UI component library (89 components) for Dioxus 0.8 with WAI-ARIA keyboard navigation, zero `document::eval`, compound APIs, and optional styled CSS modules.
 
 ## Docs & Agent Resources
 
 - [Home](https://iamahsanmalik.github.io/dioxus-ui/): Interactive component showcase and live playground
-- [Component Catalog](https://iamahsanmalik.github.io/dioxus-ui/catalog): Browse all 81 components by category
+- [Component Catalog](https://iamahsanmalik.github.io/dioxus-ui/catalog): Browse all 89 components by category
 - [SKILL.md](https://iamahsanmalik.github.io/dioxus-ui/SKILL.md): Coding-agent skill instructions for Dioxus Ui
-- [Full Reference](https://iamahsanmalik.github.io/dioxus-ui/llms-full.txt): Complete documentation for all 81 components in one file
+- [Full Reference](https://iamahsanmalik.github.io/dioxus-ui/llms-full.txt): Complete documentation for all 89 components in one file
 - [GitHub Repository](https://github.com/iamAhsanMalik/dioxus-ui): Source code, issues, and releases
 
 ## Forms
@@ -23,7 +23,7 @@
 - [Toggle Group](https://iamahsanmalik.github.io/dioxus-ui/component/?name=toggle_group): A group of toggle buttons for selecting one or more options from a set.
 - [Select](https://iamahsanmalik.github.io/dioxus-ui/component/?name=select): A select dropdown component with typeahead support.
 - [Combobox](https://iamahsanmalik.github.io/dioxus-ui/component/?name=combobox): An autocomplete input + popover for picking a value from a filterable list of options.
-- [Slider](https://iamahsanmalik.github.io/dioxus-ui/component/?name=slider): An accessable slider component.
+- [Slider](https://iamahsanmalik.github.io/dioxus-ui/component/?name=slider): An accessible slider component.
 - [Calendar](https://iamahsanmalik.github.io/dioxus-ui/component/?name=calendar): A calendar grid component for selecting dates.
 - [Date Picker](https://iamahsanmalik.github.io/dioxus-ui/component/?name=date_picker): A date picker component to select or input dates.
 - [Color Picker](https://iamahsanmalik.github.io/dioxus-ui/component/?name=color_picker): Allows to select a color using a variety of input methods
@@ -55,7 +55,7 @@
 - [Dialog](https://iamahsanmalik.github.io/dioxus-ui/component/?name=dialog): A dialog component for displaying modal content.
 - [Alert Dialog](https://iamahsanmalik.github.io/dioxus-ui/component/?name=alert_dialog): An alert dialog component for displaying important messages and requiring user confirmation.
 - [Sheet](https://iamahsanmalik.github.io/dioxus-ui/component/?name=sheet): A sheet component as an edge panel that complements the main content
-- [Popover](https://iamahsanmalik.github.io/dioxus-ui/component/?name=popover): A popover component for colapsible content.
+- [Popover](https://iamahsanmalik.github.io/dioxus-ui/component/?name=popover): A popover component for collapsible content.
 - [Tooltip](https://iamahsanmalik.github.io/dioxus-ui/component/?name=tooltip): A tooltip component for additional information on hover or focus.
 - [Hover Card](https://iamahsanmalik.github.io/dioxus-ui/component/?name=hover_card): A hover card component for displaying additional information on hover.
 - [Drawer](https://iamahsanmalik.github.io/dioxus-ui/component/?name=drawer): Accessible slide-over drawer with bottom, left, right, and top placement.
@@ -64,7 +64,7 @@
 ## Feedback
 
 - [Toast](https://iamahsanmalik.github.io/dioxus-ui/component/?name=toast): A toast notification component.
-- [Progress](https://iamahsanmalik.github.io/dioxus-ui/component/?name=progress): An accessable progress bar indicator.
+- [Progress](https://iamahsanmalik.github.io/dioxus-ui/component/?name=progress): An accessible progress bar indicator.
 - [Skeleton](https://iamahsanmalik.github.io/dioxus-ui/component/?name=skeleton): A placeholder component for all loading elements.
 - [Badge](https://iamahsanmalik.github.io/dioxus-ui/component/?name=badge): A small label to display status or categorization
 - [Alert](https://iamahsanmalik.github.io/dioxus-ui/component/?name=alert): Accessible semantic alert banner with info, success, warning, and destructive variants.
@@ -108,3 +108,13 @@
 - [Editor](https://iamahsanmalik.github.io/dioxus-ui/component/?name=editor): Code editor surface with line-number gutter, fold toggles, Tab indentation, and status bar.
 - [Settings](https://iamahsanmalik.github.io/dioxus-ui/component/?name=settings): Structured application settings workspace with sidebar categories and live keyword search.
 - [Text View](https://iamahsanmalik.github.io/dioxus-ui/component/?name=text_view): XSS-safe pure-Rust Markdown and rich-text document viewer with copyable code blocks.
+
+## Additional Components
+- [audio_player](https://iamahsanmalik.github.io/dioxus-ui/component/?name=audio_player): Styled Dioxus 0.8 `audio_player` component.
+- [markdown](https://iamahsanmalik.github.io/dioxus-ui/component/?name=markdown): Styled Dioxus 0.8 `markdown` component.
+- [pdf_viewer](https://iamahsanmalik.github.io/dioxus-ui/component/?name=pdf_viewer): Styled Dioxus 0.8 `pdf_viewer` component.
+- [qr_code](https://iamahsanmalik.github.io/dioxus-ui/component/?name=qr_code): Styled Dioxus 0.8 `qr_code` component.
+- [search_field](https://iamahsanmalik.github.io/dioxus-ui/component/?name=search_field): Styled Dioxus 0.8 `search_field` component.
+- [sound](https://iamahsanmalik.github.io/dioxus-ui/component/?name=sound): Styled Dioxus 0.8 `sound` component.
+- [video_player](https://iamahsanmalik.github.io/dioxus-ui/component/?name=video_player): Styled Dioxus 0.8 `video_player` component.
+- [world_map](https://iamahsanmalik.github.io/dioxus-ui/component/?name=world_map): Styled Dioxus 0.8 `world_map` component.
