@@ -108,6 +108,7 @@ pub(crate) fn MasonryCard(component: fn() -> Element, #[props(default)] popout: 
 
 #[component]
 fn BlockSignIn() -> Element {
+    let mut status = use_signal(|| None::<&'static str>);
     rsx! {
         div { style: "display: grid; gap: 0.3rem; margin-bottom: 1.1rem;",
             h3 { style: "margin: 0; font-size: 1.05rem; font-weight: 660; color: var(--secondary-color-3);", "Welcome back" }
@@ -129,14 +130,27 @@ fn BlockSignIn() -> Element {
             }
         }
         div { style: "display: grid; gap: 0.5rem;",
-            Button { style: "width: 100%;", "Sign in" }
-            Button { variant: ButtonVariant::Outline, style: "width: 100%;", "Continue with Google" }
+            Button {
+                style: "width: 100%;",
+                onclick: move |_| status.set(Some("Signed in to workspace")),
+                "Sign in"
+            }
+            Button {
+                variant: ButtonVariant::Outline,
+                style: "width: 100%;",
+                onclick: move |_| status.set(Some("Google OAuth ready")),
+                "Continue with Google"
+            }
+            if let Some(msg) = status() {
+                span { style: "font-size: 0.78rem; color: var(--dx-accent); text-align: center;", "{msg}" }
+            }
         }
     }
 }
 
 #[component]
 fn BlockProfile() -> Element {
+    let mut following = use_signal(|| false);
     rsx! {
         div { style: "display: flex; align-items: center; gap: 0.75rem;",
             ImageAvatar {
@@ -157,7 +171,14 @@ fn BlockProfile() -> Element {
                 }
                 span { style: "color: var(--secondary-color-5); font-size: 0.85rem;", "@averylin" }
             }
-            Button { variant: ButtonVariant::Outline, "Follow" }
+            Button {
+                variant: if following() { ButtonVariant::Primary } else { ButtonVariant::Outline },
+                onclick: move |_| {
+                    let next = !following();
+                    following.set(next);
+                },
+                if following() { "Following" } else { "Follow" }
+            }
         }
         p { style: "margin: 1.1rem 0 0; color: var(--secondary-color-5); font-size: 0.9rem; line-height: 1.55;",
             "Building UI primitives that ship to web, desktop, and mobile. Mostly Rust, mostly weekends."
@@ -238,13 +259,20 @@ fn NotificationRow(id: String, name: String, description: String, default_on: bo
 
 #[component]
 fn BlockPlayer() -> Element {
+    const TRACKS: &[(&str, &str, f64)] = &[
+        ("Midnight City", "M83 · Hurry Up, We're Dreaming", 212.0),
+        ("Wait", "M83 · Hurry Up, We're Dreaming", 343.0),
+        ("Intro", "M83 · feat. Zola Jesus", 262.0),
+    ];
     const TRACK_DURATION_SECONDS: f64 = 212.0;
     const TRACK_START_SECONDS: f64 = 84.0;
 
+    let mut track_idx = use_signal(|| 0usize);
     let mut playing = use_signal(|| true);
     let mut progress_seconds = use_signal(|| Some(TRACK_START_SECONDS));
+    let (track_title, track_subtitle, track_duration) = TRACKS[track_idx() % TRACKS.len()];
     let current_time = use_memo(move || format_track_time(progress_seconds().unwrap_or(0.0)));
-    let duration_time = format_track_time(TRACK_DURATION_SECONDS);
+    let duration_time = format_track_time(track_duration);
 
     use_future(move || async move {
         let mut last_tick = None;
@@ -282,10 +310,10 @@ fn BlockPlayer() -> Element {
             }
             div { style: "flex: 1; min-width: 0;",
                 p { style: "margin: 0; font-weight: 600; color: var(--secondary-color-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;",
-                    "Midnight City"
+                    "{track_title}"
                 }
                 p { style: "margin: 0.15rem 0 0; color: var(--secondary-color-5); font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;",
-                    "M83 · Hurry Up, We're Dreaming"
+                    "{track_subtitle}"
                 }
             }
         }
@@ -308,7 +336,11 @@ fn BlockPlayer() -> Element {
             Button {
                 variant: ButtonVariant::Ghost,
                 aria_label: "Previous",
-                onclick: move |_| progress_seconds.set(Some(0.0)),
+                onclick: move |_| {
+                    let next = (track_idx() + TRACKS.len() - 1) % TRACKS.len();
+                    track_idx.set(next);
+                    progress_seconds.set(Some(0.0));
+                },
                 SkipBack { size: "18", fill: "currentColor", stroke_width: "1.5" }
             }
             Button {
@@ -323,7 +355,11 @@ fn BlockPlayer() -> Element {
             Button {
                 variant: ButtonVariant::Ghost,
                 aria_label: "Next",
-                onclick: move |_| progress_seconds.set(Some(0.0)),
+                onclick: move |_| {
+                    let next = (track_idx() + 1) % TRACKS.len();
+                    track_idx.set(next);
+                    progress_seconds.set(Some(0.0));
+                },
                 SkipForward { size: "18", fill: "currentColor", stroke_width: "1.5" }
             }
         }
@@ -338,6 +374,7 @@ fn format_track_time(seconds: f64) -> String {
 
 #[component]
 fn BlockPricing() -> Element {
+    let mut started = use_signal(|| false);
     rsx! {
         div { style: "display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.6rem;",
             h3 { style: "margin: 0; font-size: 1rem; font-weight: 660; color: var(--secondary-color-3);", "Team" }
@@ -367,12 +404,17 @@ fn BlockPricing() -> Element {
                 }
             }
         }
-        Button { style: "width: 100%;", "Start free trial" }
+        Button {
+            style: "width: 100%;",
+            onclick: move |_| started.set(true),
+            if started() { "14-day trial active ✓" } else { "Start free trial" }
+        }
     }
 }
 
 #[component]
 fn BlockFilters() -> Element {
+    let mut applied = use_signal(|| 0u32);
     rsx! {
         div { style: "display: grid; gap: 0.3rem; margin-bottom: 1rem;",
             h3 { style: "margin: 0; font-size: 1rem; font-weight: 660; color: var(--secondary-color-3);", "Filter results" }
@@ -407,7 +449,11 @@ fn BlockFilters() -> Element {
                     }
                 }
             }
-            Button { style: "width: 100%; margin-top: 0.2rem;", "Apply filters" }
+            Button {
+                style: "width: 100%; margin-top: 0.2rem;",
+                onclick: move |_| applied += 1,
+                if applied() == 0 { "Apply filters" } else { "Filters applied ({applied})" }
+            }
         }
     }
 }
@@ -658,6 +704,7 @@ fn BlockTasks() -> Element {
 
 #[component]
 fn BlockComposer() -> Element {
+    let mut composer_status = use_signal(|| None::<&'static str>);
     let mut draft = use_signal(|| {
         "Big thanks to the team for landing the new roadmap view — looks great!".to_string()
     });
@@ -694,9 +741,22 @@ fn BlockComposer() -> Element {
                     u { "U" }
                 }
             }
-            div { style: "margin-left: auto; display: flex; gap: 0.45rem;",
-                Button { variant: ButtonVariant::Ghost, "Save draft" }
-                Button { "Post" }
+            div { style: "margin-left: auto; display: flex; gap: 0.45rem; align-items: center;",
+                if let Some(msg) = composer_status() {
+                    span { style: "font-size: 0.75rem; color: var(--dx-accent);", "{msg}" }
+                }
+                Button {
+                    variant: ButtonVariant::Ghost,
+                    onclick: move |_| composer_status.set(Some("Saved")),
+                    "Save draft"
+                }
+                Button {
+                    onclick: move |_| {
+                        draft.set(String::new());
+                        composer_status.set(Some("Posted"));
+                    },
+                    "Post"
+                }
             }
         }
     }
