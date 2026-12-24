@@ -28,10 +28,10 @@ DescriptionList::Root {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `DescriptionList::Root` | `DescriptionListPrimitive::RootProps` | `DescriptionList::Root` sub-component. |
-| `DescriptionList::Item` | `DescriptionListPrimitive::ItemProps` | `DescriptionList::Item` sub-component. |
-| `DescriptionList::Term` | `DescriptionListPrimitive::TermProps` | `DescriptionList::Term` sub-component. |
-| `DescriptionList::Details` | `DescriptionListPrimitive::DetailsProps` | `DescriptionList::Details` sub-component. |
+| `DescriptionList::Root` | `dioxus_primitives::DescriptionList::RootProps` | `DescriptionList::Root` sub-component. |
+| `DescriptionList::Item` | `dioxus_primitives::DescriptionList::ItemProps` | `DescriptionList::Item` sub-component. |
+| `DescriptionList::Term` | `dioxus_primitives::DescriptionList::TermProps` | `DescriptionList::Term` sub-component. |
+| `DescriptionList::Details` | `dioxus_primitives::DescriptionList::DetailsProps` | `DescriptionList::Details` sub-component. |
 
 ## Props & API Reference
 

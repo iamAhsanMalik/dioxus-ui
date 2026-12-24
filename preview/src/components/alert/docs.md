@@ -26,9 +26,9 @@ Alert::Root {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Alert::Root` | `AlertPrimitive::RootProps` | `Alert::Root` sub-component. |
-| `Alert::Title` | `AlertPrimitive::TitleProps` | `Alert::Title` sub-component. |
-| `Alert::Description` | `AlertPrimitive::DescriptionProps` | `Alert::Description` sub-component. |
+| `Alert::Root` | `dioxus_primitives::Alert::RootProps` | `Alert::Root` sub-component. |
+| `Alert::Title` | `dioxus_primitives::Alert::TitleProps` | `Alert::Title` sub-component. |
+| `Alert::Description` | `dioxus_primitives::Alert::DescriptionProps` | `Alert::Description` sub-component. |
 
 ## Props & API Reference
 

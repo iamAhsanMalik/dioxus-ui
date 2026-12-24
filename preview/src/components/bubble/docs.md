@@ -27,12 +27,12 @@ Bubble::Root {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Bubble::Root` | `BubblePrimitive::RootProps` | `Bubble::Root` sub-component. |
-| `Bubble::Avatar` | `BubblePrimitive::AvatarProps` | `Bubble::Avatar` sub-component. |
-| `Bubble::Header` | `BubblePrimitive::HeaderProps` | `Bubble::Header` sub-component. |
-| `Bubble::Content` | `BubblePrimitive::ContentProps` | `Bubble::Content` sub-component. |
-| `Bubble::Footer` | `BubblePrimitive::FooterProps` | `Bubble::Footer` sub-component. |
-| `Bubble::Typing` | `BubblePrimitive::TypingProps` | `Bubble::Typing` sub-component. |
+| `Bubble::Root` | `dioxus_primitives::Bubble::RootProps` | `Bubble::Root` sub-component. |
+| `Bubble::Avatar` | `dioxus_primitives::Bubble::AvatarProps` | `Bubble::Avatar` sub-component. |
+| `Bubble::Header` | `dioxus_primitives::Bubble::HeaderProps` | `Bubble::Header` sub-component. |
+| `Bubble::Content` | `dioxus_primitives::Bubble::ContentProps` | `Bubble::Content` sub-component. |
+| `Bubble::Footer` | `dioxus_primitives::Bubble::FooterProps` | `Bubble::Footer` sub-component. |
+| `Bubble::Typing` | `dioxus_primitives::Bubble::TypingProps` | `Bubble::Typing` sub-component. |
 
 ## Props & API Reference
 

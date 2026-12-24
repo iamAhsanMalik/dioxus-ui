@@ -29,15 +29,15 @@ rsx! {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Dock::Root` | `DockPrimitive::RootProps` | `Dock::Root` sub-component. |
-| `Dock::Split` | `DockPrimitive::SplitProps` | `Dock::Split` sub-component. |
-| `Dock::Pane` | `DockPrimitive::PaneProps` | `Dock::Pane` sub-component. |
-| `Dock::Header` | `DockPrimitive::HeaderProps` | `Dock::Header` sub-component. |
-| `Dock::TabList` | `DockPrimitive::TabListProps` | `Dock::TabList` sub-component. |
-| `Dock::Tab` | `DockPrimitive::TabProps` | `Dock::Tab` sub-component. |
-| `Dock::CloseButton` | `DockPrimitive::CloseButtonProps` | `Dock::CloseButton` sub-component. |
-| `Dock::ZoomButton` | `DockPrimitive::ZoomButtonProps` | `Dock::ZoomButton` sub-component. |
-| `Dock::Panel` | `DockPrimitive::PanelProps` | `Dock::Panel` sub-component. |
+| `Dock::Root` | `dioxus_primitives::Dock::RootProps` | `Dock::Root` sub-component. |
+| `Dock::Split` | `dioxus_primitives::Dock::SplitProps` | `Dock::Split` sub-component. |
+| `Dock::Pane` | `dioxus_primitives::Dock::PaneProps` | `Dock::Pane` sub-component. |
+| `Dock::Header` | `dioxus_primitives::Dock::HeaderProps` | `Dock::Header` sub-component. |
+| `Dock::TabList` | `dioxus_primitives::Dock::TabListProps` | `Dock::TabList` sub-component. |
+| `Dock::Tab` | `dioxus_primitives::Dock::TabProps` | `Dock::Tab` sub-component. |
+| `Dock::CloseButton` | `dioxus_primitives::Dock::CloseButtonProps` | `Dock::CloseButton` sub-component. |
+| `Dock::ZoomButton` | `dioxus_primitives::Dock::ZoomButtonProps` | `Dock::ZoomButton` sub-component. |
+| `Dock::Panel` | `dioxus_primitives::Dock::PanelProps` | `Dock::Panel` sub-component. |
 
 ## Props & API Reference
 
