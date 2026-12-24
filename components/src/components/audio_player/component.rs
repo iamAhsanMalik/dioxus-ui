@@ -3,11 +3,11 @@ use dioxus_icons::lucide::{Pause, Play, Repeat, Shuffle, SkipBack, SkipForward, 
 use dioxus_primitives::{
     dioxus_attributes::attributes,
     merge_attributes,
-    AudioPlayer::{self as AudioPlayerPrimitive, use_audio_player, AudioTrack, RepeatMode},
+    AudioPlayer::{self as AudioPlayerPrimitive, use_audio_player, AudioTrack},
     Sound::{play_sound, SoundEvent},
 };
 
-pub use dioxus_primitives::AudioPlayer::{AudioPlayerContext, EqPreset};
+pub use dioxus_primitives::AudioPlayer::{AudioPlayerContext, EqPreset, RepeatMode};
 
 #[css_module("/src/components/audio_player/style.css")]
 pub struct Styles;

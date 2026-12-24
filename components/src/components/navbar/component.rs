@@ -70,6 +70,8 @@ pub fn NavbarItem(props: Navbar::ItemProps) -> Element {
             attributes: props.attributes,
             on_select: props.on_select,
             onclick: props.onclick,
+            onclick_only: props.onclick_only,
+            rel: props.rel,
             onmounted: props.onmounted,
             {props.children}
         }

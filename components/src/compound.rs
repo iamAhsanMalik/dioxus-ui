@@ -36,6 +36,12 @@ pub mod AlertDialog {
 }
 
 #[allow(non_snake_case)]
+pub mod AspectRatio {
+    pub use crate::components::aspect_ratio::AspectRatio as Root;
+    pub use crate::components::aspect_ratio::*;
+}
+
+#[allow(non_snake_case)]
 pub mod Attachment {
     pub use crate::components::attachment::AttachmentItem as Item;
     pub use crate::components::attachment::AttachmentList as List;
@@ -85,6 +91,14 @@ pub mod Bubble {
 }
 
 #[allow(non_snake_case)]
+pub mod Button {
+    pub use crate::components::button::Button as Root;
+    pub use crate::components::button::ButtonGroup as Group;
+    pub use crate::components::button::SplitButton as Split;
+    pub use crate::components::button::*;
+}
+
+#[allow(non_snake_case)]
 pub mod Calendar {
     pub use crate::components::calendar::Calendar as Root;
     pub use crate::components::calendar::RangeCalendar as Range;
@@ -125,6 +139,12 @@ pub mod Chart {
     pub use crate::components::chart::ChartTitle as Title;
     pub use crate::components::chart::ChartTooltip as Tooltip;
     pub use crate::components::chart::*;
+}
+
+#[allow(non_snake_case)]
+pub mod Checkbox {
+    pub use crate::components::checkbox::Checkbox as Root;
+    pub use crate::components::checkbox::*;
 }
 
 #[allow(non_snake_case)]
@@ -334,6 +354,12 @@ pub mod Image {
 }
 
 #[allow(non_snake_case)]
+pub mod Input {
+    pub use crate::components::input::Input as Root;
+    pub use crate::components::input::*;
+}
+
+#[allow(non_snake_case)]
 pub mod Item {
     pub use crate::components::item::Item as Root;
     pub use crate::components::item::ItemActions as Actions;
@@ -353,6 +379,12 @@ pub mod Kbd {
     pub use crate::components::kbd::Kbd as Root;
     pub use crate::components::kbd::KbdGroup as Group;
     pub use crate::components::kbd::*;
+}
+
+#[allow(non_snake_case)]
+pub mod Label {
+    pub use crate::components::label::Label as Root;
+    pub use crate::components::label::*;
 }
 
 #[allow(non_snake_case)]
@@ -469,11 +501,20 @@ pub mod Popover {
     pub use crate::components::popover::PopoverBody as Body;
     pub use crate::components::popover::PopoverClose as Close;
     pub use crate::components::popover::PopoverContent as Content;
+    pub use crate::components::popover::PopoverDescription as Description;
     pub use crate::components::popover::PopoverFooter as Footer;
     pub use crate::components::popover::PopoverHeader as Header;
     pub use crate::components::popover::PopoverRoot as Root;
+    pub use crate::components::popover::PopoverTitle as Title;
     pub use crate::components::popover::PopoverTrigger as Trigger;
     pub use crate::components::popover::*;
+}
+
+#[allow(non_snake_case)]
+pub mod Progress {
+    pub use crate::components::progress::CircularProgress as Circular;
+    pub use crate::components::progress::Progress as Root;
+    pub use crate::components::progress::*;
 }
 
 #[allow(non_snake_case)]
@@ -720,9 +761,11 @@ pub mod SearchField {
 pub mod QrCode {
     pub use crate::components::qr_code::QrCode as Root;
     pub use crate::components::qr_code::QrCodeActions as Actions;
+    pub use crate::components::qr_code::QrCodeBarcode as Barcode;
     pub use crate::components::qr_code::QrCodeCaption as Caption;
     pub use crate::components::qr_code::QrCodeFrame as Frame;
     pub use crate::components::qr_code::QrCodeOverlay as Overlay;
+    pub use crate::components::qr_code::QrCodeSecretKey as SecretKey;
     pub use crate::components::qr_code::QrCodeStatusOverlay as StatusOverlay;
     pub use crate::components::qr_code::QrCodeTimer as Timer;
     pub use crate::components::qr_code::*;
@@ -765,4 +808,54 @@ pub mod VideoPlayer {
 pub mod VirtualList {
     pub use crate::components::virtual_list::VirtualList as Root;
     pub use crate::components::virtual_list::*;
+}
+
+#[allow(non_snake_case)]
+pub mod ScrollArea {
+    pub use crate::components::scroll_area::ScrollArea as Root;
+    pub use crate::components::scroll_area::*;
+}
+
+#[allow(non_snake_case)]
+pub mod Separator {
+    pub use crate::components::separator::Separator as Root;
+    pub use crate::components::separator::*;
+}
+
+#[allow(non_snake_case)]
+pub mod Skeleton {
+    pub use crate::components::skeleton::Skeleton as Root;
+    pub use crate::components::skeleton::SkeletonCard as Card;
+    pub use crate::components::skeleton::SkeletonText as Text;
+    pub use crate::components::skeleton::*;
+}
+
+#[allow(non_snake_case)]
+pub mod Spinner {
+    pub use crate::components::spinner::Spinner as Root;
+    pub use crate::components::spinner::*;
+}
+
+#[allow(non_snake_case)]
+pub mod Switch {
+    pub use crate::components::switch::Switch as Root;
+    pub use crate::components::switch::*;
+}
+
+#[allow(non_snake_case)]
+pub mod Textarea {
+    pub use crate::components::textarea::Textarea as Root;
+    pub use crate::components::textarea::*;
+}
+
+#[allow(non_snake_case)]
+pub mod Toast {
+    pub use crate::components::toast::ToastProvider as Provider;
+    pub use crate::components::toast::*;
+}
+
+#[allow(non_snake_case)]
+pub mod Toggle {
+    pub use crate::components::toggle::Toggle as Root;
+    pub use crate::components::toggle::*;
 }

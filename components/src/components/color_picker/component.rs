@@ -1,6 +1,7 @@
 use dioxus::prelude::*;
 use dioxus_primitives::use_controlled;
-use dioxus_primitives::ColorPicker::{self, Color, ColorPickerContext};
+pub use dioxus_primitives::ColorPicker::Color;
+use dioxus_primitives::ColorPicker::{self, ColorPickerContext};
 use dioxus_primitives::Popover;
 use dioxus_primitives::{Label, Slider};
 use palette::{encoding, FromColor, Hsv, IntoColor, RgbHue, Srgb};

@@ -3,14 +3,12 @@ use dioxus_icons::lucide::{Volume2, VolumeX};
 use dioxus_primitives::{
     dioxus_attributes::attributes,
     merge_attributes,
-    Sound::{
-        self, ProviderProps as SoundProviderProps, RegionProps as SoundRegionProps, SoundEvent,
-        SoundProfile,
-    },
+    Sound::{self, ProviderProps as SoundProviderProps, RegionProps as SoundRegionProps},
 };
 
 pub use dioxus_primitives::Sound::{
-    play_sound, try_use_sound, use_sound, SoundContext, SoundTuner, SoundWaveform,
+    play_sound, try_use_sound, use_sound, SoundContext, SoundEvent, SoundProfile, SoundTuner,
+    SoundWaveform,
 };
 
 #[css_module("/src/components/sound/style.css")]
