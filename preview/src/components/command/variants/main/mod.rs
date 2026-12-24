@@ -6,15 +6,7 @@ pub fn Demo() -> Element {
     let mut selected = use_signal(|| String::from("None"));
 
     rsx! {
-        div { class: "flex w-full max-w-md flex-col gap-3 rounded-xl border border-border bg-surface-subtle p-4",
-            div { class: "flex items-center justify-between px-1",
-                span { class: "text-xs font-medium uppercase tracking-wider text-foreground-subtle",
-                    "Quick Actions"
-                }
-                kbd { class: "rounded border border-border bg-surface px-1.5 py-0.5 text-[11px] text-foreground-subtle",
-                    "⌘K"
-                }
-            }
+        div { class: "flex w-full max-w-md flex-col gap-3",
             Command::Root {
                 on_select: move |val: String| selected.set(val),
                 Command::Input { placeholder: "Search commands..." }
@@ -35,7 +27,7 @@ pub fn Demo() -> Element {
                 }
             }
             p {
-                class: "m-0 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-foreground-muted",
+                class: "m-0 h-5 text-center font-mono text-xs text-foreground-muted",
                 "data-command-selected": "{selected()}",
                 "Selected: {selected()}"
             }
