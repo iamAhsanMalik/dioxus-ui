@@ -6,7 +6,7 @@ pub fn Demo() -> Element {
     let mut bold = use_signal(|| false);
 
     rsx! {
-        div { class: "flex items-center gap-4 rounded-xl border border-border bg-surface-subtle px-5 py-4",
+        div { class: "flex items-center gap-3.5",
             Toggle {
                 width: "2rem",
                 height: "2rem",

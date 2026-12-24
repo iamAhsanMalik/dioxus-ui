@@ -5,7 +5,7 @@ use dioxus_primitives::ContentSide;
 #[component]
 pub fn Demo() -> Element {
     rsx! {
-        div { class: "flex flex-col items-center gap-2 rounded-xl border border-border bg-surface-subtle p-6",
+        div { class: "flex flex-col items-center gap-2.5",
             Tooltip::Root {
                 Tooltip::Trigger { class: "inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-3.5 py-2 text-sm font-medium text-foreground",
                     span { "Rich content" }
@@ -20,7 +20,7 @@ pub fn Demo() -> Element {
                             span { class: "text-[11px] text-foreground-subtle", "⌘K" }
                         }
                         p { class: "m-0 text-xs leading-relaxed text-foreground-muted",
-                            "Search all 81 components, jump to docs, or switch themes without leaving the keyboard."
+                            "Search all 89 components, jump to docs, or switch themes without leaving the keyboard."
                         }
                     }
                 }

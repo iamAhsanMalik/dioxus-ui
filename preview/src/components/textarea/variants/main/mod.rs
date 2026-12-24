@@ -7,7 +7,7 @@ pub fn Demo() -> Element {
     let mut description = use_signal(|| "sample text".to_string());
 
     rsx! {
-        div { class: "flex w-full max-w-md flex-col gap-4 rounded-xl border border-border bg-surface-subtle p-5",
+        div { class: "flex w-full max-w-md flex-col gap-3",
             div { class: "flex flex-col gap-2",
                 div { class: "flex items-center justify-between",
                     Label { html_for: "default", "Default" }
