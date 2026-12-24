@@ -1,5 +1,9 @@
 use crate::components::{
     self,
+    badge::{Badge, BadgeStyle, BadgeVariant},
+    button::{Button, ButtonVariant},
+    progress::Progress,
+    switch::Switch,
     tabs::{TabContent, TabList, TabTrigger, Tabs, TabsVariant},
 };
 use crate::dashboard;
@@ -15,49 +19,231 @@ use dioxus_icons::lucide::{
 };
 use dx_docs_kit::browser;
 use dx_docs_kit::prelude::{
-    CardGrid, CopyCommand, DocHeader, FeatureCard, LandingHero, MetricItem, MetricStrip, Step,
-    Steps,
+    CodeTab, CodeTabs, CopyCommand, DocHeader, FeatureCard, LandingHero, MetricItem, MetricStrip,
+    PreviewWindow, Step, Steps,
 };
 
-const CARGO_PRIMITIVES_SNIPPET: &str =
-    r#"dioxus-primitives = { git = "https://github.com/iamAhsanMalik/dioxus-ui" }"#;
+const CARGO_PRIMITIVES_SNIPPET: &str = r#"[dependencies]
+dioxus = "0.8.0-alpha.4"
+dioxus-primitives = { git = "https://github.com/iamAhsanMalik/dioxus-ui" }
+dioxus-components = { git = "https://github.com/iamAhsanMalik/dioxus-ui" }"#;
+
+const HERO_PREVIEW_CODE: &str = r#"use dioxus::prelude::*;
+use dioxus_components::{Badge, Button, Progress, Switch};
+
+#[component]
+pub fn ReleaseReadinessCard() -> Element {
+    let mut strict_a11y = use_signal(|| true);
+    let mut blitz_safe = use_signal(|| true);
+    let mut deployed = use_signal(|| 3u32);
+
+    let score = match (strict_a11y(), blitz_safe()) {
+        (true, true) => 100.0,
+        (true, false) | (false, true) => 65.0,
+        (false, false) => 30.0,
+    };
+
+    rsx! {
+        div { class: "dx-hero-preview-card",
+            div { class: "dx-hero-preview-header",
+                strong { "Release Pipeline" }
+                Badge { variant: BadgeVariant::Success, surface: BadgeStyle::Soft, "WCAG 2.2 AA" }
+            }
+            Progress { value: score, aria_label: "Readiness score" }
+            div { class: "dx-hero-preview-row",
+                span { "WAI-ARIA Focus Trap" }
+                Switch {
+                    checked: strict_a11y(),
+                    aria_label: "Toggle WAI-ARIA focus trap",
+                    on_checked_change: move |v| strict_a11y.set(v),
+                }
+            }
+            div { class: "dx-hero-preview-row",
+                span { "Zero document::eval (Blitz)" }
+                Switch {
+                    checked: blitz_safe(),
+                    aria_label: "Toggle Blitz safety mode",
+                    on_checked_change: move |v| blitz_safe.set(v),
+                }
+            }
+            Button {
+                onclick: move |_| deployed += 1,
+                "Ship Build #{deployed}"
+            }
+        }
+    }
+}"#;
+
+const QUICKSTART_TABS: &[CodeTab] = &[
+    CodeTab {
+        label: "CLI",
+        code: r#"# List all 82 styled components in the registry
+dx components list
+
+# Copy compound components + CSS directly into your crate
+dx components add button dialog data_grid tabs command"#,
+    },
+    CodeTab {
+        label: "Cargo.toml",
+        code: r#"[dependencies]
+dioxus = "0.8.0-alpha.4"
+dioxus-primitives = { git = "https://github.com/iamAhsanMalik/dioxus-ui" }
+dioxus-components = { git = "https://github.com/iamAhsanMalik/dioxus-ui" }"#,
+    },
+    CodeTab {
+        label: "dialog.rs",
+        code: r#"use dioxus::prelude::*;
+use dioxus_components::{Button, Dialog};
+
+#[component]
+fn App() -> Element {
+    rsx! {
+        document::Link { rel: "stylesheet", href: dioxus_components::THEME }
+        Dialog::Root {
+            Dialog::Trigger { Button { "Open Dialog" } }
+            Dialog::Content {
+                Dialog::Title { "Welcome to Dioxus Ui" }
+                Dialog::Description {
+                    "Accessible, theme-aware components for Web, Desktop, and Blitz."
+                }
+            }
+        }
+    }
+}"#,
+    },
+    CodeTab {
+        label: "theming.css",
+        code: r#"/* Toggle light/dark & accent presets on <html> */
+:root[data-theme="dark"][data-accent="ocean"] {
+  --dx-accent: #38bdf8;
+  --dx-accent-fg: #082f49;
+  --dx-focus-ring: rgb(56 189 248 / 38%);
+}"#,
+    },
+];
+
+const THEMING_SNIPPET: &str = r#"// Import the shared theme stylesheet once near your App root:
+document::Link { rel: "stylesheet", href: dioxus_components::THEME }
+
+// Switch themes or accent palettes at runtime via HTML attributes:
+// <html data-theme="dark" data-accent="ocean">
+// Supported accents: "neutral" | "ocean" | "emerald" | "rose""#;
 
 const LANDING_METRICS: &[MetricItem] = &[
     MetricItem {
-        value: "80+",
-        label: "Production Components",
-        detail: Some("Headless + styled wrappers"),
+        value: "82",
+        label: "Styled Components",
+        detail: Some("Compound API + CSS tokens"),
+    },
+    MetricItem {
+        value: "76",
+        label: "Headless Primitives",
+        detail: Some("Unstyled WAI-ARIA behavior"),
     },
     MetricItem {
         value: "0",
         label: "document::eval",
-        detail: Some("Pure reactive Dioxus 0.8"),
+        detail: Some("Pure Rust + Blitz compatible"),
     },
     MetricItem {
-        value: "WCAG AA",
-        label: "Accessible by Default",
-        detail: Some("WAI-ARIA + keyboard nav"),
-    },
-    MetricItem {
-        value: "Own Code",
-        label: "Copy-Paste CLI",
-        detail: Some("dx components add <name>"),
+        value: "WCAG 2.2",
+        label: "AA Accessible",
+        detail: Some("Axe-core & keyboard tested"),
     },
 ];
+
+#[component]
+fn HeroInteractiveCard() -> Element {
+    let mut strict_a11y = use_signal(|| true);
+    let mut blitz_safe = use_signal(|| true);
+    let mut deployed = use_signal(|| 3u32);
+
+    let score = match (strict_a11y(), blitz_safe()) {
+        (true, true) => 100.0,
+        (true, false) | (false, true) => 65.0,
+        (false, false) => 30.0,
+    };
+
+    rsx! {
+        div { class: "dx-hero-preview-card", "data-dx-demo-boundary": "",
+            div { class: "dx-hero-preview-header",
+                div { class: "dx-hero-preview-title-group",
+                    strong { class: "dx-hero-preview-title", "Release Pipeline" }
+                    span { class: "dx-hero-preview-subtitle", "dioxus-ui · Dioxus 0.8" }
+                }
+                Badge {
+                    variant: if score >= 99.0 { BadgeVariant::Success } else { BadgeVariant::Outline },
+                    surface: BadgeStyle::Soft,
+                    if score >= 99.0 { "WCAG 2.2 AA" } else { "Draft" }
+                }
+            }
+            div { class: "dx-hero-preview-progress",
+                div { class: "dx-hero-preview-progress-meta",
+                    span { "Readiness score" }
+                    strong { "{score:.0}%" }
+                }
+                Progress {
+                    value: score,
+                    aria_label: "Release readiness score",
+                    style: "width: 100%;",
+                }
+            }
+            div { class: "dx-hero-preview-row",
+                label { r#for: "hero-switch-a11y", class: "dx-hero-preview-label",
+                    "WAI-ARIA Focus Trap"
+                }
+                Switch {
+                    id: "hero-switch-a11y",
+                    checked: strict_a11y(),
+                    aria_label: "Toggle WAI-ARIA focus trap",
+                    on_checked_change: move |v| strict_a11y.set(v),
+                }
+            }
+            div { class: "dx-hero-preview-row",
+                label { r#for: "hero-switch-blitz", class: "dx-hero-preview-label",
+                    "Zero document::eval (Blitz)"
+                }
+                Switch {
+                    id: "hero-switch-blitz",
+                    checked: blitz_safe(),
+                    aria_label: "Toggle Blitz safety mode",
+                    on_checked_change: move |v| blitz_safe.set(v),
+                }
+            }
+            div { class: "dx-hero-preview-actions",
+                Button {
+                    variant: ButtonVariant::Primary,
+                    onclick: move |_| deployed += 1,
+                    "Ship Build #{deployed}"
+                }
+                Button {
+                    variant: ButtonVariant::Outline,
+                    onclick: move |_| {
+                        strict_a11y.set(true);
+                        blitz_safe.set(true);
+                        deployed.set(3);
+                    },
+                    "Reset"
+                }
+            }
+        }
+    }
+}
 
 #[component]
 pub(crate) fn Home(iframe: Option<bool>, dark_mode: Option<bool>) -> Element {
     let _ = (iframe, dark_mode);
     let nav = navigator();
+    let mut hero_reset_key = use_signal(|| 0_u32);
 
     rsx! {
         div { id: "hero",
             LandingHero {
                 eyebrow: Some("Dioxus 0.8 · Zero document::eval · Compound API"),
                 title: "Build modern interfaces with Dioxus Ui.",
-                description: "Accessible, zero-eval, compound UI components for Dioxus 0.8. Browse production components visually, customize themes live, and copy only what your app needs.",
+                description: "82 styled compound components and 76 headless WAI-ARIA primitives for Dioxus 0.8. Browse visually, switch Light/Dark & accent themes live, and ship to Web, Desktop, Mobile, and Blitz.",
                 command: Some("dx components list"),
-                primary_label: "Explore Catalog →",
+                primary_label: "Explore 82 Components →",
                 on_primary: move |_| {
                     let _ = nav.push(Route::catalog());
                 },
@@ -65,31 +251,76 @@ pub(crate) fn Home(iframe: Option<bool>, dark_mode: Option<bool>) -> Element {
                 on_secondary: move |_| {
                     let _ = nav.push(Route::docs());
                 },
+                preview: Some(rsx! {
+                    PreviewWindow {
+                        title: "release-card.rs",
+                        code: HERO_PREVIEW_CODE,
+                        viewport_controls: false,
+                        on_reset: move |_| hero_reset_key += 1,
+                        div { key: "hero-preview-{hero_reset_key}", class: "dx-hero-preview-stage",
+                            HeroInteractiveCard {}
+                        }
+                    }
+                }),
             }
         }
 
         MetricStrip { items: LANDING_METRICS }
 
         section { id: "how-it-works", class: "dx-doc-section",
-            h2 { "Two clean layers" }
+            h2 { "Built for Production Dioxus 0.8 Apps" }
             p {
-                "Use the unstyled WAI-ARIA primitives directly or copy styled, theme-ready components into your source tree with one command."
+                "Use the unstyled WAI-ARIA primitives directly or copy styled, theme-ready compound components into your repository with one CLI command."
             }
-            CardGrid {
+            div { class: "kit-bento-grid",
                 FeatureCard {
                     eyebrow: "Layer 1",
-                    title: "Headless Primitives",
-                    description: "dioxus-primitives provides unstyled WAI-ARIA behavior, keyboard navigation, and reactive signals with zero document::eval calls.",
+                    title: "76 Headless Primitives",
+                    description: "dioxus-primitives provides unstyled WAI-ARIA behavior, roving tabindex, focus traps, and reactive signals with zero document::eval.",
                     on_click: move |_| {
                         let _ = nav.push(Route::docs());
                     },
                 }
                 FeatureCard {
                     eyebrow: "Layer 2",
-                    title: "Styled Components",
-                    description: "dioxus-components adds theme-ready CSS and copy-paste wrappers via dx components add so you own every line of styling.",
+                    title: "82 Styled Compound Components",
+                    description: "Clean namespaced APIs (Dialog::Root, DataGrid::Root, Form::Root, Tabs::Root) copied into your tree via dx components add.",
                     on_click: move |_| {
                         let _ = nav.push(Route::catalog());
+                    },
+                }
+                FeatureCard {
+                    eyebrow: "Cross-Target",
+                    title: "100% Blitz & SSR Safe",
+                    description: "Zero document::eval, Stylelint-verified Blitz-safe CSS (no backdrop-filter or color-mix), and automatic SVG fallbacks.",
+                    on_click: move |_| {
+                        let _ = nav.push(Route::docs());
+                    },
+                }
+                FeatureCard {
+                    eyebrow: "Design Tokens",
+                    title: "Live Light/Dark & Accent Presets",
+                    description: "Switch Neutral, Ocean, Emerald, and Rose palettes instantly via data-theme and data-accent attributes with --dx-* CSS variables.",
+                    on_click: move |_| {
+                        let _ = nav.push(Route::catalog());
+                    },
+                }
+                FeatureCard {
+                    eyebrow: "Enterprise Ready",
+                    title: "DataGrid, Charts, Dock & WorldMap",
+                    description: "High-density data grids with CSV export, interactive charts, IDE dock workspaces, AI chat streams, and 177-country WorldMap.",
+                    on_click: move |_| {
+                        let _ = nav.push(Route::demos());
+                    },
+                }
+                FeatureCard {
+                    eyebrow: "AI Native",
+                    title: "llms.txt, SKILL.md & Copy MD",
+                    description: "Machine-readable llms.txt, llms-full.txt, and coding-agent SKILL.md plus one-click Markdown copy on every component page.",
+                    on_click: move |_| {
+                        let _ = nav.push(Route::Skill {
+                            dark_mode: Route::in_dark_mode(),
+                        });
                     },
                 }
             }
@@ -104,6 +335,27 @@ pub(crate) fn Home(iframe: Option<bool>, dark_mode: Option<bool>) -> Element {
                 for entry in BLOCKS {
                     MasonryCard { component: entry.component, popout: entry.popout }
                 }
+            }
+        }
+
+        section { id: "quickstart", class: "dx-doc-section",
+            h2 { "Ship Accessible UI in 3 Steps" }
+            p {
+                "Start with the Dioxus CLI to copy styled components into your workspace, or depend on dioxus-primitives and dioxus-components directly."
+            }
+            div { class: "kit-quickstart-split",
+                Steps {
+                    Step { number: "1", title: "Add primitives or run the CLI",
+                        p { "Point Cargo.toml at dioxus-primitives, or run dx components add <name> to scaffold styled source files." }
+                    }
+                    Step { number: "2", title: "Import the theme stylesheet once",
+                        p { "Mount dioxus_components::THEME at your App root for instant Light/Dark and accent token support." }
+                    }
+                    Step { number: "3", title: "Compose compound primitives in RSX",
+                        p { "Use Dialog::Root, DataGrid::Root, Tabs::Root, and 79 more accessible components with full ownership of every CSS rule." }
+                    }
+                }
+                CodeTabs { tabs: QUICKSTART_TABS }
             }
         }
     }
@@ -263,54 +515,105 @@ pub(crate) fn Docs(dark_mode: Option<bool>) -> Element {
     rsx! {
         article { class: "dx-docs-prose",
             DocHeader {
-                eyebrow: "Docs",
+                eyebrow: "Docs / Introduction",
                 badge: Some("Dioxus 0.8"),
                 title: "Build with Dioxus Ui",
-                description: "Dioxus Ui is a collection of styled, accessible, zero-eval Dioxus components designed to be copied into your app. Use the CLI when you want the fastest path, or copy the source when you want complete ownership.",
+                description: "Dioxus Ui ships 76 headless WAI-ARIA primitives and 82 styled compound components with zero document::eval calls. Use the CLI for full source ownership or depend on the crates directly.",
             }
             section { id: "how-it-works", class: "dx-doc-section",
                 h2 { "How it works" }
                 p {
-                    "dioxus-ui is not yet on crates.io. For now, components ship from this Git repository — you point your app at the primitives library here, then pull individual styled components into your source tree with the Dioxus CLI."
-                }
-                p {
-                    "Start by adding the underlying primitives library to your app's "
+                    "Components ship from this Git repository — add "
+                    code { class: "kit-inline-code", "dioxus-primitives" }
+                    " (and optionally "
+                    code { class: "kit-inline-code", "dioxus-components" }
+                    ") in your "
                     code { class: "kit-inline-code", "Cargo.toml" }
-                    " from the Git path:"
+                    ", or copy individual styled components into your crate with the Dioxus CLI."
                 }
                 dx_docs_kit::tables::CodeBlock {
                     title: "Cargo.toml",
                     code: CARGO_PRIMITIVES_SNIPPET,
                 }
                 p {
-                    "The styled components live in this same repository as a registry. To see everything that's available:"
+                    "To inspect every available component in the registry:"
                 }
                 CopyCommand { command: "dx components list" }
-                p {
-                    "Then add a specific component to your app — swap "
-                    code { class: "kit-inline-code", "button" }
-                    " for any name from the list:"
-                }
-                CopyCommand { command: "dx components add button" }
-                p {
-                    "Each "
-                    code { class: "kit-inline-code", "dx components add" }
-                    " copies the component's Rust source and its stylesheet directly into your project. Once it's in your tree, the code is yours."
-                }
             }
             section { id: "add-a-component", class: "dx-doc-section",
                 h2 { "Add a component" }
-                p { "Run the add command from your Dioxus app. Swap the final name for any component in the sidebar." }
+                p {
+                    "Run the add command from your Dioxus app root. Swap "
+                    code { class: "kit-inline-code", "button" }
+                    " for any component slug in the sidebar — both the Rust source and stylesheet are copied into your tree."
+                }
                 CopyCommand { command: "dx components add button" }
                 p { class: "dx-docs-muted",
-                    "If you do not have the Dioxus CLI yet, install it once with cargo install dioxus-cli."
+                    "Need the CLI? Install it once with cargo install dioxus-cli."
+                }
+            }
+            section { id: "theming", class: "dx-doc-section",
+                h2 { "Theming & Accents" }
+                p {
+                    "Import "
+                    code { class: "kit-inline-code", "dioxus_components::THEME" }
+                    " once near your app root. Toggle Light/Dark mode via "
+                    code { class: "kit-inline-code", "data-theme" }
+                    " and switch accent presets ("
+                    code { class: "kit-inline-code", "neutral" }
+                    ", "
+                    code { class: "kit-inline-code", "ocean" }
+                    ", "
+                    code { class: "kit-inline-code", "emerald" }
+                    ", "
+                    code { class: "kit-inline-code", "rose" }
+                    ") via "
+                    code { class: "kit-inline-code", "data-accent" }
+                    "."
+                }
+                dx_docs_kit::tables::CodeBlock {
+                    title: "Theme Setup",
+                    code: THEMING_SNIPPET,
+                }
+            }
+            section { id: "architecture", class: "dx-doc-section",
+                h2 { "Architecture & Blitz Safety" }
+                p {
+                    "Every interactive widget splits cleanly into an unstyled behavior crate ("
+                    code { class: "kit-inline-code", "dioxus-primitives" }
+                    ") and a styled compound wrapper crate ("
+                    code { class: "kit-inline-code", "dioxus-components" }
+                    "). All focus management and outside-dismiss logic uses typed "
+                    code { class: "kit-inline-code", "web-sys" }
+                    " with zero "
+                    code { class: "kit-inline-code", "document::eval" }
+                    " calls."
+                }
+                p {
+                    "Component stylesheets are enforced in CI with Stylelint to disallow Blitz-incompatible CSS ("
+                    code { class: "kit-inline-code", "backdrop-filter" }
+                    ", "
+                    code { class: "kit-inline-code", "color-mix()" }
+                    ", "
+                    code { class: "kit-inline-code", "light-dark()" }
+                    ", and "
+                    code { class: "kit-inline-code", "position: sticky" }
+                    ") so your UI renders identically across Web, Desktop, Mobile, SSR, and Blitz."
+                }
+            }
+            section { id: "accessibility", class: "dx-doc-section",
+                h2 { "Accessibility & ARIA" }
+                p {
+                    "Primitives implement WAI-ARIA Authoring Practices (APG) patterns out of the box — roving tabindex, Escape dismissal, focus traps, and explicit ARIA state attributes — continuously verified across Chromium, Firefox, and WebKit with "
+                    code { class: "kit-inline-code", "@axe-core/playwright" }
+                    " to WCAG 2.2 AA standards."
                 }
             }
             section { id: "recommended-workflow", class: "dx-doc-section",
                 h2 { "Recommended workflow" }
                 Steps {
                     Step { number: "1", title: "Pick a component",
-                        p { "Browse the left sidebar or Component Catalog to find the primitive you need." }
+                        p { "Browse the left sidebar or Component Catalog (or press ⌘K) to find the primitive you need." }
                     }
                     Step { number: "2", title: "Preview variants & slots",
                         p { "Test keyboard navigation, states, and responsive behavior directly in the live preview." }
