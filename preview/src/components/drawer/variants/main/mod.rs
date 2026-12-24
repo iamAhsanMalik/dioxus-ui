@@ -5,7 +5,7 @@ use dioxus_components::drawer::DrawerSide;
 #[component]
 pub fn Demo() -> Element {
     rsx! {
-        div { class: "flex flex-col items-center gap-3 rounded-xl border border-border bg-surface-subtle p-6 text-center",
+        div { class: "flex flex-col items-center gap-3 text-center",
             p { class: "m-0 max-w-xs text-sm text-foreground-subtle",
                 "Slide-over drawer with smooth backdrop fade, directional motion, focus trap, and Escape dismissal."
             }

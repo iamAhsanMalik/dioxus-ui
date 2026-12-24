@@ -7,7 +7,7 @@ pub fn Demo() -> Element {
     let mut completed = use_signal(String::new);
 
     rsx! {
-        div { class: "flex w-full max-w-sm flex-col gap-4 rounded-xl border border-border bg-surface-subtle p-5",
+        div { class: "flex w-full max-w-sm flex-col items-center gap-4 text-center",
             div { class: "flex flex-col gap-1",
                 span { class: "text-sm font-semibold text-foreground", "Two-factor verification" }
                 span { class: "text-xs text-foreground-subtle",
@@ -32,7 +32,7 @@ pub fn Demo() -> Element {
                 }
             }
             p {
-                class: "m-0 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-foreground-muted",
+                class: "m-0 rounded-lg border border-border bg-surface-subtle px-3 py-1.5 text-xs font-medium text-foreground-muted",
                 "data-otp-completed": "{completed()}",
                 "Completed: {completed()}"
             }
