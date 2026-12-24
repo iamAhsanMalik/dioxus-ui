@@ -31,7 +31,7 @@ pub fn Demo() -> Element {
     });
 
     rsx! {
-        div { class: "flex flex-col items-center gap-3 rounded-xl border border-border bg-surface-subtle p-6",
+        div { class: "flex flex-col items-center justify-between gap-3 rounded-xl border border-border bg-surface-subtle p-6", style: "min-height: 240px;",
             DropdownMenu::Root { class: Styles::dx_dropdown_menu, default_open: false,
                 DropdownMenu::Trigger { class: Styles::dx_dropdown_menu_trigger, "Open Menu" }
                 DropdownMenu::Content { class: Styles::dx_dropdown_menu_content, {operations} }

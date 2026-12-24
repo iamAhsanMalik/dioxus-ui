@@ -72,6 +72,7 @@
   opacity: 0;
   pointer-events: none;
   transform-origin: top;
+  visibility: hidden;
   will-change: transform, opacity;
 }
 
@@ -80,27 +81,20 @@
 }
 
 .dx-navbar-content[data-state="closed"] {
-  transition: opacity 150ms ease-in, transform 150ms ease-in;
-}
-
-.dx-navbar-content[data-state="closed"][data-open-menu-direction="start"] {
-  transform: translateX(-100%) scale(0.98);
-}
-
-.dx-navbar-content[data-state="closed"][data-open-menu-direction="end"] {
-  transform: translateX(100%) scale(0.98);
-}
-
-.dx-navbar-content[data-state="closed"][data-open-menu-direction="closed"] {
-  transform: translateY(1rem) scale(0.98);
+  transform: translateY(0.25rem) scale(0.98);
+  transition: opacity 80ms ease-in,
+    transform 80ms ease-in,
+    visibility 0ms linear 80ms;
 }
 
 .dx-navbar-content[data-state="open"] {
   opacity: 1;
   pointer-events: auto;
-  transform: translateX(0) translateY(0) scale(1);
-  transition: opacity 200ms ease-out,
-    transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translateY(0) scale(1);
+  transition: opacity 150ms ease-out,
+    transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0ms;
+  visibility: visible;
 }
 
 .dx-navbar-item {

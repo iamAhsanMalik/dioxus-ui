@@ -156,8 +156,8 @@ pub fn Demo() -> Element {
                 }
             }
 
-            div { class: "grid grid-cols-1 gap-3 rounded-lg border border-border bg-surface-subtle p-3.5 sm:grid-cols-[1fr_auto_1fr_auto]",
-                div { class: "flex flex-col gap-1",
+            div { class: "dx-world-map-route-controls rounded-lg border border-border bg-surface-subtle p-3.5",
+                div { class: "flex min-w-0 flex-col gap-1",
                     span { class: "text-[11px] font-semibold uppercase tracking-wider text-foreground-muted",
                         "Origin Hub"
                     }
@@ -195,7 +195,7 @@ pub fn Demo() -> Element {
                         ArrowLeftRight { size: "14" }
                     }
                 }
-                div { class: "flex flex-col gap-1",
+                div { class: "flex min-w-0 flex-col gap-1",
                     span { class: "text-[11px] font-semibold uppercase tracking-wider text-foreground-muted",
                         "Destination Hub"
                     }
@@ -219,11 +219,11 @@ pub fn Demo() -> Element {
                         }
                     }
                 }
-                div { class: "flex flex-col gap-1",
+                div { class: "dx-world-map-freight-col flex min-w-0 flex-col gap-1",
                     span { class: "text-[11px] font-semibold uppercase tracking-wider text-foreground-muted",
                         "Freight Mode"
                     }
-                    div { class: "inline-flex items-center gap-1 rounded-md border border-border bg-surface p-0.5",
+                    div { class: "inline-flex items-center gap-1 rounded-md border border-border bg-surface p-0.5", style: "width: fit-content;",
                         for m in [RouteMode::Sea, RouteMode::Air, RouteMode::Express] {
                             button {
                                 r#type: "button",
