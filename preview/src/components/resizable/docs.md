@@ -26,9 +26,9 @@ Resizable::Group {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Resizable::Group` | `ResizablePrimitive::GroupProps` | `Resizable::Group` sub-component. |
-| `Resizable::Panel` | `ResizablePrimitive::PanelProps` | `Resizable::Panel` sub-component. |
-| `Resizable::Handle` | `ResizablePrimitive::HandleProps` | `Resizable::Handle` sub-component. |
+| `Resizable::Group` | `dioxus_primitives::Resizable::GroupProps` | `Resizable::Group` sub-component. |
+| `Resizable::Panel` | `dioxus_primitives::Resizable::PanelProps` | `Resizable::Panel` sub-component. |
+| `Resizable::Handle` | `dioxus_primitives::Resizable::HandleProps` | `Resizable::Handle` sub-component. |
 
 ## Props & API Reference
 

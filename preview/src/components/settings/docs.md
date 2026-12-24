@@ -30,17 +30,17 @@ Settings::Root {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Settings::Root` | `SettingsPrimitive::RootProps` | `Settings::Root` sub-component. |
-| `Settings::Search` | `SettingsPrimitive::SearchProps` | `Settings::Search` sub-component. |
-| `Settings::Sidebar` | `SettingsPrimitive::SidebarProps` | `Settings::Sidebar` sub-component. |
-| `Settings::NavItem` | `SettingsPrimitive::NavItemProps` | `Settings::NavItem` sub-component. |
-| `Settings::Content` | `SettingsPrimitive::ContentProps` | `Settings::Content` sub-component. |
-| `Settings::Section` | `SettingsPrimitive::SectionProps` | `Settings::Section` sub-component. |
-| `Settings::Group` | `SettingsPrimitive::GroupProps` | `Settings::Group` sub-component. |
-| `Settings::Item` | `SettingsPrimitive::ItemProps` | `Settings::Item` sub-component. |
-| `Settings::ItemTitle` | `SettingsPrimitive::ItemTitleProps` | `Settings::ItemTitle` sub-component. |
-| `Settings::ItemDescription` | `SettingsPrimitive::ItemDescriptionProps` | `Settings::ItemDescription` sub-component. |
-| `Settings::ItemControl` | `SettingsPrimitive::ItemControlProps` | `Settings::ItemControl` sub-component. |
+| `Settings::Root` | `dioxus_primitives::Settings::RootProps` | `Settings::Root` sub-component. |
+| `Settings::Search` | `dioxus_primitives::Settings::SearchProps` | `Settings::Search` sub-component. |
+| `Settings::Sidebar` | `dioxus_primitives::Settings::SidebarProps` | `Settings::Sidebar` sub-component. |
+| `Settings::NavItem` | `dioxus_primitives::Settings::NavItemProps` | `Settings::NavItem` sub-component. |
+| `Settings::Content` | `dioxus_primitives::Settings::ContentProps` | `Settings::Content` sub-component. |
+| `Settings::Section` | `dioxus_primitives::Settings::SectionProps` | `Settings::Section` sub-component. |
+| `Settings::Group` | `dioxus_primitives::Settings::GroupProps` | `Settings::Group` sub-component. |
+| `Settings::Item` | `dioxus_primitives::Settings::ItemProps` | `Settings::Item` sub-component. |
+| `Settings::ItemTitle` | `dioxus_primitives::Settings::ItemTitleProps` | `Settings::ItemTitle` sub-component. |
+| `Settings::ItemDescription` | `dioxus_primitives::Settings::ItemDescriptionProps` | `Settings::ItemDescription` sub-component. |
+| `Settings::ItemControl` | `dioxus_primitives::Settings::ItemControlProps` | `Settings::ItemControl` sub-component. |
 
 ## Props & API Reference
 

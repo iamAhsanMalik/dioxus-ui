@@ -38,18 +38,18 @@ Questionnaire::Root {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Questionnaire::Root` | `QuestionnairePrimitive::RootProps` | `Questionnaire::Root` sub-component. |
-| `Questionnaire::Header` | `QuestionnairePrimitive::HeaderProps` | `Questionnaire::Header` sub-component. |
-| `Questionnaire::Title` | `QuestionnairePrimitive::TitleProps` | `Questionnaire::Title` sub-component. |
-| `Questionnaire::Description` | `QuestionnairePrimitive::DescriptionProps` | `Questionnaire::Description` sub-component. |
-| `Questionnaire::Progress` | `QuestionnairePrimitive::ProgressProps` | `Questionnaire::Progress` sub-component. |
-| `Questionnaire::Step` | `QuestionnairePrimitive::StepProps` | `Questionnaire::Step` sub-component. |
-| `Questionnaire::Question` | `QuestionnairePrimitive::QuestionProps` | `Questionnaire::Question` sub-component. |
-| `Questionnaire::Option` | `QuestionnairePrimitive::OptionProps` | `Questionnaire::Option` sub-component. |
-| `Questionnaire::Navigation` | `QuestionnairePrimitive::NavigationProps` | `Questionnaire::Navigation` sub-component. |
-| `Questionnaire::Prev` | `QuestionnairePrimitive::PrevProps` | `Questionnaire::Prev` sub-component. |
-| `Questionnaire::Next` | `QuestionnairePrimitive::NextProps` | `Questionnaire::Next` sub-component. |
-| `Questionnaire::Submit` | `QuestionnairePrimitive::SubmitProps` | `Questionnaire::Submit` sub-component. |
+| `Questionnaire::Root` | `dioxus_primitives::Questionnaire::RootProps` | `Questionnaire::Root` sub-component. |
+| `Questionnaire::Header` | `dioxus_primitives::Questionnaire::HeaderProps` | `Questionnaire::Header` sub-component. |
+| `Questionnaire::Title` | `dioxus_primitives::Questionnaire::TitleProps` | `Questionnaire::Title` sub-component. |
+| `Questionnaire::Description` | `dioxus_primitives::Questionnaire::DescriptionProps` | `Questionnaire::Description` sub-component. |
+| `Questionnaire::Progress` | `dioxus_primitives::Questionnaire::ProgressProps` | `Questionnaire::Progress` sub-component. |
+| `Questionnaire::Step` | `dioxus_primitives::Questionnaire::StepProps` | `Questionnaire::Step` sub-component. |
+| `Questionnaire::Question` | `dioxus_primitives::Questionnaire::QuestionProps` | `Questionnaire::Question` sub-component. |
+| `Questionnaire::Option` | `dioxus_primitives::Questionnaire::OptionProps` | `Questionnaire::Option` sub-component. |
+| `Questionnaire::Navigation` | `dioxus_primitives::Questionnaire::NavigationProps` | `Questionnaire::Navigation` sub-component. |
+| `Questionnaire::Prev` | `dioxus_primitives::Questionnaire::PrevProps` | `Questionnaire::Prev` sub-component. |
+| `Questionnaire::Next` | `dioxus_primitives::Questionnaire::NextProps` | `Questionnaire::Next` sub-component. |
+| `Questionnaire::Submit` | `dioxus_primitives::Questionnaire::SubmitProps` | `Questionnaire::Submit` sub-component. |
 
 ## Props & API Reference
 

@@ -1,14 +1,34 @@
-A keyboard-first search input with optional scope selector, global shortcut binding, instant clear button, and accessible live result filtering.
+# Search Field
 
-## Import
+Accessible search input with leading search icon, clear button, and keyboard Escape reset.
+
+## Installation
+
+```bash
+dx components add search_field
+```
+
+## Usage
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::SearchField;
+use dioxus_components::search_field::SearchField;
+
+#[component]
+fn Example() -> Element {
+    rsx! {
+        SearchField {}
+    }
+}
 ```
 
-## Keyboard & Accessibility
+## Features
 
-- Global shortcut (`/` or `⌘K`) focuses the input when enabled
-- `Escape` clears or dismisses the active scope menu cleanly
-- Full 16px mobile input font floor to prevent iOS Safari auto-zoom
+- Zero `document::eval` — works cleanly across Web (WASM), Desktop, and Blitz renderers.
+- Theme-aware CSS custom properties (`--dx-accent`, `--primary-color-*`, `--secondary-color-*`) for light, dark, and accent presets.
+- Keyboard navigable controls with clear focus rings and semantic ARIA attributes.
+
+## Accessibility
+
+- Uses native interactive elements and `aria-label` / `aria-pressed` / `role` attributes so screen readers announce control state accurately.
+- Respects `prefers-reduced-motion` and supports full keyboard operation via `Tab`, `Enter`, and `Space`.

@@ -28,8 +28,8 @@ Rating::Root {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Rating::Root` | `RatingPrimitive::RootProps` | `Rating::Root` sub-component. |
-| `Rating::Item` | `RatingPrimitive::ItemProps` | `Rating::Item` sub-component. |
+| `Rating::Root` | `dioxus_primitives::Rating::RootProps` | `Rating::Root` sub-component. |
+| `Rating::Item` | `dioxus_primitives::Rating::ItemProps` | `Rating::Item` sub-component. |
 
 ## Props & API Reference
 

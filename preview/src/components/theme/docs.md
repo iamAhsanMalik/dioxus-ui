@@ -25,8 +25,8 @@ Theme::Provider {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Theme::Provider` | `ThemePrimitive::ProviderProps` | `Theme::Provider` sub-component. |
-| `Theme::Toggle` | `ThemePrimitive::ToggleProps` | `Theme::Toggle` sub-component. |
+| `Theme::Provider` | `dioxus_primitives::Theme::ProviderProps` | `Theme::Provider` sub-component. |
+| `Theme::Toggle` | `dioxus_primitives::Theme::ToggleProps` | `Theme::Toggle` sub-component. |
 
 ## Props & API Reference
 
