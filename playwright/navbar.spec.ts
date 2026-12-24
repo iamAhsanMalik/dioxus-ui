@@ -5,7 +5,7 @@ test('hover navigation', async ({ page }) => {
   const frame = page.locator("#component-preview-frame").first();
   // wait for the styles to load
   await expect(frame.getByRole('menuitem', { name: 'Inputs' })).toHaveCSS('border-width', '0px');
-  const inputsNav = frame.locator('[data-slot="navbar-nav"]').filter({ has: frame.getByRole('menuitem', { name: 'Inputs' }) }).first();
+  const inputsNav = frame.locator('[data-slot="navbar-nav"]').filter({ has: page.getByRole('menuitem', { name: 'Inputs' }) }).first();
   await inputsNav.hover();
   await expect(inputsNav).toHaveAttribute('data-state', 'open');
   const calendar = frame.getByRole('menuitem', { name: 'Calendar' });

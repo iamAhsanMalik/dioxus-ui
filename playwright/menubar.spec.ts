@@ -6,14 +6,14 @@ test("pointer navigation", async ({ page }) => {
   const fileMenuButton = frame.getByRole("menuitem", { name: "File" });
   await fileMenuButton.click();
   // Assert the menu is open
-  const fileMenuContent = frame.getByRole("menu").filter({ has: frame.getByRole("menuitem", { name: "New" }) }).last();
+  const fileMenuContent = frame.getByRole("menu").filter({ has: page.getByRole("menuitem", { name: "New" }) }).last();
   await expect(fileMenuContent).toHaveAttribute("data-state", "open");
 
   // After the menu is open, hover over the Edit menu item
   const editMenuButton = frame.getByRole("menuitem", { name: "Edit" });
   await editMenuButton.hover();
   // Assert the Edit menu content is open
-  const editMenuContent = frame.getByRole("menu").filter({ has: frame.getByRole("menuitem", { name: "Cut" }) }).last();
+  const editMenuContent = frame.getByRole("menu").filter({ has: page.getByRole("menuitem", { name: "Cut" }) }).last();
   await expect(editMenuContent).toHaveAttribute("data-state", "open");
   // Assert the File menu content is closed
   await expect(fileMenuContent).toHaveCount(0);
@@ -42,7 +42,7 @@ test("keyboard navigation", async ({ page }) => {
   // Open the File menu
   await page.keyboard.press("ArrowDown");
   // Assert the File menu content is open
-  const fileMenuContent = frame.getByRole("menu").filter({ has: frame.getByRole("menuitem", { name: "New" }) }).last();
+  const fileMenuContent = frame.getByRole("menu").filter({ has: page.getByRole("menuitem", { name: "New" }) }).last();
   await expect(fileMenuContent).toHaveAttribute("data-state", "open");
 
   // assert the new item is focused
