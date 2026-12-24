@@ -4,10 +4,10 @@ use dioxus_components::separator::*;
 #[component]
 pub fn Demo() -> Element {
     rsx! {
-        div { class: "w-full max-w-md rounded-xl border border-border bg-surface p-5 shadow-sm",
-            div {
-                h3 { class: "text-sm font-semibold text-foreground", "Dioxus Ui Primitives" }
-                p { class: "mt-1 text-xs text-foreground-muted",
+        div { class: "w-full max-w-sm",
+            div { class: "space-y-1",
+                h4 { class: "m-0 text-sm font-medium leading-none text-foreground", "Dioxus Ui Primitives" }
+                p { class: "m-0 text-xs text-foreground-muted",
                     "Accessible, unstyled building blocks for Rust web, desktop, and mobile apps."
                 }
             }

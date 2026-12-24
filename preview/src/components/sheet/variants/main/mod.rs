@@ -20,18 +20,19 @@ pub fn Demo() -> Element {
     };
 
     rsx! {
-        div { class: "flex flex-col items-center gap-3 rounded-xl border border-border bg-surface-subtle p-6",
-            span { class: "text-xs font-medium uppercase tracking-wider text-foreground-subtle",
-                "Open sheet from any viewport edge"
-            }
-            div { class: "flex flex-wrap items-center justify-center gap-2",
+        div { class: "flex flex-col items-center gap-3",
+            div { class: "flex flex-wrap items-center justify-center gap-2.5",
                 Button { variant: ButtonVariant::Outline, onclick: open_sheet(SheetSide::Top), "Top" }
                 Button { variant: ButtonVariant::Outline, onclick: open_sheet(SheetSide::Right), "Right" }
                 Button { variant: ButtonVariant::Outline, onclick: open_sheet(SheetSide::Bottom), "Bottom" }
                 Button { variant: ButtonVariant::Outline, onclick: open_sheet(SheetSide::Left), "Left" }
             }
-            if saved() {
-                span { class: "text-xs font-medium text-[var(--secondary-success-color)]", "Profile changes saved." }
+            div { class: "flex min-h-6 items-center justify-center",
+                if saved() {
+                    span { class: "text-xs font-medium text-[var(--secondary-success-color)]", "Profile changes saved." }
+                } else {
+                    span { class: "text-xs text-foreground-subtle", "Open sheet from any viewport edge." }
+                }
             }
         }
         Sheet::Root { open: open(), on_open_change: move |v| open.set(v), "data-side": side().as_str(),

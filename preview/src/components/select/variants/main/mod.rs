@@ -41,7 +41,7 @@ pub fn Demo() -> Element {
     });
 
     rsx! {
-        div { class: "flex w-full max-w-xs flex-col gap-3 rounded-xl border border-border bg-surface-subtle p-5",
+        div { class: "flex w-full max-w-xs flex-col gap-2.5",
             div { class: "flex flex-col gap-0.5",
                 span { class: "text-sm font-semibold text-foreground", "Favorite fruit" }
                 span { class: "text-xs text-foreground-subtle",
