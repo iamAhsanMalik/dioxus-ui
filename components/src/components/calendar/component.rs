@@ -1,6 +1,7 @@
 use dioxus::prelude::*;
 use dioxus_icons::lucide::{ChevronDown, ChevronLeft, ChevronRight};
 use dioxus_primitives::Calendar;
+pub use dioxus_primitives::Calendar::DateRange;
 use dioxus_primitives::{dioxus_attributes::attributes, merge_attributes};
 use time::{Date, Month, UtcDateTime, Weekday};
 
