@@ -26,10 +26,10 @@ Image::Root {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Image::Root` | `ImagePrimitive::RootProps` | `Image::Root` sub-component. |
-| `Image::Img` | `ImagePrimitive::ImgProps` | `Image::Img` sub-component. |
-| `Image::Loading` | `ImagePrimitive::LoadingProps` | `Image::Loading` sub-component. |
-| `Image::Fallback` | `ImagePrimitive::FallbackProps` | `Image::Fallback` sub-component. |
+| `Image::Root` | `dioxus_primitives::Image::RootProps` | `Image::Root` sub-component. |
+| `Image::Img` | `dioxus_primitives::Image::ImgProps` | `Image::Img` sub-component. |
+| `Image::Loading` | `dioxus_primitives::Image::LoadingProps` | `Image::Loading` sub-component. |
+| `Image::Fallback` | `dioxus_primitives::Image::FallbackProps` | `Image::Fallback` sub-component. |
 
 ## Props & API Reference
 

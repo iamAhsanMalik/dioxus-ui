@@ -24,8 +24,8 @@ Fieldset::Root {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Fieldset::Root` | `FieldsetPrimitive::RootProps` | `Fieldset::Root` sub-component. |
-| `Fieldset::Legend` | `FieldsetPrimitive::LegendProps` | `Fieldset::Legend` sub-component. |
+| `Fieldset::Root` | `dioxus_primitives::Fieldset::RootProps` | `Fieldset::Root` sub-component. |
+| `Fieldset::Legend` | `dioxus_primitives::Fieldset::LegendProps` | `Fieldset::Legend` sub-component. |
 
 ## Props & API Reference
 

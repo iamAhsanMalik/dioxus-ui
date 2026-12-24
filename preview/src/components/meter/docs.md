@@ -28,11 +28,11 @@ Meter::Root {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Meter::Root` | `MeterPrimitive::RootProps` | `Meter::Root` sub-component. |
-| `Meter::Label` | `MeterPrimitive::LabelProps` | `Meter::Label` sub-component. |
-| `Meter::Value` | `MeterPrimitive::ValueProps` | `Meter::Value` sub-component. |
-| `Meter::Track` | `MeterPrimitive::TrackProps` | `Meter::Track` sub-component. |
-| `Meter::Indicator` | `MeterPrimitive::IndicatorProps` | `Meter::Indicator` sub-component. |
+| `Meter::Root` | `dioxus_primitives::Meter::RootProps` | `Meter::Root` sub-component. |
+| `Meter::Label` | `dioxus_primitives::Meter::LabelProps` | `Meter::Label` sub-component. |
+| `Meter::Value` | `dioxus_primitives::Meter::ValueProps` | `Meter::Value` sub-component. |
+| `Meter::Track` | `dioxus_primitives::Meter::TrackProps` | `Meter::Track` sub-component. |
+| `Meter::Indicator` | `dioxus_primitives::Meter::IndicatorProps` | `Meter::Indicator` sub-component. |
 
 ## Props & API Reference
 

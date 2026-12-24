@@ -1,14 +1,34 @@
-A pure-Rust SVG QR code and barcode generator supporting error-correction levels, custom module shapes, status overlays, and timed TOTP refresh states.
+# QR Code
 
-## Import
+Deterministic SVG QR code generator for URLs, pairing tokens, and 2FA setup secrets with zero JavaScript dependencies.
+
+## Installation
+
+```bash
+dx components add qr_code
+```
+
+## Usage
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::QrCode;
+use dioxus_components::qr_code::QrCode;
+
+#[component]
+fn Example() -> Element {
+    rsx! {
+        QrCode {}
+    }
+}
 ```
 
 ## Features
 
-- Zero external JS dependencies — generates crisp vector SVG matrices natively
-- Configurable error-correction level (`L`, `M`, `Q`, `H`) and module shapes (`Square`, `Dots`, `Rounded`)
-- Built-in expiry countdown and locked/expired status overlays for 2FA and device pairing
+- Zero `document::eval` — works cleanly across Web (WASM), Desktop, and Blitz renderers.
+- Theme-aware CSS custom properties (`--dx-accent`, `--primary-color-*`, `--secondary-color-*`) for light, dark, and accent presets.
+- Keyboard navigable controls with clear focus rings and semantic ARIA attributes.
+
+## Accessibility
+
+- Uses native interactive elements and `aria-label` / `aria-pressed` / `role` attributes so screen readers announce control state accurately.
+- Respects `prefers-reduced-motion` and supports full keyboard operation via `Tab`, `Enter`, and `Space`.

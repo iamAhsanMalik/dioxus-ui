@@ -28,10 +28,10 @@ Marker::Root {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Marker::Root` | `MarkerPrimitive::RootProps` | `Marker::Root` sub-component. |
-| `Marker::Icon` | `MarkerPrimitive::IconProps` | `Marker::Icon` sub-component. |
-| `Marker::Label` | `MarkerPrimitive::LabelProps` | `Marker::Label` sub-component. |
-| `Marker::Badge` | `MarkerPrimitive::BadgeProps` | `Marker::Badge` sub-component. |
+| `Marker::Root` | `dioxus_primitives::Marker::RootProps` | `Marker::Root` sub-component. |
+| `Marker::Icon` | `dioxus_primitives::Marker::IconProps` | `Marker::Icon` sub-component. |
+| `Marker::Label` | `dioxus_primitives::Marker::LabelProps` | `Marker::Label` sub-component. |
+| `Marker::Badge` | `dioxus_primitives::Marker::BadgeProps` | `Marker::Badge` sub-component. |
 
 ## Props & API Reference
 

@@ -1,14 +1,34 @@
-A structured PDF document viewer with page navigation, direct page-jump input, zoom clamping, 90-degree rotation, print and download controls, URL sanitization, and a responsive thumbnail rail.
+# PDF Viewer
 
-## Import
+Document viewer shell with toolbar, zoom controls, and accessible page navigation.
+
+## Installation
+
+```bash
+dx components add pdf_viewer
+```
+
+## Usage
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::PdfViewer;
+use dioxus_components::pdf_viewer::PdfViewer;
+
+#[component]
+fn Example() -> Element {
+    rsx! {
+        PdfViewer {}
+    }
+}
 ```
 
-## Security & Mobile Ergonomics
+## Features
 
-- Rejects unsafe `javascript:`, `data:`, `vbscript:`, and protocol-relative `//` document URLs
-- Strips existing `#fragment` values before appending `#page=...&zoom=...`
-- Collapses the thumbnail rail into a horizontal strip below `40rem`
+- Zero `document::eval` — works cleanly across Web (WASM), Desktop, and Blitz renderers.
+- Theme-aware CSS custom properties (`--dx-accent`, `--primary-color-*`, `--secondary-color-*`) for light, dark, and accent presets.
+- Keyboard navigable controls with clear focus rings and semantic ARIA attributes.
+
+## Accessibility
+
+- Uses native interactive elements and `aria-label` / `aria-pressed` / `role` attributes so screen readers announce control state accurately.
+- Respects `prefers-reduced-motion` and supports full keyboard operation via `Tab`, `Enter`, and `Space`.

@@ -33,13 +33,13 @@ Message::Root {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Message::Root` | `MessagePrimitive::RootProps` | `Message::Root` sub-component. |
-| `Message::Header` | `MessagePrimitive::HeaderProps` | `Message::Header` sub-component. |
-| `Message::Author` | `MessagePrimitive::AuthorProps` | `Message::Author` sub-component. |
-| `Message::Timestamp` | `MessagePrimitive::TimestampProps` | `Message::Timestamp` sub-component. |
-| `Message::Content` | `MessagePrimitive::ContentProps` | `Message::Content` sub-component. |
-| `Message::Actions` | `MessagePrimitive::ActionsProps` | `Message::Actions` sub-component. |
-| `Message::Action` | `MessagePrimitive::ActionProps` | `Message::Action` sub-component. |
+| `Message::Root` | `dioxus_primitives::Message::RootProps` | `Message::Root` sub-component. |
+| `Message::Header` | `dioxus_primitives::Message::HeaderProps` | `Message::Header` sub-component. |
+| `Message::Author` | `dioxus_primitives::Message::AuthorProps` | `Message::Author` sub-component. |
+| `Message::Timestamp` | `dioxus_primitives::Message::TimestampProps` | `Message::Timestamp` sub-component. |
+| `Message::Content` | `dioxus_primitives::Message::ContentProps` | `Message::Content` sub-component. |
+| `Message::Actions` | `dioxus_primitives::Message::ActionsProps` | `Message::Actions` sub-component. |
+| `Message::Action` | `dioxus_primitives::Message::ActionProps` | `Message::Action` sub-component. |
 
 ## Props & API Reference
 

@@ -1,14 +1,34 @@
-A pure-Rust Markdown renderer with GitHub-style callouts, task lists, tables, strikethrough, deduplicated heading anchors, copyable code blocks, safe link sanitization, and an optional table of contents.
+# Markdown
 
-## Import
+Renders CommonMark and GitHub-flavored Markdown content with headings, code blocks, checklists, and table of contents support.
+
+## Installation
+
+```bash
+dx components add markdown
+```
+
+## Usage
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_components::Markdown;
+use dioxus_components::markdown::Markdown;
+
+#[component]
+fn Example() -> Element {
+    rsx! {
+        Markdown {}
+    }
+}
 ```
 
-## Security & Accessibility
+## Features
 
-- Blocks `javascript:`, `data:`, `vbscript:`, and protocol-relative `//` URLs
-- Applies `target="_blank"` and `rel="noopener noreferrer"` strictly to external `http://`/`https://` links
-- Deduplicates heading slugs (`section`, `section-2`) with safe non-ASCII fallbacks
+- Zero `document::eval` — works cleanly across Web (WASM), Desktop, and Blitz renderers.
+- Theme-aware CSS custom properties (`--dx-accent`, `--primary-color-*`, `--secondary-color-*`) for light, dark, and accent presets.
+- Keyboard navigable controls with clear focus rings and semantic ARIA attributes.
+
+## Accessibility
+
+- Uses native interactive elements and `aria-label` / `aria-pressed` / `role` attributes so screen readers announce control state accurately.
+- Respects `prefers-reduced-motion` and supports full keyboard operation via `Tab`, `Enter`, and `Space`.

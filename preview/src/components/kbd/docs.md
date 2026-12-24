@@ -24,12 +24,12 @@ Kbd::Group {
 
 | Part | Props Type | Description |
 | :--- | :--- | :--- |
-| `Kbd::Root` | `KbdPrimitive::RootProps` | `Kbd::Root` sub-component. |
-| `Kbd::Group` | `KbdPrimitive::GroupProps` | `Kbd::Group` sub-component. |
+| `Kbd::Root` | `dioxus_primitives::Kbd::RootProps` | `Kbd::Root` sub-component. |
+| `Kbd::Group` | `dioxus_primitives::Kbd::GroupProps` | `Kbd::Group` sub-component. |
 
 ## Props & API Reference
 
-### `Kbd` (`KbdPrimitive::RootProps`) & `KbdGroup` (`KbdPrimitive::GroupProps`)
+### `Kbd` (`dioxus_primitives::Kbd::RootProps`) & `KbdGroup` (`dioxus_primitives::Kbd::GroupProps`)
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
