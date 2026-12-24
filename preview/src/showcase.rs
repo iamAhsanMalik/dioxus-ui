@@ -526,7 +526,7 @@ fn BlockSchedule() -> Element {
                 h3 { style: "margin: 0; font-size: 1rem; font-weight: 660; color: var(--secondary-color-3);", "Schedule" }
                 p { style: "margin: 0; color: var(--secondary-color-5); font-size: 0.85rem;", "Pick a day for the standup." }
             }
-            Badge { variant: BadgeVariant::Outline, "Mar 2026" }
+            Badge { variant: BadgeVariant::Outline, "May 2026" }
         }
         div { style: "display: grid; justify-items: center;",
             components::calendar::variants::main::Demo {}

@@ -34,7 +34,14 @@ pub fn set_accent(accent: &str) {
 
 #[component]
 pub fn DarkModeToggle() -> Element {
-    let mut is_dark = use_signal(|| browser::load_theme() == ColorTheme::Dark);
+    let mut is_dark = use_signal(|| true);
+
+    use_effect(move || {
+        let saved = browser::load_theme() == ColorTheme::Dark;
+        if *is_dark.peek() != saved {
+            is_dark.set(saved);
+        }
+    });
 
     rsx! {
         button {
