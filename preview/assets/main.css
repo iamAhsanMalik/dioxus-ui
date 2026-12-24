@@ -5,7 +5,7 @@
 :root {
   --highlight-color-main: #dd7230;
   --highlight-color-secondary: #eb5160;
-  --highlight-color-tertiary: var(--dx-accent, #2b7fff);
+  --highlight-color-tertiary: var(--dx-accent, #5e6ad2);
 }
 
 .dx-docs-muted {
@@ -356,7 +356,7 @@
   width: 14px;
   height: 14px;
   border-radius: 999px;
-  background-color: #fff;
+  background-color: var(--dx-accent-fg);
 }
 
 .dx-thumb-slider {
@@ -1021,4 +1021,117 @@
   .dx-demos-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+.dx-thumb-forms {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 82%;
+}
+
+.dx-thumb-field-label {
+  width: 38%;
+  height: 5px;
+  border-radius: 999px;
+  background-color: var(--primary-color-6);
+}
+
+.dx-thumb-input {
+  padding: 5px 8px;
+  border: 1px solid var(--primary-color-6);
+  border-radius: 6px;
+  background-color: var(--primary-color-2);
+  color: var(--secondary-color-5);
+  font-size: 0.62rem;
+}
+
+.dx-thumb-buttons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dx-thumb-btn-primary {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background-color: var(--dx-accent);
+  color: var(--dx-accent-fg);
+  font-size: 0.62rem;
+  font-weight: 600;
+}
+
+.dx-thumb-btn-outline {
+  padding: 4px 10px;
+  border: 1px solid var(--primary-color-6);
+  border-radius: 6px;
+  color: var(--secondary-color-4);
+  font-size: 0.62rem;
+}
+
+.dx-thumb-media {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 82%;
+}
+
+.dx-thumb-play-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background-color: var(--dx-accent);
+  color: var(--dx-accent-fg);
+  font-size: 0.56rem;
+}
+
+.dx-thumb-disclosure {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 82%;
+}
+
+.dx-thumb-disclosure-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--secondary-color-5);
+  font-size: 0.65rem;
+}
+
+.dx-thumb-disclosure-open {
+  color: var(--dx-accent);
+}
+
+.dx-thumb-modal-backdrop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  background-color: rgb(0 0 0 / 18%);
+}
+
+.dx-thumb-modal-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 78%;
+  padding: 7px 9px;
+  border: 1px solid var(--primary-color-6);
+  border-radius: 7px;
+  background-color: var(--primary-color-2);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 28%);
+}
+
+.dx-thumb-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 5px;
+  margin-top: 2px;
 }
