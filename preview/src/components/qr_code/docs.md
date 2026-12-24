@@ -13,6 +13,7 @@ use dioxus_components::qr_code::{
     QrCodeCaption, QrCodeActions, QrCodeBarcode, QrCodeSecretKey,
     QrCodeVariant, QrCodeSize, QrErrorCorrection, QrShape, QrStatus,
     QrTimerStyle, QrPayload, QrMatrix, encode_qr_matrix, encode_code128_bars,
+    render_qr_svg, render_code128_svg,
 };
 ```
 
@@ -65,7 +66,7 @@ QrCode {
 | `on_refresh` | `Callback<()>` | `default` | Called when the refresh action is triggered. |
 | `on_expire` | `Callback<()>` | `default` | Called when the countdown expires. |
 | `on_unlock` | `Callback<String>` | `default` | Called when a passcode is submitted in `Locked` state. |
-| `total_secs` | `u32` | `60` | Total countdown duration used for progress calculation. |
+| `total_secs` | `u32` | `60` | Reactive total countdown duration used for ring progress calculation. |
 | `quiet_zone` | `ReadSignal<u32>` | `4` | Margin in modules around the QR matrix. |
 | `fg_color` | `ReadSignal<String>` | `"#0f172a"` | Foreground module color. |
 | `bg_color` | `ReadSignal<String>` | `"#ffffff"` | Background color. |
@@ -78,6 +79,8 @@ QrCode {
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `refresh_label` | `String` | `"Refresh QR".to_string()` | Label for the refresh trigger button. |
+| `passcode_placeholder` | `String` | `"Enter passcode".to_string()` | Placeholder text for the passcode input when locked. |
+| `unlock_label` | `String` | `"Unlock".to_string()` | Label for the unlock button when locked. |
 | `attributes` | `Vec<Attribute>` | `[]` | Forwarded HTML `GlobalAttributes`. |
 | `children` | `Option<Element>` | `None` | Optional custom overlay content. |
 
@@ -125,7 +128,8 @@ QrCode {
 | `data-status` | Lifecycle state (`active`, `loading`, `expired`, `scanned`, `locked`). |
 | `data-level` | Error correction level hook. |
 | `data-shape` | Module shape hook. |
-| `data-expired` | Expiration state hook. |
+| `data-expired` | Expiration state hook (`"true"` at `0s`). |
+| `data-low` | Low-time warning hook (`"true"` when `1..=10s` remain). |
 | `data-timer-style` | Timer style hook. |
 
 ## Accessibility
