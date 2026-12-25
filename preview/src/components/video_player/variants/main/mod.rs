@@ -21,7 +21,8 @@ pub fn Demo() -> Element {
     ];
 
     rsx! {
-        div { class: "w-full max-w-2xl",
+        div { class: "flex w-full max-w-2xl flex-col gap-2.5",
+            span { class: "text-sm font-medium text-foreground", "Release Walkthrough Player" }
             VideoPlayer::Root {
                 src: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4".to_string(),
                 title: Some("Dioxus UI Overview".to_string()),

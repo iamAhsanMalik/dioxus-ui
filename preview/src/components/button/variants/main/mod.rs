@@ -7,6 +7,7 @@ pub fn Demo() -> Element {
 
     rsx! {
         div { class: "flex w-full max-w-2xl flex-col items-center gap-4",
+            span { class: "text-xs font-medium text-foreground-muted", "Button Variants" }
             div { class: "flex flex-wrap items-center justify-center gap-3",
                 Button { onclick: move |_| last_clicked.set(Some("Primary")), "Primary" }
                 Button {

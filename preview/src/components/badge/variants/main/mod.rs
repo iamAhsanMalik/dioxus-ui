@@ -6,6 +6,7 @@ use dioxus_components::badge::{BadgeVariant, VerifiedIcon};
 pub fn Demo() -> Element {
     rsx! {
         div { class: "flex w-full max-w-md flex-col items-center gap-4",
+            span { class: "text-xs font-medium text-foreground-muted", "Status & Release Badges" }
             div { class: "flex flex-wrap items-center justify-center gap-2",
                 Badge::Root { "Primary" }
                 Badge::Root { variant: BadgeVariant::Secondary, "Secondary" }

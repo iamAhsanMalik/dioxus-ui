@@ -3,7 +3,7 @@ use dioxus_components::aspect_ratio::AspectRatio;
 
 #[component]
 pub fn Demo() -> Element {
-    let mut ratio_choice = use_signal(|| "16:9");
+    let mut ratio_choice = use_signal(|| "4:3");
     let (ratio, width_class) = match ratio_choice() {
         "16:9" => (16.0 / 9.0, "w-full max-w-sm"),
         "1:1" => (1.0, "w-44"),
@@ -12,13 +12,16 @@ pub fn Demo() -> Element {
 
     rsx! {
         div { class: "flex w-full max-w-md flex-col items-center gap-4",
-            div { class: "flex items-center gap-1 rounded-lg border border-border bg-surface-subtle p-0.5",
-                for opt in ["16:9", "4:3", "1:1"] {
-                    button {
-                        r#type: "button",
-                        class: if ratio_choice() == opt { "rounded-md bg-surface px-2.5 py-1 text-xs font-medium text-foreground shadow-xs" } else { "rounded-md px-2.5 py-1 text-xs font-medium text-foreground-muted transition-colors hover:text-foreground" },
-                        onclick: move |_| ratio_choice.set(opt),
-                        "{opt}"
+            div { class: "flex w-full items-center justify-between gap-3",
+                span { class: "text-sm font-medium text-foreground", "Media Frame" }
+                div { class: "flex items-center gap-1 rounded-lg border border-border bg-surface-subtle p-0.5",
+                    for opt in ["16:9", "4:3", "1:1"] {
+                        button {
+                            r#type: "button",
+                            class: if ratio_choice() == opt { "rounded-md bg-surface px-2.5 py-1 text-xs font-medium text-foreground shadow-xs" } else { "rounded-md px-2.5 py-1 text-xs font-medium text-foreground-muted transition-colors hover:text-foreground" },
+                            onclick: move |_| ratio_choice.set(opt),
+                            "{opt}"
+                        }
                     }
                 }
             }
