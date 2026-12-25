@@ -864,7 +864,7 @@ fn ComponentHighlight(demo: ComponentDemoData) -> Element {
         component,
         style,
     } = demo;
-    let name = title_case_slug(raw_name);
+    let name = raw_name.replace('_', " ");
     let [main, variants @ ..] = variants else {
         unreachable!("Expected at least one variant for component: {}", name);
     };
@@ -890,7 +890,7 @@ fn ComponentHighlight(demo: ComponentDemoData) -> Element {
                             variant: main.clone(),
                             main_variant: true,
                             component_name: None,
-                            window_title: Some(name.clone()),
+                            window_title: Some(title_case_slug(raw_name)),
                         }
                     },
                     ComponentType::Block => rsx! {

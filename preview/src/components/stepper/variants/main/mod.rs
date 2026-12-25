@@ -66,8 +66,14 @@ pub fn Demo() -> Element {
                 match step() {
                     0 => rsx! {
                         div { style: "display: flex; flex-direction: column; gap: 0.3rem;",
-                            label { class: "text-xs font-semibold text-foreground", "Work Email" }
+                            label {
+                                r#for: "stepper-work-email",
+                                class: "text-xs font-semibold text-foreground",
+                                "Work Email"
+                            }
                             input {
+                                id: "stepper-work-email",
+                                aria_label: "Work Email",
                                 r#type: "email",
                                 class: "w-full rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-foreground",
                                 value: "{email}",
@@ -88,8 +94,14 @@ pub fn Demo() -> Element {
                     },
                     1 => rsx! {
                         div { style: "display: flex; flex-direction: column; gap: 0.3rem;",
-                            label { class: "text-xs font-semibold text-foreground", "Workspace Name" }
+                            label {
+                                r#for: "stepper-workspace-name",
+                                class: "text-xs font-semibold text-foreground",
+                                "Workspace Name"
+                            }
                             input {
+                                id: "stepper-workspace-name",
+                                aria_label: "Workspace Name",
                                 r#type: "text",
                                 class: "w-full rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-foreground",
                                 value: "{workspace_name}",
