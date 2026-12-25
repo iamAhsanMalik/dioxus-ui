@@ -46,9 +46,6 @@ pub mod Calendar;
 #[path = "carousel.rs"]
 #[allow(non_snake_case)]
 pub mod Carousel;
-#[path = "chart.rs"]
-#[allow(non_snake_case)]
-pub mod Chart;
 #[path = "checkbox.rs"]
 #[allow(non_snake_case)]
 pub mod Checkbox;
@@ -244,9 +241,6 @@ pub mod VideoPlayer;
 #[path = "virtual_list.rs"]
 #[allow(non_snake_case)]
 pub mod VirtualList;
-#[path = "world_map.rs"]
-#[allow(non_snake_case)]
-pub mod WorldMap;
 mod collection;
 pub(crate) mod dom;
 mod listbox;
@@ -255,7 +249,6 @@ mod portal;
 mod selectable;
 mod selection;
 pub(crate) mod r#virtual;
-mod world_map_data;
 
 /// Helper for Base UI boolean data attributes (renders empty attribute when true, omitted when false).
 #[inline]
@@ -1379,18 +1372,11 @@ mod tests {
 
     #[test]
     fn batch5_five_dev_tools_families_render_and_bind_aria() {
-        use crate::{Chart, Diff, Editor, Settings, TextView};
+        use crate::{Diff, Editor, Settings, TextView};
         use dioxus::prelude::*;
 
         #[component]
         fn App() -> Element {
-            let series = vec![Chart::ChartSeries::new(
-                "Latency",
-                vec![
-                    Chart::ChartPoint::new("P50", 12.0),
-                    Chart::ChartPoint::new("P99", 44.0),
-                ],
-            )];
             let original = "let a = 1;\nlet b = 2;".to_string();
             let modified = "let a = 1;\nlet b = 3;".to_string();
             let source =
@@ -1400,14 +1386,6 @@ mod tests {
 }"#
             .to_string();
             rsx! {
-                Chart::Root {
-                    kind: Chart::ChartKind::Bar,
-                    series,
-                    Chart::Header { Chart::Title { "API Latency" } }
-                    Chart::Canvas {}
-                    Chart::Legend {}
-                    Chart::Tooltip {}
-                }
                 Diff::Root {
                     original,
                     modified,
@@ -1453,8 +1431,6 @@ mod tests {
         }
 
         let html = dioxus_ssr::render_element(rsx! { App {} });
-        assert!(html.contains("API Latency"));
-        assert!(html.contains(r#"data-chart-bar="P99""#));
         assert!(html.contains(r#"data-added="1""#));
         assert!(html.contains("Changelog"));
         assert!(html.contains("Font Size"));
