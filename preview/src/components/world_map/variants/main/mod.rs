@@ -2,8 +2,8 @@ use dioxus::prelude::*;
 use dioxus_components::select::{Select, SelectOption};
 use dioxus_components::world_map::{
     compass_direction, distance_km, distance_miles, distance_nautical_miles,
-    estimated_transit_hours, initial_bearing_deg, port_presets, MapCamera, MapProjection, MapRoute,
-    MapTheme, RouteMode,
+    estimated_transit_hours, initial_bearing_deg, port_presets, InspectorPlacement, MapCamera,
+    MapMarker, MapProjection, MapRoute, MapTheme, RouteMode,
 };
 use dioxus_components::WorldMap;
 use dioxus_icons::lucide::ArrowLeftRight;
@@ -53,6 +53,15 @@ pub fn Demo() -> Element {
         .with_label(format!("{} -> {}", origin.name, dest.name))
         .with_mode(mode())
         .with_animated(true);
+
+    let markers = vec![
+        MapMarker::new("origin-hub", origin.name.clone(), origin.lon, origin.lat)
+            .with_value(85.0)
+            .with_color("#10b981"),
+        MapMarker::new("dest-hub", dest.name.clone(), dest.lon, dest.lat)
+            .with_value(95.0)
+            .with_color("#6366f1"),
+    ];
 
     rsx! {
         div {
@@ -170,18 +179,20 @@ pub fn Demo() -> Element {
             }
 
             WorldMap::Root {
+                class: "dx-world-map",
                 projection: Some(projection),
                 camera: Some(camera),
                 initial_theme: MapTheme::AppleDark,
                 show_country_labels: true,
                 routes: vec![route],
+                markers,
                 width: 860.0,
                 height: 390.0,
                 WorldMap::Controls {}
                 WorldMap::Canvas {}
                 WorldMap::Legend {}
                 WorldMap::Tooltip {}
-                WorldMap::CountryCard {}
+                WorldMap::CountryCard { placement: InspectorPlacement::TopRight }
             }
         }
     }
