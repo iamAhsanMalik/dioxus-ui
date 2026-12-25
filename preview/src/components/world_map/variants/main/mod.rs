@@ -29,7 +29,7 @@ fn format_transit(hours: f64) -> String {
 pub fn Demo() -> Element {
     let ports = port_presets();
     let mut origin_idx = use_signal(|| 0usize);
-    let mut dest_idx = use_signal(|| 3usize);
+    let mut dest_idx = use_signal(|| 2usize);
     let mut mode = use_signal(|| RouteMode::Sea);
     let mut projection = use_signal(|| MapProjection::Flat);
     let camera = use_signal(|| MapCamera {

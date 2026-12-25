@@ -79,6 +79,11 @@ html[data-theme="light"] [class~="dxc-system"] {
   --primary-info-color: var(--dark, var(--primary-color-5)) var(--light, var(--primary-color));
   --secondary-info-color: var(--dark, var(--primary-color-7)) var(--light, var(--secondary-color-3));
 
+  /* Chart & world map tokens (adoreka-charts bridge) */
+  --dx-chart-surface: var(--primary-color-1, #fff);
+  --dx-chart-candle-up: var(--secondary-success-color, #10b981);
+  --dx-chart-candle-down: var(--secondary-error-color, #ef4444);
+
   /* Scrollbar tokens */
   --dx-scrollbar-thumb: var(--dark, rgb(255 255 255 / 14%)) var(--light, rgb(9 9 11 / 14%));
   --dx-scrollbar-thumb-hover: var(--dark, rgb(255 255 255 / 26%)) var(--light, rgb(9 9 11 / 28%));

@@ -35,7 +35,7 @@ test.describe("WorldMap", () => {
     await expect(frame.locator("[data-world-map-labels] text").first()).toBeVisible();
 
     // Switch to 3D Orthographic Globe projection
-    await frame.getByRole("button", { name: "Globe" }).click();
+    await frame.getByRole("button", { name: "Globe", exact: true }).click();
     await expect(frame.locator('[data-map-control="projection"]').first()).toHaveAttribute(
       "aria-pressed",
       "true",

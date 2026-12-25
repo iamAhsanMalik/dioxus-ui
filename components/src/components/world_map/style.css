@@ -1,4 +1,4 @@
 /* Token bridge mapping dioxus-components theme variables to adoreka-charts WorldMap. */
-[data-world-map] {
+.dx-world-map[data-world-map] {
   --dx-chart-surface: var(--primary-color-1, #fff);
 }

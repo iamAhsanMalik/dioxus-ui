@@ -1,5 +1,5 @@
 /* Token bridge mapping dioxus-components theme variables to adoreka-charts. */
-[data-chart] {
+.dx-chart[data-chart] {
   --dx-chart-surface: var(--primary-color-1, #fff);
   --dx-chart-candle-up: var(--secondary-success-color, #10b981);
   --dx-chart-candle-down: var(--secondary-error-color, #ef4444);
