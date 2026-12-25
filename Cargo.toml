@@ -9,6 +9,7 @@ members = [
 ]
 
 [workspace.dependencies]
+adoreka-charts = { version = "0.1.0", features = ["full"] }
 dioxus = "=0.8.0-alpha.4"
 dioxus-code = { version = "=0.2.0-alpha.4", default-features = false }
 dioxus-config-macro = "=0.8.0-alpha.4"

@@ -1,12 +1,12 @@
 use dioxus::prelude::*;
 use dioxus_components::select::{Select, SelectOption};
-use dioxus_components::WorldMap;
 use dioxus_components::world_map::{
-    compass_direction, country_center, distance_km, distance_miles, distance_nautical_miles,
-    estimated_transit_hours, initial_bearing_deg, port_presets, MapCamera, MapRoute, RouteMode,
-    WorldMapProjection, WorldMapRenderer,
+    compass_direction, distance_km, distance_miles, distance_nautical_miles,
+    estimated_transit_hours, initial_bearing_deg, port_presets, MapCamera, MapProjection, MapRoute,
+    MapTheme, RouteMode,
 };
-use dioxus_icons::lucide::{ArrowLeftRight, Minus, Plus, RotateCcw};
+use dioxus_components::WorldMap;
+use dioxus_icons::lucide::ArrowLeftRight;
 
 fn pill_cls(active: bool) -> &'static str {
     if active {
@@ -25,294 +25,163 @@ fn format_transit(hours: f64) -> String {
     }
 }
 
-fn estimate_rate_usd(km: f64, mode: RouteMode) -> f64 {
-    match mode {
-        RouteMode::Air => 420.0 + km * 0.42,
-        RouteMode::Express => 580.0 + km * 0.65,
-        RouteMode::Sea => 950.0 + km * 0.14,
-    }
-}
-
 #[component]
 pub fn Demo() -> Element {
-    let hubs = use_hook(port_presets);
-    let mut origin_idx = use_signal(|| 0usize); // Port Klang (MY)
-    let mut dest_idx = use_signal(|| 2usize); // Rotterdam (NL)
+    let ports = port_presets();
+    let mut origin_idx = use_signal(|| 0usize);
+    let mut dest_idx = use_signal(|| 2usize);
+    let mut mode = use_signal(|| RouteMode::Sea);
+    let mut projection = use_signal(|| MapProjection::Flat);
+    let camera = use_signal(|| MapCamera {
+        lon: 45.0,
+        lat: 20.0,
+        zoom: 1.0,
+    });
+
     let origin_val = use_memo(move || Some(origin_idx()));
     let dest_val = use_memo(move || Some(dest_idx()));
-    let mut mode = use_signal(|| RouteMode::Sea);
-    let mut projection = use_signal(|| WorldMapProjection::Flat);
-    let mut renderer = use_signal(|| WorldMapRenderer::Svg);
-    let mut camera = use_signal(|| MapCamera {
-        longitude: 48.0,
-        latitude: 24.0,
-        zoom: 1.05,
-    });
-    let mut selected_country = use_signal(|| None::<String>);
+    let origin = ports[origin_idx().min(ports.len() - 1)].clone();
+    let dest = ports[dest_idx().min(ports.len() - 1)].clone();
+    let km = distance_km(origin.lon, origin.lat, dest.lon, dest.lat);
+    let nm = distance_nautical_miles(origin.lon, origin.lat, dest.lon, dest.lat);
+    let mi = distance_miles(origin.lon, origin.lat, dest.lon, dest.lat);
+    let bearing = initial_bearing_deg(origin.lon, origin.lat, dest.lon, dest.lat);
+    let dir = compass_direction(bearing);
+    let transit = format_transit(estimated_transit_hours(km, mode()));
 
-    let origin = hubs[origin_idx()].clone();
-    let destination = hubs[dest_idx()].clone();
-
-    let km = distance_km(&origin, &destination);
-    let nm = distance_nautical_miles(&origin, &destination);
-    let miles = distance_miles(&origin, &destination);
-    let bearing = initial_bearing_deg(&origin, &destination);
-    let compass = compass_direction(bearing);
-    let transit_hrs = estimated_transit_hours(km, mode());
-    let est_usd = estimate_rate_usd(km, mode());
-
-    let routes = vec![
-        MapRoute::new(
-            "active-shipment",
-            format!("{} -> {}", origin.name, destination.name),
-            origin.clone(),
-            destination.clone(),
-        )
-        .with_mode(mode()),
-    ];
-
-    let selected_info = selected_country().and_then(|c| {
-        country_center(&c).map(|loc| format!("{c} ({:.1}°, {:.1}°)", loc.lat, loc.lon))
-    });
+    let route = MapRoute::new("active-lane", origin.clone(), dest.clone())
+        .with_label(format!("{} -> {}", origin.name, dest.name))
+        .with_mode(mode())
+        .with_animated(true);
 
     rsx! {
-        div { class: "flex w-full max-w-5xl flex-col gap-4 rounded-xl border border-border bg-surface p-5 shadow-sm",
-            div { class: "flex flex-wrap items-center justify-between gap-2.5",
-                div {
-                    h3 { class: "m-0 text-sm font-semibold text-foreground",
-                        "Global Shipment & Freight Route Calculator"
-                    }
-                    p { class: "mt-0.5 mb-0 text-xs text-foreground-muted",
-                        "Great-circle geodesic distance, bearing, and transit estimation across SVG & Canvas renderers."
-                    }
-                }
-                div { class: "flex flex-wrap items-center gap-2",
-                    div {
-                        role: "group",
-                        aria_label: "Map projection",
-                        class: "inline-flex items-center gap-1 rounded-lg border border-border bg-surface-subtle p-0.5",
-                        button {
-                            r#type: "button",
-                            class: pill_cls(projection() == WorldMapProjection::Flat),
-                            onclick: move |_| projection.set(WorldMapProjection::Flat),
-                            "Flat"
-                        }
-                        button {
-                            r#type: "button",
-                            class: pill_cls(projection() == WorldMapProjection::Globe),
-                            onclick: move |_| projection.set(WorldMapProjection::Globe),
-                            "Globe"
-                        }
-                    }
-                    div {
-                        role: "group",
-                        aria_label: "Map renderer",
-                        class: "inline-flex items-center gap-1 rounded-lg border border-border bg-surface-subtle p-0.5",
-                        button {
-                            r#type: "button",
-                            class: pill_cls(renderer() == WorldMapRenderer::Svg),
-                            onclick: move |_| renderer.set(WorldMapRenderer::Svg),
-                            "SVG"
-                        }
-                        button {
-                            r#type: "button",
-                            class: pill_cls(renderer() == WorldMapRenderer::Canvas),
-                            onclick: move |_| renderer.set(WorldMapRenderer::Canvas),
-                            "Canvas"
-                        }
-                    }
-                    div { class: "inline-flex items-center gap-1 rounded-lg border border-border bg-surface-subtle p-0.5",
-                        button {
-                            r#type: "button",
-                            aria_label: "Zoom in",
-                            class: "inline-flex h-6 w-6 items-center justify-center rounded text-foreground-muted hover:bg-surface hover:text-foreground",
-                            onclick: move |_| {
-                                let c = camera();
-                                camera.set(MapCamera { zoom: (c.zoom * 1.2).min(3.0), ..c });
-                            },
-                            Plus { size: "13" }
-                        }
-                        button {
-                            r#type: "button",
-                            aria_label: "Zoom out",
-                            class: "inline-flex h-6 w-6 items-center justify-center rounded text-foreground-muted hover:bg-surface hover:text-foreground",
-                            onclick: move |_| {
-                                let c = camera();
-                                camera.set(MapCamera { zoom: (c.zoom * 0.84).max(0.6), ..c });
-                            },
-                            Minus { size: "13" }
-                        }
-                        button {
-                            r#type: "button",
-                            aria_label: "Reset view",
-                            class: "inline-flex h-6 w-6 items-center justify-center rounded text-foreground-muted hover:bg-surface hover:text-foreground",
-                            onclick: move |_| {
-                                camera.set(MapCamera { longitude: 48.0, latitude: 24.0, zoom: 1.05 });
-                                selected_country.set(None);
-                            },
-                            RotateCcw { size: "12" }
-                        }
-                    }
-                }
-            }
-
-            div { class: "dx-world-map-route-controls rounded-lg border border-border bg-surface-subtle p-3.5",
-                div { class: "flex min-w-0 flex-col gap-1",
-                    span { class: "text-[11px] font-semibold uppercase tracking-wider text-foreground-muted",
-                        "Origin Hub"
-                    }
-                    div { id: "wm-origin", "data-hub-select": "origin",
-                        Select::<usize> {
-                            width: "100%",
-                            value: Some(origin_val.into()),
-                            on_value_change: move |next: Option<usize>| {
-                                if let Some(idx) = next {
-                                    origin_idx.set(idx);
-                                }
-                            },
-                            for (idx, hub) in hubs.iter().enumerate() {
-                                SelectOption::<usize> {
-                                    index: idx,
-                                    value: idx,
-                                    text_value: hub.name.clone(),
-                                    "{hub.name}"
-                                }
+        div {
+            class: "w-full rounded-xl border border-border bg-surface p-4",
+            style: "max-width: 56rem; display: flex; flex-direction: column; gap: 0.875rem;",
+            div { class: "dx-world-map-route-controls",
+                div { id: "wm-origin", style: "display: flex; flex-direction: column; gap: 0.25rem;",
+                    span { class: "text-xs font-medium text-foreground-muted", "Origin Hub" }
+                    Select::<usize> {
+                        width: "100%",
+                        value: Some(origin_val.into()),
+                        on_value_change: move |next: Option<usize>| {
+                            if let Some(idx) = next {
+                                origin_idx.set(idx);
+                            }
+                        },
+                        for (idx , p) in ports.iter().enumerate() {
+                            SelectOption::<usize> { index: idx, value: idx, text_value: p.name.clone(),
+                                "{p.name}"
                             }
                         }
                     }
                 }
-                div { class: "flex items-end justify-center pb-0.5",
+                div { style: "display: flex; align-items: flex-end; justify-content: center;",
                     button {
                         r#type: "button",
-                        aria_label: "Swap origin and destination",
-                        class: "inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-surface text-foreground-muted transition-colors hover:border-border-strong hover:text-foreground",
+                        "aria-label": "Swap origin and destination",
+                        class: "rounded-md border border-border bg-surface-subtle p-2 text-foreground-muted hover:text-foreground",
+                        style: "cursor: pointer;",
                         onclick: move |_| {
                             let o = origin_idx();
                             let d = dest_idx();
                             origin_idx.set(d);
                             dest_idx.set(o);
                         },
-                        ArrowLeftRight { size: "14" }
+                        ArrowLeftRight { size: "15" }
                     }
                 }
-                div { class: "flex min-w-0 flex-col gap-1",
-                    span { class: "text-[11px] font-semibold uppercase tracking-wider text-foreground-muted",
-                        "Destination Hub"
-                    }
-                    div { id: "wm-dest", "data-hub-select": "destination",
-                        Select::<usize> {
-                            width: "100%",
-                            value: Some(dest_val.into()),
-                            on_value_change: move |next: Option<usize>| {
-                                if let Some(idx) = next {
-                                    dest_idx.set(idx);
-                                }
-                            },
-                            for (idx, hub) in hubs.iter().enumerate() {
-                                SelectOption::<usize> {
-                                    index: idx,
-                                    value: idx,
-                                    text_value: hub.name.clone(),
-                                    "{hub.name}"
-                                }
+                div { id: "wm-dest", style: "display: flex; flex-direction: column; gap: 0.25rem;",
+                    span { class: "text-xs font-medium text-foreground-muted", "Destination Hub" }
+                    Select::<usize> {
+                        width: "100%",
+                        value: Some(dest_val.into()),
+                        on_value_change: move |next: Option<usize>| {
+                            if let Some(idx) = next {
+                                dest_idx.set(idx);
+                            }
+                        },
+                        for (idx , p) in ports.iter().enumerate() {
+                            SelectOption::<usize> { index: idx, value: idx, text_value: p.name.clone(),
+                                "{p.name}"
                             }
                         }
                     }
                 }
-                div { class: "dx-world-map-freight-col flex min-w-0 flex-col gap-1",
-                    span { class: "text-[11px] font-semibold uppercase tracking-wider text-foreground-muted",
-                        "Freight Mode"
-                    }
-                    div { class: "inline-flex items-center gap-1 rounded-md border border-border bg-surface p-0.5", style: "width: fit-content;",
-                        for m in [RouteMode::Sea, RouteMode::Air, RouteMode::Express] {
+                div { class: "dx-world-map-freight-col", style: "display: flex; flex-direction: column; gap: 0.25rem;",
+                    span { class: "text-xs font-medium text-foreground-muted", "Freight Mode" }
+                    div {
+                        class: "rounded-lg border border-border bg-surface-subtle p-1",
+                        style: "display: flex; align-items: center; gap: 0.25rem;",
+                        for (label , next_mode) in [
+                            ("Sea", RouteMode::Sea),
+                            ("Air", RouteMode::Air),
+                            ("Express", RouteMode::Express),
+                        ] {
                             button {
                                 r#type: "button",
-                                class: pill_cls(mode() == m),
-                                onclick: move |_| mode.set(m),
-                                match m {
-                                    RouteMode::Sea => "Sea",
-                                    RouteMode::Air => "Air",
-                                    RouteMode::Express => "Express",
-                                }
+                                class: pill_cls(mode() == next_mode),
+                                style: "cursor: pointer; white-space: nowrap;",
+                                onclick: move |_| mode.set(next_mode),
+                                "{label}"
                             }
                         }
                     }
                 }
             }
 
-            div { class: "grid grid-cols-2 gap-3 sm:grid-cols-4",
-                div { class: "rounded-lg border border-border bg-surface-subtle p-3",
-                    span { class: "text-[11px] font-medium text-foreground-muted", "Great-Circle Distance" }
-                    div {
+            div {
+                class: "rounded-lg border border-border bg-surface-subtle px-3.5 py-2.5",
+                style: "display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;",
+                div { style: "display: flex; flex-wrap: wrap; align-items: center; gap: 0.875rem;",
+                    span {
+                        class: "font-mono text-xs font-semibold tabular-nums text-foreground",
                         "data-shipment-distance": "{km:.0}",
-                        class: "mt-1 font-mono text-base font-semibold tabular-nums text-foreground",
                         "{km:.0} km"
                     }
-                    span { class: "font-mono text-[11px] text-foreground-subtle",
-                        "{nm:.0} nm · {miles:.0} mi"
+                    span { class: "font-mono text-xs tabular-nums text-foreground-muted",
+                        "{nm:.0} nm · {mi:.0} mi"
+                    }
+                    span { class: "font-mono text-xs tabular-nums text-foreground-muted",
+                        "{bearing:.0}° {dir}"
+                    }
+                    span { class: "font-mono text-xs tabular-nums text-foreground",
+                        "ETA: {transit}"
                     }
                 }
-                div { class: "rounded-lg border border-border bg-surface-subtle p-3",
-                    span { class: "text-[11px] font-medium text-foreground-muted", "Initial Bearing" }
-                    div { class: "mt-1 font-mono text-base font-semibold tabular-nums text-foreground",
-                        "{bearing:.1}° {compass}"
+                div {
+                    class: "rounded-lg border border-border bg-surface p-1",
+                    style: "display: flex; align-items: center; gap: 0.25rem;",
+                    button {
+                        r#type: "button",
+                        class: pill_cls(projection() == MapProjection::Flat),
+                        style: "cursor: pointer; white-space: nowrap;",
+                        onclick: move |_| projection.set(MapProjection::Flat),
+                        "Flat"
                     }
-                    span { class: "text-[11px] text-foreground-subtle", "Forward azimuth" }
-                }
-                div { class: "rounded-lg border border-border bg-surface-subtle p-3",
-                    span { class: "text-[11px] font-medium text-foreground-muted", "Est. Transit ({mode().label()})" }
-                    div { class: "mt-1 font-mono text-base font-semibold tabular-nums text-[var(--dx-accent)]",
-                        "{format_transit(transit_hrs)}"
+                    button {
+                        r#type: "button",
+                        class: pill_cls(projection() == MapProjection::Globe),
+                        style: "cursor: pointer; white-space: nowrap;",
+                        onclick: move |_| projection.set(MapProjection::Globe),
+                        "Globe"
                     }
-                    span { class: "text-[11px] text-foreground-subtle", "Includes port/hub handling" }
-                }
-                div { class: "rounded-lg border border-border bg-surface-subtle p-3",
-                    span { class: "text-[11px] font-medium text-foreground-muted", "Est. Freight Quote" }
-                    div { class: "mt-1 font-mono text-base font-semibold tabular-nums text-foreground",
-                        "${est_usd:.0}"
-                    }
-                    span { class: "text-[11px] text-foreground-subtle", "Per 1,000 kg / TEU eq." }
                 }
             }
 
             WorldMap::Root {
-                projection,
-                renderer,
-                camera: Some(camera.into()),
-                on_camera_change: move |next| camera.set(next),
-                routes,
-                selected_country,
-                on_country_click: move |name: String| {
-                    selected_country.set(Some(name));
-                },
-                WorldMap::Header {
-                    WorldMap::Title { "{origin.name} → {destination.name}" }
-                    if let Some(info) = selected_info {
-                        span { class: "font-mono text-[11px] text-foreground-muted",
-                            "Selected: {info}"
-                        }
-                    } else {
-                        span { class: "text-[11px] text-foreground-muted",
-                            "Drag to pan/rotate · Scroll to zoom · Click any country"
-                        }
-                    }
-                }
-                WorldMap::Canvas { aria_label: "Global shipment route map" }
-                WorldMap::Legend {
-                    span { class: "inline-flex items-center gap-1.5",
-                        span { class: "inline-block h-2.5 w-2.5 rounded-full bg-[var(--secondary-success-color)]" }
-                        "Origin: {origin.name}"
-                    }
-                    span { class: "inline-flex items-center gap-1.5",
-                        span { class: "inline-block h-2.5 w-2.5 rounded-full bg-rose-500" }
-                        "Destination: {destination.name}"
-                    }
-                    span { class: "inline-flex items-center gap-1.5",
-                        span { class: "inline-block h-0.5 w-4 bg-[var(--dx-accent)]" }
-                        "Great-circle arc"
-                    }
-                }
+                projection: Some(projection),
+                camera: Some(camera),
+                initial_theme: MapTheme::AppleDark,
+                show_country_labels: true,
+                routes: vec![route],
+                width: 860.0,
+                height: 390.0,
+                WorldMap::Controls {}
+                WorldMap::Canvas {}
+                WorldMap::Legend {}
                 WorldMap::Tooltip {}
+                WorldMap::CountryCard {}
             }
         }
     }

@@ -1,183 +1,115 @@
 use dioxus::prelude::*;
+use dioxus_components::chart::{
+    Candle, ChartKind, ChartSeries, CurveKind, DataPoint, RendererMode,
+};
 use dioxus_components::Chart;
-use dioxus_components::chart::{CandlePoint, ChartKind, ChartPoint, ChartRenderer, ChartSeries};
 
-fn pill_class(active: bool) -> &'static str {
+fn pill_cls(active: bool) -> &'static str {
     if active {
         "rounded-md border border-border-strong bg-surface px-2.5 py-1 text-xs font-semibold text-foreground shadow-xs"
     } else {
-        "rounded-md border border-transparent bg-transparent px-2.5 py-1 text-xs font-medium text-foreground-muted transition-colors hover:text-foreground"
+        "rounded-md border border-transparent px-2.5 py-1 text-xs font-medium text-foreground-muted hover:text-foreground"
     }
 }
 
 #[component]
 pub fn Demo() -> Element {
-    let mut renderer = use_signal(|| ChartRenderer::Svg);
     let mut kind = use_signal(|| ChartKind::Area);
+    let mut renderer = use_signal(|| RendererMode::Svg);
 
-    let time_series = vec![
+    let series = vec![
         ChartSeries::new(
             "Revenue",
             vec![
-                ChartPoint::new("Jan", 142.0),
-                ChartPoint::new("Feb", 168.0),
-                ChartPoint::new("Mar", 195.0),
-                ChartPoint::new("Apr", 184.0),
-                ChartPoint::new("May", 232.0),
-                ChartPoint::new("Jun", 258.0),
-                ChartPoint::new("Jul", 244.0),
-                ChartPoint::new("Aug", 289.0),
-                ChartPoint::new("Sep", 312.0),
-                ChartPoint::new("Oct", 298.0),
-                ChartPoint::new("Nov", 346.0),
-                ChartPoint::new("Dec", 384.0),
+                DataPoint::new("Jan", 142.0),
+                DataPoint::new("Feb", 168.0),
+                DataPoint::new("Mar", 195.0),
+                DataPoint::new("Apr", 184.0),
+                DataPoint::new("May", 224.0),
+                DataPoint::new("Jun", 268.0),
+                DataPoint::new("Jul", 295.0),
+                DataPoint::new("Aug", 318.0),
             ],
-        )
-        .with_color("#2563eb"),
+        ),
         ChartSeries::new(
             "Expenses",
             vec![
-                ChartPoint::new("Jan", 88.0),
-                ChartPoint::new("Feb", 96.0),
-                ChartPoint::new("Mar", 112.0),
-                ChartPoint::new("Apr", 104.0),
-                ChartPoint::new("May", 126.0),
-                ChartPoint::new("Jun", 134.0),
-                ChartPoint::new("Jul", 129.0),
-                ChartPoint::new("Aug", 148.0),
-                ChartPoint::new("Sep", 156.0),
-                ChartPoint::new("Oct", 152.0),
-                ChartPoint::new("Nov", 168.0),
-                ChartPoint::new("Dec", 182.0),
+                DataPoint::new("Jan", 96.0),
+                DataPoint::new("Feb", 104.0),
+                DataPoint::new("Mar", 112.0),
+                DataPoint::new("Apr", 109.0),
+                DataPoint::new("May", 122.0),
+                DataPoint::new("Jun", 136.0),
+                DataPoint::new("Jul", 141.0),
+                DataPoint::new("Aug", 148.0),
             ],
-        )
-        .with_color("#10b981"),
+        ),
     ];
-
-    let donut_series = vec![ChartSeries::new(
-        "Revenue Mix",
-        vec![
-            ChartPoint::new("Enterprise", 420.0),
-            ChartPoint::new("Pro Teams", 285.0),
-            ChartPoint::new("Self-Serve", 190.0),
-            ChartPoint::new("Usage API", 135.0),
-        ],
-    )];
 
     let candles = vec![
-        CandlePoint::new("D1", 142.0, 151.0, 138.0, 148.5),
-        CandlePoint::new("D2", 148.5, 156.0, 145.0, 154.0),
-        CandlePoint::new("D3", 154.0, 158.0, 147.0, 149.2),
-        CandlePoint::new("D4", 149.2, 162.5, 148.0, 160.8),
-        CandlePoint::new("D5", 160.8, 169.0, 157.5, 166.4),
-        CandlePoint::new("D6", 166.4, 171.2, 159.0, 161.5),
-        CandlePoint::new("D7", 161.5, 174.0, 160.0, 172.8),
-        CandlePoint::new("D8", 172.8, 181.5, 170.0, 179.4),
-        CandlePoint::new("D9", 179.4, 183.0, 171.5, 174.0),
-        CandlePoint::new("D10", 174.0, 188.0, 173.0, 186.2),
+        Candle::new("Mon", 182.0, 191.0, 178.5, 189.0),
+        Candle::new("Tue", 189.0, 196.5, 185.0, 194.2),
+        Candle::new("Wed", 194.2, 197.0, 186.0, 188.4),
+        Candle::new("Thu", 188.4, 202.0, 187.5, 200.6),
+        Candle::new("Fri", 200.6, 208.5, 196.0, 205.8),
+        Candle::new("Sat", 205.8, 211.0, 201.0, 203.2),
+        Candle::new("Sun", 203.2, 216.0, 202.0, 214.5),
     ];
 
-    let active_kind = kind();
-    let active_renderer = renderer();
-    let active_series = if active_kind == ChartKind::Pie {
-        donut_series
-    } else {
-        time_series
-    };
-
-    let (title, subtitle) = match active_kind {
-        ChartKind::Pie => ("Revenue Mix by Tier", "$1.03M ARR"),
-        ChartKind::Candlestick => ("DXUI Index — OHLC", "+31.1% 10D"),
-        _ => ("Annual Revenue vs. Expenses", "$3.05M YTD · +28.4%"),
-    };
-
     rsx! {
-        div { class: "flex w-full max-w-4xl flex-col gap-4 rounded-xl border border-border bg-surface p-5 shadow-sm",
-            div { class: "flex flex-wrap items-center justify-between gap-2.5",
+        div {
+            class: "w-full rounded-xl border border-border bg-surface p-4",
+            style: "max-width: 52rem; display: flex; flex-direction: column; gap: 0.875rem;",
+            div { style: "display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;",
                 div {
-                    role: "group",
-                    aria_label: "Chart type",
-                    class: "inline-flex flex-wrap items-center gap-1 rounded-lg border border-border bg-surface-subtle p-1",
-                    button {
-                        r#type: "button",
-                        class: pill_class(active_kind == ChartKind::Area),
-                        onclick: move |_| kind.set(ChartKind::Area),
-                        "Area"
-                    }
-                    button {
-                        r#type: "button",
-                        class: pill_class(active_kind == ChartKind::Line),
-                        onclick: move |_| kind.set(ChartKind::Line),
-                        "Line"
-                    }
-                    button {
-                        r#type: "button",
-                        class: pill_class(active_kind == ChartKind::Bar),
-                        onclick: move |_| kind.set(ChartKind::Bar),
-                        "Bar"
-                    }
-                    button {
-                        r#type: "button",
-                        class: pill_class(active_kind == ChartKind::StackedBar),
-                        onclick: move |_| kind.set(ChartKind::StackedBar),
-                        "Stacked"
-                    }
-                    button {
-                        r#type: "button",
-                        class: pill_class(active_kind == ChartKind::Pie),
-                        onclick: move |_| kind.set(ChartKind::Pie),
-                        "Donut"
-                    }
-                    button {
-                        r#type: "button",
-                        class: pill_class(active_kind == ChartKind::Candlestick),
-                        onclick: move |_| kind.set(ChartKind::Candlestick),
-                        "Candlestick"
-                    }
-                    button {
-                        r#type: "button",
-                        class: pill_class(active_kind == ChartKind::Scatter),
-                        onclick: move |_| kind.set(ChartKind::Scatter),
-                        "Scatter"
+                    class: "rounded-lg border border-border bg-surface-subtle p-1",
+                    style: "display: flex; flex-wrap: wrap; gap: 0.25rem;",
+                    for (label , next_kind) in [
+                        ("Area", ChartKind::Area),
+                        ("Line", ChartKind::Line),
+                        ("Bar", ChartKind::Bar),
+                        ("Stacked", ChartKind::StackedBar),
+                        ("Donut", ChartKind::Donut),
+                        ("Candlestick", ChartKind::Candlestick),
+                    ] {
+                        button {
+                            r#type: "button",
+                            class: pill_cls(kind() == next_kind),
+                            style: "cursor: pointer; white-space: nowrap;",
+                            onclick: move |_| kind.set(next_kind),
+                            "{label}"
+                        }
                     }
                 }
                 div {
-                    role: "group",
-                    aria_label: "Chart renderer",
-                    class: "inline-flex items-center gap-1 rounded-lg border border-border bg-surface-subtle p-1",
-                    button {
-                        r#type: "button",
-                        class: pill_class(active_renderer == ChartRenderer::Svg),
-                        onclick: move |_| renderer.set(ChartRenderer::Svg),
-                        "SVG"
-                    }
-                    button {
-                        r#type: "button",
-                        class: pill_class(active_renderer == ChartRenderer::Canvas),
-                        onclick: move |_| renderer.set(ChartRenderer::Canvas),
-                        "Canvas"
+                    class: "rounded-lg border border-border bg-surface-subtle p-1",
+                    style: "display: flex; gap: 0.25rem;",
+                    for (label , next_renderer) in [
+                        ("SVG", RendererMode::Svg),
+                        ("Canvas", RendererMode::Canvas),
+                    ] {
+                        button {
+                            r#type: "button",
+                            class: pill_cls(renderer() == next_renderer),
+                            style: "cursor: pointer; white-space: nowrap;",
+                            onclick: move |_| renderer.set(next_renderer),
+                            "{label}"
+                        }
                     }
                 }
             }
+
             Chart::Root {
-                kind,
-                renderer,
-                smooth: true,
-                width: 680.0,
-                height: 300.0,
-                inner_radius: 0.62,
-                series: active_series,
+                kind: kind(),
+                renderer: renderer(),
+                curve: CurveKind::Monotone,
+                series,
                 candles,
                 Chart::Header {
-                    Chart::Title { "{title}" }
-                    span { class: "font-mono text-xs font-semibold tabular-nums text-[var(--secondary-success-color)]",
-                        "{subtitle}"
-                    }
+                    Chart::Title { "SaaS Financial Telemetry ($K)" }
                 }
                 Chart::Canvas {}
-                if active_kind != ChartKind::Candlestick {
-                    Chart::Legend {}
-                }
+                Chart::Legend {}
                 Chart::Tooltip {}
             }
         }

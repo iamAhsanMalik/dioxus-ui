@@ -13,6 +13,7 @@ homepage = "https://dioxuslabs.com"
 repository = "https://github.com/iamAhsanMalik/dioxus-ui"
 
 [dependencies]
+adoreka-charts.workspace = true
 dioxus.workspace = true
 dioxus-icons.workspace = true
 dioxus-primitives.workspace = true

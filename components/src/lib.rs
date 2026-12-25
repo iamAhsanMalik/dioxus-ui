@@ -449,8 +449,8 @@ mod tests {
     fn batch5_all_5_styled_components_render_via_ssr() {
         use crate::{
             chart::{
-                Chart, ChartCanvas, ChartHeader, ChartKind, ChartLegend, ChartPoint, ChartSeries,
-                ChartTitle, ChartTooltip,
+                Chart, ChartCanvas, ChartHeader, ChartKind, ChartLegend, ChartSeries, ChartTitle,
+                ChartTooltip, DataPoint,
             },
             diff::{Diff, DiffBody, DiffHeader, DiffModeToggle, DiffStats, DiffTitle},
             editor::{Editor, EditorBody, EditorGutter, EditorInput, EditorStatus, EditorToolbar},
@@ -466,7 +466,7 @@ mod tests {
         fn App() -> Element {
             let series = vec![ChartSeries::new(
                 "Throughput",
-                vec![ChartPoint::new("Q1", 120.0), ChartPoint::new("Q2", 240.0)],
+                vec![DataPoint::new("Q1", 120.0), DataPoint::new("Q2", 240.0)],
             )];
             rsx! {
                 Chart {

@@ -1,87 +1,55 @@
 use dioxus::prelude::*;
+use dioxus_components::chart::{ChartKind, ChartSeries, CurveKind, DataPoint};
 use dioxus_components::Chart;
-use dioxus_components::chart::{ChartKind, ChartPoint, ChartRenderer, ChartSeries};
-
-fn spark_series(name: &str, values: &[f64], color: &str) -> Vec<ChartSeries> {
-    let pts = values
-        .iter()
-        .enumerate()
-        .map(|(i, &v)| ChartPoint::new(format!("D{}", i + 1), v))
-        .collect();
-    vec![ChartSeries::new(name, pts).with_color(color)]
-}
 
 #[component]
 pub fn Demo() -> Element {
-    type KpiCard = (&'static str, &'static str, &'static str, bool, &'static [f64], &'static str);
-    let cards: &[KpiCard] = &[
+    let cards = [
         (
-            "Monthly Recurring Revenue",
-            "$148.2k",
+            "MRR",
+            "$84,200",
             "+14.2%",
-            true,
-            &[98.0, 104.0, 101.0, 112.0, 119.0, 125.0, 131.0, 128.0, 139.0, 148.2],
-            "#5e6ad2",
+            vec![52.0, 56.0, 54.0, 61.0, 67.0, 72.0, 79.0, 84.2],
         ),
         (
-            "Daily Active Workspaces",
-            "12,840",
-            "+9.6%",
-            true,
-            &[9.4, 9.8, 10.1, 10.5, 10.3, 11.2, 11.8, 12.1, 12.4, 12.8],
-            "#10b981",
+            "Active Seats",
+            "12,480",
+            "+8.6%",
+            vec![9.2, 9.8, 10.1, 10.5, 11.0, 11.4, 12.1, 12.5],
         ),
         (
-            "API P95 Latency",
+            "P95 Latency",
             "41 ms",
-            "-18.0%",
-            true,
-            &[64.0, 61.0, 58.0, 55.0, 52.0, 49.0, 47.0, 45.0, 43.0, 41.0],
-            "#0ea5e9",
-        ),
-        (
-            "5xx Error Rate",
-            "0.14%",
-            "+0.03%",
-            false,
-            &[0.09, 0.11, 0.08, 0.10, 0.12, 0.11, 0.13, 0.15, 0.12, 0.14],
-            "#f43f5e",
+            "-18.4%",
+            vec![62.0, 58.0, 55.0, 51.0, 49.0, 46.0, 43.0, 41.0],
         ),
     ];
 
     rsx! {
-        div { class: "grid w-full max-w-4xl grid-cols-1 gap-4 sm:grid-cols-2",
-            for (title, value, delta, positive, data, color) in cards.iter().copied() {
-                div {
-                    key: "{title}",
-                    class: "flex flex-col gap-3 rounded-xl border border-border bg-surface p-4 shadow-sm",
-                    div { class: "flex items-start justify-between gap-2",
-                        div {
-                            p { class: "m-0 text-xs font-medium text-foreground-muted", "{title}" }
-                            p { class: "mt-1 mb-0 font-mono text-xl font-semibold tabular-nums text-foreground",
-                                "{value}"
-                            }
-                        }
-                        span {
-                            class: if positive {
-                                "rounded-full border border-border bg-surface-subtle px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--secondary-success-color)]"
-                            } else {
-                                "rounded-full border border-border bg-surface-subtle px-2 py-0.5 font-mono text-[11px] font-semibold text-rose-500"
-                            },
-                            "{delta}"
-                        }
+        div {
+            class: "w-full",
+            style: "max-width: 52rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.75rem;",
+            for (title , value , delta , pts) in cards {
+                div { class: "rounded-xl border border-border bg-surface p-3.5",
+                    div { style: "display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 0.5rem;",
+                        span { class: "text-xs font-medium text-foreground-muted", "{title}" }
+                        span { class: "font-mono text-xs font-semibold text-foreground", "{delta}" }
+                    }
+                    div { class: "text-xl font-bold tracking-tight text-foreground", style: "margin-bottom: 0.5rem;",
+                        "{value}"
                     }
                     Chart::Root {
                         kind: ChartKind::Sparkline,
-                        renderer: ChartRenderer::Svg,
-                        smooth: true,
-                        show_grid: false,
-                        show_axes: false,
-                        width: 300.0,
-                        height: 68.0,
-                        series: spark_series(title, data, color),
+                        curve: CurveKind::Monotone,
+                        height: 64.0,
+                        series: vec![ChartSeries::new(
+                            title,
+                            pts.into_iter()
+                                .enumerate()
+                                .map(|(i, v)| DataPoint::new(format!("W{}", i + 1), v))
+                                .collect(),
+                        )],
                         Chart::Canvas {}
-                        Chart::Tooltip {}
                     }
                 }
             }
