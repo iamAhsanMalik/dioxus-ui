@@ -7,7 +7,7 @@ pub fn Demo() -> Element {
     let mut submitted = use_signal(String::new);
 
     rsx! {
-        div { class: "flex w-full max-w-md flex-col gap-3 rounded-xl border border-border bg-surface-subtle p-5",
+        div { class: "flex w-full max-w-md flex-col gap-3",
             Questionnaire::Root {
                 total_steps: 2usize,
                 on_submit: move |answers: QuestionnaireAnswers| {
@@ -45,7 +45,7 @@ pub fn Demo() -> Element {
                 }
             }
             p {
-                class: "m-0 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-foreground-muted",
+                class: "m-0 h-5 text-center font-mono text-xs text-foreground-muted",
                 "data-questionnaire-submitted": "{submitted()}",
                 "Submitted: {submitted()}"
             }

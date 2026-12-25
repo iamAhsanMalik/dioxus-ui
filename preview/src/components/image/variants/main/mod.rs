@@ -6,24 +6,11 @@ const SAMPLE_SVG: &str = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
 #[component]
 pub fn Demo() -> Element {
     rsx! {
-        div { class: "w-full max-w-md rounded-xl border border-border bg-surface p-5 shadow-sm",
-            div { class: "mb-4 flex items-center justify-between gap-3",
-                div {
-                    h3 { class: "text-sm font-semibold text-foreground", "Media Preview" }
-                    p { class: "mt-0.5 text-xs text-foreground-muted",
-                        "Progressive image container with loading and fallback slots."
-                    }
-                }
-                span { class: "rounded-md border border-border bg-surface-subtle px-2 py-0.5 font-mono text-[11px] text-foreground-muted",
-                    "SVG · 320×180"
-                }
-            }
-            div { class: "overflow-hidden rounded-lg border border-border bg-surface-subtle p-3 flex justify-center",
-                Image::Root {
-                    Image::Img { src: SAMPLE_SVG, alt: "Sample graphic" }
-                    Image::Loading { "Loading graphic..." }
-                    Image::Fallback { "Failed to load" }
-                }
+        div { class: "flex justify-center overflow-hidden rounded-lg border border-border bg-surface-subtle p-3",
+            Image::Root {
+                Image::Img { src: SAMPLE_SVG, alt: "Sample graphic" }
+                Image::Loading { "Loading graphic..." }
+                Image::Fallback { "Failed to load" }
             }
         }
     }

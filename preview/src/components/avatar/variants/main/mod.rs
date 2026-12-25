@@ -10,19 +10,8 @@ pub fn Demo() -> Element {
     let mut avatar_state = use_signal(|| "Waiting for image events...".to_string());
 
     rsx! {
-        div { class: "w-full max-w-2xl rounded-xl border border-border bg-surface p-5 shadow-sm",
-            div { class: "mb-4 flex items-center justify-between gap-3",
-                div {
-                    h3 { class: "text-sm font-semibold text-foreground", "Avatar States & Sizes" }
-                    p { class: "mt-0.5 text-xs text-foreground-muted",
-                        "Automatic image loading, rounded variants, and initials fallback."
-                    }
-                }
-                span { class: "rounded-full border border-border bg-surface-subtle px-2.5 py-0.5 text-[11px] font-medium text-foreground-muted",
-                    "5 states"
-                }
-            }
-            div { class: "grid grid-cols-2 gap-3 sm:grid-cols-5",
+        div { class: "flex w-full max-w-xl flex-col items-center gap-5",
+            div { class: "grid w-full grid-cols-2 gap-3 sm:grid-cols-5",
                 div { class: "flex flex-col items-center justify-between gap-2.5 rounded-lg border border-border bg-surface-subtle p-3",
                     ImageAvatar {
                         size: AvatarImageSize::Small,
@@ -85,9 +74,8 @@ pub fn Demo() -> Element {
                     span { class: "text-[11px] font-medium text-foreground-muted", "Large" }
                 }
             }
-            div { class: "mt-4 flex items-center justify-between border-t border-border pt-3 text-xs text-foreground-muted",
-                span { "Last lifecycle event" }
-                span { class: "font-mono text-foreground", "{avatar_state()}" }
+            p { class: "m-0 h-5 truncate font-mono text-xs text-foreground-muted",
+                "{avatar_state()}"
             }
         }
     }

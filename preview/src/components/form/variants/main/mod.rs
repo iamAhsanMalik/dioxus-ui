@@ -12,7 +12,7 @@ pub fn Demo() -> Element {
     let mut error = use_signal(|| None::<&'static str>);
 
     rsx! {
-        div { class: "w-full max-w-md rounded-xl border border-border bg-surface-subtle p-6",
+        div { class: "w-full max-w-md",
             Form::Root {
                 novalidate: true,
                 onsubmit: move |evt: FormEvent| {
@@ -68,9 +68,15 @@ pub fn Demo() -> Element {
                     }
                     Button { r#type: "submit", "Create" }
                 }
-                if submitted() {
-                    p { class: "m-0 rounded-lg border border-border bg-surface px-3 py-2 text-xs font-medium text-[var(--secondary-success-color)]",
-                        "Workspace created for {email}!"
+                div { class: "flex min-h-8 items-center",
+                    if submitted() {
+                        p { class: "m-0 w-full rounded-md border border-border bg-surface-subtle px-3 py-1.5 text-xs font-medium text-[var(--secondary-success-color)]",
+                            "Workspace created for {email}!"
+                        }
+                    } else {
+                        p { class: "m-0 text-xs text-foreground-subtle",
+                            "Submit with a valid work email to preview confirmation."
+                        }
                     }
                 }
             }

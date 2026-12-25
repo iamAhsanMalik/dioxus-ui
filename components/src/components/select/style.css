@@ -53,6 +53,7 @@
 .dx-select-trigger {
   display: flex;
   width: 100%;
+  min-height: 2.5rem;
   box-sizing: border-box;
   align-items: center;
   justify-content: space-between;
@@ -64,6 +65,7 @@
   cursor: pointer;
   font: inherit;
   gap: 0.5rem;
+  line-height: 1.25;
   -webkit-tap-highlight-color: transparent;
   text-align: left;
   touch-action: manipulation;
@@ -103,6 +105,7 @@
   flex: 1 1 auto;
   align-items: center;
   gap: 0.4rem;
+  line-height: 1.25;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

@@ -5,7 +5,7 @@ use dioxus_primitives::ContentSide;
 #[component]
 pub fn Demo() -> Element {
     rsx! {
-        div { class: "flex items-start justify-center p-6", style: "min-height: 240px; padding-top: 2rem;",
+        div { class: "flex min-h-52 items-start justify-center pt-6",
             HoverCard::Root {
                 HoverCard::Trigger { class: "inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-subtle px-3.5 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-hover",
                     span { class: "inline-block h-2 w-2 rounded-full bg-[var(--dx-accent)]" }

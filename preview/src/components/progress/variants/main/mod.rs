@@ -1,4 +1,5 @@
 use dioxus::prelude::*;
+use dioxus_components::button::{Button, ButtonSize, ButtonVariant};
 use dioxus_components::progress::*;
 use std::time::Duration;
 
@@ -26,27 +27,27 @@ pub fn Demo() -> Element {
     };
 
     rsx! {
-        div { class: "w-full max-w-md rounded-xl border border-border bg-surface p-5 shadow-sm",
-            div { class: "mb-3 flex items-center justify-between gap-3",
-                div {
-                    h3 { class: "text-sm font-semibold text-foreground", "Release Pipeline" }
-                    p { class: "mt-0.5 text-xs text-foreground-muted", "{stage}" }
+        div { class: "flex w-full max-w-md flex-col gap-3",
+            div { class: "flex items-baseline justify-between gap-3",
+                span { class: "truncate text-xs text-foreground-muted", "{stage}" }
+                span { class: "shrink-0 font-mono text-sm font-semibold tabular-nums text-foreground",
+                    "{pct}%"
                 }
-                span { class: "font-mono text-sm font-semibold text-foreground", "{pct}%" }
             }
             Progress { aria_label: "Progressbar Demo", value: pct as f64 }
-            div { class: "mt-4 flex items-center justify-between border-t border-border pt-3",
+            div { class: "flex items-center justify-between pt-1",
                 span { class: "text-xs text-foreground-subtle",
                     if paused() {
                         "Paused"
                     } else {
-                        "Auto-updating every second"
+                        "Updating every second"
                     }
                 }
                 div { class: "flex items-center gap-2",
-                    button {
+                    Button {
                         r#type: "button",
-                        class: "rounded-md border border-border bg-surface-subtle px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-surface-hover",
+                        variant: ButtonVariant::Outline,
+                        size: ButtonSize::Sm,
                         onclick: move |_| paused.toggle(),
                         if paused() {
                             "Resume"
@@ -54,9 +55,10 @@ pub fn Demo() -> Element {
                             "Pause"
                         }
                     }
-                    button {
+                    Button {
                         r#type: "button",
-                        class: "rounded-md border border-border bg-surface-subtle px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-surface-hover",
+                        variant: ButtonVariant::Ghost,
+                        size: ButtonSize::Sm,
                         onclick: move |_| progress.set(0),
                         "Reset"
                     }

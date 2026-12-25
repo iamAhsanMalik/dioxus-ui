@@ -4,13 +4,8 @@ use dioxus_components::NumberField;
 #[component]
 pub fn Demo() -> Element {
     rsx! {
-        div { class: "flex w-full max-w-xs flex-col gap-3 rounded-xl border border-border bg-surface-subtle p-5",
-            div { class: "flex flex-col gap-0.5",
-                span { class: "text-sm font-semibold text-foreground", "Team seats" }
-                span { class: "text-xs text-foreground-subtle",
-                    "Between 0 and 10 seats. Use +/- or Arrow keys."
-                }
-            }
+        div { class: "flex w-full max-w-xs flex-col gap-2",
+            span { class: "text-sm font-medium text-foreground", "Team seats" }
             NumberField::Root {
                 default_value: Some(5.0),
                 min: Some(0.0),
@@ -21,6 +16,9 @@ pub fn Demo() -> Element {
                     NumberField::Input { aria_label: "Quantity" }
                     NumberField::Increment { aria_label: "Increase", "+" }
                 }
+            }
+            span { class: "text-xs text-foreground-muted",
+                "Between 0 and 10 seats. Use +/- or Arrow keys."
             }
         }
     }

@@ -7,7 +7,7 @@ pub fn Demo() -> Element {
     let is_invalid = move || !email.read().contains('@');
 
     rsx! {
-        div { class: "flex w-full max-w-sm flex-col gap-3 rounded-xl border border-border bg-surface-subtle p-5",
+        div { class: "w-full max-w-sm",
             Field::Root {
                 invalid: is_invalid(),
                 Field::Label { "Work email" }
@@ -17,8 +17,10 @@ pub fn Demo() -> Element {
                     on_value_change: move |v| email.set(v),
                 }
                 Field::Description { "Used for workspace alerts and billing receipts." }
-                if is_invalid() {
-                    Field::Error { "Please enter a valid work email." }
+                div { class: "min-h-5",
+                    if is_invalid() {
+                        Field::Error { "Please enter a valid work email." }
+                    }
                 }
             }
         }

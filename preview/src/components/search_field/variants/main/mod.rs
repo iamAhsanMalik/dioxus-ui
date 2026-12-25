@@ -31,13 +31,7 @@ pub fn Demo() -> Element {
         .collect();
 
     rsx! {
-        div { class: "flex w-full max-w-md flex-col gap-3 rounded-xl border border-border bg-surface-subtle p-5",
-            div { class: "flex flex-col gap-0.5",
-                span { class: "text-sm font-semibold text-foreground", "Component Index Search" }
-                span { class: "text-xs text-foreground-subtle",
-                    "Filter primitives by component name or category."
-                }
-            }
+        div { class: "flex w-full max-w-sm flex-col gap-3",
             SearchField::Root {
                 value: Some(query()),
                 on_value_change: move |v| query.set(v),
@@ -46,16 +40,16 @@ pub fn Demo() -> Element {
                     SearchField::Clear {}
                 }
             }
-            ul { class: "flex flex-col divide-y divide-border rounded-lg border border-border bg-surface text-sm",
+            ul { class: "m-0 flex min-h-44 list-none flex-col divide-y divide-border rounded-lg border border-border bg-surface-subtle p-0 text-sm",
                 if matches.is_empty() {
-                    li { class: "px-3 py-2 text-xs text-foreground-subtle", "No matching components." }
+                    li { class: "px-3 py-2.5 text-xs text-foreground-muted", "No matching components." }
                 } else {
-                    for (name, cat) in matches {
+                    for (name , cat) in matches {
                         li {
                             key: "{name}",
                             class: "flex items-center justify-between px-3 py-2",
                             span { class: "font-medium text-foreground", "{name}" }
-                            span { class: "text-xs text-foreground-subtle", "{cat}" }
+                            span { class: "text-xs text-foreground-muted", "{cat}" }
                         }
                     }
                 }

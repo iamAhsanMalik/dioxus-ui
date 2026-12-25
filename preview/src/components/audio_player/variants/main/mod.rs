@@ -35,16 +35,8 @@ pub fn Demo() -> Element {
     ];
 
     rsx! {
-        div { class: "flex w-full max-w-xl flex-col gap-3 rounded-xl border border-border bg-surface-subtle p-5",
-            div { class: "flex flex-col gap-0.5",
-                span { class: "text-sm font-semibold text-foreground", "Engineering Podcast Queue" }
-                span { class: "text-xs text-foreground-subtle",
-                    "Use the seek bar, volume slider, shuffle, or click any chapter to switch tracks."
-                }
-            }
-            AudioPlayer::Root {
-                tracks,
-            }
+        div { class: "w-full max-w-xl",
+            AudioPlayer::Root { tracks }
         }
     }
 }

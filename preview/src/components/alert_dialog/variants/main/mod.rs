@@ -8,9 +8,9 @@ pub fn Demo() -> Element {
     let mut confirmed = use_signal(|| false);
 
     rsx! {
-        div { class: "flex w-full max-w-md flex-col gap-4 rounded-xl border border-border bg-surface-subtle p-5",
-            div { class: "flex items-start justify-between gap-4",
-                div { class: "flex flex-col gap-1",
+        div { class: "flex w-full max-w-md flex-col gap-3",
+            div { class: "flex items-center justify-between gap-4 rounded-xl border border-border bg-surface p-4",
+                div { class: "flex flex-col gap-0.5",
                     h4 { class: "m-0 text-sm font-semibold text-foreground", "Danger Zone" }
                     p { class: "m-0 text-xs text-foreground-subtle",
                         "Permanently remove this deployment and revoke its preview URL."
@@ -23,14 +23,20 @@ pub fn Demo() -> Element {
                     "Show Alert Dialog"
                 }
             }
-            if confirmed() {
-                div { class: "flex items-center justify-between rounded-lg border border-border bg-surface px-3 py-2 text-xs font-medium text-danger",
-                    span { "Item deleted!" }
-                    button {
-                        r#type: "button",
-                        class: "cursor-pointer border-none bg-transparent text-xs text-foreground-muted underline",
-                        onclick: move |_| confirmed.set(false),
-                        "Reset demo"
+            div { class: "flex min-h-8 items-center",
+                if confirmed() {
+                    div { class: "flex w-full items-center justify-between rounded-lg border border-border bg-surface-subtle px-3 py-1.5 text-xs font-medium text-danger",
+                        span { "Item deleted!" }
+                        button {
+                            r#type: "button",
+                            class: "cursor-pointer border-none bg-transparent text-xs text-foreground-muted underline",
+                            onclick: move |_| confirmed.set(false),
+                            "Reset demo"
+                        }
+                    }
+                } else {
+                    span { class: "text-xs text-foreground-subtle",
+                        "Requires explicit confirmation before executing destructive actions."
                     }
                 }
             }

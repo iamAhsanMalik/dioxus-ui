@@ -24,15 +24,10 @@ const VERSIONS: &[(&str, &str, &str)] = &[
 #[component]
 pub fn Demo() -> Element {
     rsx! {
-        div { class: "w-full max-w-md rounded-xl border border-border bg-surface p-5 shadow-sm",
-            div { class: "mb-3 flex items-center justify-between gap-2",
-                div {
-                    h3 { class: "text-sm font-semibold text-foreground", "Release History" }
-                    p { class: "mt-0.5 text-xs text-foreground-muted",
-                        "Custom-styled scrollable viewport with keyboard focus."
-                    }
-                }
-                span { class: "rounded-full border border-border bg-surface-subtle px-2.5 py-0.5 text-[11px] font-medium text-foreground-muted",
+        div { class: "flex w-full max-w-md flex-col gap-2.5",
+            div { class: "flex items-center justify-between gap-2 px-0.5",
+                span { class: "text-sm font-semibold text-foreground", "Release History" }
+                span { class: "font-mono text-xs text-foreground-muted",
                     "{VERSIONS.len()} releases"
                 }
             }
@@ -48,7 +43,7 @@ pub fn Demo() -> Element {
                                 span { class: "font-mono text-xs font-semibold text-foreground",
                                     "{version}"
                                 }
-                                p { class: "mt-0.5 truncate text-xs text-foreground-muted",
+                                p { class: "mt-0.5 mb-0 truncate text-xs text-foreground-muted",
                                     "{summary}"
                                 }
                             }

@@ -23,13 +23,15 @@ pub fn Demo() -> Element {
             }
         }
         Dialog::Root { open: open(), on_open_change: move |v| open.set(v),
-            button {
-                class: Styles::dx_dialog_close,
-                r#type: "button",
-                aria_label: "Close",
-                tabindex: if open() { "0" } else { "-1" },
-                onclick: move |_| open.set(false),
-                "×"
+            div { class: Styles::dx_dialog_window_controls,
+                button {
+                    class: Styles::dx_dialog_close,
+                    r#type: "button",
+                    aria_label: "Close",
+                    tabindex: if open() { "0" } else { "-1" },
+                    onclick: move |_| open.set(false),
+                    "×"
+                }
             }
             div { class: "flex flex-col gap-4 text-left",
                 div { class: "flex items-center gap-2",

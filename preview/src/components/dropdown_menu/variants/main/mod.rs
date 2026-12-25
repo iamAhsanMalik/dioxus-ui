@@ -31,14 +31,20 @@ pub fn Demo() -> Element {
     });
 
     rsx! {
-        div { class: "flex flex-col items-center justify-between gap-3 rounded-xl border border-border bg-surface-subtle p-6", style: "min-height: 240px;",
+        div { class: "flex flex-col items-center gap-4",
             DropdownMenu::Root { class: Styles::dx_dropdown_menu, default_open: false,
                 DropdownMenu::Trigger { class: Styles::dx_dropdown_menu_trigger, "Open Menu" }
                 DropdownMenu::Content { class: Styles::dx_dropdown_menu_content, {operations} }
             }
-            if let Some(op) = selected_operation() {
-                span { class: "rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-foreground-muted",
-                    "Selected: {op}"
+            div { class: "flex min-h-7 items-center justify-center",
+                if let Some(op) = selected_operation() {
+                    span { class: "rounded-full border border-border bg-surface px-3 py-0.5 text-xs font-medium text-foreground-muted",
+                        "Selected: {op}"
+                    }
+                } else {
+                    span { class: "text-xs text-foreground-subtle",
+                        "Choose an action from the menu."
+                    }
                 }
             }
         }

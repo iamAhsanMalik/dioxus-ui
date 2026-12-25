@@ -4,18 +4,7 @@ use dioxus_components::DescriptionList;
 #[component]
 pub fn Demo() -> Element {
     rsx! {
-        div { class: "w-full max-w-xl rounded-xl border border-border bg-surface p-5 shadow-sm",
-            div { class: "mb-4 flex items-center justify-between gap-3",
-                div {
-                    h3 { class: "text-sm font-semibold text-foreground", "Package Specification" }
-                    p { class: "mt-0.5 text-xs text-foreground-muted",
-                        "Structured key-value metadata for release manifests and summaries."
-                    }
-                }
-                span { class: "rounded-md border border-border bg-surface-subtle px-2 py-0.5 font-mono text-[11px] font-medium text-foreground-muted",
-                    "v0.8.2"
-                }
-            }
+        div { class: "w-full max-w-xl",
             DescriptionList::Root { columns: 2, bordered: true,
                 DescriptionList::Item {
                     DescriptionList::Term { "Framework" }

@@ -6,7 +6,7 @@ pub fn Demo() -> Element {
     let mut current_value = use_signal(|| 50.0);
 
     rsx! {
-        div { class: "flex w-full max-w-sm flex-col gap-4 rounded-xl border border-border bg-surface-subtle p-5",
+        div { class: "flex w-full max-w-sm flex-col gap-4",
             div { class: "flex items-center justify-between gap-2",
                 div { class: "flex flex-col gap-0.5",
                     span { class: "text-sm font-semibold text-foreground", "Playback Volume" }

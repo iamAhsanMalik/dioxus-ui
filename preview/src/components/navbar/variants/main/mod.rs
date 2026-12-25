@@ -5,7 +5,7 @@ use dioxus_components::Navbar;
 #[component]
 pub fn Demo() -> Element {
     rsx! {
-        div { class: "flex w-full max-w-xl flex-col items-center justify-between gap-3 rounded-xl border border-border bg-surface-subtle p-5", style: "min-height: 290px;",
+        div { class: "flex min-h-64 w-full max-w-xl flex-col items-center justify-start pt-4",
             Navbar::Root { aria_label: "Components",
                 Navbar::Nav { index: 0usize,
                     Navbar::Trigger { "Inputs" }
@@ -78,9 +78,6 @@ pub fn Demo() -> Element {
                     to: Route::home(),
                     "Home"
                 }
-            }
-            span { class: "text-xs text-foreground-subtle",
-                "Hover or use Arrow keys to explore grouped navigation links."
             }
         }
     }
