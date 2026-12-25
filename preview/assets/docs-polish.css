@@ -306,10 +306,6 @@
   }
 }
 
-html {
-  scrollbar-gutter: stable;
-}
-
 .dx-skill-source {
   padding: 1.25rem 1.4rem;
   border: 1px solid var(--primary-color-6);
