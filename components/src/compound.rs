@@ -132,12 +132,6 @@ pub mod Carousel {
 
 #[allow(non_snake_case)]
 pub mod Chart {
-    pub use crate::components::chart::Chart as Root;
-    pub use crate::components::chart::ChartCanvas as Canvas;
-    pub use crate::components::chart::ChartHeader as Header;
-    pub use crate::components::chart::ChartLegend as Legend;
-    pub use crate::components::chart::ChartTitle as Title;
-    pub use crate::components::chart::ChartTooltip as Tooltip;
     pub use crate::components::chart::*;
 }
 
@@ -721,12 +715,6 @@ pub mod Tooltip {
 
 #[allow(non_snake_case)]
 pub mod WorldMap {
-    pub use crate::components::world_map::WorldMap as Root;
-    pub use crate::components::world_map::WorldMapCanvas as Canvas;
-    pub use crate::components::world_map::WorldMapHeader as Header;
-    pub use crate::components::world_map::WorldMapLegend as Legend;
-    pub use crate::components::world_map::WorldMapTitle as Title;
-    pub use crate::components::world_map::WorldMapTooltip as Tooltip;
     pub use crate::components::world_map::*;
 }
 
