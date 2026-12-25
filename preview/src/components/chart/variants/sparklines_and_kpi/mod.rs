@@ -39,6 +39,7 @@ pub fn Demo() -> Element {
                         "{value}"
                     }
                     Chart::Root {
+                        class: "dx-chart",
                         kind: ChartKind::Sparkline,
                         curve: CurveKind::Monotone,
                         height: 64.0,
