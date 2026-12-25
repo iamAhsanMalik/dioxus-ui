@@ -5,8 +5,23 @@ use dioxus_components::List;
 pub fn Demo() -> Element {
     let mut selected = use_signal(|| "main.rs".to_string());
 
+    let detail = match selected().as_str() {
+        "lib.rs" => "Public crate exports · 42 lines",
+        "Cargo.toml" => "Workspace package manifest · 3 dependencies",
+        _ => "Application entry point · fn main()",
+    };
+
     rsx! {
-        div { class: "flex w-full max-w-md flex-col gap-3",
+        div {
+            class: "w-full rounded-xl border border-border bg-surface p-5",
+            style: "max-width: 28rem; display: flex; flex-direction: column; gap: 0.9rem;",
+
+            div { style: "display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;",
+                span { class: "text-sm font-semibold text-foreground", "Project Files" }
+                span { class: "font-mono text-xs text-foreground-subtle", "3 files · 2 sections" }
+            }
+
+            // Preserves exact Playwright list.spec.ts: 3 items (main.rs, lib.rs, Cargo.toml), keywords, keyboard nav
             List::Root {
                 default_value: Some("main.rs".to_string()),
                 on_select: move |val: String| selected.set(val),
@@ -37,10 +52,16 @@ pub fn Demo() -> Element {
                     }
                 }
             }
-            p {
-                class: "m-0 h-5 text-center font-mono text-xs text-foreground-muted",
-                "data-list-selected": "{selected()}",
-                "Selected: {selected()}"
+
+            div {
+                class: "rounded-lg border border-border bg-surface-subtle px-3 py-2",
+                style: "display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;",
+                p {
+                    class: "m-0 font-mono text-xs font-semibold text-foreground",
+                    "data-list-selected": "{selected()}",
+                    "Selected: {selected()}"
+                }
+                span { class: "font-mono text-xs text-foreground-muted", "{detail}" }
             }
         }
     }
