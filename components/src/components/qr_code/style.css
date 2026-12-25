@@ -22,6 +22,10 @@
   padding: 0;
 }
 
+.dx-qr-code[data-size="sm"] { --dx-qr-frame-size: 128px; }
+.dx-qr-code[data-size="md"] { --dx-qr-frame-size: 192px; }
+.dx-qr-code[data-size="lg"] { --dx-qr-frame-size: 256px; }
+
 .dx-qr-stage {
   position: relative;
   display: inline-flex;
@@ -36,7 +40,7 @@
 
 .dx-qr-overlay {
   position: absolute;
-  top: 50%;
+  top: calc(var(--dx-qr-frame-size, 192px) / 2);
   left: 50%;
   display: inline-flex;
   min-width: 2.25rem;
