@@ -828,7 +828,10 @@ pub(crate) fn ComponentDemo(
     if name.trim().is_empty() {
         return rsx! {
             div { class: "dx-component-demo-not-found", aria_busy: "true",
-                p { "Loading component..." }
+                div { class: "dx-demo-loading", role: "status", aria_label: "Loading component",
+                    span { class: "dx-demo-spinner", aria_hidden: "true" }
+                    span { class: "dx-demo-loading-label", "Loading component..." }
+                }
             }
         };
     }
@@ -883,14 +886,16 @@ fn ComponentHighlight(demo: ComponentDemoData) -> Element {
                 match r#type {
                     ComponentType::Normal => rsx! {
                         ComponentVariantHighlight {
+                            key: "{raw_name}-{main.name}",
                             variant: main.clone(),
                             main_variant: true,
                             component_name: None,
-                            window_title: Some(name.clone()),
+                            window_title: Some(title_case_slug(raw_name)),
                         }
                     },
                     ComponentType::Block => rsx! {
                         BlockComponentVariantHighlight {
+                            key: "{raw_name}-{main.name}",
                             variant: main.clone(),
                             main_variant: true,
                             component_name: raw_name,
@@ -912,6 +917,7 @@ fn ComponentHighlight(demo: ComponentDemoData) -> Element {
                             match r#type {
                                 ComponentType::Normal => rsx! {
                                     ComponentVariantHighlight {
+                                        key: "{raw_name}-{variant.name}",
                                         variant: variant.clone(),
                                         main_variant: false,
                                         component_name: None,
@@ -920,6 +926,7 @@ fn ComponentHighlight(demo: ComponentDemoData) -> Element {
                                 },
                                 ComponentType::Block => rsx! {
                                     BlockComponentVariantHighlight {
+                                        key: "{raw_name}-{variant.name}",
                                         variant: variant.clone(),
                                         main_variant: false,
                                         component_name: raw_name,
@@ -1012,11 +1019,24 @@ fn ManualComponentInstallation(component: HighlightedCode, style: HighlightedCod
 fn title_case_slug(raw: &str) -> String {
     raw.split(['_', ' ', '-'])
         .filter(|w| !w.is_empty())
-        .map(|w| {
-            let mut chars = w.chars();
-            match chars.next() {
-                Some(first) => format!("{}{}", first.to_uppercase(), chars.as_str()),
-                None => String::new(),
+        .map(|w| match w.to_ascii_lowercase().as_str() {
+            "qr" => "QR".to_string(),
+            "otp" => "OTP".to_string(),
+            "pdf" => "PDF".to_string(),
+            "totp" => "TOTP".to_string(),
+            "ohlc" => "OHLC".to_string(),
+            "kpi" => "KPI".to_string(),
+            "gfm" => "GFM".to_string(),
+            "ai" => "AI".to_string(),
+            "ui" => "UI".to_string(),
+            "css" => "CSS".to_string(),
+            "svg" => "SVG".to_string(),
+            _ => {
+                let mut chars = w.chars();
+                match chars.next() {
+                    Some(first) => format!("{}{}", first.to_uppercase(), chars.as_str()),
+                    None => String::new(),
+                }
             }
         })
         .collect::<Vec<_>>()
@@ -1039,6 +1059,50 @@ fn ComponentVariantHighlight(
     let mut active_tab = use_signal(|| "Demo".to_string());
     let mut fullscreen = use_signal(|| false);
     let mut reset_key = use_signal(|| 0u32);
+    #[cfg(target_arch = "wasm32")]
+    let mut stage_ready = use_signal(|| false);
+    #[cfg(not(target_arch = "wasm32"))]
+    let stage_ready = use_signal(|| true);
+    #[cfg(target_arch = "wasm32")]
+    use_effect(move || {
+        let _ = reset_key();
+        stage_ready.set(false);
+        spawn(async move {
+            let _ = document::eval(
+                r#"
+                await new Promise((resolve) => {
+                    requestAnimationFrame(() => {
+                        const pending = Array.from(document.querySelectorAll('link[rel="stylesheet"]'))
+                            .filter((link) => !link.sheet);
+                        if (pending.length === 0) {
+                            requestAnimationFrame(() => resolve());
+                            return;
+                        }
+                        let done = false;
+                        const finish = () => {
+                            if (!done) {
+                                done = true;
+                                requestAnimationFrame(() => resolve());
+                            }
+                        };
+                        let remaining = pending.length;
+                        const onLoad = () => {
+                            remaining -= 1;
+                            if (remaining <= 0) finish();
+                        };
+                        for (const link of pending) {
+                            link.addEventListener('load', onLoad, { once: true });
+                            link.addEventListener('error', onLoad, { once: true });
+                        }
+                        setTimeout(finish, 600);
+                    });
+                });
+                "#,
+            )
+            .await;
+            stage_ready.set(true);
+        });
+    });
     let _ = window_title;
     let display_name = title_case_slug(name);
     let wrapper_class = if fullscreen() {
@@ -1078,15 +1142,20 @@ fn ComponentVariantHighlight(
                             }
                         }
                         div { class: "dx-window-chrome-actions",
-                            if active_tab() == "Demo" {
-                                button {
-                                    class: "dx-window-action-btn",
-                                    r#type: "button",
-                                    title: "Reset demo state",
-                                    aria_label: "Reset demo",
-                                    onclick: move |_| reset_key += 1,
-                                    RotateCcw { size: "13" }
-                                }
+                            button {
+                                class: if active_tab() == "Demo" {
+                                    "dx-window-action-btn"
+                                } else {
+                                    "dx-window-action-btn dx-window-action-hidden"
+                                },
+                                r#type: "button",
+                                disabled: active_tab() != "Demo",
+                                tabindex: if active_tab() == "Demo" { "0" } else { "-1" },
+                                aria_hidden: if active_tab() == "Demo" { "false" } else { "true" },
+                                title: "Reset demo state",
+                                aria_label: "Reset demo",
+                                onclick: move |_| reset_key += 1,
+                                RotateCcw { size: "13" }
                             }
                             button {
                                 class: "dx-window-zoom-btn",
@@ -1121,10 +1190,19 @@ fn ComponentVariantHighlight(
                             },
                             value: "Demo",
                             div { class: "{canvas_class}",
+                                if !stage_ready() {
+                                    div {
+                                        class: "dx-demo-loading-overlay",
+                                        role: "status",
+                                        aria_label: "Loading preview",
+                                        span { class: "dx-demo-spinner", aria_hidden: "true" }
+                                    }
+                                }
                                 div {
                                     key: "{reset_key()}",
                                     class: "dx-stage-inner",
                                     "data-dx-demo-boundary": "",
+                                    "data-ready": if stage_ready() { "true" } else { "false" },
                                     Comp {}
                                 }
                             }
@@ -1164,6 +1242,7 @@ fn BlockComponentVariantHighlight(
     let mut active_tab = use_signal(|| "Demo".to_string());
     let mut fullscreen = use_signal(|| false);
     let mut reset_key = use_signal(|| 0u32);
+    let mut iframe_loaded = use_signal(|| false);
 
     let route = Route::ComponentBlockDemo {
         name: component_name.to_string(),
@@ -1255,7 +1334,10 @@ fn BlockComponentVariantHighlight(
                                     r#type: "button",
                                     title: "Reset demo state",
                                     aria_label: "Reset demo",
-                                    onclick: move |_| reset_key += 1,
+                                    onclick: move |_| {
+                                        iframe_loaded.set(false);
+                                        reset_key += 1;
+                                    },
                                     RotateCcw { size: "13" }
                                 }
                                 Link {
@@ -1313,10 +1395,20 @@ fn BlockComponentVariantHighlight(
                                     key: "{reset_key()}",
                                     class: "{stage_class}",
                                     "data-dx-demo-boundary": "",
+                                    if !iframe_loaded() {
+                                        div {
+                                            class: "dx-demo-loading-overlay",
+                                            role: "status",
+                                            aria_label: "Loading block preview",
+                                            span { class: "dx-demo-spinner", aria_hidden: "true" }
+                                        }
+                                    }
                                     iframe {
                                         class: "dx-component-block-iframe",
                                         src: "{iframe_src}",
                                         title: "{component_name} - {name} preview",
+                                        "data-loaded": if iframe_loaded() { "true" } else { "false" },
+                                        onload: move |_| iframe_loaded.set(true),
                                     }
                                 }
                             }

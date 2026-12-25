@@ -49,7 +49,14 @@ pub fn Popup(props: PopupProps) -> Element {
                 {props.children}
             }
         } else {
-            {props.children}
+            // Keep children mounted so options register their values/labels while closed,
+            // without letting empty wrapper/header/footer DOM nodes occupy layout space.
+            div {
+                hidden: true,
+                aria_hidden: "true",
+                style: "display: none;",
+                {props.children}
+            }
         }
     }
 }

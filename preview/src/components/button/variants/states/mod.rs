@@ -12,6 +12,7 @@ pub fn Demo() -> Element {
             div { style: "display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem;",
                 Button {
                     variant: ButtonVariant::Primary,
+                    style: "min-width: 10.5rem;",
                     loading: saving(),
                     loading_text: "Deploying...".to_string(),
                     onclick: move |_| {
@@ -23,7 +24,7 @@ pub fn Demo() -> Element {
                     },
                     if saved() {
                         Check { size: "15" }
-                        "Deployed (click to toggle loading)"
+                        "Deployed"
                     } else {
                         "Toggle Loading"
                     }

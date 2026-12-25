@@ -205,8 +205,7 @@
 .dx-window-code-panel .dx-code-block {
   overflow: auto;
   max-width: 100%;
-  min-height: 22rem;
-  max-height: 28rem;
+  max-height: 30rem;
   border-radius: 0;
 }
 
@@ -235,19 +234,25 @@
   position: relative;
   display: flex;
   width: 100%;
-  min-height: 22rem;
+  min-height: 13.5rem;
   box-sizing: border-box;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 2.5rem 2rem;
+  padding: 2.25rem 1.75rem;
   border-radius: 0 0 0.625rem 0.625rem;
   background-color: var(--primary-color);
+  background-image: radial-gradient(
+    circle,
+    var(--dark, rgb(255 255 255 / 6%)) var(--light, rgb(9 9 11 / 7%)) 1px,
+    transparent 1px
+  );
+  background-size: 18px 18px;
 }
 
 .dx-window-canvas-compact {
-  min-height: 15rem;
-  padding: 2rem 1.75rem;
+  min-height: 10rem;
+  padding: 1.85rem 1.5rem;
 }
 
 .dx-window-action-hidden {
