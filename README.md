@@ -116,26 +116,29 @@ fn App() -> Element {
 ```rust
 use dioxus::prelude::*;
 use dioxus_components::world_map::{
-    distance_km, port_presets, MapRoute, RouteMode, WorldMapProjection, WorldMapRenderer,
+    distance_km, port_presets, MapProjection, MapRoute, RouteMode,
 };
 use dioxus_components::WorldMap;
 
 #[component]
 fn ShipmentMap() -> Element {
     let hubs = port_presets();
-    let route = MapRoute::new("lane-1", "KL -> Rotterdam", hubs[0].clone(), hubs[4].clone())
+    let route = MapRoute::new("lane-1", hubs[0].clone(), hubs[4].clone())
+        .with_label("Port Klang -> Rotterdam")
         .with_mode(RouteMode::Sea);
-    let km = distance_km(&route.origin, &route.destination);
+    let km = distance_km(
+        route.origin.lon,
+        route.origin.lat,
+        route.destination.lon,
+        route.destination.lat,
+    );
 
     rsx! {
         WorldMap::Root {
-            projection: WorldMapProjection::Globe,
-            renderer: WorldMapRenderer::Auto,
+            initial_projection: MapProjection::Globe,
             routes: vec![route],
-            WorldMap::Header {
-                WorldMap::Title { "Port Klang -> Rotterdam ({km:.0} km)" }
-            }
-            WorldMap::Canvas { aria_label: "Global freight route map" }
+            WorldMap::Controls {}
+            WorldMap::Canvas { aria_label: format!("Global freight route map ({km:.0} km)") }
             WorldMap::Tooltip {}
         }
     }
