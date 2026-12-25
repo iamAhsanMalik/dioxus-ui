@@ -4,11 +4,33 @@ use dioxus_components::Command;
 #[component]
 pub fn Demo() -> Element {
     let mut selected = use_signal(|| String::from("None"));
+    let mut runs = use_signal(|| 0usize);
 
     rsx! {
-        div { class: "flex w-full max-w-md flex-col gap-3",
+        div {
+            class: "w-full rounded-xl border border-border bg-surface p-5",
+            style: "max-width: 28rem; display: flex; flex-direction: column; gap: 0.9rem;",
+
+            div { style: "display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;",
+                div { style: "display: flex; flex-direction: column; gap: 0.1rem;",
+                    span { class: "text-sm font-semibold text-foreground", "Command Palette" }
+                    span { class: "text-xs text-foreground-subtle",
+                        "Filter with typing, ↑↓ to navigate, Enter to execute."
+                    }
+                }
+                span {
+                    class: "font-mono text-xs text-foreground-subtle",
+                    style: "padding: 0.15rem 0.45rem; border-radius: 0.35rem; border: 1px solid var(--border, #334155); white-space: nowrap;",
+                    "⌘K"
+                }
+            }
+
+            // Preserves exact Playwright command.spec.ts: 5 options, "search", "billing", empty state
             Command::Root {
-                on_select: move |val: String| selected.set(val),
+                on_select: move |val: String| {
+                    selected.set(val);
+                    runs += 1;
+                },
                 Command::Input { placeholder: "Search commands..." }
                 Command::List {
                     Command::Empty { "No matching commands." }
@@ -26,10 +48,18 @@ pub fn Demo() -> Element {
                     }
                 }
             }
-            p {
-                class: "m-0 h-5 text-center font-mono text-xs text-foreground-muted",
-                "data-command-selected": "{selected()}",
-                "Selected: {selected()}"
+
+            div {
+                class: "rounded-lg border border-border bg-surface-subtle px-3 py-2",
+                style: "display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;",
+                p {
+                    class: "m-0 font-mono text-xs text-foreground-muted",
+                    "data-command-selected": "{selected()}",
+                    "Selected: {selected()}"
+                }
+                span { class: "font-mono text-xs tabular-nums text-foreground-subtle",
+                    "{runs()} runs"
+                }
             }
         }
     }
