@@ -1,6 +1,6 @@
 {
   "name": "world_map",
-  "description": "Interactive world map with flat and 3D globe projections, SVG and HTML5 Canvas rendering, choropleth country coloring, and great-circle geodesic route distance calculation.",
+  "description": "Powered by adoreka-charts: 177-country 3D Orthographic Globe & 2D Flat WorldMap with SLERP geodesic routes, markers, and choropleth analytics.",
   "authors": [
     "Ahsan Malik"
   ],
@@ -9,8 +9,11 @@
   ],
   "cargoDependencies": [
     {
-      "name": "dioxus-primitives",
-      "git": "https://github.com/iamAhsanMalik/dioxus-ui"
+      "name": "adoreka-charts",
+      "version": "0.1.0",
+      "features": [
+        "world-map"
+      ]
     }
   ],
   "globalAssets": [

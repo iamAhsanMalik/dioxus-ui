@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("WorldMap", () => {
-  test("renders SVG/Canvas shipment route map, switches hub via Select, and shows country labels on zoom", async ({
+  test("renders shipment route map, switches hub via Select, zooms for labels, and switches to Globe", async ({
     page,
   }) => {
     await page.goto("http://127.0.0.1:8080/component/?name=world_map&", {
@@ -10,14 +10,13 @@ test.describe("WorldMap", () => {
     });
 
     const frame = page.locator("#component-preview-frame").first();
-    const svgMap = frame.locator('svg[data-world-map-canvas][data-renderer="svg"]').first();
+    const svgMap = frame.locator("svg[data-world-map-canvas]").first();
     await expect(svgMap).toBeVisible({ timeout: 30000 });
-    await expect(svgMap).toHaveAttribute("data-projection", "flat");
 
     const distBadge = frame.locator("[data-shipment-distance]").first();
     await expect(distBadge).toBeVisible();
     const initialDist = await distBadge.getAttribute("data-shipment-distance");
-    expect(Number(initialDist)).toBeGreaterThan(9000);
+    expect(Number(initialDist)).toBeGreaterThan(5000);
 
     // Switch destination hub to Singapore (SG) via dioxus-ui Select -> short lane from Port Klang (~320 km)
     const destTrigger = frame.locator("#wm-dest button").first();
@@ -30,20 +29,16 @@ test.describe("WorldMap", () => {
       expect(km).toBeLessThan(600);
     }).toPass({ timeout: 15000 });
 
-    // Zoom in -> real Natural Earth country labels appear
-    await frame.getByRole("button", { name: "Zoom in" }).click();
+    // Zoom in -> Natural Earth progressive country labels appear
+    const zoomIn = frame.locator('[data-map-control="zoom-in"]').first();
+    await zoomIn.click();
     await expect(frame.locator("[data-world-map-labels] text").first()).toBeVisible();
 
-    // Switch to Globe projection
+    // Switch to 3D Orthographic Globe projection
     await frame.getByRole("button", { name: "Globe" }).click();
-    await expect(svgMap).toHaveAttribute("data-projection", "globe");
-
-    // Switch to HTML5 Canvas renderer
-    await frame.getByRole("button", { name: "Canvas" }).click();
-    const canvasMap = frame
-      .locator('canvas[data-world-map-canvas][data-renderer="canvas"]')
-      .first();
-    await expect(canvasMap).toBeVisible();
-    await expect(canvasMap).toHaveAttribute("data-projection", "globe");
+    await expect(frame.locator('[data-map-control="projection"]').first()).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
   });
 });

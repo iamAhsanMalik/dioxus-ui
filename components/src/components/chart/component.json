@@ -1,6 +1,6 @@
 {
   "name": "chart",
-  "description": "Pure-SVG responsive charts supporting Line, Bar, Area, Pie, and Candlestick modes.",
+  "description": "Powered by adoreka-charts: 16 accessible SVG & HTML5 Canvas2D chart types, financial indicators, brush zoom, and export.",
   "authors": [
     "Ahsan Malik"
   ],
@@ -9,8 +9,8 @@
   ],
   "cargoDependencies": [
     {
-      "name": "dioxus-primitives",
-      "git": "https://github.com/iamAhsanMalik/dioxus-ui"
+      "name": "adoreka-charts",
+      "version": "0.1.0"
     }
   ],
   "globalAssets": [

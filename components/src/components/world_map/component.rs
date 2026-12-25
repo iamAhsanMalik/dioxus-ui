@@ -1,79 +1,25 @@
-use dioxus::prelude::*;
-pub use dioxus_primitives::WorldMap::{
-    compass_direction, country_center, country_names, distance_km, distance_miles,
-    distance_nautical_miles, estimated_transit_hours, great_circle_points, initial_bearing_deg,
-    port_presets, CountryGeometry, GeoLocation, MapCamera, MapRoute, RouteMode, WorldMapColors,
-    WorldMapContext, WorldMapProjection, WorldMapRenderer, COUNTRIES,
+//! WorldMap component powered by [`adoreka_charts`].
+//!
+//! Re-exports the full [`adoreka_charts::world_map`] compound API (`Root`/`WorldMap`,
+//! `Canvas`/`WorldMapCanvas`, `Controls`/`WorldMapControls`, `CountryCard`/`WorldMapCountryCard`,
+//! `Legend`/`WorldMapLegend`, `Tooltip`/`WorldMapTooltip`) along with Natural Earth 177-country
+//! geometry, SLERP geodesic routes, port presets, and choropleth helpers.
+
+pub use adoreka_charts::core::world_map::{
+    build_world_map_scene_full, build_world_map_scene_with_config, compass_direction,
+    country_at_lon_lat, country_center, country_index_at_lon_lat, country_meta, country_names,
+    distance_km, distance_miles, distance_nautical_miles, estimated_transit_hours, fit_bounds,
+    great_circle_arc, infer_continent, initial_bearing_deg, interpolate_camera, iso2_to_flag,
+    nearest_country, port_presets, resolve_country_info, unproject_point, ChoroplethScale,
+    Continent, CountryGeometry, CountryInfo, CountryLabelConfig, CountryMeta, GeoLocation,
+    MapCamera, MapMarker, MapProjection, MapRegion, MapRoute, MapTheme, MarkerStatus,
+    PinnedCountryCallout, PlacedCallout, PlacedCountryLabel, ProjectedCountry, ProjectedMarker,
+    ProjectedPoint, ProjectedRoute, ProjectedWorldScene, RouteMode, WorldMapConfig, COUNTRIES,
 };
-use dioxus_primitives::{
-    dioxus_attributes::attributes, merge_attributes, WorldMap as WorldMapPrimitive,
+pub use adoreka_charts::world_map::{
+    use_world_map, Canvas, Canvas as WorldMapCanvas, Controls, Controls as WorldMapControls,
+    CountryCard, CountryCard as WorldMapCountryCard, CountryClickEvent, HoveredMapTarget,
+    InspectorPlacement, Legend, Legend as WorldMapLegend, MapClickEvent, MapContextMenuEvent,
+    MapContextTarget, MarkerClickEvent, Root, Root as WorldMap, Tooltip,
+    Tooltip as WorldMapTooltip, WorldMapContext,
 };
-
-#[css_module("/src/components/world_map/style.css")]
-pub struct Styles;
-
-#[component]
-pub fn WorldMap(mut props: WorldMapPrimitive::RootProps) -> Element {
-    props.attributes = merge_attributes(vec![
-        attributes!(figure {
-            class: Styles::dx_world_map
-        }),
-        props.attributes,
-    ]);
-    WorldMapPrimitive::Root(props)
-}
-
-#[component]
-pub fn WorldMapHeader(mut props: WorldMapPrimitive::HeaderProps) -> Element {
-    props.attributes = merge_attributes(vec![
-        attributes!(div {
-            class: Styles::dx_world_map_header
-        }),
-        props.attributes,
-    ]);
-    WorldMapPrimitive::Header(props)
-}
-
-#[component]
-pub fn WorldMapTitle(mut props: WorldMapPrimitive::TitleProps) -> Element {
-    props.attributes = merge_attributes(vec![
-        attributes!(figcaption {
-            class: Styles::dx_world_map_title
-        }),
-        props.attributes,
-    ]);
-    WorldMapPrimitive::Title(props)
-}
-
-#[component]
-pub fn WorldMapCanvas(mut props: WorldMapPrimitive::CanvasProps) -> Element {
-    props.attributes = merge_attributes(vec![
-        attributes!(svg {
-            class: Styles::dx_world_map_canvas
-        }),
-        props.attributes,
-    ]);
-    WorldMapPrimitive::Canvas(props)
-}
-
-#[component]
-pub fn WorldMapLegend(mut props: WorldMapPrimitive::LegendProps) -> Element {
-    props.attributes = merge_attributes(vec![
-        attributes!(div {
-            class: Styles::dx_world_map_legend
-        }),
-        props.attributes,
-    ]);
-    WorldMapPrimitive::Legend(props)
-}
-
-#[component]
-pub fn WorldMapTooltip(mut props: WorldMapPrimitive::TooltipProps) -> Element {
-    props.attributes = merge_attributes(vec![
-        attributes!(div {
-            class: Styles::dx_world_map_tooltip
-        }),
-        props.attributes,
-    ]);
-    WorldMapPrimitive::Tooltip(props)
-}
