@@ -27,7 +27,25 @@ const ITEMS: &[(&str, &str, bool)] = &[
 #[component]
 pub fn Demo() -> Element {
     rsx! {
-        div { class: "w-full max-w-lg",
+        div {
+            class: "w-full rounded-xl border border-border bg-surface p-5",
+            style: "max-width: 34rem; display: flex; flex-direction: column; gap: 1rem;",
+
+            div { style: "display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;",
+                div { style: "display: flex; flex-direction: column; gap: 0.1rem;",
+                    span { class: "text-sm font-semibold text-foreground", "Frequently Asked Questions" }
+                    span { class: "text-xs text-foreground-subtle",
+                        "Single-open disclosure with ArrowUp / ArrowDown roving focus (skips disabled items)."
+                    }
+                }
+                span {
+                    class: "font-mono text-xs text-foreground-subtle",
+                    style: "padding: 0.15rem 0.5rem; border-radius: 9999px; border: 1px solid var(--border, #334155); white-space: nowrap;",
+                    "4 topics"
+                }
+            }
+
+            // Preserves exact Playwright accordion.spec.ts structure (item 2 disabled)
             Accordion::Root { allow_multiple_open: false, horizontal: false,
                 for (i, (title, body, disabled)) in ITEMS.iter().copied().enumerate() {
                     Accordion::Item { index: i, disabled,
