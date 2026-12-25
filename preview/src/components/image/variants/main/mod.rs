@@ -5,12 +5,59 @@ const SAMPLE_SVG: &str = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
 
 #[component]
 pub fn Demo() -> Element {
+    let mut simulate_error = use_signal(|| false);
+    let src = if simulate_error() {
+        "https://invalid.example.invalid/missing-asset.png"
+    } else {
+        SAMPLE_SVG
+    };
+
     rsx! {
-        div { class: "flex justify-center overflow-hidden rounded-lg border border-border bg-surface-subtle p-3",
-            Image::Root {
-                Image::Img { src: SAMPLE_SVG, alt: "Sample graphic" }
-                Image::Loading { "Loading graphic..." }
-                Image::Fallback { "Failed to load" }
+        div {
+            class: "w-full rounded-xl border border-border bg-surface p-4",
+            style: "max-width: 28rem; display: flex; flex-direction: column; gap: 0.875rem;",
+            div { style: "display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;",
+                div { style: "display: flex; flex-direction: column; gap: 0.125rem;",
+                    span { class: "text-sm font-semibold text-foreground", "Media Asset Preview" }
+                    span { class: "text-xs text-foreground-muted",
+                        "Tracks loading, loaded, and fallback states automatically"
+                    }
+                }
+                div { style: "display: flex; align-items: center; gap: 0.25rem;",
+                    button {
+                        r#type: "button",
+                        class: if !simulate_error() { "rounded-md border border-border bg-foreground px-2 py-1 text-xs font-medium text-background" } else { "rounded-md border border-border bg-surface-subtle px-2 py-1 text-xs text-foreground-muted" },
+                        style: "cursor: pointer; white-space: nowrap;",
+                        onclick: move |_| simulate_error.set(false),
+                        "Valid"
+                    }
+                    button {
+                        r#type: "button",
+                        class: if simulate_error() { "rounded-md border border-border bg-foreground px-2 py-1 text-xs font-medium text-background" } else { "rounded-md border border-border bg-surface-subtle px-2 py-1 text-xs text-foreground-muted" },
+                        style: "cursor: pointer; white-space: nowrap;",
+                        onclick: move |_| simulate_error.set(true),
+                        "Fallback"
+                    }
+                }
+            }
+            div {
+                class: "overflow-hidden rounded-lg border border-border bg-surface-subtle p-3",
+                style: "display: flex; justify-content: center; align-items: center; min-height: 12.5rem;",
+                Image::Root { key: "{simulate_error()}",
+                    Image::Img { src, alt: "Sample graphic" }
+                    Image::Loading { "Loading graphic..." }
+                    Image::Fallback { "Failed to load" }
+                }
+            }
+            div { style: "display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;",
+                span { class: "font-mono text-[11px] text-foreground-subtle", "320 × 180 · 16:9" }
+                span { class: "font-mono text-[11px] text-foreground-muted",
+                    if simulate_error() {
+                        "Testing error fallback"
+                    } else {
+                        "SVG Data URI"
+                    }
+                }
             }
         }
     }

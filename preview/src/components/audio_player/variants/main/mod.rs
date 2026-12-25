@@ -35,7 +35,24 @@ pub fn Demo() -> Element {
     ];
 
     rsx! {
-        div { class: "w-full max-w-xl",
+        div {
+            class: "w-full rounded-xl border border-border bg-surface p-4",
+            style: "max-width: 38rem; display: flex; flex-direction: column; gap: 0.875rem;",
+            div { style: "display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;",
+                div { style: "display: flex; flex-direction: column; gap: 0.125rem;",
+                    span { class: "text-sm font-semibold text-foreground",
+                        "Engineering Podcast Queue"
+                    }
+                    span { class: "text-xs text-foreground-muted",
+                        "Multi-track playlist with timeline scrubbing and queue switching"
+                    }
+                }
+                span {
+                    class: "rounded-full border border-border bg-surface-subtle px-2.5 py-0.5 font-mono text-[11px] text-foreground-muted",
+                    style: "white-space: nowrap;",
+                    "Season 2 · 3 episodes"
+                }
+            }
             AudioPlayer::Root { tracks }
         }
     }
