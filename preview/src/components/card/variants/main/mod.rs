@@ -1,21 +1,44 @@
 use dioxus::prelude::*;
 use dioxus_components::button::{Button, ButtonVariant};
-use dioxus_components::Card;
 use dioxus_components::input::Input;
 use dioxus_components::label::Label;
+use dioxus_components::Card;
 
 #[component]
 pub fn Demo() -> Element {
     let mut email = use_signal(String::new);
+    let mut password = use_signal(String::new);
     let mut status = use_signal(|| None::<String>);
+    let mut signup_mode = use_signal(|| false);
 
     rsx! {
+        // Preserves all 6 Playwright card.spec.ts data-slot anchors, #email, "Login", and "Signed in as ..."
         Card::Root { class: "w-full max-w-sm shadow-sm",
             Card::Header {
-                Card::Title { "Sign in to Dioxus Cloud" }
-                Card::Description { "Enter your workspace email to continue." }
+                Card::Title {
+                    if signup_mode() {
+                        "Create Dioxus Cloud account"
+                    } else {
+                        "Sign in to Dioxus Cloud"
+                    }
+                }
+                Card::Description {
+                    if signup_mode() {
+                        "Start deploying fullstack Rust apps in seconds."
+                    } else {
+                        "Enter your workspace email to continue."
+                    }
+                }
                 Card::Action {
-                    Button { variant: ButtonVariant::Ghost, "Sign Up" }
+                    Button {
+                        r#type: "button",
+                        variant: ButtonVariant::Ghost,
+                        onclick: move |_| {
+                            signup_mode.toggle();
+                            status.set(None);
+                        },
+                        if signup_mode() { "Sign In" } else { "Sign Up" }
+                    }
                 }
             }
             Card::Content {
@@ -29,7 +52,11 @@ pub fn Demo() -> Element {
                         } else {
                             email()
                         };
-                        status.set(Some(format!("Signed in as {target}")));
+                        if signup_mode() {
+                            status.set(Some(format!("Account created for {target}")));
+                        } else {
+                            status.set(Some(format!("Signed in as {target}")));
+                        }
                     },
                     div { class: "grid gap-1.5",
                         Label { html_for: "email", "Email" }
@@ -44,9 +71,12 @@ pub fn Demo() -> Element {
                     div { class: "grid gap-1.5",
                         div { class: "flex items-center justify-between",
                             Label { html_for: "password", "Password" }
-                            a {
-                                href: "#",
-                                class: "text-xs text-foreground-muted underline underline-offset-4 hover:text-foreground",
+                            button {
+                                r#type: "button",
+                                class: "cursor-pointer border-none bg-transparent p-0 text-xs text-foreground-muted underline underline-offset-4 hover:text-foreground",
+                                onclick: move |_| {
+                                    status.set(Some("Password reset link sent to your inbox.".to_string()));
+                                },
                                 "Forgot password?"
                             }
                         }
@@ -54,12 +84,14 @@ pub fn Demo() -> Element {
                             id: "password",
                             r#type: "password",
                             placeholder: "••••••••",
+                            value: password(),
+                            oninput: move |evt: FormEvent| password.set(evt.value()),
                         }
                     }
                 }
                 div { class: "mt-3 flex min-h-8 items-center",
                     if let Some(msg) = status() {
-                        p { class: "m-0 w-full rounded-md border border-border bg-surface-subtle px-3 py-1.5 text-xs text-foreground-muted",
+                        p { class: "m-0 w-full rounded-md border border-border bg-surface-subtle px-3 py-1.5 text-xs font-medium text-foreground",
                             "{msg}"
                         }
                     } else {
@@ -70,8 +102,16 @@ pub fn Demo() -> Element {
                 }
             }
             Card::Footer { class: "flex-col gap-2",
-                Button { r#type: "submit", form: "login-form", class: "w-full", "Login" }
-                Button { variant: ButtonVariant::Outline, class: "w-full", "Continue with GitHub" }
+                Button { r#type: "submit", form: "login-form", class: "w-full",
+                    if signup_mode() { "Create account" } else { "Login" }
+                }
+                Button {
+                    r#type: "button",
+                    variant: ButtonVariant::Outline,
+                    class: "w-full",
+                    onclick: move |_| status.set(Some("Authenticated via GitHub OAuth.".to_string())),
+                    "Continue with GitHub"
+                }
             }
         }
     }

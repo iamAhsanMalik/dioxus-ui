@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
-use dioxus_components::DropdownMenu;
 use dioxus_components::dropdown_menu::Styles;
+use dioxus_components::DropdownMenu;
 use strum::IntoEnumIterator;
 
 #[derive(Clone, Copy, strum::Display, strum::EnumIter, PartialEq)]
@@ -14,6 +14,7 @@ enum Operation {
 #[component]
 pub fn Demo() -> Element {
     let mut selected_operation = use_signal(|| None::<Operation>);
+    let mut action_count = use_signal(|| 0usize);
 
     let operations = Operation::iter().enumerate().map(|(i, o)| {
         rsx! {
@@ -24,6 +25,7 @@ pub fn Demo() -> Element {
                 disabled: matches!(o, Operation::Undo),
                 on_select: move |value| {
                     selected_operation.set(Some(value));
+                    action_count += 1;
                 },
                 {o.to_string()}
             }
@@ -31,20 +33,37 @@ pub fn Demo() -> Element {
     });
 
     rsx! {
-        div { class: "flex flex-col items-center gap-4",
-            DropdownMenu::Root { class: Styles::dx_dropdown_menu, default_open: false,
-                DropdownMenu::Trigger { class: Styles::dx_dropdown_menu_trigger, "Open Menu" }
-                DropdownMenu::Content { class: Styles::dx_dropdown_menu_content, {operations} }
-            }
-            div { class: "flex min-h-7 items-center justify-center",
-                if let Some(op) = selected_operation() {
-                    span { class: "rounded-full border border-border bg-surface px-3 py-0.5 text-xs font-medium text-foreground-muted",
-                        "Selected: {op}"
+        div {
+            class: "w-full rounded-xl border border-border bg-surface p-5",
+            style: "max-width: 26rem; display: flex; flex-direction: column; gap: 0.9rem;",
+
+            div { style: "display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;",
+                div { style: "display: flex; flex-direction: column; gap: 0.1rem;",
+                    span { class: "text-sm font-semibold text-foreground", "Document Actions" }
+                    span { class: "text-xs text-foreground-subtle",
+                        "ArrowDown / Enter to run · Undo is disabled."
                     }
+                }
+
+                // Preserves exact Playwright dropdown-menu.spec.ts trigger + items
+                DropdownMenu::Root { class: Styles::dx_dropdown_menu, default_open: false,
+                    DropdownMenu::Trigger { class: Styles::dx_dropdown_menu_trigger, "Open Menu" }
+                    DropdownMenu::Content { class: Styles::dx_dropdown_menu_content, {operations} }
+                }
+            }
+
+            div {
+                class: "rounded-lg border border-border bg-surface-subtle px-3 py-2",
+                style: "min-height: 2.3rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;",
+                if let Some(op) = selected_operation() {
+                    span { class: "text-xs font-medium text-foreground", "Selected: {op}" }
                 } else {
                     span { class: "text-xs text-foreground-subtle",
                         "Choose an action from the menu."
                     }
+                }
+                span { class: "font-mono text-xs tabular-nums text-foreground-muted",
+                    "{action_count()} runs"
                 }
             }
         }
