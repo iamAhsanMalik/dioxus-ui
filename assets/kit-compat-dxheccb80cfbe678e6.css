@@ -1,0 +1,1 @@
+.dx-app-shell{--dx-accent:var(--kit-accent);--dx-accent-soft:var(--kit-accent-soft);--dx-accent-fg:var(--kit-accent-fg);--focused-border-color:var(--kit-accent);--dx-focus-ring:var(--kit-accent-soft)}.dx-app-shell .dx-route-outlet{width:100%;min-width:0}.dx-app-shell [class~=kit-rail-cmd-text]{text-overflow:ellipsis;overflow:hidden}
