@@ -1,0 +1,9 @@
+---
+description: Vertical-slice layout, composite segregation, and 350-line file cap for dioxus-ui Rust files
+globs:
+  - "**/*.rs"
+---
+
+- **Vertical Slices & Composite Segregation:** Place each component in its own slice folder and split composite parts (`Root`, `Trigger`, `Content`, `Context`, etc.) into dedicated submodules. Never couple sibling slices via private internals.
+- **350-Line Cap:** Keep new or refactored `.rs` files <= 350 lines unless explicitly justified in the top 10 lines with `// ALLOW_LARGE_FILE: <technical reason>`.
+- **Headless Integrity:** Never import CSS assets or styled wrappers into `primitives/`.
